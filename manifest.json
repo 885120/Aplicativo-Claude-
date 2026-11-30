@@ -1,0 +1,12 @@
+{
+  "name": "Calculadora Doppler Obstétrico",
+  "short_name": "Doppler",
+  "description": "Consulta de percentis por idade gestacional — Dr. Diogo S. Ribeiro",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#152730",
+  "theme_color": "#152730"
+}

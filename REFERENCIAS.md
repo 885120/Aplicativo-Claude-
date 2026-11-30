@@ -1,8 +1,8 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.2**
-`index.html` SHA-256 `6fc209264d36558b58f7601b2fc173fe9b978bab9745554b1796a6333611b63c` (627.737 bytes) · `sw.js` R14.23-SW2 `868972f4…`
-Atualizado em 15/10/2026 (R15.0–R15.2: reorganização da interface e correções de digitação, **nenhuma fonte, corte ou operador mudou**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
+**Calculadora Doppler Obstétrico · versão R15.8**
+`index.html` SHA-256 `12367c24dd97eeb6efc8b92bb7950dd3b0c72164ae7690ebe70ec4e28c504635` (660.190 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 ---
@@ -149,7 +149,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 | Vaso | Fonte | O que o app usa · código | Faixa | Corte / operador | Nível |
 |---|---|---|---|---|---|
 | **Artéria umbilical — IP** | Ciobanu A, Wright A, Syngelaki A, Wright D, Akolekar R, Nicolaides KH. *Ultrasound Obstet Gynecol* 2019;53:465-472 (FMF) | Equações em dias: mediana = 1,6473 − 0,003005·d; DP(log10) = 0,08713 − 0,0002936·d + 0,0000009355·d² (`ciobanuAU`, `ciobanuQuantile`) | 20+0 a 41+6 (140–293 dias, `CIOBANU_GD_MIN/MAX`) | **Alterado:** IP > p95 (estrito). **Limítrofe:** IP ≥ p90 bruto | PRIMARY (equações) |
-| **Cerebral média — IP** | Ciobanu 2019 (idem) | log10 mediana e DP em função dos dias (`ciobanuMCA`) | 20+0 a 41+6 | **Alterado:** IP < p5 (estrito). **Limítrofe:** IP ≤ p10 bruto. Acima do p95 = baixa resistência, sem valor patológico isolado | PRIMARY |
+| **Cerebral média — IP** | Ciobanu 2019 (idem) | log10 mediana e DP em função dos dias (`ciobanuMCA`) | 20+0 a 41+6 | **Alterado:** IP < p5 (estrito). **Limítrofe:** IP ≤ p10 bruto. Acima do p95 = resistência alta, sem valor patológico isolado | PRIMARY |
 | **Relação cerebroplacentária (CPR)** | Ciobanu 2019 (equação da CPR) · critério ISUOG/Delphi e FEBRASGO nº 90 | CPR = IP-ACM ÷ IP-AU; p5 pela **equação** (`ciobanuCPRref`), não pela tabela `T_CPR` | 20+0 a 41+6 | **< p5** = componente de RCF tardia (`inv`). **< 1,0 com p5 ou mais** = alerta só na tela, fora do laudo (`inv-abs`). Sem referência = "não classificável". O antigo corte de **1,3 saiu** na R14.49 por não ter fonte | PRIMARY + GUIDELINE |
 | **PSV da cerebral média** | Mari G et al. *N Engl J Med* 2000;342:9-14 · SMFM Clinical Guideline #8 · Maisonneuve E et al. *Fetal Diagn Ther* 2017;42:225-231 | Mediana = e^(2,31 + 0,046·IG) cm/s; MoM = PSV ÷ mediana (`medPSV`, `psvMoMDe`) | Calcula de **15+0 a 40+6**. A validação diagnóstica de Mari foi de 15 a 36 sem, e o texto diz isso | **≥ 1,5 MoM** = anemia moderada/grave. **1,3 a 1,49** = faixa de atenção do app, não corte diagnóstico. A partir de 35 sem: PSV alta pode ser falso-positivo e PSV normal não exclui anemia (Maisonneuve) | PRIMARY + APP_POLICY (1,3) |
 | **Artérias uterinas (2º/3º e 1º tri)** | **Duas referências selecionáveis** (`CURVA_UT`, padrão Gómez), nenhuma tratada como padrão internacional: Gómez O et al. *Ultrasound Obstet Gynecol* 2008;32:128-132 (transversal, 620 gestantes, p5/p50/p95; citada nas diretrizes ISUOG) · Cavoretto PI et al. *Ultrasound Obstet Gynecol* 2023;61:474-480 (longitudinal, 476 gestantes/2.045 exames, Table 3 com p3–p97) | **Sempre o IP médio** das duas artérias (`uterinaMediaV`), nunca um lado isolado (C0-B2). Tabelas `T_UT` (Gómez) e `T_UT_CAV` (Cavoretto, Table 3 publicada, não o modelo contínuo) | Gómez: **11–14 sem via transvaginal; 15–41 via transabdominal**. Cavoretto: 10–39 sem, só transabdominal. Fora da combinação curva × via × IG: "referência incompatível" (`utRefCompativel`) | **IP médio > p95** (`cmpMedida`). A via transabdominal vem pré-selecionada (R14.36). A barrinha por lado é **só de consulta** e não classifica | PRIMARY_TABLE |
@@ -281,6 +281,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 - **Valores da IG (R14.54):** consulta inversa dos cortes na IG atual. Usa as mesmas funções e operadores do motor (seções 2–3), sem tabela paralela, e mostra os cortes na grade do campo. Só leitura.
 - **Barrinha por lado das uterinas (R14.36):** consulta visual pela mesma curva, via e IG do IP médio. Não classifica.
 - **Rótulos que nunca cruzam o corte:** ver 0.3, item 5.
+- **"?" de explicação (R15.3):** texto de consulta, fora do laudo e do estado. Usa só as fontes desta Parte 5 e da 2.4 e os textos dos próprios cartões; os cortes que ele afirma são conferidos contra o motor (grupo 42 da suíte). Onde o corte não tem fonte registrada (9.1), o "?" diz isso. Dois trechos descritivos sem fonte primária própria registrada aqui: a lista de **sinais ultrassonográficos de acretismo** (perda da zona hipoecoica retroplacentária, lacunas, interrupção da interface útero-bexiga, hipervascularização) e a afirmação de que a maioria dos **cistos de plexo coroide** some até 28 semanas — conhecimento de livro-texto, sem efeito em classificação.
 - **Título do laudo (R15.0):** política do app, sem fonte clínica própria. "Ultrassonografia morfológica" quando a sequência de praxe é preenchida (DBO, úmero, rádio, ulna, tíbia ou fíbula; cerebelo sozinho não conta, porque também serve para datar); "do 2º trimestre" abaixo de 28+0 e "do 3º trimestre" a partir de 28+0 (divisão usual dos trimestres); "com Dopplervelocimetria" com qualquer campo de Doppler preenchido. O médico corrige na aba Laudo. A janela FEBRASGO do morfológico do 2º trimestre (20 a 24+6) segue citada nas referências, mas não gera mais aviso na tela, porque o app também atende o morfológico do 3º trimestre (que a FEBRASGO chama de "ultrassonografia obstétrica do 3º trimestre").
 
 ---
@@ -315,6 +316,8 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | Razão prega pré-nasal / osso nasal **< 0,80** | Sem fonte no código nem na tela de Referências | Localizar a fonte primária (provavelmente da literatura de razão espessura pré-nasal/osso nasal, ex.: de Jong-Pleij et al. — **não conferido**) e o operador |
 | Megacistia: **≥ 7 mm** (1º tri) e **> IG + 12 mm** (2º/3º tri) | Sem fonte no código | Fonte primária e operador (≥ ou >) |
 | Parede vesical espessada **> 3 mm** | Sem fonte no código | Fonte primária |
+| Relação **CT/CA < 0,80** (tórax pequeno) e 0,80–0,85 (limítrofe) | Sem fonte no código; a Parte 11 (B.5) chegou a listar CT/CA como fora do escopo | Fonte primária e operador — o "?" (R15.3) diz "fonte ainda não registrada" |
+| Eixo cardíaco **25–65°** (45° ± 20°) | Sem fonte registrada aqui (faixa usada no rastreio cardíaco da ISUOG) | Registrar a fonte |
 | Perda gestacional por via **transabdominal**: CCN ≥ 15 mm sem atividade cardíaca | O painel SRU 2013 trata da via transvaginal | Fonte do corte transabdominal |
 | Prega nucal **< 6 mm** (16–24 sem) e cisterna magna **2–10 mm** | Atribuídos ao checklist FEBRASGO nº 43 na tela | Conferir no texto do protocolo, célula a célula |
 | Numeração "**Protocolo nº 43 (2025)**" | O app usa o número para o morfológico do 2º tri **e** para a "US obstétrica do 3º trimestre" (*Femina* 2025;53(6):831-5, DOI 10.61622/0100-7254536202507) | Confirmar a numeração oficial e corrigir a citação onde for o caso |
@@ -337,13 +340,13 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 - Conduta, seguimento e momento do parto não são automatizados.
 - **Validação no aparelho real (iPhone/Safari) e uso sem internet no iPhone:** pendentes. Os testes automatizados rodam em Chromium e WebKit no Linux.
 
-## 9.4 Pequeno defeito de texto encontrado nesta revisão (não corrigido, aguarda liberação)
+## 9.4 Pequeno defeito de texto encontrado nesta revisão (corrigido na R15.4)
 
 - **Cerebelo:** fora da tabela (acima de 38 sem), o cartão diz "Fora da faixa da tabela (**14–40 sem**)", mas a tabela vai de 14 a **38** sem e o app não classifica acima de 38. Só a frase está errada; a regra está certa.
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.2)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.8)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -374,6 +377,12 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.0** | `4c7a9969…` | Reorganização (sem efeito em fonte, corte ou operador). **Título do laudo** pelos dados: "morfológica do 2º trimestre" (< 28 sem) ou "do 3º trimestre" (≥ 28) quando a sequência de praxe (DBO ou ossos além do fêmur) é preenchida; "com Dopplervelocimetria" com Doppler preenchido; correção manual na aba Laudo. O aviso "fora da janela do morfológico (FEBRASGO 20–24 sem)" saiu da tela. **Prega nucal** fora de 16–24 sem: o valor não é mais apagado; fica sem classificação e fora do laudo (a janela continua a mesma). Campos vazios fora da janela somem (prega 16–24; osso nasal do 2º tri 20+0–24+6; TN 11+0–13+6) |
 | **R15.1** | `56b259c2…` | Quadro da IG de volta ao cabeçalho (sem efeito em fonte) |
 | **R15.2** | `6fc20926…` | Gemelar: decimal digitado não se perde com o outro feto preenchido (antes, "4,2" virava "42" e podia entrar no laudo nos campos sem teto de plausibilidade); apagar volta ao campo anterior (sem efeito em fonte) |
+| **R15.3** | `c37b0dc6…` | Sem efeito em fonte, corte ou operador. PIG/RCF: o cartão cita os achados graves que não fecharam o critério; antes de 20+0 a AU é dita sem referência (Ciobanu 2019/FMF, 20+0–41+6) em vez de pedida; a conclusão diz a forma (precoce < 32 sem / tardia ≥ 32 sem, Delphi/ISUOG 2020) e o texto da queda é "50 percentis ou mais" (DEC-LONG-002, que já era ≥ 50). "?" de explicação: ver 7.3 |
+| **R15.4** | `89e8be4e…` | Sem efeito em fonte, corte ou operador. Integração: viabilidade não afirma perda com atividade presente/não avaliada quando falta o CCN (N14); FCF e IP do ducto do 1º tri no laudo (N20/N21); forma tardia "aplicada pela IG deste exame" (P05); textos N05–N10 |
+| **R15.5** | `93894829…` | **TAPS:** critério alternativo do consenso Delphi (ISUOG 2025) descrito como preenchido, ao lado do par FEBRASGO 2023 que define o estágio; estágio 3 com Doppler crítico do doador incluindo o ducto venoso (onda 'a' ausente/reversa ou IP > p95, Tongprasert) — composição de Doppler crítico do estadiamento de Slaghekke citado pela ISUOG 2025, a conferir no texto integral. **Marcador isolado:** definição da SMFM #57 (sem anomalia estrutural nem RCF) |
+| **R15.6** | `f8f3542a…` | **Colo:** corte de 25 mm aplicado de 16+0 a 23+6 (FEBRASGO nº 43: antes de 24 sem; SMFM #70: rastreio 16–24 sem); antes de 16 sem, descritivo. **Prega nucal:** janela 16+0 a 24+6. **UTD:** A1 só com os componentes avaliados (Nguyen 2022); só a pelve = "na faixa de A1, classificação pendente". **FCF:** Pettersen & Faria 2001 a partir de 10+3 (amostra do estudo). **Terminologia:** embrião até 10+6 (SRU 2024). FMF 1998: páginas 519–523 |
+| **R15.7** | `12367c24…` | Sem efeito em fonte, corte ou operador. Viabilidade: quando a medida (CCN) e o exame anterior fecham perda, o texto pela medida é mantido |
+| **R15.8** | `45c924c1…` | Sem efeito em fonte, corte ou operador. Nova "faixa normal" sob o campo vazio: só exibe os cortes já existentes (mesmas tabelas e operadores; Doppler e CA = "Valores da IG"); não entra no laudo. Nova paciente com Desfazer; aviso de salto de IG; manifesto |
 
 ---
 

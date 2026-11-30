@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.2; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.8; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -70,6 +70,14 @@ fill(), que não digita como o dedo). Regra: teste novo que envolva digitação 
  38 Ida e volta            100 exames: salvar → Limpar → recuperar devolve laudo, avisos e estado idênticos
  39 Monotonicidade         18 campos varridos em passos finos: a gravidade só piora no sentido clínico certo
  40 Toques aleatórios      220 toques (botões, abas, listas, digitação) com 7 invariantes de interface
+ 41 R15.3                  PIG/RCF: achados graves no cartão, umbilical antes de 20 sem, forma e frases da conclusão
+ 42 "?" de explicação      abre/fecha (X, toque fora, Esc, voltar), não mexe no laudo, corte dito = corte do motor
+ 43 Sentinela RCF          160 exames: classificação PIG/RCF × consenso Delphi escrito de forma independente
+ 44 R15.4                  auditoria externa, lote 1: FCF e IP do ducto no laudo, forma tardia com ressalva, textos
+ 46 R15.5                  auditoria externa, lote 2: marcador isolado, TAPS pelo Delphi e estágio 3 com ducto, alerta gemelar
+ 47 R15.6                  auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF, janelas do colo e da prega, casas no corte
+ 48 R15.8                  Nova paciente em 1 toque + Desfazer, aviso de salto de IG, faixa normal no campo = corte do motor
+ 45 Sentinela viabilidade  384 combinações: nunca "perda gestacional" com atividade presente ou não avaliada (N14)
 
 NÃO COBRE (ver CONTEXTO.md e o pacote de testes de cada versão): tabelas-verdade de 104 casos,
 Clinical Truth v3.1, varredura de 28.080 combinações, consumidores/razões/uterinas/TN das
@@ -146,7 +154,7 @@ def g_ca(pg):
     def chk(tag,off,r):
         below=off<0; above=off>0; bad=[]
         if tag=='p3' and (r['f']=='baixo3')!=below: bad.append('flag baixo3')
-        if tag=='p3' and (('feto com restrição de crescimento segundo critérios' in r['l'])!=below): bad.append('conclusão RCF por CA<p3')
+        if tag=='p3' and (('feto com restrição de crescimento' in r['l'] and 'segundo critérios' in r['l'])!=below): bad.append('conclusão RCF por CA<p3')   # R15.3: a forma (precoce/tardia) vem no meio
         if tag=='p10' and (r['f'] in('baixo3','baixo10'))!=below: bad.append('flag <p10')
         if tag=='p10' and (('circunferência abdominal abaixo do percentil 10' in r['l'])!=below): bad.append('conclusão CA<p10')
         if tag=='p90' and bool(r['a'])!=above: bad.append('acima90')
@@ -1049,7 +1057,7 @@ def g_r42(pg):
                     ok(('Antecedente de cesárea' in r['ld'])==prev,('cesárea só com prévia',tag))
                     concl=r['conc']
                     if exp=='pp':
-                        ok('Placenta prévia,' in concl and '32 semanas' not in concl,('conclusão ≥ 28',tag,concl[-160:]))
+                        ok('Placenta prévia,' in concl and 'transvaginal com 32 semanas' not in concl,('conclusão ≥ 28',tag,concl[-160:]))   # R15.3: "tardia (a partir de 32 semanas)" pode aparecer na linha do feto
                     elif exp=='susp':
                         ok('Suspeita de placenta prévia' in concl and 'transvaginal com 32 semanas' in concl,('conclusão 16–27+6',tag,concl[-160:]))
                     else:
@@ -1279,7 +1287,7 @@ def g_r47(pg):
       $('bDBP').value='5.30';$('bCC').value='19.80';$('bCA').value='17.20';$('bFL').value='3.90';$('ePel').value='0.6';run();
       return $('ldT').textContent;}""")
     chk=' '.join(pg.evaluate(CHK))
-    ok('classificada como UTD A1 (APRPD de 0,60 cm), sem outros achados' in r and 'faltam' not in r and 'incompleta' not in r,('UTD A1 por exceção',r[:400]))
+    ok('APRPD de 0,60 cm, na faixa de UTD A1; classificação UTD completa pendente' in r and 'classificada como UTD A1' not in r,('UTD A1 por exceção → pendente (R15.6, N04)',r[:400]))
     ok('considera sem alteração o que ficou em branco' in chk,('UTD no Confira',chk[:300]))
     r=pg.evaluate("()=>{$('ePel').value='0.8';run();return $('ldT').textContent;}")
     ok('UTD A2-3' in r,('A2-3 pela pelve continua',r[:300]))
@@ -2237,7 +2245,7 @@ def g_r152(pg):
     t=pg.evaluate("()=>$('titInfo').textContent")
     ok(t=='O app marcou Morfológica porque DBO ou ossos além do fêmur foram medidos. Um toque corrige.',('texto do título',t))
     pg.set_viewport_size({'width':1024,'height':850})
-    ok(pg.evaluate("()=>APP_VERSAO")=='R15.2',('versão',))
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=2,('versão',_v))   # vale da R15.2 em diante
     grupo('35 Gemelar digitando decimal; apagar volta ao campo anterior (R15.2)',C[0],F)
 
 # ================================================================== SENTINELAS (15/10/2026)
@@ -2496,7 +2504,7 @@ def g_toques(pg):
             except Exception: pass
         if k%60==59: pg.evaluate("(s)=>{$('sem').value=s;$('dias').value=0;$('sem').dispatchEvent(new Event('input',{bubbles:true}));}",rnd.choice([9,12,14,22,28,33,38,'']))
         if k%7==0 or k==219:
-            pg.evaluate("()=>{[].forEach.call(document.querySelectorAll('.teo'),function(o){var x=o.querySelector('.teo-x'); if(getComputedStyle(o).display!=='none'&&x) x.click();});}")
+            pg.evaluate("()=>{[].forEach.call(document.querySelectorAll('.teo'),function(o){var x=o.querySelector('.teo-x'); if(getComputedStyle(o).display!=='none'&&x) x.click();}); if(typeof fechaAjuda==='function') fechaAjuda();}")
             r=pg.evaluate(INV)
             ok(r['bm']==(r['p']=='p6') and r['pane']==('p6' if r['p']=='p6' else 'p1'),('biometria fora do lugar',k,r))
             ok(r['n']==2,('elemento duplicado',k,r['n']))
@@ -2507,6 +2515,438 @@ def g_toques(pg):
             ok(r['ig'],('IG da faixa',k))
     pg.set_viewport_size({'width':1024,'height':850})
     grupo('40 Sentinela: 220 toques aleatórios com invariantes',C[0],F)
+
+# ------------------------------------------------------------------ 41 R15.3 PIG/RCF: textos
+_RCF_ARMA=r"""(c)=>{ $('bRst').click(); setUnidade('cm'); var g=c.sem+c.dias/7;
+  $('sem').value=c.sem; $('dias').value=c.dias; IGSRC='mao'; setModo('bio');
+  $('dtHojeD').value='11';$('dtHojeM').value='10';$('dtHojeY').value='2026';
+  ['dtHojeD','dtHojeM','dtHojeY'].forEach(function(i){$(i).dispatchEvent(new Event('input',{bubbles:true}));});
+  var p=interp(T_CA,g), p10=interpP10ca(g), p90=interpP90ca(g);
+  var caMm={ '3':p[0]*0.955, '10':(p[0]+p10)/2, 'n':p[1], '90':(p90+p[2])/2, '97':p[2]*1.045 }[c.ca];
+  var ca=Math.round(caMm/10*100)/100, hc=Math.round(p[1]/10*1.06*100)/100, dbp=Math.round(hc/3.62*100)/100;
+  var fl=null, W=null;
+  if(c.q!==null){ W=medP(g)*Math.exp(c.zq*HADLOCK_SD_LN);
+    var lo=1.0, hi=8.5; if(hadlock4(dbp,hc,ca,lo)>W || hadlock4(dbp,hc,ca,hi)<W){
+      var fl0=Math.round((0.235*g-1.1)*100)/100, l2=7, h2=38;
+      for(var k=0;k<60;k++){ var m=(l2+h2)/2; if(hadlock4(dbp,m,ca,fl0)<W) l2=m; else h2=m; }
+      hc=Math.round(l2*100)/100; fl=fl0;
+    } else { for(var k=0;k<60;k++){ var m=(lo+hi)/2; if(hadlock4(dbp,hc,ca,m)<W) lo=m; else hi=m; } fl=Math.round(lo*100)/100; }
+  }
+  $('bDBP').value=dbp; $('bCC').value=hc; $('bCA').value=ca; if(fl!==null) $('bFL').value=fl;
+  var gd=c.sem*7+c.dias;
+  if(c.au){ var med=ciobanuMuUA(gd), p95=med*Math.pow(10,Z_P95*ciobanuSdUA(gd)); $('auip').value=(c.au==='n'?med:Math.ceil(p95*100)/100+0.03).toFixed(2); }
+  if(c.acm){ var lm=ciobanuMuMCA(gd), sdm=ciobanuSdMCA(gd); $('acmip').value=(c.acm==='n'?Math.pow(10,lm):Math.pow(10,lm+Z_P5*sdm)*0.9).toFixed(2); }
+  $('diast').value=c.di;
+  if(c.ut && g>=15){ var u=interp(T_UT,g); var v=(c.ut==='n'?u[1]:u[2]*1.12).toFixed(2); $('utD').value=v; $('utE').value=v; VIA_UT='ta'; VIA_UT_PADRAO=false; try{renderViaUt();}catch(_){} }
+  $('dv').value=c.dv; $('anom').checked=!!c.anom; $('mbv').value=c.oligo?'1.5':'4.5';
+  if(c.vel && W){ var dd=(c.vel==='d50c'?14:28), gp=g-dd/7;
+     var wp=Math.round(medP(gp)*Math.exp(c.zp*HADLOCK_SD_LN)); var d=new Date(2026,9,11-dd);
+     $('vPeso').value=String(wp); $('vD').value=String(d.getDate()); $('vM').value=String(d.getMonth()+1); $('vY').value=String(d.getFullYear());
+     ['vPeso','vD','vM','vY'].forEach(function(i){$(i).dispatchEvent(new Event('input',{bubbles:true}));}); }
+  run();
+  return {pfe:ST.pfe?{q:ST.pfe.q}:null, caF:ST.ca?{flag:ST.ca.flag,a90:ST.ca.acima90}:null,
+    au:ST.au?{flag:ST.au.flag}:null, cpr:ST.cpr?{b5:!!ST.cpr.baixoP5}:null, ut:ST.ut?{flag:ST.ut.flag}:null,
+    vel:ST.vel?{delphi:!!ST.vel.delphi}:null, cls:ST.sint?ST.sint.cls:null,
+    t:$('sintRes').innerText, conc:$('ldConc').textContent };}"""
+def _invn(p):
+    a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00]
+    b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01]
+    c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00]
+    d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00]
+    if p<0.02425:
+        q=math.sqrt(-2*math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+    if p>1-0.02425:
+        q=math.sqrt(-2*math.log(1-p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
+    q=p-0.5; r=q*q
+    return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)
+def _rcfCaso(pg,**c):
+    base=dict(sem=30,dias=0,q=None,ca='n',au=None,acm=None,di='na',ut=None,dv='na',anom=False,vel=None,oligo=False); base.update(c)
+    base['zq']=_invn(base['q']/100) if base['q'] else 0
+    if base['vel']: base['zp']=_invn(min(98.5,base['q']+(20 if base['vel']=='d20' else 56))/100)
+    return pg.evaluate(_RCF_ARMA,base)
+
+def g_r153(pg):
+    """Correções da auditoria de PIG/RCF (15/10/2026): o cartão cita os achados graves que não fecharam o critério;
+    antes de 20 semanas não pede o IP da umbilical já digitado; a conclusão põe os achados antes da recomendação, diz a
+    forma (precoce/tardia), não repete a diástole e não aninha parênteses; texto da queda = '50 percentis ou mais'."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=3,('versão',_v))   # vale da R15.3 em diante
+    r=_rcfCaso(pg,sem=29,q=2.0,ca='3',au='h',acm='l',di='rev',dv='aus')
+    ok(r['cls']=='rcf' and 'Achados associados' in r['t'] and 'diástole reversa na umbilical' in r['t'] and 'IP-AU acima do p95' in r['t'],('cartão cita REDF/AU',r['t'][:300]))
+    ok('restrição de crescimento precoce (antes de 32 semanas)' in r['conc'],('forma precoce na conclusão',r['conc'][:200]))
+    r=_rcfCaso(pg,sem=23,q=1.2,ca='3',au='h',ut='h')
+    ok('IP das uterinas acima do p95' in r['t'] and 'IP-AU acima do p95' in r['t'],('cartão cita uterinas/AU',r['t'][:300]))
+    r=_rcfCaso(pg,sem=34,q=6,ca='10',au='n',acm='l',di='pres')
+    ok(r['cls']=='rcf' and 'da forma tardia' in r['conc'],('forma tardia',r['conc'][:200]))   # R15.4: texto com ressalva (P05)
+    ok('))' not in r['conc'] and '((' not in r['conc'],('parêntese aninhado',r['conc'][:250]))
+    r=_rcfCaso(pg,sem=36,q=20,au='h',acm='n',di='pres',vel='d50')
+    ok(r['cls']=='rcf' and '50 percentis ou mais' in r['t'] and '>50' not in r['t'] and '>50' not in r['conc'],('texto da queda',r['t'][:200]))
+    for di in ('pres','na'):
+        r=_rcfCaso(pg,sem=19,q=6,ca='10',au='n',di=di)
+        ok(r['cls']==('parcial' if di=='pres' else 'indef') and 'Falta: IP' not in r['t'] and 'Antes de 20 semanas' in r['t'],('<20 sem cartão',di,r['cls'],r['t'][:200]))
+        ok('incluindo índice de pulsatilidade' not in r['conc'] and 'a partir de 20 semanas' in r['conc'],('<20 sem conclusão',di,r['conc'][:300]))
+        ok(('fluxo diastólico da artéria umbilical' in r['conc'])==(di=='na'),('<20 sem: pede o fluxo diastólico só se faltar',di,r['conc'][:300]))
+    r=_rcfCaso(pg,sem=17,q=6,ca='10')
+    ok(r['cls']=='indef' and 'Falta: artéria umbilical (IP' not in r['t'],('<20 sem indef',r['t'][:200]))
+    r=_rcfCaso(pg,sem=34,q=6,ca='10',di='zero')
+    i1=r['conc'].find('associado a'); i2=r['conc'].find('Recomenda-se completar')
+    ok(r['cls']=='parcial' and 0<i1<i2,('achados antes da recomendação',r['conc'][:300]))
+    r=pg.evaluate("""()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=34; $('dias').value=0; IGSRC='mao'; setModo('bio');
+        $('auip').value='2.10'; $('diast').value='zero'; run(); return {cls:ST.sint.cls, conc:$('ldConc').textContent}; }""")
+    ok(r['cls']=='aedf-tardio' and r['conc'].count('fluxo diastólico')==1,('diástole repetida',r['conc'][:300]))
+    r=pg.evaluate("""()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=30; $('dias').value=0; IGSRC='mao'; setModo('bio');
+        $('bCA').value='23.6'; $('dv').value='aus'; run(); return {cls:ST.sint.cls, conc:$('ldConc').textContent}; }""")
+    ok(r['cls']=='ca-sem-criterio' and '(CA no percentil' in r['conc'] and '((' not in r['conc'] and r['conc'].find('associado a')<r['conc'].find('Recomenda-se'),('CA sem critério',r['conc'][:300]))
+    r=_rcfCaso(pg,sem=33,ca='3',acm='l',au='n')   # sem PFE: CA < p3 fecha; CPR baixa vai para "achados associados"
+    ok(r['cls']=='rcf' and 'CPR abaixo do p5' in r['t'],('sem PFE: CPR no cartão',r['t'][:250]))
+    grupo('41 PIG/RCF: achados graves no cartão, umbilical < 20 sem, forma e frases da conclusão (R15.3)',C[0],F)
+
+# ------------------------------------------------------------------ 42 "?" de explicação
+_AJUDA_CORTES=[  # (chave do "?", texto que o "?" afirma, [(campo, valor em cm, IG, estado esperado)])
+ ('eAtr','abaixo de 10 mm (1,0 cm)',[('eAtr','0.99',22,('ok',)),('eAtr','1.00',22,('alt',)),('eAtr','1.50',22,('alt',)),('eAtr','1.51',22,('grave',))]),
+ ('eCis','2 a 10 mm (0,2 a 1,0 cm)',[('eCis','0.19',22,('baixo',)),('eCis','0.20',22,('ok',)),('eCis','1.00',22,('ok',)),('eCis','1.01',22,('alto',))]),
+ ('ePrg','abaixo de 6 mm (0,60 cm)',[('ePrg','0.59',20,('ok',)),('ePrg','0.60',20,('alt',)),('ePrg','0.70',25,(None,))]),
+ ('eON','a partir de 4,5 mm (0,45 cm)',[('eON','0.44',22,('alt',)),('eON','0.45',22,('ok',))]),
+ ('ePel','abaixo de 4 mm',[('ePel','0.39',22,('normal',)),('ePel','0.40',22,('a1',)),('ePel','0.70',22,('a23',)),('ePel','0.69',30,('normal',)),('ePel','0.70',30,('a1',)),('ePel','1.00',30,('a23',))]),
+ ('eBex','maior que IG em semanas + 12 mm',[('eBex','3.20',20,('ok',)),('eBex','3.21',20,('mega',))]),
+ ('eEix','45° ± 20° (25 a 65°)',[('eEix','24',22,('alt',)),('eEix','25',22,('ok',)),('eEix','65',22,('ok',)),('eEix','66',22,('alt',))]),
+ ('eColo','25 mm ou menos',[('eColo','2.50',20,('curto',)),('eColo','2.51',20,('lim',)),('eColo','3.00',20,('lim',)),('eColo','3.01',20,('ok',)),('eColo','2.00',30,('red',))]),
+ ('plOI','a 20 mm ou menos',[('plOI','2.00',30,('pp',)),('plOI','2.01',30,('longe',)),('plOI','1.50',20,('susp',)),('plOI','1.50',14,('precoce',))]),
+]
+def g_ajuda(pg):
+    """'?' de explicação (achados morfológicos, placenta e colo): cada um abre o painel com título e 4 blocos, fecha
+    no X, no toque fora, no Esc e no voltar; abrir e fechar não muda laudo nem estado; sem rolagem lateral em 320 px;
+    e os cortes que o '?' afirma são os mesmos que o motor aplica (valor dos dois lados do corte)."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    pg.set_viewport_size({'width':320,'height':700})
+    pg.evaluate("()=>{ $('bRst').click(); $('sem').value=22; $('dias').value=0; IGSRC='mao'; setModo('bio'); $('bDBP').value='5.4'; $('bCC').value='20.2'; $('bCA').value='17.6'; $('bFL').value='3.9'; $('eAtr').value='0.62'; run(); }")
+    chaves=pg.evaluate("()=>Object.keys(AJUDA)")
+    ok(len(chaves)==19,('número de explicações',len(chaves)))
+    btn=pg.evaluate("()=>[].map.call(document.querySelectorAll('.qh'),function(b){return b.dataset.h})")
+    ok(set(btn)==set(chaves),('botões × explicações',sorted(set(btn)^set(chaves))))
+    antes=pg.evaluate("()=>JSON.stringify({ld:$('ldT').textContent,c:$('ldConc').textContent,st:Object.keys(ST).map(function(k){try{return JSON.stringify(ST[k])}catch(_){return '?'}})})")
+    for k in chaves:
+        aba=pg.evaluate("(k)=>document.querySelector('.qh[data-h=\"'+k+'\"]').closest('.pane').id",k)
+        pg.locator('.tab[data-p="%s"]'%aba).click()
+        pg.evaluate("(k)=>{var b=document.querySelector('.qh[data-h=\"'+k+'\"]'); for(var e=b;e;e=e.parentElement){ if(e.tagName==='DETAILS') e.open=true; } }",k)
+        pg.locator('.qh[data-h="%s"]'%k).first.click()
+        r=pg.evaluate("()=>({on:$('hSheet').classList.contains('on'), t:$('hTit').textContent, n:document.querySelectorAll('#hBd .hBl').length, txt:$('hBd').textContent, sw:document.documentElement.scrollWidth, w:innerWidth, sh:$('hSheet').getBoundingClientRect().height, ih:innerHeight})")
+        ok(r['on'] and r['t'] and r['n']==4,('painel não abriu',k,r))
+        ok(not _re.search(r'NaN|undefined|\bnull\b',r['txt']),('texto proibido no painel',k))
+        ok(r['sw']<=r['w'] and r['sh']<=r['ih']*0.81,('painel largo/alto demais',k,r['sw'],r['sh']))
+        modo=['x','fora','esc','voltar'][chaves.index(k)%4]
+        if modo=='x': pg.locator('#hX').click()
+        elif modo=='fora': pg.mouse.click(160,30)
+        elif modo=='esc': pg.keyboard.press('Escape')
+        else: pg.go_back(); pg.wait_for_timeout(120)
+        ok(not pg.evaluate("()=>$('hSheet').classList.contains('on')"),('painel não fechou',k,modo))
+        ok(pg.evaluate("()=>location.href.indexOf('127.0.0.1')>=0 && !!$('hSheet')"),('voltar saiu do app',k))
+    depois=pg.evaluate("()=>JSON.stringify({ld:$('ldT').textContent,c:$('ldConc').textContent,st:Object.keys(ST).map(function(k){try{return JSON.stringify(ST[k])}catch(_){return '?'}})})")
+    ok(antes==depois,('abrir/fechar mudou laudo ou estado',))
+    # corte afirmado no "?" = corte do motor
+    for k,txt,casos in _AJUDA_CORTES:
+        corpo=pg.evaluate("(k)=>AJUDA[k].c.replace(/<[^>]+>/g,'')",k)
+        ok(txt in corpo,('o "?" não afirma o corte',k,txt,corpo[:120]))
+        for campo,val,ig,(esp,) in casos:
+            st=pg.evaluate("""([campo,val,ig])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=ig; $('dias').value=0; IGSRC='mao'; setModo('bio');
+                if(campo==='eCT'){} $(campo).value=val; run(); var E=ST.estr||{};
+                return {eAtr:E.atr,eCis:E.cis,ePrg:E.prg,eON:E.on,ePel:E.pel,eBex:E.bex,eEix:E.eix,eColo:E.colo,plOI:(E.plac&&E.plac.cls)}[campo]; }""",[campo,val,ig])
+            ok(st==esp,('corte do motor ≠ "?"',k,campo,val,ig,st,esp))
+    pg.set_viewport_size({'width':1024,'height':850})
+    grupo('42 "?" de explicação: abre, fecha, não mexe no laudo e o corte dito = corte do motor (R15.3)',C[0],F)
+
+# ------------------------------------------------------------------ 43 sentinela: RCF × oráculo Delphi
+def g_rcf_oraculo(pg):
+    """Sentinela (sem versão fixada): 160 exames de feto único montados pelos campos (PFE, CA, AU, ACM, diástole,
+    uterinas, ducto, anomalia, queda entre exames). A classificação tem de bater com o consenso Delphi (Gordijn 2016 /
+    ISUOG 2020, Tabela 2), escrito aqui de forma independente: RCF precoce < 32 sem = PFE/CA < p3, diástole
+    ausente/reversa, ou < p10 com AU ou uterinas > p95; tardia = < p3 ou 2 de 3 (< p10, queda ≥ 50 percentis,
+    AU > p95 ou CPR < p5). Também: PFE/CA em lados opostos bloqueia; a conclusão diz RCF só quando há critério."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    rnd=random.Random(43)
+    for i in range(160):
+        sem=rnd.choice(list(range(20,40))+[31,32,31,32]); dias=rnd.randint(0,6)
+        q=rnd.choice([None,1.2,2.0,2.7,4,6,8.5,9.5,12,25,50,92,96])
+        ca=rnd.choice(['3','10','n','90']) if q is None or rnd.random()<.15 else ('3' if q<3 and rnd.random()<.5 else ('10' if q<10 else rnd.choice(['n','n','90'])))
+        c=dict(sem=sem,dias=dias,q=q,ca=ca,au=rnd.choice([None,'n','h']),acm=rnd.choice([None,'n','l']),di=rnd.choice(['na','pres','pres','zero','rev']),
+               ut=rnd.choice([None,'n','h']),dv=rnd.choice(['na','norm','aus']),anom=rnd.random()<.1,vel=(rnd.choice([None,'d50','d50c']) if q and q<=40 else None))
+        if not c['au']: c['acm']=None
+        r=_rcfCaso(pg,**c); g=sem+dias/7; pre=g<32
+        qq=r['pfe']['q'] if r['pfe'] else None; cf=r['caF']
+        pp=qq is not None and qq<10; pg_=qq is not None and qq>90
+        cp=bool(cf and cf['flag'] in ('baixo3','baixo10')); cg=bool(cf and cf['a90'])
+        t3=(qq is not None and qq<3) or bool(cf and cf['flag']=='baixo3'); t10=pp or cp
+        au=bool(r['au'] and r['au']['flag']=='alto'); ut=bool(r['ut'] and r['ut']['flag']=='alto'); cpr=bool(r['cpr'] and r['cpr']['b5'])
+        qd=bool(r['vel'] and r['vel']['delphi']); aedf=c['di'] in ('zero','rev')
+        formal = (t3 or aedf or (t10 and (au or ut))) if pre else (t3 or sum([t10,qd,au or cpr])>=2)
+        if qq is not None and (pp or cp) and (pg_ or cg):
+            ok(r['cls']=='bloqueado-remedir',('conflito não bloqueou',i,r['cls'])); continue
+        if formal and not ((pg_ or cg) and c['anom'] and pg_):
+            ok(r['cls']==('rcf-anom' if c['anom'] else 'rcf'),('RCF Delphi',i,sem,dias,c,r['cls']))
+            if r['cls']=='rcf' and qq is not None: ok(('precoce' if pre else 'tardia') in r['conc'],('forma na conclusão',i,r['conc'][:120]))
+        else:
+            ok(r['cls'] not in ('rcf','rcf-anom'),('RCF sem critério',i,sem,dias,c,r['cls']))
+            ok('feto com restrição de crescimento' not in r['conc'],('conclusão diz RCF sem critério',i))
+    grupo('43 Sentinela: classificação PIG/RCF × consenso Delphi (160 exames)',C[0],F)
+
+# ------------------------------------------------------------------ 44 R15.4: lote 1 da auditoria externa
+def g_r154(pg):
+    """Auditoria clínica externa (15/10/2026), lote 1: N14 perda com batimentos presentes e CCN vazio; N21 FCF sem CCN;
+    N20 IP do ducto no 1º tri; P05 forma tardia com ressalva; N05 cartão AIG sem CA; N06/N07/N08/N09/N10 textos."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=4,('versão',_v))
+    def tri(js): return pg.evaluate("""()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=12; $('dias').value=0; IGSRC='mao'; run(); setViabMode('embryo'); VIA_VIAB='tv'; """+js+""" run();
+        return {ld:$('ldT').textContent, card:$('viabRes').innerText}; }""")
+    r=tri("$('semBcf').value='pres'; var l=$('lnkFcf1'); if(l&&l.offsetParent) l.click(); $('fcf1').value='155'; $('rON').value='pres';")
+    ok('155 bpm' in r['ld'] and 'não medido' in r['ld'],('N21 FCF sem CCN',r['ld'][:200]))
+    r=tri("$('semBcf').value='pres'; $('rCCN').value='6.0'; $('rDVIP').value='2.00';")
+    ok('ducto venoso de 2,00' in r['ld'] and 'acima do p95' in r['ld'].split('CONCLUSÃO')[-1],('N20 IP só',r['ld'][:300]))
+    r=tri("$('semBcf').value='pres'; $('rCCN').value='6.0'; $('rDVIP').value='2.00'; $('rTN').value='0.15'; $('rON').value='pres'; $('rDV').value='pos'; $('rTR').value='50'; $('rTRdur').value='menor';")
+    ok('avaliados sem alterações' not in r['ld'] and 'acima do p95 da referência' in r['ld'],('N20 conclusão',r['ld'][-300:]))
+    r=pg.evaluate("""()=>{ $('bRst').click(); $('sem').value=29; $('dias').value=0; IGSRC='mao'; run(); setModo('dir'); $('pDir').value='1379'; run(); return $('pRes').innerText; }""")
+    ok('· AIG' not in r and 'CA não avaliada' in r,('N05 sem CA',r[:120]))
+    r=pg.evaluate("""()=>{ $('bRst').click(); $('sem').value=29; $('dias').value=0; IGSRC='mao'; setModo('bio'); $('bDBP').value='7.35'; $('bCC').value='27.0'; $('bCA').value='24.6'; $('bFL').value='5.5'; run(); return {c:$('pRes').innerText, ca:ST.ca&&ST.ca.flag, q:ST.pfe&&ST.pfe.q}; }""")
+    ok((('AIG' in r['c'])==(r['ca']=='ok')) or not (10<=r['q']<=90),('N05 com CA',r))
+    r=pg.evaluate("""()=>{ $('bRst').click(); $('sem').value=22; $('dias').value=0; IGSRC='mao'; setModo('bio'); $('ePrg').value='0.60'; run(); return $('ldT').textContent; }""")
+    ok('igual ou acima do limite de 0,60 cm' in r,('N07',))
+    r=pg.evaluate("""()=>{ $('bRst').click(); $('sem').value=29; $('dias').value=0; IGSRC='mao'; run(); setModo('dir'); $('pDir').value='1078'; $('diast').value='rev'; run();
+        return [].map.call(document.querySelectorAll('#chk .chk-ln'),function(l){return l.textContent}).join('|'); }""")
+    ok('sem Doppler' not in r and 'sem o IP da artéria umbilical' in r,('N08',r[:200]))
+    ok('86%' not in pg.evaluate("()=>document.documentElement.innerHTML"),('N09 86%',))
+    ok('duas artérias ausentes' not in pg.evaluate("()=>document.body.innerHTML"),('N06',))
+    r=pg.evaluate("""()=>{ $('bRst').click(); $('sem').value=39; $('dias').value=0; IGSRC='mao'; setModo('bio'); $('eCer').value='5.0'; run(); return $('eCerRes').innerText; }""")
+    ok('14–38' in r,('N10 cerebelo',r))
+    r=_rcfCaso(pg,sem=34,q=6,ca='10',au='n',acm='l',di='pres')
+    ok(r['cls']=='rcf' and 'da forma tardia, aplicados pela idade gestacional deste exame' in r['conc'] and 'antes de 32 semanas, a forma é precoce' in r['conc'],('P05 conclusão',r['conc'][:300]))
+    ok('Forma pela IG deste exame' in r['t'],('P05 cartão',r['t'][:200]))
+    grupo('44 Auditoria externa, lote 1: N05–N10, N20, N21, P05 (R15.4)',C[0],F)
+
+# ------------------------------------------------------------------ 45 sentinela: viabilidade não afirma perda com batimentos
+def g_viab_seg(pg):
+    """Sentinela (N14): modo Embrião × atividade atual (presente / não avaliada / ausente) × CCN (vazio, 3 mm, 9 mm,
+    16 mm) × via atual e anterior × exame anterior (saco com/sem vesícula, atividade anterior sim/não) × dias. Regras:
+    atividade PRESENTE ou NÃO AVALIADA nunca produz perda gestacional no laudo; com atividade AUSENTE, CCN vazio, via
+    transvaginal nos dois exames e prazo atingido (11/14 dias), o critério temporal fecha; "Só o saco" segue o prazo."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    for bcf in ('pres','','aus'):
+        for ccn in ('','0.30','0.90','1.60'):
+            for via in ('tv','ta'):
+                for viaA in ('tv','ta'):
+                    for tipo,dias in (('saccom',10),('saccom',11),('sacsem',13),('sacsem',14)):
+                        for ant in ('nao','sim'):
+                            r=pg.evaluate("""([bcf,ccn,via,viaA,tipo,dias,ant])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=8; $('dias').value=0; IGSRC='mao'; run();
+                                setViabMode('embryo'); VIA_VIAB=via; $('semBcf').value=bcf; $('rCCN').value=ccn;
+                                $('segTipo').value=tipo; $('segDias').value=String(dias); $('segBcfAnt').value=ant; $('segViaAnt').value=viaA; run();
+                                return {perda:/perda gestacional/i.test($('ldT').textContent), cls:ST.tri1?ST.tri1.cls:null}; }""",[bcf,ccn,via,viaA,tipo,dias,ant])
+                            caso=(bcf,ccn,via,viaA,tipo,dias,ant)
+                            if bcf in ('pres',''): ok(not r['perda'],('perda com atividade '+(bcf or 'não avaliada'),caso))
+                            elif ccn=='' and via=='tv' and viaA=='tv' and dias>=(14 if tipo=='sacsem' else 11):
+                                ok(r['perda'],('temporal não fechou com embrião sem atividade',caso))
+                            elif ccn=='' and ant=='nao' and not (via=='tv' and viaA=='tv'):
+                                ok(not r['perda'],('perda sem via transvaginal nos dois exames',caso))
+    grupo('45 Sentinela: viabilidade nunca afirma perda com atividade cardíaca presente ou não avaliada (N14)',C[0],F)
+
+# ------------------------------------------------------------------ 46 R15.5: lote 2 da auditoria externa
+def g_r155(pg):
+    """Lote 2: N01 marcador 'isolado' só sem anomalia estrutural/RCF; N02 TAPS pelo critério Delphi não é 'no limite';
+    N03 estágio 3 de TAPS com ducto alterado no doador (qualquer feto, A ou B); N13 alerta gemelar sem os dois pesos."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=5,('versão',_v))
+    base="""$('bRst').click(); $('sem').value=22; $('dias').value=0; IGSRC='mao'; setModo('bio'); $('ePrg').value='0.40'; $('eUme').value='3.50';
+       $('mFoco').value='pres'; $('mInt').value='aus'; $('mCpc').value='aus'; $('mAu').value='aus'; $('ePel').value='0.30';
+       ['eCal','ePar2','eBexUTD','eUreUTD','eOligoUrin'].forEach(function(i){ var e=$(i); if(e){ var o=[].map.call(e.options,function(x){return x.value}); e.value=o.indexOf('nao')>=0?'nao':(o.indexOf('norm')>=0?'norm':o[1]); } });"""
+    def guia(extra): return pg.evaluate("()=>{"+base+extra+" run(); return ($('guiaBox').innerText||''); }")
+    g0=guia("")
+    ok('isolado entre os itens registrados' in g0 and 'não indica' in g0,('isolado limpo',g0[-300:]))
+    g1=guia("$('eAtr').value='1.30';")
+    ok('não é isolado' in g1 and 'ventriculomegalia' in g1 and 'não indica' not in g1,('isolado com VM',g1[-300:]))
+    g2=guia("$('anom').checked=true;")
+    ok('não é isolado' in g2,('isolado com anomalia marcada',g2[-200:]))
+    def gem(js): return pg.evaluate("""()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=28; $('dias').value=0; IGSRC='mao'; $('gemelar').checked=true; $('corion').value='mc'; run(); """+js+""" run();
+        return {ld:$('ldT').textContent, sint:$('sintRes').innerText}; }""")
+    psv="$('lnkPsv').click(); $('psv').value='%s'; %s run(); trocaFeto('B'); var l=$('lnkPsv'); if(l.offsetParent) l.click(); $('psv').value='%s'; %s run(); trocaFeto('A');"
+    r=gem(psv%('65.7',"$('dvip').value='2.00';",'25.6',""))
+    ok('estágio 3' in r['ld'] and 'TAPS' in r['sint'],('N03 IP do ducto do doador A',r['ld'][-400:]))
+    r=gem(psv%('25.6',"",'65.7',"$('dv').value='aus';"))
+    ok('estágio 3' in r['ld'],('N03 ducto do doador B (outro feto)',r['ld'][-400:]))
+    r=gem(psv%('65.7',"",'25.6',""))
+    ok('estágio 2' in r['ld'],('TAPS 2 sem ducto',r['ld'][-300:]))
+    ok('TAPS' in r['sint'] and 'falta o peso' in r['sint'],('N13 sem pesos',r['sint'][:200]))
+    r=gem(psv%('65.7',"$('pDir').value='';",'25.6',"setModo('dir'); $('pDir').value='1200';"))
+    ok('TAPS' in r['sint'],('N13 só um peso',r['sint'][:200]))
+    r=gem(psv%('80.4',"",'40.2',""))
+    ok('no limite' not in r['ld'] and 'consenso Delphi' in r['ld'] and 'TAPS pelo consenso Delphi' in r['sint'],('N02',r['ld'][-300:],r['sint'][:120]))
+    grupo('46 Auditoria externa, lote 2: marcador isolado, TAPS (Delphi, estágio 3 com ducto), alerta gemelar sem pesos (R15.5)',C[0],F)
+
+# ------------------------------------------------------------------ 47 R15.6: lote 3 da auditoria externa
+def g_r156(pg):
+    """Lote 3: N04 UTD A1 pendente; N18 embrião até 10+6; N19 FCF 10+0–10+2 sem percentil; P02 colo 16+0–23+6;
+    P03 prega 16+0–24+6; N15 casas decimais no corte; N16 cartão dimensional após critério temporal; N17 unidade; N12."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=6,('versão',_v))
+    ld=pg.evaluate("()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=22; $('dias').value=0; IGSRC='mao'; setModo('bio'); $('ePel').value='0.50'; run(); return $('ldT').textContent; }")
+    ok('na faixa de UTD A1; classificação UTD completa pendente' in ld and 'classificada como UTD A1' not in ld,('N04',ld[-300:]))
+    def tri(sem,dias,js): return pg.evaluate("""([s,d])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=s; $('dias').value=d; IGSRC='mao'; run(); setViabMode('embryo'); VIA_VIAB='tv'; """+js+""" run();
+        return {ld:$('ldT').textContent, v:$('viabRes').innerText, f:($('fcf1Res')||{}).innerText||''}; }""",[sem,dias])
+    r=tri(10,6,"$('semBcf').value='pres'; $('rCCN').value='4.0';"); ok('Embrião com' in r['ld'],('N18 10+6',r['ld'][:120]))
+    r=tri(11,0,"$('semBcf').value='pres'; $('rCCN').value='4.5';"); ok('Feto com' in r['ld'],('N18 11+0',r['ld'][:120]))
+    r=tri(10,1,"$('semBcf').value='pres'; $('rCCN').value='3.4'; var l=$('lnkFcf1'); if(l&&l.offsetParent) l.click(); $('fcf1').value='155';")
+    ok('sem classificação' in r['f'] and 'p5' not in r['f'],('N19 10+1',r['f'][:200]))
+    r=tri(10,3,"$('semBcf').value='pres'; $('rCCN').value='3.8'; var l=$('lnkFcf1'); if(l&&l.offsetParent) l.click(); $('fcf1').value='155';")
+    ok('p5' in r['f'],('N19 10+3 classifica',r['f'][:200]))
+    r=tri(8,0,"$('semBcf').value='aus'; $('rCCN').value='0.699';"); ok('6,99 mm' in r['ld'],('N15 CCN 6,99',r['ld'][-200:]))
+    r=tri(8,0,"$('semBcf').value='aus'; $('rCCN').value='0.70';"); ok('7,0 mm' in r['ld'],('N15 CCN 7,0',r['ld'][-200:]))
+    r=tri(7,0,"setViabMode('sac_only'); $('dmsg').value='2.00'; $('segTipo').value='saccom'; $('segDias').value='11'; $('segBcfAnt').value='nao'; $('segViaAnt').value='tv';")
+    ok('Pela comparação com o exame anterior' in r['v'] and 'perda gestacional' in r['ld'].lower(),('N16',r['v'][:150]))
+    r=tri(8,0,"$('semBcf').value='aus'; $('rCCN').value='0.90'; $('segTipo').value='saccom'; $('segDias').value='11'; $('segBcfAnt').value='nao'; $('segViaAnt').value='tv';")
+    ok('CCN de 9,0 mm' in r['ld'] and 'comparação' not in r['v'],('R15.7: perda pela medida mantida',r['ld'][-200:],r['v'][:120]))
+    r=tri(8,0,"$('semBcf').value='aus'; $('segTipo').value='saccom'; $('segDias').value='3'; $('segBcfAnt').value='sim'; $('segViaAnt').value='tv';")
+    ok('Pela comparação' in r['v'] and 'Meça' not in r['v'],('R15.7: cessação sem CCN',r['v'][:150]))
+    r=pg.evaluate("""()=>{ $('bRst').click(); setUnidade('mm'); $('sem').value=8; $('dias').value=0; IGSRC='mao'; run(); setViabMode('embryo'); $('rCCN').value='1'; run(); var t=$('viabRes').innerText; setUnidade('cm'); return t; }""")
+    ok('milímetros' in r,('N17',r[:150]))
+    def est(campo,val,s,d): return pg.evaluate("""([c,v,s,d])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=s; $('dias').value=d; IGSRC='mao'; setModo('bio'); $(c).value=v; run(); var E=ST.estr||{}; return c==='eColo'?E.colo:E.prg; }""",[campo,val,s,d])
+    for s,d,esp in ((15,6,'red'),(16,0,'curto'),(23,6,'curto'),(24,0,'red')): ok(est('eColo','2.00',s,d)==esp,('P02 colo',s,d,esp))
+    for s,d,esp in ((15,6,None),(16,0,'alt'),(24,6,'alt'),(25,0,None)): ok(est('ePrg','0.70',s,d)==esp,('P03 prega',s,d,esp))
+    r=pg.evaluate("""()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=30; $('dias').value=0; IGSRC='mao'; run(); setModo('dir'); $('pDir').value='1200';
+        $('dtHojeD').value='11';$('dtHojeM').value='10';$('dtHojeY').value='2026'; $('vPeso').value='800'; $('vD').value='20'; $('vM').value='9'; $('vY').value='2026';
+        ['dtHojeD','dtHojeM','dtHojeY','vPeso','vD','vM','vY'].forEach(function(i){$(i).dispatchEvent(new Event('input',{bubbles:true}));}); run(); return $('vRes').innerText; }""")
+    ok('trajetória do PFE' in r,('N12',r[:200]))
+    grupo('47 Auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF 10+0–10+2, janelas, casas no corte (R15.6)',C[0],F)
+
+# ------------------------------------------------------------------ 48 R15.8: Nova paciente + faixa normal no campo
+def g_r158(pg):
+    """Nova paciente em 1 toque (sem confirm), Desfazer 6 s devolve o exame idêntico e some ao digitar; aviso de salto
+    de IG (> 4 semanas com medidas; não pisca ao digitar; não dispara ao datar pela biometria); faixa normal sob o
+    campo vazio: cada corte mostrado, digitado no campo de verdade, cai do lado certo no motor (cm e mm, 14 a 40 sem);
+    Doppler/CA = mesmo número de "Valores da IG"; nada disso entra no laudo; manifesto ligado."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=8,('versão',_v))
+    ok(pg.evaluate("()=>{var l=document.querySelector('link[rel=manifest]'); return !!l && l.getAttribute('href')==='manifest.json';}"),'manifesto ligado')
+    dlg=[]; pg.on('dialog',lambda d: dlg.append(d.message))
+    # --- Nova paciente + Desfazer: 12 exames sorteados, laudo/estado idênticos após desfazer
+    r=pg.evaluate("""()=>{var F=[],n=0; function ck(c,m){n++; if(!c) F.push(m);}
+      var s=8080; function rnd(){s=(s*16807)%2147483647; return s/2147483647;}
+      for(var i=0;i<12;i++){
+        $('bRst').click(); setUnidade(rnd()<0.5?'cm':'mm'); escondeDesfazer();
+        var g=20+Math.floor(rnd()*19); $('sem').value=g; $('dias').value=Math.floor(rnd()*7); IGSRC='mao'; setModo('bio');
+        var mm=(UNIDADE==='mm')?10:1;
+        $('bDBP').value=((g*0.25)*mm).toFixed(mm>1?1:2); $('bCC').value=((g*0.9)*mm).toFixed(mm>1?1:2);
+        $('bCA').value=((g*0.85)*mm).toFixed(mm>1?1:2); $('bFL').value=((g*0.19)*mm).toFixed(mm>1?1:2);
+        $('auip').value=(0.7+rnd()*0.8).toFixed(2); $('acmip').value=(1.1+rnd()*1.0).toFixed(2); $('mbv').value=((2+rnd()*6)*mm).toFixed(1);
+        if(rnd()<0.5) $('eAtr').value=((0.5+rnd()*0.8)*mm).toFixed(mm>1?1:2);
+        run(); var ld=$('ldT').textContent, est=JSON.stringify(ST.pfe||null)+JSON.stringify(ST.au||null), u=UNIDADE;
+        $('bRst').click();
+        ck($('sem').value===''&&$('auip').value===''&&$('bCA').value==='',['limpou',i]);
+        ck($('undoBar').className.indexOf(' on')>0,['barra Desfazer',i]);
+        $('undoBt').click();
+        ck($('ldT').textContent===ld,['laudo idêntico após desfazer',i]); ck(JSON.stringify(ST.pfe||null)+JSON.stringify(ST.au||null)===est,['estado idêntico',i]);
+        ck($('undoBar').className.indexOf(' on')<0,['barra some após desfazer',i]);
+      }
+      // digitar descarta a cópia (nunca sobrescreve a nova paciente)
+      $('sem').value=30;$('dias').value=0;IGSRC='mao';$('auip').value='1.00';run(); $('bRst').click();
+      $('sem').value='2'; $('sem').dispatchEvent(new Event('input',{bubbles:true}));
+      ck($('undoBar').className.indexOf(' on')<0 && UNDO_SNAP===null,'digitar descarta o desfazer');
+      // a barra só vive com a tela vazia: dados de volta (mesmo sem evento de digitação) a fecham
+      $('sem').value=30;$('dias').value=0;IGSRC='mao';$('auip').value='1.00';run(); $('bRst').click(); ck(UNDO_SNAP!==null,'barra após limpar');
+      $('sem').value=31; run(); ck($('undoBar').className.indexOf(' on')<0 && UNDO_SNAP===null,'dados de volta fecham o desfazer');
+      // exame vazio: sem barra, só aviso
+      $('bRst').click(); escondeDesfazer(); $('bRst').click();
+      ck($('undoBar').className.indexOf(' on')<0 && $('toast').textContent.indexOf('próxima paciente')>=0,'vazio: sem desfazer');
+      return {n:n,F:F};}""")
+    C[0]+=r['n']; F.extend(r['F'])
+    ok(not dlg,('nenhum confirm()',dlg[:2]))
+    # --- expira em 6 s
+    pg.evaluate("()=>{ $('bRst').click(); $('sem').value=30;$('dias').value=0;IGSRC='mao';$('auip').value='1.00';run(); $('bRst').click(); }")
+    pg.wait_for_timeout(6300); ok(pg.evaluate("()=>$('undoBar').className.indexOf(' on')<0 && UNDO_SNAP===null"),'desfazer expira em 6 s')
+    # --- salto de IG
+    def ig(js,esp=1500):
+        pg.evaluate("()=>{"+js+"}"); pg.wait_for_timeout(esp); return pg.evaluate("()=>!$('igSalto').hidden")
+    pg.evaluate("()=>{ $('bRst').click(); escondeDesfazer(); }")
+    ok(not ig("$('sem').value=28;$('dias').value=0;IGSRC='mao';run(); $('auip').value='1.00'; $('auip').dispatchEvent(new Event('input',{bubbles:true})); run();",300),'sem salto: sem aviso')
+    ok(not ig("$('sem').value=3; run();",300),'digitando "3": não pisca antes de 1,2 s')
+    ok(not ig("$('sem').value=32; run();"),'4 semanas exatas: sem aviso')
+    ok(ig("$('sem').value=32;$('dias').value=1; run();"),'4+1 semanas: aviso')
+    ok(not ig("$('igSaltoMesma').click();",100),'Mesma paciente: some')
+    r=pg.evaluate("()=>{ IG_REF=null; $('sem').value=30;$('dias').value=0;IGSRC='mao'; run(); $('sem').value=36; run(); return true; }"); pg.wait_for_timeout(1500)
+    r=pg.evaluate("()=>{ var vis=!$('igSalto').hidden; $('igSaltoNova').click(); return {vis:vis, sem:$('sem').value, dias:$('dias').value, au:$('auip').value, src:IGSRC}; }")
+    ok(r['vis'] and r['sem']=='36' and r['au']=='' and r['src']=='mao',('Nova paciente do aviso mantém a IG digitada',r))
+    ok(not ig("$('bRst').click(); escondeDesfazer(); $('sem').value=30;$('dias').value=0;IGSRC='mao';run(); $('auip').value='1.00'; $('auip').dispatchEvent(new Event('input',{bubbles:true})); run(); IGSRC='bio'; $('sem').value=24; run();"),'datar pela biometria não é salto')
+    ok(not ig("$('bRst').click(); escondeDesfazer();",100),'Nova paciente zera o aviso')
+    # --- faixa normal: corte mostrado = corte do motor (cm e mm; 14 a 40 semanas)
+    r=pg.evaluate("""()=>{var F=[],n=0; function ck(c,m){n++; if(!c) F.push(m);}
+      function txt(id){ var e=$(id+'Ig')||$(id+'Fx'); return e?e.textContent:''; }
+      function nums(t){ return (t.match(/\\d+(?:,\\d+)?/g)||[]).map(function(x){return x.replace(',','.');}); }
+      function kOf(str){ return UNIDADE==='mm'?Math.round(parseFloat(str)*10):Math.round(parseFloat(str)*100); }
+      function fs(k){ return UNIDADE==='mm'?(k/10).toFixed(1):(k/100).toFixed(2); }
+      function prep(td,u){ $('bRst').click(); escondeDesfazer(); setUnidade(u); $('sem').value=Math.floor(td/7); $('dias').value=td%7; IGSRC='mao'; setModo('bio'); run(); }
+      function flag(id,k){ $(id).value=fs(k); run(); var E=ST.estr||{}, r;
+        if(id==='eCer') r=E.cer; else if(id==='eDbo') r=E.dbo; else if(id==='eDio') r=E.dio;
+        else if(/^e(Ume|Rad|Uln|Tib|Fib)$/.test(id)) r=(ST.ossosQ[id]||{}).flag;
+        else if(id==='eAtr') r=E.atr; else if(id==='eCis') r=E.cis; else if(id==='ePrg') r=E.prg; else if(id==='eON') r=E.on;
+        else if(id==='ePel') r=E.pel; else if(id==='eColo') r=E.colo; else if(id==='bCA') r=ST.ca?(ST.ca.flag+(ST.ca.acima90?'+90':'')):null;
+        $(id).value=''; return r; }
+      var vazios=0;
+      ['cm','mm'].forEach(function(u){
+        for(var g=98; g<=280; g+=10){
+          prep(g,u);
+          FX_IDS.forEach(function(id){ var t=txt(id); vazios++; ck(t.length>0,['faixa vazia',id,g,u]); ck($('ldT').textContent.indexOf(t)<0||t.length<4,['faixa no laudo',id]); });
+          // tabelas (busca discreta): menor e maior normal, e o vizinho de fora
+          ['eCer','eDbo','eDio'].forEach(function(id){ var t=txt(id); if(t.indexOf('sem referência')>=0) return;
+            var x=nums(t).slice(-2); var lo=kOf(x[0]), hi=kOf(x[1]);
+            ck(flag(id,lo)==='ok' && flag(id,hi)==='ok',['dentro',id,g,u,t]); ck(flag(id,lo-1)==='baixo' && flag(id,hi+1)==='alto',['fora',id,g,u,t]); });
+          ['eUme','eRad','eUln','eTib','eFib'].forEach(function(id){ var t=txt(id); if(t.indexOf('sem referência')>=0) return;
+            var k=kOf(nums(t)[0]); ck(flag(id,k)!=='baixo' && flag(id,k-1)==='baixo',['osso curto',id,g,u,t]); });
+          (function(){ var t=txt('bCA'); if(t.indexOf('sem referência')>=0) return; var x=nums(t).slice(-2), lo=kOf(x[0]), hi=kOf(x[1]);
+            ck(flag('bCA',lo)==='ok' && flag('bCA',hi)==='ok' && flag('bCA',lo-1)==='baixo10' && flag('bCA',hi+1)==='ok+90',['CA p10–p90',g,u,t]); })();
+          // cortes fixos e janelas
+          var k100=kOf(u==='mm'?'10':'1'); ck(flag('eAtr',k100-1)==='ok' && flag('eAtr',k100)==='alt',['átrio',g,u]);
+          ck(flag('eCis',kOf(u==='mm'?'2':'0.2'))==='ok' && (u==='mm' || flag('eCis',kOf('0.19'))==='baixo') && flag('eCis',kOf(u==='mm'?'10.1':'1.01'))==='alto',['cisterna',g,u]);
+          var tp=txt('ePrg'); if(tp.indexOf('normal')===0){ var kp=kOf(nums(tp)[0]); ck(flag('ePrg',kp-1)==='ok' && flag('ePrg',kp)==='alt',['prega',g,u]); } else ck(flag('ePrg',kOf(u==='mm'?'8':'0.8'))==null,['prega fora da janela',g,u]);
+          var to=txt('eON'); if(to.indexOf('normal')===0){ var ko=kOf(nums(to)[0]); ck(flag('eON',ko)==='ok' && flag('eON',ko-1)==='alt',['osso nasal',g,u]); } else ck(flag('eON',kOf(u==='mm'?'3':'0.3'))==null,['ON fora da janela',g,u]);
+          var tl=txt('ePel'); if(tl.indexOf('normal')===0){ var kl=kOf(nums(tl)[0]); ck(flag('ePel',kl-1)==='normal' && flag('ePel',kl)!=='normal',['pelve',g,u,tl]); }
+          var tc=txt('eColo'), xc=nums(tc);
+          if(tc.indexOf('adequado')>=0){ ck(flag('eColo',kOf(xc[0]))==='curto' && flag('eColo',kOf(xc[0])+1)==='lim' && flag('eColo',kOf(xc[1]))==='lim' && flag('eColo',kOf(xc[1])+1)==='ok',['colo janela',g,u,tc]); }
+          else { ck(flag('eColo',kOf(xc[0]))==='red' && flag('eColo',kOf(xc[0])+1)==='ok',['colo fora',g,u,tc]); }
+          // Doppler e CA: o mesmo número da folha "Valores da IG"
+          var L=vigLimites(getGA());
+          if(L.au) ck(txt('auip').indexOf(fxN(L.au.p95/100,2))>=0,['AU = Valores da IG',g]);
+          if(L.acm) ck(txt('acmip').indexOf(fxN(L.acm.p5/100,2))>=0,['ACM = Valores da IG',g]);
+          if(L.dv) ck(txt('dvip').indexOf(fxN(L.dv.p95/100,2))>=0,['DV = Valores da IG',g]);
+          if(L.ut) ck(txt('utD').indexOf(fxN(L.ut.p95/200,3))>=0,['UT = Valores da IG',g]);
+        }
+      });
+      // com valor: a linha volta a ser do resultado; sem IG: pede a IG; líquido nos cortes de laClsMbv/laClsIla
+      prep(210,'cm'); $('auip').value='1.00'; $('eCer').value='3.80'; run();
+      ck($('auipFx').textContent==='' && txt('eCer').indexOf('p5–p95')<0,'com valor some a faixa');
+      $('bRst').click(); escondeDesfazer(); run(); ck(txt('eCer').indexOf('defina a IG')===0 && txt('eAtr').indexOf('normal')===0,'sem IG');
+      ck(laClsMbv(2)==='normal'&&laClsMbv(1.9)==='oligo'&&laClsMbv(8)==='poli'&&laClsIla(5)==='normal'&&laClsIla(24)==='poli','líquido = cortes do motor');
+      return {n:n,F:F,v:vazios};}""")
+    C[0]+=r['n']; F.extend(r['F'][:30])
+    grupo('48 Nova paciente (1 toque + Desfazer), aviso de salto de IG, faixa normal no campo = corte do motor (R15.8)',C[0],F)
 
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
@@ -2597,7 +3037,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

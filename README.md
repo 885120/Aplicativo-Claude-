@@ -11,18 +11,31 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.2 | `6fc209264d36558b58f7601b2fc173fe9b978bab9745554b1796a6333611b63c` |
+| `index.html` | R15.8 | `45c924c19aff13f2874305f286cd3feebe2ed98b7b47a126a0b60cf4b86d2880` |
+| `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
 Endereço: <https://calculadora-doppler.vercel.app> (Vercel, branch `main`).
 
-Versão anterior (backup, para voltar se preciso): R14.56 `969f8c93327b85cb5295d9bca633c7fb9eff90112879baf3b4f5bc33363f350a`.
+Versão anterior (no ar até esta; para voltar, reenvie aquele `index.html`): R15.2 `6fc209264d36558b58f7601b2fc173fe9b978bab9745554b1796a6333611b63c`. Backup mais antigo: R14.56 `969f8c93…`.
 
 **O que mudou na R15.0/R15.1 (14/10/2026):** abas em cima, presas ao rolar com a faixa da IG; o quadro da IG fica no cabeçalho, abaixo do título;
 o tipo de exame saiu (o título do laudo vem do que foi preenchido e se corrige na aba Laudo); biometria completa na Morfologia,
 na ordem do exame; velocidade de crescimento em Medidas; campo preenchido nunca some. Cálculos e laudo iguais à R14.56, exceto o título.
 **R15.2 (15/10/2026):** no gemelar, o decimal digitado não se perde mais com o outro feto preenchido (defeito antigo); a tecla
 apagar com o campo vazio volta ao campo anterior.
+**R15.3 (15/10/2026):** PIG/RCF — o cartão cita todos os achados graves, a umbilical antes de 20 semanas não é mais pedida à toa e a
+conclusão diz se a restrição é precoce ou tardia; "?" de explicação nos achados morfológicos, na placenta e no colo.
+**R15.4 (15/10/2026):** corrigido erro crítico — com CCN vazio e exame anterior, o laudo podia dizer "perda gestacional" com
+batimentos presentes; FCF e IP do ducto do 1º trimestre voltam ao laudo; textos ajustados (auditoria externa, lote 1).
+**R15.5 (15/10/2026):** "marcador isolado" só sem anomalia/RCF; TAPS pelo consenso Delphi dito como critério preenchido; estágio 3
+de TAPS com ducto alterado do doador; alertas gemelares aparecem sem os dois pesos (auditoria externa, lote 2).
+**R15.6 (15/10/2026):** UTD A1 só com os componentes avaliados; "embrião" até 10+6; FCF de 10+0 a 10+2 sem percentil; colo
+classificado de 16+0 a 23+6 e prega nucal de 16+0 a 24+6; valores no limite com mais casas (auditoria externa, lote 3).
+**R15.7 (15/10/2026):** revisão — perda pela medida do CCN fica no laudo mesmo quando o exame anterior também fecha.
+**R15.8 (17/11/2026):** botão **Nova paciente** (1 toque, com **Desfazer** por 6 s); aviso quando a IG muda mais de 4 semanas com
+medidas preenchidas; **faixa normal sob cada campo vazio** (mesmos cortes do app); `manifest.json` para abrir como app.
+Para voltar à R15.7: reenvie o `index.html` de `backup_R15_7`.
 
 ## Arquivos
 
@@ -31,7 +44,8 @@ apagar com o campo vazio volta ao campo anterior.
 | `index.html` | O aplicativo inteiro (HTML + CSS + JavaScript, sem dependências externas). |
 | `sw.js` | Service worker: guarda o app no aparelho para abrir **sem internet**. Não tem lógica clínica. |
 | `CONTEXTO.md` | Leitura obrigatória antes de alterar qualquer coisa: decisões fechadas, armadilhas, pendências. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.2: 35 grupos de versão + 5 sentinelas (165.036 checagens por motor) e o diferencial do portão de publicação (`--comparar`). |
+| `manifest.json` | Manifesto do app instalado (nome, cor, abrir sem barra de endereço). Sem lógica clínica. |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.8: 41 grupos de versão + 7 sentinelas (168.433 checagens no Chromium) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)
@@ -53,6 +67,7 @@ Nenhuma versão vai ao ar sem os três passos.
    - [ ] Campo vazio + tecla apagar → o cursor volta ao campo anterior.
    - [ ] Um exame simples até o fim: **Copiar laudo** e colar no sistema — texto completo, sem "NaN" ou "undefined".
    - [ ] Modo avião, feche e reabra o app: abre e calcula.
+   - [ ] Toque num "?" da Morfologia: o painel abre por baixo e fecha no X e no gesto de voltar.
 
    Falhou algum item: volte à versão anterior (Vercel → *Deployments* → último deploy bom → **Instant Rollback**,
    ou reenvie o `index.html` do backup) e avise antes de usar.
@@ -89,9 +104,9 @@ python3 suite_regressao_doppler.py index.html --ambos    # os dois, em sequênci
 python3 suite_regressao_doppler.py index.html --ambos --comparar index_no_ar.html   # portão de publicação
 ```
 
-Grupos 36–40 são **sentinelas**: não protegem um defeito específico, procuram classes de erro (digitação tecla a
+Grupos 36–40 e 43 são **sentinelas**: não protegem um defeito específico, procuram classes de erro (digitação tecla a
 tecla com vírgula, texto proibido e coerência entre cartão, faixa, laudo e conclusão, salvar → recuperar,
-gravidade clínica monotônica, toques aleatórios). Têm de passar em qualquer versão.
+gravidade clínica monotônica, toques aleatórios, classificação PIG/RCF contra o consenso Delphi). Têm de passar em qualquer versão.
 
 Saída silenciosa: placar por grupo e detalhes só das falhas. Antes de "consertar" o app por
 causa de uma falha, confirme que a expectativa do teste não está desatualizada (ver `CONTEXTO.md`).
