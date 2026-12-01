@@ -10,7 +10,7 @@ Estado: candidato de lançamento, visual aprovado pelo titular no RC1. RC2 resta
 
 ## Evidências (01/12/2026)
 - RC1: 169985 verificações por motor, uma falha visual no grupo 27 em cada; diferencial de 300 exames sintéticos (71 gemelares) idêntico em ambos.
-- RC2: grupo 27 original, 10/10 em Chromium e 10/10 em WebKit, zero falhas. Regressão integral Chromium: 169985 verificações, zero falhas. WebKit integral e diferencial RC2 em execução no momento deste registro.
+- RC2: grupo 27 original, 10/10 em Chromium e 10/10 em WebKit, zero falhas. Regressão integral RC2 concluída em 01/12/2026 às 17:19:08 (UTC−03): Chromium 169985 verificações, WebKit 169985 verificações, zero falhas em ambos; diferencial de 300 exames sintéticos (71 gemelares) idêntico à versão em produção em cada motor. Código de saída 0; portão automatizado aprovado. SHA-256 do log: `059bdcf08ff80a730db7afbd5a0dfba87dfe9e06ea27b0e407bc797d54c1e067`.
 - Revisão clínica humana, checklist funcional no iPhone, persistência/privacidade/offline ainda pendentes. Não confundir resultados sintéticos e aprovação estética com homologação clínica.
 
 ## Publicação
