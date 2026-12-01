@@ -17,6 +17,7 @@
   --wr:#8a6212; --wrbg:#fdf6e9; --wrln:#e6d1a2;
   --bad:#a63229; --badbg:#fceeec; --badln:#eeb9b3;
   --ntbg:#eff2f1;
+  --dir-neu:rgba(24,34,42,.08); --dir-ok:rgba(19,107,76,.20); --dir-alt:rgba(166,50,41,.50);
   --r:14px; --rTiny:6px; --rSmall:9px; --rPill:999px;
   color-scheme:light;
   --seta:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2355665e' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -32,6 +33,7 @@
     --wr:#e0b45f; --wrbg:#26221a; --wrln:#c99a3f;
     --bad:#ef8c80; --badbg:#291d1c; --badln:#cf6b5d;
     --ntbg:#1b232a;
+  --dir-neu:rgba(227,234,238,.10); --dir-ok:rgba(95,207,164,.22); --dir-alt:rgba(239,140,128,.38);
     --seta:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239fb2a8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   }
 }
@@ -45,6 +47,7 @@
   --wr:#e0b45f; --wrbg:#26221a; --wrln:#c99a3f;
   --bad:#ef8c80; --badbg:#291d1c; --badln:#cf6b5d;
   --ntbg:#1b232a;
+  --dir-neu:rgba(227,234,238,.10); --dir-ok:rgba(95,207,164,.22); --dir-alt:rgba(239,140,128,.38);
   --seta:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239fb2a8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -189,6 +192,15 @@ details.aux{margin-top:14px}
 .bm.alt i{border-top-color:var(--bad)}
 .bm.lim b{background:var(--wr);color:#fff}
 .bm.lim i{border-top-color:var(--wr)}
+/* R16-P0-INICIO — barras direcionais opt-in (nada global): AU alerta só > p95, ACM só < p5, IP médio formal, barrinhas D/E = consulta pela curva do IP médio. O rótulo alt/lim já tem override escuro no app (abaixo): sem regra de contraste extra. */
+.bt.dir-alto-formal{background:linear-gradient(90deg, var(--dir-neu) 0%, var(--dir-neu) 12%, var(--dir-ok) 12%, var(--dir-ok) 88%, var(--dir-alt) 88%, var(--dir-alt) 100%)}
+.bt.dir-baixo-formal{background:linear-gradient(90deg, var(--dir-alt) 0%, var(--dir-alt) 12%, var(--dir-ok) 12%, var(--dir-ok) 88%, var(--dir-neu) 88%, var(--dir-neu) 100%)}
+.bt.dir-alto-consulta{background:linear-gradient(90deg, var(--dir-neu) 0%, var(--dir-neu) 88%, var(--dir-alt) 88%, var(--dir-alt) 100%);box-shadow:inset 0 0 0 1px var(--ink3)}
+.bt.dir-alto-consulta .bm b{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink3)}
+.bt.dir-alto-consulta .bm i{border-top-color:var(--ink3);filter:none}
+.bar .bt.dir-alto-consulta .bm.alt b{background:var(--card);color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.bar .bt.dir-alto-consulta .bm.alt i{border-top-color:var(--bad)}
+/* R16-P0-FIM */
 /* no escuro as cores semânticas são claras — texto do selo passa a ser escuro */
 :root[data-tema="escuro"] .bm.alt b,
 :root[data-tema="escuro"] .bm.lim b{color:var(--deep)}
@@ -861,6 +873,79 @@ body.gemOn #estIG .estX{display:none}
 .hBl p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0}
 .hBl p b{color:var(--ink)}
 .hFt{font-size:11.5px;line-height:1.45;color:var(--ink3);margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+/* R16-PREMIUM-CF-R1-INICIO — Apple Saúde (cartões limpos, hierarquia, dados) + Oura (superfícies suaves, faixas discretas). SÓ CSS sobre o P0:
+   sem HTML novo; JS só no delta CF/texto/ordem/fonte de campo/botão/gráfico novo; posição do ponto do percentil intacta (só o rótulo recua).  */
+:root{--line:#e3e8ee;--line2:#eef1f5;--fld:#f7f9fb;--fldln:#d5dde4;
+  --vr-sh:0 1px 1px rgba(16,24,40,.04),0 14px 30px -20px rgba(16,24,40,.28);--vr-foco:rgba(34,96,125,.20);--vr-rc:18px;
+  --dir-neu:rgba(24,34,42,.07);--dir-ok:rgba(19,107,76,.16);--dir-alt:rgba(166,50,41,.42);
+  --vr-sbad:color-mix(in srgb,var(--bad) 5%,var(--card));--vr-swr:color-mix(in srgb,var(--wr) 6%,var(--card))}
+:root[data-tema="escuro"]{--line:#232d35;--line2:#1b242b;--fld:#0f161c;--fldln:#32404a;
+  --vr-sh:inset 0 1px 0 rgba(255,255,255,.05),0 16px 30px -20px rgba(0,0,0,.8);--vr-foco:rgba(95,175,215,.30);
+  --dir-neu:rgba(227,234,238,.09);--dir-ok:rgba(95,207,164,.18);--dir-alt:rgba(239,140,128,.34)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--line:#232d35;--line2:#1b242b;--fld:#0f161c;--fldln:#32404a;
+  --vr-sh:inset 0 1px 0 rgba(255,255,255,.05),0 16px 30px -20px rgba(0,0,0,.8);--vr-foco:rgba(95,175,215,.30);
+  --dir-neu:rgba(227,234,238,.09);--dir-ok:rgba(95,207,164,.18);--dir-alt:rgba(239,140,128,.34)}}
+/* cartões limpos (Apple Saúde) */
+body .card{border:1px solid var(--line);border-radius:var(--vr-rc);box-shadow:var(--vr-sh);padding:16px;margin-bottom:12px}
+body .ch h2{font-size:17px;font-weight:750;letter-spacing:-.3px}
+body label.fl{color:var(--ink3);letter-spacing:.5px}
+/* dados em destaque */
+body .calc{background:var(--line2);border:0;border-radius:14px;padding:13px 15px}
+body .calc .l{color:var(--ink2);letter-spacing:.7px}
+body .calc .v{font-size:26px;font-weight:750;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+body .res .t{font-size:16px;font-weight:720;letter-spacing:-.25px}
+body .resDuo .t{font-size:14px}
+/* campos: fundo suave, borda fina; estado na faixa lateral, não no preenchimento */
+body .num,body .sel{border-width:1.5px;border-color:var(--fldln);border-radius:12px}
+body .num:focus,body .sel:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--vr-foco)}
+body .num.vAlt{background:var(--fld)!important;border-color:var(--bad)!important;box-shadow:inset 4px 0 0 var(--bad)}
+body .num.vLim{background:var(--fld)!important;border-color:var(--wr)!important;box-shadow:inset 4px 0 0 var(--wr)}
+body .num.vOk{background:var(--fld)!important}
+body .num.vAlt:focus{box-shadow:inset 4px 0 0 var(--bad),0 0 0 4px var(--vr-foco)}
+body .num.vLim:focus{box-shadow:inset 4px 0 0 var(--wr),0 0 0 4px var(--vr-foco)}
+/* alertas suaves (Oura): tinta de 5-6 por cento sobre o cartão + faixa lateral de 4px; título colorido; texto e ícone "!" mantidos */
+body .res.res.bad,body .res.res.wr{background:var(--card);background:var(--vr-sbad);border:1px solid var(--line);border-left:4px solid var(--bad);color:var(--ink2);border-radius:14px}
+body .res.res.wr{background:var(--vr-swr);border-left-color:var(--wr)}
+body .res.res.bad .t{color:var(--bad)}
+body .res.res.wr .t{color:var(--wr)}
+body .res.res.bad .s,body .res.res.wr .s,body .res.res.bad .d,body .res.res.wr .d{color:var(--ink2);opacity:1}
+body .res.res.bad .d,body .res.res.wr .d{border-top-color:var(--line)}
+:root[data-tema="escuro"] .res.res.bad,:root[data-tema="escuro"] .res.res.wr{border-top-color:var(--line);border-right-color:var(--line);border-bottom-color:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .res.res.bad,:root:not([data-tema="claro"]) .res.res.wr{border-top-color:var(--line);border-right-color:var(--line);border-bottom-color:var(--line)}}
+/* faixas discretas (Oura): trilho em pílula, cores dessaturadas, marcas finas, escala legível */
+body .bar:not(.barMini) .bt,body .bar:not(.barMini) .bt > i{height:11px}
+body .bar:not(.barMini) .bt{border-radius:999px}
+body .bt:not([class*="dir-"]){background:linear-gradient(90deg,#ecd0cc 0%,#f0dfba 12%,#d8eadd 30%,#d8eadd 70%,#f0dfba 88%,#ecd0cc 100%)}
+body .bt.w:not([class*="dir-"]){background:linear-gradient(90deg,#ecd0cc 0%,#f0dfba 10%,#d8eadd 26%,#d8eadd 74%,#f0dfba 90%,#ecd0cc 100%)}
+body .bar:not(.barMini) .bt:not(.dir-alto-consulta){box-shadow:none}
+body .bar:not(.barMini) .bt > i{width:1.5px;margin-left:-.75px}
+body .bar:not(.barMini) .bs{font-size:11px;height:15px;margin-top:7px;font-weight:600}
+body .barMini{opacity:1}
+body .barMini .bt,body .barMini .bt > i{height:6px}
+body .barMini .bt{border-radius:999px}
+body .barMini .bs{font-size:10px;height:13px}
+body .bar .bm b{font-size:11px;padding:4px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(16,24,40,.18)}
+body .barMini .bm b{font-size:10px;padding:3px 7px}
+/* marcadores nas pontas: SÓ o rótulo recua; a seta (posição do percentil) não se move */
+body .bar .bm[style*="left: 2%"] b,body .bar .bm[style*="left: 2."] b,body .bar .bm[style*="left: 3%"] b,body .bar .bm[style*="left: 3."] b,body .bar .bm[style*="left: 4%"] b,body .bar .bm[style*="left: 4."] b,body .bar .bm[style*="left: 5%"] b,body .bar .bm[style*="left: 5."] b,body .bar .bm[style*="left: 6%"] b,body .bar .bm[style*="left: 6."] b,body .bar .bm[style*="left: 7%"] b,body .bar .bm[style*="left: 7."] b,body .bar .bm[style*="left: 8%"] b,body .bar .bm[style*="left: 8."] b,body .bar .bm[style*="left: 9%"] b,body .bar .bm[style*="left: 9."] b,body .bar .bm[style*="left: 10"] b,body .bar .bm[style*="left: 11"] b,body .bar .bm[style*="left: 12"] b,body .bar .bm[style*="left: 13"] b,body .bar .bm[style*="left: 14"] b{transform:translateX(50%)}
+body .bar .bm[style*="left: 86"] b,body .bar .bm[style*="left: 87"] b,body .bar .bm[style*="left: 88"] b,body .bar .bm[style*="left: 89"] b,body .bar .bm[style*="left: 90"] b,body .bar .bm[style*="left: 91"] b,body .bar .bm[style*="left: 92"] b,body .bar .bm[style*="left: 93"] b,body .bar .bm[style*="left: 94"] b,body .bar .bm[style*="left: 95"] b,body .bar .bm[style*="left: 96"] b,body .bar .bm[style*="left: 97"] b,body .bar .bm[style*="left: 98"] b{transform:translateX(-50%)}
+/* contraste: selo da referência uterina (era 3,78:1 no claro) */
+body .tgb{color:var(--brand)}
+:root[data-tema="escuro"] .tgb{color:var(--accent)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .tgb{color:var(--accent)}}
+/* topo mais leve e compacto: mesma identidade escura, sombra discreta, menos respiro vertical */
+body .hd{box-shadow:0 1px 0 rgba(255,255,255,.07);padding-bottom:8px}
+body .hd-r{margin-bottom:6px}
+body .ga{margin-bottom:6px}
+body .ga input{padding:6px 12px}
+body .topo{box-shadow:0 2px 6px rgba(0,0,0,.14)}
+body .ga input:focus{box-shadow:0 0 0 3px rgba(120,190,225,.40)}
+/* comprimento fetal: sempre visível abaixo do peso */
+body .compPac{display:block;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--line2);font-size:13px;line-height:1.4;color:var(--ink2)}
+body .compPac .cfL{color:var(--ink);font-weight:650}
+body .compPac b:not(.cfL){color:var(--ink);font-size:15px;font-variant-numeric:tabular-nums}
+body .compPac span{color:var(--ink2);font-size:11.5px}
+/* R16-PREMIUM-CF-R1-FIM */
 </style>
 </head>
 <body>
@@ -1785,14 +1870,14 @@ body.gemOn #estIG .estX{display:none}
     <div class="duo">
       <div><label class="fl">Umbilical <span style="text-transform:none;font-weight:500">— IP</span></label>
         <input class="num" type="number" id="auip" step="0.01" inputmode="decimal" placeholder="0,00">
-        <div class="bar" id="auBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
+        <div class="bar" id="auBar"><div class="bt dir-alto-formal"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
           <div class="bm" id="auMk"><b></b><i></i></div></div>
           <div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
         <div class="res" id="auRes"></div>
       </div>
       <div><label class="fl">Cerebral média <span style="text-transform:none;font-weight:500">— IP</span></label>
         <input class="num" type="number" id="acmip" step="0.01" inputmode="decimal" placeholder="0,00">
-        <div class="bar" id="acmBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
+        <div class="bar" id="acmBar"><div class="bt dir-baixo-formal"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
           <div class="bm" id="acmMk"><b></b><i></i></div></div>
           <div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
         <div class="res" id="acmRes"></div>
@@ -1843,19 +1928,19 @@ body.gemOn #estIG .estX{display:none}
       <div><label class="fl">Direita <span style="text-transform:none;font-weight:500">— IP</span></label>
         <input class="num" type="number" id="utD" step="0.01" inputmode="decimal" placeholder="0,00">
         <label class="incChk"><input type="checkbox" id="incDChk"> Incisura</label>
-        <div class="bar barMini" id="utDBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="utDMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
+        <div class="bar barMini" id="utDBar"><div class="bt dir-alto-consulta"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="utDMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
       </div>
       <div><label class="fl">Esquerda <span style="text-transform:none;font-weight:500">— IP</span></label>
         <input class="num" type="number" id="utE" step="0.01" inputmode="decimal" placeholder="0,00">
         <label class="incChk"><input type="checkbox" id="incEChk"> Incisura</label>
-        <div class="bar barMini" id="utEBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="utEMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
+        <div class="bar barMini" id="utEBar"><div class="bt dir-alto-consulta"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="utEMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
       </div>
     </div>
-    <div class="utLadoNota" style="display:block"><span id="utLadoNota" style="display:none"><b>Só consulta:</b> barrinhas pela curva do IP médio. </span>Incisura: marque só se presente.</div>
+    <div class="utLadoNota" style="display:block"><span id="utLadoNota" style="display:none"><b>Só consulta:</b> barrinhas pela curva do IP médio (não são percentil individual validado nem diagnóstico). </span>Incisura: marque só se presente.</div>
     <select id="incD" style="display:none"><option value="na">Não avaliada</option><option value="aus">Ausente</option><option value="pres">Presente</option></select>
     <select id="incE" style="display:none"><option value="na">Não avaliada</option><option value="aus">Ausente</option><option value="pres">Presente</option></select>
     <div class="calc" id="utCalc"><span class="l">IP médio</span><span class="v" id="utV">—</span></div>
-    <div class="bar" id="utBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
+    <div class="bar" id="utBar"><div class="bt dir-alto-formal"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
       <div class="bm" id="utMk"><b></b><i></i></div></div>
       <div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
     <div class="res" id="utRes"></div>
@@ -2059,14 +2144,14 @@ body.gemOn #estIG .estX{display:none}
     <div class="duo">
       <div><label class="fl">IP direita</label>
         <input class="num" type="number" id="rUtD" step="0.01" inputmode="decimal" placeholder="0,00">
-        <div class="bar barMini" id="rUtDBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="rUtDMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div></div>
+        <div class="bar barMini" id="rUtDBar"><div class="bt dir-alto-consulta"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="rUtDMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div></div>
       <div><label class="fl">IP esquerda</label>
         <input class="num" type="number" id="rUtE" step="0.01" inputmode="decimal" placeholder="0,00">
-        <div class="bar barMini" id="rUtEBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="rUtEMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div></div>
+        <div class="bar barMini" id="rUtEBar"><div class="bt dir-alto-consulta"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="rUtEMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div></div>
     </div>
-    <div class="utLadoNota" id="rUtLadoNota">Barrinhas de cada lado: posição pela curva do IP médio — só consulta. Quem classifica é o IP médio.</div>
+    <div class="utLadoNota" id="rUtLadoNota">Barrinhas de cada lado: posição pela curva do IP médio — só consulta, não é percentil individual validado nem diagnóstico. Quem classifica é o IP médio.</div>
     <div class="calc" id="rUtCalc"><span class="l">IP médio</span><span class="v" id="rUtV">—</span></div>
-    <div class="bar" id="rUtBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
+    <div class="bar" id="rUtBar"><div class="bt dir-alto-formal"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
       <div class="bm" id="rUtMk"><b></b><i></i></div></div>
       <div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
     <div class="res" id="rUtRes"></div>
@@ -2951,13 +3036,23 @@ function comprimentoFetal(fl){return 6.18+5.9*fl;} // Vintzileos et al. 1984, FL
 // que não trazem fórmula de comprimento): só com fêmur de 3,0 a 9,0 cm (faixa da fórmula);
 // fora disso não se mostra número. Erro aleatório ~±6% (Milner 1994, J Clin Ultrasound 22:253).
 function compValido(fl){ return fl!==null && !isNaN(fl) && fl>=3 && fl<=9; }
-function compPacTxt(c){ var a=Math.round(c*0.94), b=Math.round(c*1.06);
-  return '<b>Para a paciente:</b> tamanho do bebê ≈ <b>'+Math.round(c)+' cm</b> (faixa ≈ '+a+'–'+b+' cm) '+
-    '<span>· pelo fêmur (Vintzileos 1984) · não entra no laudo</span>'; }
+// R16-CF-R1: comprimento fetal estimado por feto (A/B), 1 casa decimal, "—" sem FL válida.
+// Informativo: não alimenta IG, PFE, ST nem laudo. Fonte: Vintzileos 1984 (PMID 6390277).
+function compFmt(fl){ return compValido(fl) ? '≈ '+n1(comprimentoFetal(fl))+' cm' : '—'; }
+function compPacTxt(flAtual, flOutro, gem){
+  var corpo;
+  if(gem){
+    var a=(FETO==='A')?flAtual:flOutro, b=(FETO==='A')?flOutro:flAtual;
+    corpo='Feto A <b>'+compFmt(a)+'</b> · Feto B <b>'+compFmt(b)+'</b>';
+  } else corpo='<b>'+compFmt(flAtual)+'</b>';
+  return '<b class="cfL">Comprimento fetal aproximado</b> '+corpo+
+    ' <span>· pelo fêmur · Vintzileos 1984 · informativo, não entra no laudo</span>'; }
 
 var MODO='bio';
 function peso(){
   var g=getGA(),cx=$('pCalc'),out=$('pV'),el=$('pRes'),eg=$('igRes');
+  // R16-CF-R1: a explicação longa da IG biométrica vai para "por quê" (fechado); título e subtítulo seguem visíveis.
+  function showIG(e,c,t,sub,d){ show(e,c,t,sub,d?'<details class="pq"><summary>por quê</summary>'+d+'</details>':d); }
   ST.pfe=null;ST.igBio=null;ST.pfeMotivo=null;   // R14.15 (M9): motivo só é setado nos ramos que decidem NÃO calcular PFE
   var w=null,viaBio=(MODO==='bio');
 
@@ -2966,8 +3061,10 @@ function peso(){
   var flv=val('bFL');
   ST.comp=(viaBio&&compValido(flv)) ? comprimentoFetal(flv) : null;
   (function(){ var e=$('compPac'); if(!e) return;
-    if(ST.comp!==null){ e.innerHTML=compPacTxt(ST.comp); e.className='compPac on'; }
-    else { e.innerHTML=''; e.className='compPac'; } })();
+    var gem=!!(ST.gemelar&&$('gemelar')&&$('gemelar').checked), fo=null;
+    if(gem){ var o=DADOS[fOutro()]; if(o&&o.modo!=='dir'&&o.campos){ var x=plv('bFL',o.campos.bFL,fOutro()); fo=isNaN(x)?null:x; } }
+    var fa=viaBio?flv:null;
+    e.innerHTML=compPacTxt(fa,fo,gem); e.className='compPac on'; })();
 
   if(viaBio){
     var dbp=val('bDBP'),cc=val('bCC'),ca=val('bCA'),fl=val('bFL');
@@ -2990,31 +3087,31 @@ function peso(){
       bb.textContent=(datando&&GD)?('Datar pelo feto '+GD.f+' (maior CC)'):'Datar pela biometria';
       if(datando){
         if(faltaHCFL){
-          show(eg,'nt',bt,'CC (=HC) e fêmur necessários',
+          showIG(eg,'nt',bt,'CC (=HC) e fêmur necessários',
             'Datação por HC+FL (INTERGROWTH-21st, Papageorghiou et al. — recomendado pela '+
             'ISUOG, grau B) precisa dos dois. '+(cc===null?'Falta CC. ':'')+
             (fl===null?'Falta fêmur.':''));
           bb.style.display='none'; ST.podeDatar=null;
         } else if(gb<14){
-          show(eg,'nt',bt,'Fora da faixa de aplicação validada',
+          showIG(eg,'nt',bt,'Fora da faixa de aplicação validada',
             'A equação HC+FL foi desenvolvida para uso a partir de 14+0 semanas. Abaixo dessa '+
             'idade gestacional, não é oferecida para estabelecer a IG.');
           bb.style.display='none'; ST.podeDatar=null;
         } else if(gb<26){
-          show(eg,'nt',bt,'Nenhuma datação informada',
+          showIG(eg,'nt',bt,'Nenhuma datação informada',
             'Datação por HC+FL (INTERGROWTH-21st, Papageorghiou et al.) — método recomendado '+
             'pela ISUOG (grau B) para 14–26 semanas sem datação prévia confiável.');
           bb.style.display=''; ST.podeDatar=gb;
         } else if(gb<=34){
           var incD=incertezaHCFLDias(gb);
-          show(eg,'wr',bt,'IG biométrica tardia estimada',
+          showIG(eg,'wr',bt,'IG biométrica tardia estimada',
             'Sem datação antes de 22 semanas, a ACOG classifica a gestação como '+
             '<b>subotimamente datada</b> — a precisão da biometria cai no 3º trimestre. '+
             'Incerteza de <b>±'+incD.toFixed(0)+' dias</b> (95%) nesta idade gestacional pelo '+
             'método HC+FL. Use apenas na ausência de DUM confiável, US precoce ou exame anterior.');
           bb.style.display=''; ST.podeDatar=gb;
         } else if(gb<=40){
-          show(eg,'wr',bt,'IG biométrica tardia estimada',
+          showIG(eg,'wr',bt,'IG biométrica tardia estimada',
             'Sem datação antes de 22 semanas, a ACOG classifica a gestação como '+
             '<b>subotimamente datada</b> — a precisão da biometria cai no 3º trimestre. '+
             'Estimativa biométrica tardia. O estudo incluiu exames até 40 semanas, porém a '+
@@ -3023,7 +3120,7 @@ function peso(){
             'US precoce ou exame anterior.');
           bb.style.display=''; ST.podeDatar=gb;
         } else {
-          show(eg,'nt',bt,'Fora do domínio do estudo',
+          showIG(eg,'nt',bt,'Fora do domínio do estudo',
             'O estudo de Papageorghiou (HC+FL) incluiu exames de 14 a 40 semanas — acima disso '+
             'o método não é oferecido como forma validada de estabelecer a IG.');
           bb.style.display='none'; ST.podeDatar=null;
@@ -3041,12 +3138,12 @@ function peso(){
         if(nDat<2){
           // um único parâmetro não sustenta comparação com a datação
           var qual = valmm('eCer')!==null?'cerebelo':(dbp!==null?'DBP':(cc!==null?'CC':'fêmur'));
-          show(eg,'nt',bt,'Baseada apenas no '+qual,
+          showIG(eg,'nt',bt,'Baseada apenas no '+qual,
             'Um único parâmetro não permite comparar com a sua datação — a dispersão entre '+
             'parâmetros é justamente o que sinaliza alteração de crescimento. '+
             'Complete a biometria.');
         }
-        else show(eg,'nt',bt,sub,
+        else showIG(eg,'nt',bt,sub,
           /* R14 (auditoria 2026-09): as faixas <1/1-2/>=2 semanas ("compatível" / "aceitável" /
              "discordância importante") vinham da média ponderada igBio() (cerebelo x3,
              DBP/CC/FL x2) sem validação publicada localizada para esta combinação nem para
