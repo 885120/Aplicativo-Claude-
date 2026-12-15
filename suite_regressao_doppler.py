@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.8; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.11; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -77,6 +77,8 @@ fill(), que não digita como o dedo). Regra: teste novo que envolva digitação 
  46 R15.5                  auditoria externa, lote 2: marcador isolado, TAPS pelo Delphi e estágio 3 com ducto, alerta gemelar
  47 R15.6                  auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF, janelas do colo e da prega, casas no corte
  48 R15.8                  Nova paciente em 1 toque + Desfazer, aviso de salto de IG, faixa normal no campo = corte do motor
+ 50 R15.10                 Sem gravação; IG → DBP; mm com 1 casa; campo com cursor no meio da tela
+ 49 R15.9                  Tamanho do feto junto do peso (biometria completa) + quadro da IG sem aviso de falta
  45 Sentinela viabilidade  384 combinações: nunca "perda gestacional" com atividade presente ou não avaliada (N14)
 
 NÃO COBRE (ver CONTEXTO.md e o pacote de testes de cada versão): tabelas-verdade de 104 casos,
@@ -776,8 +778,8 @@ def g_r37(pg):
     r0=pg.evaluate("()=>({p:getComputedStyle($('topo')).position, dentro:!!$('topo').querySelector('.tabs')})")
     ok(r0['p']=='sticky' and r0['dentro'] and r['pos']=='static',('R15.0: abas presas em cima, com a faixa',r0,r))
     ok(r['fs']=='13px',('fonte da aba mudou',r['fs']))
-    ok(r['sub']=='block',('subtítulo do cabeçalho sumiu',r['sub']))
-    ok(r['rst']==28 and all(h==44 for h in r['ic']) ,('tamanho de botão do cabeçalho mudou',r))
+    ok(r['sub']=='none',('R15.10 (cabeçalho enxuto, opção A do médico): subtítulo escondido',r['sub']))
+    ok(r['rst']==28 and all(h==30 for h in r['ic']) ,('tamanho de botão do cabeçalho mudou (R15.10: tema 30 px, toque 44 px pelo ::after)',r))
     r=pg.evaluate("""()=>{$('bCA').focus();var a=getComputedStyle(document.querySelector('.tabs')).display;$('bCA').blur();return a;}""")
     pg.wait_for_timeout(150)
     r2=pg.evaluate("()=>getComputedStyle(document.querySelector('.tabs')).display")
@@ -902,13 +904,13 @@ def g_r39(pg):
     pg.set_viewport_size({'width':390,'height':664})
     S="""(fl)=>{$('bRst').click();$('sem').value=32;$('dias').value=2;IGSRC='mao';setModo('bio');
       $('bDBP').value='8.10';$('bCC').value='29.50';$('bCA').value='26.40';$('bFL').value=fl;run();
-      var e=$('compPac'); return {on:e.className.indexOf('on')>=0, t:e.textContent, ld:$('ldT').textContent, conc:textoConclusao(),
-        comp:ST.comp, fv:val('bFL'), semPac:!$('pacOv')&&!$('bPac')};}"""
+      var e=$('pTam'), v=$('compPac'); return {on:!e.hidden && $('pCalc').contains(e) && v.textContent==='', t:e.textContent, ld:$('ldT').textContent, conc:textoConclusao(),
+        comp:ST.comp, fv:val('bFL'), pfe:!!ST.pfe, semPac:!$('pacOv')&&!$('bPac')};}"""
     for k in range(0,1001):
         fl=round(1.0+k*0.01,2)                     # 1,00 a 11,00 cm
         r=pg.evaluate(S,'%.2f'%fl)
         dentro = 3-1e-9 <= fl <= 9+1e-9 and r['fv'] is not None   # fêmur barrado pela plausibilidade do app não mostra nada
-        ok(r['on']==dentro,('linha do tamanho fora da faixa do fêmur',fl,r['on']))
+        ok(r['on']==(dentro and r['pfe']),('linha do tamanho: só com fêmur 3–9 cm E peso calculado (R15.9)',fl,r['on'],r['pfe']))
         ok('Vintzileos' not in r['ld'] and 'tamanho do bebê' not in r['ld'].lower() and 'comprimento' not in r['ld'].lower(),('tamanho entrou no laudo',fl))
         ok('tamanho' not in r['conc'].lower(),('tamanho entrou na conclusão',fl))
         if dentro:
@@ -916,11 +918,11 @@ def g_r39(pg):
             ok(abs(r['comp']-c)<1e-9,('fórmula',fl,r['comp'],c))
             jr=lambda x: math.floor(x+0.5)          # = Math.round do JavaScript (meio arredonda para cima)
             cj=r['comp']
-            ok(('≈ %d cm'%jr(cj)) in r['t'] and ('%d–%d cm'%(jr(cj*0.94),jr(cj*1.06))) in r['t'],('texto/faixa',fl,r['t']))
+            if r['pfe']: ok(('≈ %d cm'%jr(cj)) in r['t'] and ('%d–%d cm'%(jr(cj*0.94),jr(cj*1.06))) in r['t'],('texto/faixa',fl,r['t']))
             ok(r['semPac'],('Modo Paciente voltou (removido na R14.43)',fl))
         else:
             ok(r['comp'] is None,('tamanho calculado fora da faixa do fêmur',fl,r['comp']))
-    r=pg.evaluate("()=>{setModo('dir');$('pDir').value='1800';run();var a=$('compPac').className;setModo('bio');return a;}")
+    r=pg.evaluate("()=>{setModo('dir');$('pDir').value='1800';run();var a=$('pTam').hidden?'oculto':'on';setModo('bio');return a;}")
     ok('on' not in r,('tamanho aparece no peso informado direto',r))
     # Próximo pendente em todas as abas, por cima de tudo, e leva ao campo
     pg.evaluate("()=>{$('bRst').click();$('sem').value=32;$('dias').value=2;IGSRC='mao';$('bCC').value='29.5';$('bCA').value='26.4';$('bFL').value='6.1';run();}")
@@ -2208,7 +2210,9 @@ def g_r152(pg):
     ok(pg.evaluate("()=>$('bDBP').value")=='' and foco()=='bDBP',('DBP vazio é o primeiro: não volta mais',foco()))
     # campo com texto: apagar só apaga
     pg.locator('#bCC').click(); pg.keyboard.type('29.5',delay=10); pg.keyboard.press('Backspace'); pg.wait_for_timeout(40)
-    ok(foco()=='bCC' and pg.evaluate("()=>$('bCC').value").startswith('29'),('campo com texto não salta',foco(),pg.evaluate("()=>$('bCC').value")))
+    _v=pg.evaluate("()=>$('bCC').value"); _wk=pg.context.browser.browser_type.name=='webkit'
+    # WebKit lê "29." de um campo numérico como "" (o campo mostra "29."); o que importa aqui é o cursor não saltar
+    ok(foco()=='bCC' and (_v.startswith('29') or (_wk and _v=='')),('campo com texto não salta',foco(),_v))
     # tecla segurada (repeat) não atravessa
     pg.evaluate("()=>{$('bCA').value='';$('bCC').value='';run();}"); pg.locator('#bCA').click()
     pg.evaluate("()=>{var e=$('bCA'); e.dispatchEvent(new KeyboardEvent('keydown',{key:'Backspace',repeat:true,bubbles:true,cancelable:true}));}")
@@ -2328,6 +2332,8 @@ def g_digita(pg):
             ids=q.evaluate("()=>[].filter.call(document.querySelectorAll('.pane.on input.num'),function(e){return e.id&&e.offsetParent&&getComputedStyle(e).visibility!=='hidden'&&!e.disabled}).map(function(e){return e.id})")
             for i in ids:
                 exp=esperado(i); txt=exp if exp else '1'+sep+'25'
+                # R15.10: em mm a biometria/estruturas avançam com 1 casa — o valor realista é 12,5 mm (1,25 cm)
+                if not exp and cen=='modo mm 30s' and q.evaluate("(i)=>!!UN_CAMPO[i]",i): exp='12.5'; txt='12'+sep+'5'
                 q.evaluate("(i)=>{$(i).value='';$(i).dispatchEvent(new Event('input',{bubbles:true}));}",i)
                 try:
                     q.locator('#'+i).click(timeout=2000); q.keyboard.type(txt,delay=8)
@@ -2948,6 +2954,147 @@ def g_r158(pg):
     C[0]+=r['n']; F.extend(r['F'][:30])
     grupo('48 Nova paciente (1 toque + Desfazer), aviso de salto de IG, faixa normal no campo = corte do motor (R15.8)',C[0],F)
 
+# ------------------------------------------------------------------ 49 R15.9: tamanho do feto junto do peso + quadro "IG pela biometria"
+def g_r159(pg):
+    """Tamanho do feto aparece logo abaixo do peso, só com o peso calculado (biometria completa) e fêmur 3–9 cm; some sem
+    peso, em peso informado direto e em Nova paciente; nunca no laudo. O quadro "IG pela biometria" não mostra mais
+    "CC e fêmur necessários" (some), mas volta com o botão "Datar pela biometria" quando CC e fêmur existem; sem IG e
+    com biometria completa o botão continua oferecido."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=9,('versão',_v))
+    r=pg.evaluate("""()=>{var F=[],n=0; function ck(c,m){n++; if(!c) F.push(m);}
+      var s=1590; function rnd(){s=(s*16807)%2147483647; return s/2147483647;}
+      function st(){ return {box:$('igRes').className, bt:$('igRes').textContent, comp:!$('pTam').hidden, pfe:!!ST.pfe, btn:$('bBioApply').style.display}; }
+      // ordem no DOM: tamanho do feto depois do cartão de peso e antes do quadro da IG
+      ck($('pCalc').contains($('pTam')) && ($('pCalc').compareDocumentPosition($('igRes'))&4)>0,'tamanho dentro do quadro do peso (R15.10), antes do quadro da IG');
+      for(var i=0;i<60;i++){
+        $('bRst').click(); escondeDesfazer(); setUnidade('cm'); setModo('bio');
+        var ig=(rnd()<0.5), g=20+Math.floor(rnd()*19);
+        if(ig){ $('sem').value=g; $('dias').value=Math.floor(rnd()*7); IGSRC='mao'; }
+        var dbp=(g*0.25).toFixed(2), cc=(g*0.9).toFixed(2), ca=(g*0.85).toFixed(2), fl=(g*0.19).toFixed(2);
+        // 1) nada: sem quadro, sem tamanho
+        run(); var a=st(); ck(a.box.indexOf(' on')<0 && !a.comp,['vazio',i,a]);
+        // 2) só fêmur: sem tamanho e, sem IG, sem o aviso "necessários"
+        $('bFL').value=fl; run(); a=st(); ck(!a.comp && a.bt.indexOf('necessários')<0 && a.bt.indexOf('Falta')<0,['só fêmur',i,a]);
+        // 3) CC + fêmur sem IG: quadro com botão Datar
+        $('bCC').value=cc; run(); a=st();
+        if(!ig){ ck(a.btn==='' && a.bt.indexOf('IG pela biometria')>=0,['CC+fêmur sem IG: botão Datar',i,a]); }
+        // 4) biometria completa
+        $('bDBP').value=dbp; $('bCA').value=ca; run(); a=st();
+        ck(a.comp===a.pfe,['tamanho acompanha o peso',i,a]);
+        if(ig){ ck(a.pfe && a.comp,['IG + biometria completa: peso e tamanho',i,a]); ck(ST.comp>20 && ST.comp<70,['comprimento plausível',i,ST.comp]); }
+        ck($('ldT').textContent.toLowerCase().indexOf('tamanho do beb')<0 && $('ldT').textContent.indexOf('Vintzileos')<0,['laudo limpo',i]);
+        // 5) apaga a CA: peso some e o tamanho acompanha
+        $('bCA').value=''; $('bDBP').value=''; run(); a=st(); ck(a.comp===a.pfe,['sem CA/DBP: tamanho acompanha o peso',i,a]);
+      }
+      // peso informado direto: sem tamanho
+      $('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=0;IGSRC='mao'; setModo('dir'); $('pDir').value='1800'; run();
+      ck(!st().comp,'peso direto: sem tamanho'); setModo('bio');
+      // Nova paciente apaga a linha
+      $('sem').value=32;$('dias').value=0;IGSRC='mao';$('bDBP').value='8.10';$('bCC').value='29.50';$('bCA').value='26.40';$('bFL').value='6.10';run(); ck(st().comp,'completa: tamanho aparece');
+      $('bRst').click(); ck(!st().comp && st().box.indexOf(' on')<0,'Nova paciente zera tamanho e quadro');
+      return {n:n,F:F};}""")
+    C[0]+=r['n']; F.extend(r['F'][:20])
+    grupo('49 Tamanho do feto junto do peso (só com biometria completa); quadro "IG pela biometria" sem aviso de falta (R15.9)',C[0],F)
+
+# ------------------------------------------------------------------ 50 R15.10: sem gravação; IG → DBP; mm com 1 casa; campo no meio
+def g_r1510(pg):
+    """Exame não é mais gravado (nem a barra "Exame não finalizado"; exame salvo por versão anterior é apagado ao abrir);
+    IG digitada pelo teclado leva o cursor ao primeiro campo vazio da biometria (troca para Medidas; não no 1º tri, não com
+    peso informado, não com biometria completa); em mm a biometria avança com 1 casa decimal (inteiro não pula; cm segue 2
+    casas); o campo que recebe o cursor fica no meio da parte visível (entre o cabeçalho fixo e a borda de baixo)."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=10,('versão',_v))
+    def novo():
+        pg.evaluate("()=>{$('bRst').click(); escondeDesfazer(); setUnidade('cm'); setModo('bio'); window.scrollTo(0,0); var t=document.querySelector('.tab[data-p=\"p0\"]'); if(t) t.click(); if(document.activeElement) document.activeElement.blur();}")
+        pg.wait_for_timeout(120)
+    def ativo(): return pg.evaluate("()=>[document.activeElement&&document.activeElement.id, (document.querySelector('.tab.on')||{}).dataset.p]")
+    # 1) sem gravação
+    novo(); pg.click('#sem'); pg.keyboard.type('30'); pg.keyboard.type('1'); pg.keyboard.type('7.90'); pg.wait_for_timeout(1000)
+    ok(pg.evaluate("()=>{try{return localStorage.getItem(PKEY)}catch(e){return 'erro'}}") is None,'exame gravado no aparelho')
+    pg.evaluate("()=>{var o=coletaEstado(); o.t=Date.now(); localStorage.setItem(PKEY,JSON.stringify(o));}")
+    pg.reload(); pg.wait_for_timeout(500)
+    r=pg.evaluate("()=>[$('recBar').style.display, localStorage.getItem(PKEY), $('bDBP').value, $('sem').value]")
+    ok(r[0]=='none' and r[1] is None and r[2]=='' and r[3]=='',('barra/recuperação após recarregar',r))
+    # 2) IG → primeiro campo vazio da biometria
+    novo(); pg.click('#sem'); pg.keyboard.type('32'); a=ativo(); ok(a[0]=='dias',('semanas → dias',a))
+    pg.keyboard.type('2'); a=ativo(); ok(a==['bDBP','p1'],('IG → DBP em Medidas',a))
+    pg.keyboard.type('8.10'); a=ativo(); ok(a[0]=='bCC',('DBP 2 casas → CC (cm)',a))
+    for t_ in ('p2','p6','p3'):   # IG de outra aba também leva à biometria
+        novo(); pg.evaluate("()=>document.querySelector('.tab[data-p=\"%s\"]').click()"%t_); pg.click('#sem'); pg.keyboard.type('28'); pg.keyboard.type('0')
+        a=ativo(); ok(a[0]=='bDBP' and a[1]==('p6' if t_=='p6' else 'p1'),('IG digitada na aba (na Morfologia a biometria está lá)',t_,a))
+    novo(); pg.evaluate("()=>{$('bDBP').value='8.10';$('bCC').value='29.50';run();}"); pg.click('#sem'); pg.keyboard.type('32'); pg.keyboard.type('3')
+    a=ativo(); ok(a[0]=='bCA',('vai ao primeiro VAZIO',a))
+    novo(); pg.evaluate("()=>{$('bDBP').value='8.10';$('bCC').value='29.50';$('bCA').value='26.40';$('bFL').value='6.10';run();}")
+    pg.click('#sem'); pg.keyboard.press('Control+A'); pg.keyboard.type('32'); pg.keyboard.type('4'); a=ativo(); ok(a==['dias','p0'],('biometria completa: não mexe',a))
+    novo(); pg.click('#sem'); pg.keyboard.type('12'); pg.keyboard.type('3'); a=ativo(); ok(a[0]=='dias',('1º tri: não pula',a))
+    novo(); pg.evaluate("()=>setModo('dir')"); pg.click('#sem'); pg.keyboard.type('32'); pg.keyboard.type('2'); a=ativo(); ok(a[0]=='dias',('peso informado: não pula',a)); pg.evaluate("()=>setModo('bio')")
+    novo(); pg.click('#sem'); pg.keyboard.type('32'); pg.keyboard.type('9'); a=ativo(); ok(a[0]=='dias',('dias inválido: não pula',a))
+    r=pg.evaluate("()=>{$('bRst').click(); $('sem').value=32; $('dias').value=2; $('dias').dispatchEvent(new Event('input',{bubbles:true})); return document.activeElement&&document.activeElement.id;}")
+    ok(r!='bDBP',('evento sintético não pode mover o cursor',r))
+    # 3) mm: 1 casa avança, inteiro não; cm segue 2 casas
+    for campo,prox,mm,cm1,cm2 in (('bDBP','bCC','81.5','8.1','8.10'),('bCC','bCA','295.4','29.5','29.50'),('bCA','bFL','264.0','26.4','26.40')):
+        novo(); pg.evaluate("()=>{$('sem').value=32;$('dias').value=2;IGSRC='mao';run();document.querySelector('.tab[data-p=\"p1\"]').click();}")
+        pg.evaluate("()=>setUnidade('mm')"); pg.click('#'+campo); pg.keyboard.type(mm.split('.')[0]); a=ativo(); ok(a[0]==campo,('mm inteiro não pula',campo,a))
+        pg.keyboard.type('.'+mm.split('.')[1]); a=ativo(); ok(a[0]==prox,('mm 1 casa → próximo',campo,a))
+        pg.evaluate("()=>{setUnidade('cm'); $('%s').value='';}"%campo); pg.click('#'+campo); pg.keyboard.type(cm1); a=ativo(); ok(a[0]==campo,('cm 1 casa não pula',campo,a))
+        pg.keyboard.type(cm2[-1]); a=ativo(); ok(a[0]==prox,('cm 2 casas → próximo',campo,a))
+    novo()
+    # 4) campo no meio da parte visível (tela baixa = teclado aberto)
+    vp=pg.viewport_size; pg.set_viewport_size({'width':390,'height':470})
+    alvos=[('p1','bFL'),('p1','bCA'),('p6','eFib'),('p6','eCer'),('p2','auip'),('p2','utE'),('p2','acmip')]
+    for t_,campo in alvos:
+        for modo in ('focaJa','foco','toque'):
+            pg.evaluate("()=>{$('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=2;IGSRC='mao';run(); document.querySelector('.tab[data-p=\"%s\"]').click();}"%t_)
+            pg.wait_for_timeout(500)
+            pg.evaluate("()=>{if(document.activeElement) document.activeElement.blur(); window.scrollTo(0,%s);}"%('document.body.scrollHeight' if modo!='toque' else '0'))
+            pg.wait_for_timeout(250)
+            if modo=='focaJa': pg.evaluate("()=>focaJa('%s')"%campo)
+            elif modo=='foco': pg.evaluate("()=>$('%s').focus()"%campo)
+            else: pg.click('#'+campo)
+            pg.wait_for_timeout(900)
+            r=pg.evaluate("""()=>{var e=$('%s'), H=innerHeight, c=document.querySelector('.topo').getBoundingClientRect().bottom, b=H;
+              var tb=document.querySelector('.tabs'); if(tb&&getComputedStyle(tb).position==='fixed'){var rt=tb.getBoundingClientRect(); if(rt.height>0&&rt.top>c+80) b=Math.min(b,rt.top);}
+              var r=e.getBoundingClientRect(), m=r.top+r.height/2, alvo=c+(b-c)/2, maxY=document.documentElement.scrollHeight-H;
+              return {d:Math.round(m-alvo), tol:Math.max(16,(b-c)*0.12)+6, y:Math.round(scrollY), maxY:maxY, vis:(r.top>=c-1&&r.bottom<=b+1), at:document.activeElement===e};}"""%campo)
+            no_limite = r['y']<=1 or r['y']>=r['maxY']-1   # rolagem no limite da página: não há como centrar mais
+            ok(r['at'] and r['vis'] and (abs(r['d'])<=r['tol'] or no_limite),('campo fora do meio',t_,campo,modo,r))
+    pg.set_viewport_size(vp); novo()
+    # 5) teclado do iPhone simulado (visualViewport 330 px menor): o campo fica no meio da parte ACIMA do teclado
+    pk=pg.context.browser.new_page(viewport={'width':390,'height':844})
+    pk.add_init_script("""window.__KB=330; Object.defineProperty(window,'visualViewport',{configurable:true,get:function(){
+      return {get height(){return innerHeight-window.__KB;}, offsetTop:0, get width(){return innerWidth;}, addEventListener:function(){}, removeEventListener:function(){}};}});""")
+    pk.goto(pg.url); pk.wait_for_timeout(500)
+    for t_,campo in alvos:
+        for modo in ('focaJa','toque'):
+            pk.evaluate("()=>{if(document.activeElement) document.activeElement.blur(); $('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=2;IGSRC='mao';run(); document.querySelector('.tab[data-p=\"%s\"]').click();}"%t_)
+            pk.wait_for_timeout(500); pk.evaluate("()=>window.scrollTo(0,0)"); pk.wait_for_timeout(200)
+            if modo=='focaJa': pk.evaluate("()=>focaJa('%s')"%campo)
+            else: pk.click('#'+campo)
+            pk.wait_for_timeout(900)
+            r=pk.evaluate("""()=>{var e=$('%s'), b=innerHeight-window.__KB, c=document.querySelector('.topo').getBoundingClientRect().bottom;
+              var r=e.getBoundingClientRect(), m=r.top+r.height/2, alvo=c+(b-c)/2, maxY=document.documentElement.scrollHeight-innerHeight;
+              return {d:Math.round(m-alvo), tol:Math.max(16,(b-c)*0.12)+6, y:Math.round(scrollY), maxY:maxY, vis:(r.top>=c-1&&r.bottom<=b+1)};}"""%campo)
+            no_limite = r['y']<=1 or r['y']>=r['maxY']-1
+            ok(r['vis'] and (abs(r['d'])<=r['tol'] or no_limite),('teclado: campo fora do meio da parte visível',t_,campo,modo,r))
+    pk.close()
+    # 6) visual escolhido: tamanho dentro do quadro do peso; cabeçalho enxuto (≤ 205 px no topo, era 225) com toque ≥ 44 px no tema
+    novo(); r=pg.evaluate("""()=>{$('sem').value=32;$('dias').value=2;IGSRC='mao';$('bDBP').value='8.10';$('bCC').value='29.50';$('bCA').value='26.40';$('bFL').value='6.10';run();
+      document.querySelector('.tab[data-p="p1"]').click(); window.scrollTo(0,0);
+      var c=$('pCalc').getBoundingClientRect(), t=$('pTam').getBoundingClientRect(), v=$('pV').getBoundingClientRect(), ic=$('bTema'), ia=getComputedStyle(ic,'::after');
+      return {topo:Math.round($('topo').getBoundingClientRect().bottom), tam:!$('pTam').hidden, dentro:(t.top>=v.bottom-1&&t.bottom<=c.bottom+1&&t.left>=c.left&&t.right<=c.right),
+        txt:$('pTam').textContent, sub:getComputedStyle(document.querySelector('.hd-r h1 i')).display, toque:ic.getBoundingClientRect().height+2*Math.abs(parseFloat(ia.top)||0)};}""")
+    ok(r['tam'] and r['dentro'] and '≈ 42 cm' in r['txt'] and 'Vintzileos' in r['txt'] and 'não entra no laudo' in r['txt'],('tamanho no quadro do peso',r))
+    ok(r['topo']<=205 and r['sub']=='none',('cabeçalho enxuto',r))
+    ok(r['toque']>=44,('área de toque do botão do tema',r))
+    grupo('50 Sem gravação do exame; IG → DBP; mm avança com 1 casa; campo com cursor no meio da tela (R15.10)',C[0],F)
+
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
     """exames para o diferencial: feto único com todos os blocos do laudo (biometria, líquido, Doppler fetal e
@@ -3037,7 +3184,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

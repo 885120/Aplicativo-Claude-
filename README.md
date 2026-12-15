@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.8 | `45c924c19aff13f2874305f286cd3feebe2ed98b7b47a126a0b60cf4b86d2880` |
+| `index.html` | R15.11 | `87e419f3f019235640ec9da800ff50b73fbc9cc6a00c483c1fd5f79324983414` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -36,6 +36,12 @@ classificado de 16+0 a 23+6 e prega nucal de 16+0 a 24+6; valores no limite com 
 **R15.8 (17/11/2026):** botão **Nova paciente** (1 toque, com **Desfazer** por 6 s); aviso quando a IG muda mais de 4 semanas com
 medidas preenchidas; **faixa normal sob cada campo vazio** (mesmos cortes do app); `manifest.json` para abrir como app.
 Para voltar à R15.7: reenvie o `index.html` de `backup_R15_7`.
+**R15.9 (11/12/2026):** tamanho do feto logo abaixo do peso (só com a biometria completa); o quadro "IG pela biometria" some enquanto falta CC ou fêmur.
+Para voltar à R15.8: reenvie o `index.html` de `backup_R15_8`. A R15.8 também fica **no ar** em `/backup_R15_8/` (https://calculadora-doppler.vercel.app/backup_R15_8/ — link de emergência, sem modo offline próprio) e marcada com a **tag git `R15.8`**; na Vercel, o "Instant Rollback" volta para ela.
+**R15.10 (11/12/2026):** o exame não é mais gravado (sem a barra "Exame não finalizado"); IG digitada leva o cursor ao DBP;
+em mm a biometria avança com 1 casa; o campo com cursor fica no meio da parte visível (acima do teclado);
+tamanho do bebê dentro do quadro do peso; cabeçalho mais baixo.
+**R15.11 (15/12/2026):** o campo com cursor fica no meio também no Safari (a rolagem do navegador não cancela mais a nossa).
 
 ## Arquivos
 
@@ -45,7 +51,7 @@ Para voltar à R15.7: reenvie o `index.html` de `backup_R15_7`.
 | `sw.js` | Service worker: guarda o app no aparelho para abrir **sem internet**. Não tem lógica clínica. |
 | `CONTEXTO.md` | Leitura obrigatória antes de alterar qualquer coisa: decisões fechadas, armadilhas, pendências. |
 | `manifest.json` | Manifesto do app instalado (nome, cor, abrir sem barra de endereço). Sem lógica clínica. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.8: 41 grupos de versão + 7 sentinelas (168.433 checagens no Chromium) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.11: 43 grupos de versão + 7 sentinelas (168.888 checagens no Chromium, 168.888 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

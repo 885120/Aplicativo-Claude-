@@ -316,7 +316,7 @@ body #estBar:not([hidden]) + .hd{padding-top:calc(11px + var(--estH, calc(env(sa
 .tipoEx button{flex:1;border:0;background:none;color:#8fb4c6;font-family:inherit;font-size:13px;font-weight:700;min-height:40px;border-radius:10px}
 .tipoEx button.on{background:var(--accent);color:#fff}
 body.semDop #seqBox{display:none}
-.compPac{display:none;margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.compPac{display:none;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
 .compPac.on{display:block}
 .compPac span{color:var(--ink3)}
 .duo label.fl.niv{display:flex;flex-wrap:wrap;align-content:flex-end;column-gap:.28em}
@@ -861,6 +861,24 @@ body.gemOn #estIG .estX{display:none}
 .hBl p{font-size:13.5px;line-height:1.5;color:var(--ink2);margin:0}
 .hBl p b{color:var(--ink)}
 .hFt{font-size:11.5px;line-height:1.45;color:var(--ink3);margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+/* R15.10 — tamanho do bebê dentro do quadro do peso (opção B) */
+#pCalc{flex-wrap:wrap}
+.calc .tam{flex-basis:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  border-top:1px solid var(--line);margin-top:10px;padding-top:9px}
+.calc .tam[hidden]{display:none}
+.calc .tam .tv{text-align:right}
+.calc .tam b{font-size:17px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.calc .tam small{display:block;font-size:11.5px;font-weight:500;line-height:1.35;color:var(--ink3);margin-top:2px}
+/* R15.10 — cabeçalho enxuto (opção A): sem subtítulo, botão do tema menor (área de toque mantida), quadro da IG mais baixo */
+body .hd{padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:6px}
+body .hd-r{margin-bottom:9px}
+body .hd-r h1{font-size:14px}
+body .hd-r h1 i{display:none}
+body .hd .ic{position:relative;width:30px;height:30px;font-size:13px}
+body .hd .ic::after{content:'';position:absolute;inset:-7px}
+body .ga{margin-bottom:6px}
+body .ga input{padding:3px 12px}
+body .origembox{margin-top:0}
 </style>
 </head>
 <body>
@@ -1407,7 +1425,7 @@ body.gemOn #estIG .estX{display:none}
         <div class="res" id="fcf2Res"></div>
       </div>
     <div class="gemCmp gemOnly" id="gemCmp"></div>
-    <div class="calc" id="pCalc"><span class="l">Peso</span><span class="v" id="pV">—</span></div>
+    <div class="calc" id="pCalc"><span class="l">Peso</span><span class="v" id="pV">—</span><div class="tam" id="pTam" hidden></div></div>
     <div class="bar" id="pBar"><div class="bt w"><i style="left:10%"></i><i style="left:26%"></i><i style="left:50%"></i><i style="left:74%"></i><i style="left:90%"></i>
       <div class="bm" id="pMk"><b></b><i></i></div></div>
       <div class="bs"><span style="left:10%">p3</span><span style="left:26%">p10</span><span style="left:50%">p50</span><span style="left:74%">p90</span><span style="left:90%">p97</span></div></div>
@@ -2950,6 +2968,17 @@ function comprimentoFetal(fl){return 6.18+5.9*fl;} // Vintzileos et al. 1984, FL
 // R14.39 (autorizado pelo médico, 10/10/2026 — fonte fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR,
 // que não trazem fórmula de comprimento): só com fêmur de 3,0 a 9,0 cm (faixa da fórmula);
 // fora disso não se mostra número. Erro aleatório ~±6% (Milner 1994, J Clin Ultrasound 22:253).
+/* R15.9 — tamanho do feto junto do peso: aparece quando o peso foi calculado (biometria completa) e o
+   fêmur está na faixa da fórmula; fora disso a linha some. Só consulta: não entra no laudo. */
+function tamTxt(c){ var a=Math.round(c*0.94), b=Math.round(c*1.06);
+  return '<span class="l">Tamanho</span><span class="tv"><b>≈ '+Math.round(c)+' cm</b><small>faixa '+a+'–'+b+' cm · Vintzileos 1984<br>para a paciente · não entra no laudo</small></span>'; }
+function compPacMostra(){
+  // R15.10: o tamanho mora DENTRO do quadro do peso (linha "Tamanho"); a antiga linha cinza #compPac fica vazia
+  var e=$('pTam'), v=$('compPac'); if(v){ v.innerHTML=''; v.className='compPac'; } if(!e) return;
+  var ok=(ST.comp!==null && ST.comp!==undefined && ST.pfe!==null && ST.pfe!==undefined);
+  if(ok){ e.innerHTML=tamTxt(ST.comp); e.hidden=false; }
+  else { e.innerHTML=''; e.hidden=true; }
+}
 function compValido(fl){ return fl!==null && !isNaN(fl) && fl>=3 && fl<=9; }
 function compPacTxt(c){ var a=Math.round(c*0.94), b=Math.round(c*1.06);
   return '<b>Para a paciente:</b> tamanho do bebê ≈ <b>'+Math.round(c)+' cm</b> (faixa ≈ '+a+'–'+b+' cm) '+
@@ -2965,9 +2994,7 @@ function peso(){
   // paciente" na aba Medidas (R14.43: o Modo Paciente, que também o mostrava, foi removido).
   var flv=val('bFL');
   ST.comp=(viaBio&&compValido(flv)) ? comprimentoFetal(flv) : null;
-  (function(){ var e=$('compPac'); if(!e) return;
-    if(ST.comp!==null){ e.innerHTML=compPacTxt(ST.comp); e.className='compPac on'; }
-    else { e.innerHTML=''; e.className='compPac'; } })();
+  // R15.9: a linha "tamanho do bebê" é desenhada por compPacMostra(), no fim do run(), depois de o peso existir.
 
   if(viaBio){
     var dbp=val('bDBP'),cc=val('bCC'),ca=val('bCA'),fl=val('bFL');
@@ -2990,10 +3017,7 @@ function peso(){
       bb.textContent=(datando&&GD)?('Datar pelo feto '+GD.f+' (maior CC)'):'Datar pela biometria';
       if(datando){
         if(faltaHCFL){
-          show(eg,'nt',bt,'CC (=HC) e fêmur necessários',
-            'Datação por HC+FL (INTERGROWTH-21st, Papageorghiou et al. — recomendado pela '+
-            'ISUOG, grau B) precisa dos dois. '+(cc===null?'Falta CC. ':'')+
-            (fl===null?'Falta fêmur.':''));
+          hide(eg);   // R15.9: sem CC e fêmur não há IG a oferecer; o quadro só aparece com a biometria completa
           bb.style.display='none'; ST.podeDatar=null;
         } else if(gb<14){
           show(eg,'nt',bt,'Fora da faixa de aplicação validada',
@@ -7951,7 +7975,8 @@ function autoDecimal(pares){
       var i=Math.max(v.indexOf('.'), v.indexOf(','));
       if(i<0){ return; }                       // sem vírgula: o número ainda pode crescer
       var dec=v.length-i-1;
-      if(dec>=casas){ ir(); }                  // só pula com as duas casas
+      var cs=(UNIDADE==='mm' && UN_CAMPO[par[0]]) ? Math.max(1,casas-1) : casas;   // R15.10: 81,5 mm = 8,15 cm
+      if(dec>=cs){ ir(); }                     // só pula com as casas completas
     });
     de.addEventListener('blur',function(){ clearTimeout(t); });
   });
@@ -8725,7 +8750,7 @@ function runNucleo(){
   discordancia();seletiva();gemTransf();
   sintese();seguimento();guia();coer();laudo();gemSintese();
   if(!GEM_SILENT) try{ resumosCartoes(); }catch(_){}
-  marcarPendentes();marcarBloqueios();pintaCampos();faixaEstado();proximoPendente();dobraOrigem();try{ r15UI(); }catch(_){}pintaCalc('utCalc','utRes');pintaCalc('rUtCalc','rUtRes');corDiast();igPorCampo();if(!GEM_SILENT){ if(UNDO_SNAP&&exameTemConteudo()) escondeDesfazer(); try{ faixaCampos(); }catch(_){} try{ igSaltoCheca(); }catch(_){} }
+  marcarPendentes();marcarBloqueios();pintaCampos();faixaEstado();proximoPendente();dobraOrigem();try{ r15UI(); }catch(_){}pintaCalc('utCalc','utRes');pintaCalc('rUtCalc','rUtRes');corDiast();igPorCampo();if(!GEM_SILENT){ if(UNDO_SNAP&&exameTemConteudo()) escondeDesfazer(); try{ compPacMostra(); }catch(_){} try{ faixaCampos(); }catch(_){} try{ igSaltoCheca(); }catch(_){} }
   badge();pontosAba();
   devolveRolagem(_anc);
 }
@@ -9684,6 +9709,62 @@ function voltaDatacao(){
 }
 // helper: aba de Medidas correta pro contexto atual (p1 no 2º/3º tri, p4 no 1º tri).
 // Antes origBio ia sempre pra p1, hardcoded — quebrava no contexto 1º trimestre.
+/* R15.10 — campo com cursor no MEIO da parte visível: entre o cabeçalho fixo e o teclado (ou as abas de baixo).
+   scrollIntoView({block:'center'}) centra na tela inteira, e no iPhone metade dela fica atrás do teclado — o campo
+   parava lá embaixo. Uma rolagem só por foco (pedidos no mesmo quadro se fundem) e de novo quando o teclado termina de
+   abrir. Campo já perto do meio não se mexe. */
+var CENTRA_RAF=null, CENTRA_EL=null, CENTRA_ATE=0, CENTRA_T=null, CENTRA_V=null;
+function centraCampo(e){
+  if(!e || !e.getBoundingClientRect || e.offsetParent===null) return;
+  var vv=window.visualViewport, H=vv?vv.height:window.innerHeight, oy=vv?vv.offsetTop:0, y=window.pageYOffset||0;
+  var topo=$('topo'), hd=document.querySelector('.hd');
+  var h=topo?topo.offsetHeight:0, st=topo?(parseFloat(getComputedStyle(topo).top)||0):0;
+  var S=st+h;                                                  // fundo do cabeçalho quando grudado no alto
+  var N=hd?(hd.getBoundingClientRect().bottom+y+h):S;          // fundo do cabeçalho na página, antes de grudar
+  var B=oy+H, teclado=!!(vv && (window.innerHeight-vv.height>120));   // borda de baixo da parte visível
+  if(!teclado){
+    var tb=document.querySelector('.tabs');
+    if(tb && getComputedStyle(tb).position==='fixed'){ var rt=tb.getBoundingClientRect(); if(rt.height>0 && rt.top>S+80) B=Math.min(B, rt.top); }
+  }
+  if(B-S<60) return;
+  var r=e.getBoundingClientRect(), M=r.top+r.height/2+y;      // meio do campo, na página
+  var y1=M-(S+B)/2;                                            // rolagem com o cabeçalho já grudado
+  if(y1 < N-S) y1=2*M-N-B;                                     // ainda solto: ele sobe junto com a página
+  if(y1<0) y1=0;
+  var d=y1-y;
+  if(Math.abs(d) < Math.max(16,(B-S)*0.12)) return;
+  var maxY=document.documentElement.scrollHeight-window.innerHeight;
+  if(y1>maxY) espacoFim(y1-maxY+8);                            // último campo da página: abre espaço embaixo
+  try{ window.scrollBy({top:d,behavior:'smooth'}); }catch(_){ window.scrollBy(0,d); }
+}
+function espacoFim(px){
+  var s=$('fimEspaco');
+  if(!s){ s=document.createElement('div'); s.id='fimEspaco'; s.setAttribute('aria-hidden','true'); s.style.height='0px'; document.body.appendChild(s); }
+  var atual=parseFloat(s.style.height)||0; if(px>atual) s.style.height=Math.ceil(px)+'px';
+}
+document.addEventListener('focusout',function(){
+  setTimeout(function(){ var a=document.activeElement, s=$('fimEspaco');
+    if(s && !(a && (a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))) s.style.height='0px'; },350);
+},true);
+function centraDepois(e){
+  /* R15.11: no Safari a rolagem que o próprio navegador faz ao focar chega DEPOIS do quadro seguinte e cancelava a
+     nossa (o campo parava colado no cabeçalho). Esperamos 90 ms (imperceptível) e conferimos de novo quando a rolagem
+     suave termina; só corrige se o campo ainda estiver fora do meio. */
+  if(!e) return; CENTRA_EL=e; CENTRA_ATE=Date.now()+900;
+  if(CENTRA_RAF) clearTimeout(CENTRA_RAF);
+  if(CENTRA_V) clearTimeout(CENTRA_V);
+  CENTRA_RAF=setTimeout(function(){ CENTRA_RAF=null; centraCampo(CENTRA_EL);
+    CENTRA_V=setTimeout(function(){ CENTRA_V=null; if(document.activeElement===CENTRA_EL) centraCampo(CENTRA_EL); },520);
+  },90);
+}
+document.addEventListener('focusin',function(ev){
+  var t=ev.target; if(!t || !t.tagName) return;
+  if((t.tagName==='INPUT' && t.type!=='checkbox' && t.type!=='radio' && t.type!=='button') || t.tagName==='SELECT' || t.tagName==='TEXTAREA') centraDepois(t);
+},true);
+if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){
+  if(!CENTRA_EL || Date.now()>CENTRA_ATE || document.activeElement!==CENTRA_EL) return;
+  clearTimeout(CENTRA_T); CENTRA_T=setTimeout(function(){ centraCampo(CENTRA_EL); },70);
+});
 /* C3b — foco no MESMO toque. O iOS só abre o teclado se focus() acontecer dentro do
    gesto do usuário; os setTimeout de 130 ms anteriores perdiam o gesto, e o médico
    precisava tocar no campo. Rolagem suave vem depois, sem roubar o foco. */
@@ -9697,12 +9778,12 @@ function focaJa(id){
     requestAnimationFrame(function(){
       var e2=$(id); if(!e2 || e2.offsetParent===null) return;
       try{ e2.focus({preventScroll:true}); }catch(x){ e2.focus(); }
-      e2.scrollIntoView({block:'center',behavior:'smooth'});
+      centraDepois(e2);   // R15.10
     });
     return;
   }
   try{ e.focus({preventScroll:true}); }catch(x){ e.focus(); }
-  e.scrollIntoView({block:'center',behavior:'smooth'});
+  centraDepois(e);   // R15.10
 }
 function tabMedidas(){ return document.querySelector('.tab[data-p="'+(CTX==='B'?'p4':'p1')+'"]'); }
 $('origDireto').addEventListener('click',function(){
@@ -9792,7 +9873,7 @@ document.addEventListener('keydown',function(ev){
   ev.preventDefault();
   try{ p.focus({preventScroll:true}); }catch(_){ p.focus(); }
   try{ var n=String(p.value).length; p.setSelectionRange(n,n); }catch(_){}   // campo numérico não aceita: o foco já põe no fim
-  try{ p.scrollIntoView({block:'center',behavior:'smooth'}); }catch(_){}
+  centraDepois(p);   // R15.10
 },true);
 
 /* R15.8 — "Nova paciente": um toque, sem confirm(). O exame inteiro fica guardado na memória por 6 s
@@ -9948,8 +10029,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.8';
-var APP_VERSAO_NOTA='base R15.7 (Nova paciente em 1 toque com Desfazer; aviso de IG que mudou muito; faixa normal sob o campo vazio; manifesto)';
+var APP_VERSAO='R15.11';
+var APP_VERSAO_NOTA='base R15.10 (Safari: campo com cursor fica no meio — a rolagem do navegador ao focar não cancela mais a nossa)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -9998,6 +10079,7 @@ function coletaEstado(){
 }
 
 function salvaEstado(){
+  return;   // R15.10: o exame não é mais gravado no aparelho (sem a barra "Exame não finalizado"); Desfazer segue em memória
   if(!PPRONTO) return;                     // não grava durante a carga inicial
   clearTimeout(PTIMER);
   PTIMER=setTimeout(function(){
@@ -10337,7 +10419,7 @@ function irParaPendente(){
   else{
     // fallback: elemento sem id (não deveria ocorrer neste app) — foca direto, sem retentativa
     try{ alvo.focus({preventScroll:true}); }catch(x){ alvo.focus(); }
-    alvo.scrollIntoView({block:'center',behavior:'smooth'});
+    centraDepois(alvo);   // R15.10
   }
 }
 if($('bProx')) $('bProx').addEventListener('click', irParaPendente);
@@ -10470,8 +10552,27 @@ function ligaRotulos(){
 }
 ligaRotulos();
 seguraTela();
-ofereceRecuperacao();
+limpaEstado();   // R15.10: apaga exame gravado por versões anteriores; não há mais oferta de recuperação
 PPRONTO=true;
+/* R15.10 — IG digitada (dias com 1 dígito válido) → cursor no primeiro campo VAZIO da biometria (DBP, CC, CA, fêmur),
+   trocando para a aba onde ela está. Só no 2º/3º trimestre, com "Pela biometria"; biometria já completa → não mexe.
+   Só digitação de verdade (isTrusted). O foco acontece no mesmo evento: o iPhone mantém o teclado aberto. */
+document.addEventListener('input',function(ev){
+  var t=ev.target; if(!t || t.id!=='dias' || !ev.isTrusted) return;
+  if(!/^[0-6]$/.test(String(t.value))) return;
+  var g=getGA(); if(g===null || CTX!=='A' || MODO!=='bio') return;
+  var ids=['bDBP','bCC','bCA','bFL'], alvo=null;
+  for(var k=0;k<ids.length;k++){ var e=$(ids[k]); if(e && String(e.value).trim()===''){ alvo=e; break; } }
+  if(!alvo) return;
+  var pane=alvo.closest('.pane');
+  if(pane && pane.className.indexOf('on')<0){
+    var tb=document.querySelector('.tab[data-p="'+pane.id+'"]');
+    if(!tb || tb.hidden || tb.offsetParent===null) return;
+    tb.click();
+  }
+  if(alvo.offsetParent===null) return;
+  focaJa(alvo.id);
+});
 document.addEventListener('input',salvaEstado,true);
 document.addEventListener('change',salvaEstado,true);
 </script>

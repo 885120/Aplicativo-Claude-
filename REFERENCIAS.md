@@ -1,6 +1,6 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.8**
+**Calculadora Doppler Obstétrico · versão R15.11**
 `index.html` SHA-256 `12367c24dd97eeb6efc8b92bb7950dd3b0c72164ae7690ebe70ec4e28c504635` (660.190 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
@@ -346,7 +346,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.8)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.11)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -383,6 +383,9 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.6** | `f8f3542a…` | **Colo:** corte de 25 mm aplicado de 16+0 a 23+6 (FEBRASGO nº 43: antes de 24 sem; SMFM #70: rastreio 16–24 sem); antes de 16 sem, descritivo. **Prega nucal:** janela 16+0 a 24+6. **UTD:** A1 só com os componentes avaliados (Nguyen 2022); só a pelve = "na faixa de A1, classificação pendente". **FCF:** Pettersen & Faria 2001 a partir de 10+3 (amostra do estudo). **Terminologia:** embrião até 10+6 (SRU 2024). FMF 1998: páginas 519–523 |
 | **R15.7** | `12367c24…` | Sem efeito em fonte, corte ou operador. Viabilidade: quando a medida (CCN) e o exame anterior fecham perda, o texto pela medida é mantido |
 | **R15.8** | `45c924c1…` | Sem efeito em fonte, corte ou operador. Nova "faixa normal" sob o campo vazio: só exibe os cortes já existentes (mesmas tabelas e operadores; Doppler e CA = "Valores da IG"); não entra no laudo. Nova paciente com Desfazer; aviso de salto de IG; manifesto |
+| **R15.9** | `6de94020…` | Sem efeito em fonte, corte ou operador. A linha "tamanho do bebê" (Vintzileos 1984, já autorizada) muda de lugar: abaixo do peso, só com peso calculado. Quadro da IG sem aviso de falta |
+| **R15.10** | `ff6ae15b…` | Sem efeito em fonte, corte ou operador. Só uso e visual: exame não é gravado; IG → DBP; mm com 1 casa; campo no meio da tela; tamanho (Vintzileos 1984, já autorizada) dentro do quadro do peso; cabeçalho enxuto |
+| **R15.11** | `87e419f3…` | Sem efeito em fonte, corte ou operador. Só uso: campo no meio da tela também no Safari |
 
 ---
 
