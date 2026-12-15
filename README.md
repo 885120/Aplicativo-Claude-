@@ -37,7 +37,7 @@ classificado de 16+0 a 23+6 e prega nucal de 16+0 a 24+6; valores no limite com 
 medidas preenchidas; **faixa normal sob cada campo vazio** (mesmos cortes do app); `manifest.json` para abrir como app.
 Para voltar à R15.7: reenvie o `index.html` de `backup_R15_7`.
 **R15.9 (11/12/2026):** tamanho do feto logo abaixo do peso (só com a biometria completa); o quadro "IG pela biometria" some enquanto falta CC ou fêmur.
-Para voltar à R15.8: reenvie o `index.html` de `backup_R15_8`. A R15.8 também fica **no ar** em `/backup_R15_8/` (https://calculadora-doppler.vercel.app/backup_R15_8/ — link de emergência, sem modo offline próprio) e marcada com a **tag git `R15.8`**; na Vercel, o "Instant Rollback" volta para ela.
+Para voltar à R15.8: reenvie o `index.html` de `backup_R15_8`. A R15.8 também fica **no ar** em `/backup_R15_8/` (https://calculadora-doppler.vercel.app/backup_R15_8/ — link de emergência, sem modo offline próprio) e guardada no **branch `backup-R15.8`** do GitHub; na Vercel, o "Instant Rollback" volta para ela.
 **R15.10 (11/12/2026):** o exame não é mais gravado (sem a barra "Exame não finalizado"); IG digitada leva o cursor ao DBP;
 em mm a biometria avança com 1 casa; o campo com cursor fica no meio da parte visível (acima do teclado);
 tamanho do bebê dentro do quadro do peso; cabeçalho mais baixo.
