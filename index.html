@@ -1032,8 +1032,9 @@ body .origembox{margin-top:0}
 
     <h3>Primeiro trimestre</h3>
     <table><tbody>
-      <tr><td>Perda gestacional precoce</td><td>Doubilet PM et al., painel SRU, <i>N Engl J Med</i> 2013 ·
-        léxico multissociedades 2024</td></tr>
+      <tr><td>Perda gestacional precoce</td><td>Doubilet PM et al., painel SRU, <i>N Engl J Med</i> 2013 (transvaginal: CCN ≥ 7 mm sem atividade cardíaca; transabdominal isolada: CCN ≥ 15 mm, nota da Tabela 1) ·
+        FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 2, adota os mesmos critérios · léxico multissociedades 2024</td></tr>
+      <tr><td>Megabexiga (1º trimestre)</td><td>FEBRASGO, Ultrassonografia no primeiro trimestre de gestação (Protocolo de Obstetrícia nº 63, 2021): diâmetro longitudinal acima de 6 mm · grupos de risco de Liao AW et al., <i>Ultrasound Obstet Gynecol</i> 2003;21:338-341 (7 a 15 mm; acima de 15 mm)</td></tr>
       <tr><td>Datação pelo CCN</td><td>Hadlock 1992 · Robinson &amp; Fleming permanece como comparação histórica</td></tr>
        <tr><td>Tamanho do bebê (só para a paciente)</td><td>Vintzileos AM et al., <i>Obstet Gynecol</i> 1984;64:779-82 — comprimento ≈ 6,18 + 0,59 × fêmur (mm), fêmur 30–90 mm; erro ~±6% (Milner 1994). Fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR (nenhuma traz fórmula); autorizado pelo médico. Não entra no laudo.</td></tr>
       <tr><td>FCF — prognóstico precoce</td><td>Doubilet &amp; Benson, <i>JUM</i> 1995 (limite inferior 100/120 bpm) e resumo autoral de Doubilet (faixa "poor")</td></tr>
@@ -5627,7 +5628,9 @@ function estruturas(){
   if(v===null){hide(el); ST.estr.bex=null;}
   else if(g===null) semIG('eBex');
   else if(g<14){
-    // 1o trimestre: criterio fixo de 7 mm
+    // 1o trimestre. R15.13 — FEBRASGO, US no 1º trimestre (Protocolo nº 63, 2021): megabexiga = diâmetro
+    // longitudinal SUPERIOR a 6 mm. Os grupos de Liao et al. (7–15 mm e > 15 mm) seguem só para o texto de risco;
+    // a faixa entre 6 e 7 mm é megabexiga pela FEBRASGO, sem dado de risco próprio. Até a R15.12: ≥ 7 mm (Liao).
     /* C0-C1C-01 — Liao 2003 (UOG 21:338-341): o grupo de melhor prognóstico é 7 a 15 mm
        INCLUSIVE; só ACIMA de 15 mm cai no grupo sem resolução espontânea. O código usava
        v>=15 e jogava 15,00 mm no grupo errado. */
@@ -5646,8 +5649,15 @@ function estruturas(){
         'espontânea em aproximadamente 90%. São frequências do estudo, não prognóstico '+
         'individual. <b>Checar:</b> marcadores de T18 e T13, líquido amniótico e rins.');
       ST.estr.bex='mega'; bx.style.display='';
+    } else if(cmpMedida(v,6)>0){
+      show(el,'wr',cmT(v),'Megacistia',
+        'Diâmetro longitudinal <b>acima de 0,6 cm</b>: megabexiga pela FEBRASGO (US no 1º trimestre, '+
+        'Protocolo nº 63), associada a risco maior de trissomias 18 e 13 e de obstrução urinária baixa. '+
+        'Abaixo de 0,7 cm fica fora dos grupos de Liao et al. (0,7 a 1,5 cm e acima de 1,5 cm): não há '+
+        'frequência de risco publicada só para esta faixa. <b>Checar:</b> marcadores de T18 e T13, líquido amniótico e rins.');
+      ST.estr.bex='mega'; bx.style.display='';
     } else {
-      show(el,'ok',cmT(v),'Normal','Megacistia no 1º trimestre é ≥ 0,7 cm.');
+      show(el,'ok',cmT(v),'Normal','Megabexiga no 1º trimestre: acima de 0,6 cm (FEBRASGO).');
       ST.estr.bex='ok';
     }
   } else {
@@ -9271,12 +9281,12 @@ var AJUDA={
  eCis:{t:'Cisterna magna',
   o:'Espaço líquido entre o vérmis cerebelar e o osso occipital.',
   m:'Corte axial transcerebelar, na linha média: da borda posterior do vérmis à face interna do occipital.',
-  c:'Normal de <b>2 a 10 mm (0,2 a 1,0 cm)</b>. Abaixo de 2 mm: obliterada · acima de 10 mm: aumentada. Checklist FEBRASGO nº 43, como está na tela do app (<b>conferência no texto do protocolo pendente</b>).',
+  c:'Normal de <b>2 a 10 mm (0,2 a 1,0 cm)</b>. Abaixo de 2 mm: obliterada · acima de 10 mm: aumentada. FEBRASGO, US morfológica do 2º trimestre (<i>Femina</i> 2025;53(6):821-30), conferido no texto.',
   a:'Corte inclinado demais (semicoronal) aumenta falsamente a cisterna; os septos finos dentro dela são normais. <b>Obliterada:</b> vá para a coluna — espinha bífida aberta (cerebelo em banana, crânio em limão). <b>Aumentada:</b> o vérmis está presente e íntegro? Diferencial: megacisterna magna, cisto da bolsa de Blake, Dandy-Walker.'},
  ePrg:{t:'Prega nucal (2º trimestre)',
   o:'Espessura dos tecidos moles da nuca: marcador de aneuploidia do 2º trimestre.',
   m:'Corte transcerebelar (cavum, cerebelo e occipital visíveis): da borda externa do osso occipital à borda externa da pele.',
-  c:'Só de <b>16+0 a 24+6 semanas</b>: normal <b>abaixo de 6 mm (0,60 cm)</b>. Fora da janela não classifica nem entra no laudo. Checklist FEBRASGO nº 43 / SMFM #57, como está na tela do app (<b>conferência pendente</b>). LR para T21: 3,8–17 (SMFM #57).',
+  c:'Só de <b>16+0 a 24+6 semanas</b>: normal <b>abaixo de 6 mm (0,60 cm)</b>. Fora da janela não classifica nem entra no laudo. FEBRASGO, US morfológica do 2º trimestre (2025), conferido no texto. LR para T21: 3,8–17 (SMFM #57).',
   a:'Corte angulado superestima; não confunda a membrana amniótica com a pele. <b>Se 6 mm ou mais:</b> coração (4 câmaras e vias de saída), osso nasal, ossos longos, intestino e pelve renal; aconselhamento genético.'},
  eDio:{t:'Distância interocular (DIO)',
   o:'Distância entre as bordas internas das órbitas (a biocular, DBO, vai das bordas externas).',
@@ -9286,7 +9296,7 @@ var AJUDA={
  eON:{t:'Osso nasal e prega pré-nasal',
   o:'Ossificação do osso nasal: ausente ou hipoplásico é dos marcadores de maior peso para T21.',
   m:'Perfil sagital mediano, com o feixe perpendicular ao osso (transdutor paralelo ao nariz). O osso deve ser mais ecogênico que a pele acima dele. A prega pré-nasal vai da parte mais baixa do osso frontal à pele, no mesmo plano.',
-  c:'Normal <b>a partir de 4,5 mm (0,45 cm)</b>, só de <b>20+0 a 24+6 semanas</b> (FEBRASGO nº 43); fora da janela o osso cresce com a IG e o app só registra. Razão prega pré-nasal/osso nasal normal abaixo de 0,80 — <b>fonte ainda não registrada no app</b>. LR do osso ausente ou hipoplásico: 6,6 (SMFM #57).',
+  c:'Normal <b>a partir de 4,5 mm (0,45 cm)</b>, só de <b>20+0 a 24+6 semanas</b> (FEBRASGO, US morfológica do 2º trimestre, 2025); fora da janela o osso cresce com a IG e o app só registra. Razão prega pré-nasal/osso nasal normal abaixo de 0,80 (mesmo protocolo). LR do osso ausente ou hipoplásico: 6,6 (SMFM #57).',
   a:'Feixe paralelo ao osso faz o osso "sumir"; a linha da pele pode ser tomada pelo osso. <b>Se alterado:</b> prega nucal, coração, ossos longos, intestino e pelve renal; aconselhamento genético.'},
  ePel:{t:'Pelve renal (APRPD)',
   o:'Diâmetro anteroposterior da pelve renal: é a base da classificação UTD da dilatação urinária.',
@@ -9296,7 +9306,7 @@ var AJUDA={
  eBex:{t:'Bexiga (megacistia)',
   o:'Diâmetro longitudinal da bexiga: a megacistia sugere obstrução urinária baixa.',
   m:'Corte sagital mediano: do domo ao colo vesical.',
-  c:'1º trimestre: megacistia <b>a partir de 7 mm</b> (acima de 15 mm, grupo grave de Liao et al.). 2º e 3º trimestres: <b>maior que IG em semanas + 12 mm</b>. Parede espessada acima de 3 mm. <b>Proveniência desses cortes ainda não registrada no app.</b>',
+  c:'1º trimestre: megabexiga <b>acima de 6 mm</b> (FEBRASGO, US no 1º trimestre, nº 63); grupos de risco de Liao et al. a partir de 7 mm (7 a 15 mm e acima de 15 mm, grave). 2º e 3º trimestres: <b>maior que IG em semanas + 12 mm</b>. Parede espessada acima de 3 mm. <b>Proveniência dos cortes do 2º/3º trimestre e da parede ainda não registrada no app.</b>',
   a:'A bexiga enche e esvazia durante o exame: confirme que <b>não esvazia</b> antes de concluir. <b>Se aumentada:</b> uretra posterior (sinal da fechadura), parede, hidronefrose, líquido amniótico e sexo fetal.'},
  eUre:{t:'Ureter',
   o:'Ureter visível atrás da bexiga indica dilatação.',
@@ -9316,7 +9326,7 @@ var AJUDA={
  eEix:{t:'Eixo cardíaco',
   o:'Ângulo entre o septo interventricular e o eixo anteroposterior do tórax (coluna–esterno).',
   m:'Corte de 4 câmaras, com o situs confirmado (estômago e ápice cardíaco à esquerda).',
-  c:'Normal <b>45° ± 20° (25 a 65°)</b>. <b>Fonte do corte ainda não registrada no app.</b>',
+  c:'Normal <b>45° ± 20° (25 a 65°)</b>. FEBRASGO, US morfológica do 2º trimestre (2025).',
   a:'Massas torácicas, hérnia diafragmática e derrames deslocam o coração e mudam o eixo. <b>Se desviado:</b> 4 câmaras, vias de saída, 3 vasos e traqueia e situs.'},
  mFoco:{mt:'Como avaliar',t:'Foco ecogênico intracardíaco',
   o:'Ponto brilhante no músculo papilar, em geral no ventrículo esquerdo: microcalcificação sem repercussão funcional.',
@@ -10046,8 +10056,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.12';
-var APP_VERSAO_NOTA='base R15.11 (redatação no 1º trimestre pela FEBRASGO nº 63: 5 dias ou mais; IG de exame anterior não é redatada)';
+var APP_VERSAO='R15.13';
+var APP_VERSAO_NOTA='base R15.12 (megabexiga no 1º trimestre acima de 6 mm, FEBRASGO nº 63; fontes conferidas no "?")';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.

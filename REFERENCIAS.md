@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.12**
-`index.html` SHA-256 `f0d16b3dc43bc82538fbeb657711b8fb81abee604ce5a43876b3a2cd9c2c1d96` (680.575 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.13**
+`index.html` SHA-256 `b9d49b442296925355dcc05ba41c36cb95c928bf5803d784850c43c6db24c1fe` (682.062 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -166,7 +166,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 
 | Item | Fonte | Regra no app | Nível |
 |---|---|---|---|
-| Perda gestacional precoce | Doubilet PM et al., painel SRU. *N Engl J Med* 2013;369:1443-1451 · léxico multissociedades 2024 | Sem atividade cardíaca: o critério "fecha" com CCN ≥ 7 mm por via transvaginal ou ≥ 15 mm por via transabdominal. Sem via informada, o app só descreve | GUIDELINE · a regra da via transabdominal está **PENDENTE** de conferência (Parte 9) |
+| Perda gestacional precoce | Doubilet PM et al., painel SRU. *N Engl J Med* 2013;369:1443-1451 (o corte transabdominal de 15 mm está na nota da Tabela 1, conferida no texto integral em 20/12/2026) · FEBRASGO, Abortamento espontâneo (Protocolo nº 17, *Femina* 2025;53(1):47-52), Quadro 2, adota os critérios de Doubilet · léxico multissociedades 2024 | Sem atividade cardíaca: o critério "fecha" com CCN ≥ 7 mm por via transvaginal ou ≥ 15 mm por via transabdominal. Sem via informada, o app só descreve | GUIDELINE · a regra da via transabdominal está **PENDENTE** de conferência (Parte 9) |
 | FCF — prognóstico precoce | Doubilet PM, Benson CB. *J Ultrasound Med* 1995;14:431-434 · resumo autoral de Doubilet | Limite inferior 100/120 bpm; faixa "poor" < 90/< 110 | PRIMARY_ABSTRACT |
 | FCF — FC rápida | Doubilet PM, Benson CB, Chow JS. *AJR* 2000;175:67-69 | ≥ 135/≥ 155 bpm, bom prognóstico isolado | PRIMARY_ABSTRACT |
 | FCF — fisiologia 6+0–9+6 | Silva & Bailão. *RBGO* 2000;22(9), Tab. 2 | −2DP/média/+2DP por meia semana; classifica só quando as duas alocações plausíveis dos dias concordam | PRIMARY_TABLE + APP_POLICY |
@@ -209,7 +209,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 |---|---|---|---|
 | **UTD (dilatação do trato urinário)** | Nguyen HT et al. 2021 update on the UTD classification system. *Pediatr Radiol* 2022;52:740-751, **Figura 1** (correção 2023;53:1217) | Começa em **16+0 sem**. APRPD de 16 a 27+6: normal < 4 mm · A1 4 a < 7 · A2-3 ≥ 7. A partir de 28 sem: normal < 7 · A1 7 a < 10 · A2-3 ≥ 10. Ureter, parênquima, bexiga e oligoâmnio **só contam** com APRPD ≥ 4 mm ou cálices dilatados. Sem todos os componentes = "avaliação incompleta" | PRIMARY_FIGURE |
 | **Ureter (mm)** | — | **Só descritivo.** Os cortes de 4 e 7 mm foram removidos (R14 B.11). O UTD qualitativo é a única classificação | — |
-| **Bexiga (megacistia)** | **Proveniência não registrada no app** | 1º tri: megacistia **≥ 7 mm**. 2º/3º tri: maior que **IG em semanas + 12 mm** | **PENDENTE** |
+| **Bexiga (megacistia)** | **1º tri: FEBRASGO, Ultrassonografia no primeiro trimestre de gestação (Protocolo nº 63, 2021)**, lido na íntegra em 20/12/2026; grupos de risco de Liao AW et al., *UOG* 2003;21:338-341. **2º/3º tri: proveniência não registrada no app** | 1º tri: megabexiga **> 6 mm** (desde a R15.13; antes ≥ 7 mm, Liao); texto de risco de Liao só de 7 a 15 mm e > 15 mm (grave); de 6 a 7 mm, megabexiga sem frequência de risco própria. 2º/3º tri: maior que **IG em semanas + 12 mm** | 1º tri: GUIDELINE · 2º/3º tri: **PENDENTE** |
 | **Parede vesical** | **Proveniência não registrada no app** | Espessada **> 3 mm**. O campo só aparece com megacistia | **PENDENTE** |
 
 ## 5.3 Líquido amniótico
@@ -303,6 +303,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 | **Intervalo da queda longitudinal** | App: ≥ 21 dias (ISUOG 2019) | FEBRASGO nº 90: crescimento quinzenal no seguimento, sem intervalo para o critério | 21 dias como política; abaixo disso, só informação |
 | **Curva de peso padrão** | Hadlock (FEBRASGO nº 90: a mais usada) | INTERGROWTH-21st (prescritiva; NHS England 2025 recomendou deixar de usar) | Hadlock padrão; INTERGROWTH selecionável |
 | **Redatação no 1º trimestre** | FEBRASGO nº 63 (2021): **≥ 5 dias** em todo o 1º trimestre | ACOG CO 700: > 5 dias antes de 9+0, > 7 dias de 9+0 a 13+6 · CBR, Normatização 2026: > 5 dias até a 9ª semana, ≥ 7 dias de 9 a 14 semanas | Segue a FEBRASGO (topo da hierarquia) desde a R15.12 |
+| **Megabexiga no 1º trimestre** | FEBRASGO nº 63 (2021): **> 6 mm** | Liao 2003 / FMF e a maior parte da literatura: ≥ 7 mm | Segue a FEBRASGO desde a R15.13; os grupos de Liao ficam só no texto de risco a partir de 7 mm |
 | **Colo < 15 mm** | ISUOG 2022: valores fixos como < 15 mm são da gestante sintomática | Uso corrente como rótulo próprio | Sem rótulo de 15 mm; só o corte de 25 mm na janela |
 
 ---
@@ -315,14 +316,14 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 | Corte no app | Situação | O que falta |
 |---|---|---|
-| Razão prega pré-nasal / osso nasal **< 0,80** | Sem fonte no código nem na tela de Referências | Localizar a fonte primária (provavelmente da literatura de razão espessura pré-nasal/osso nasal, ex.: de Jong-Pleij et al. — **não conferido**) e o operador |
-| Megacistia: **≥ 7 mm** (1º tri) e **> IG + 12 mm** (2º/3º tri) | Sem fonte no código | Fonte primária e operador (≥ ou >) |
-| Parede vesical espessada **> 3 mm** | Sem fonte no código | Fonte primária |
-| Relação **CT/CA < 0,80** (tórax pequeno) e 0,80–0,85 (limítrofe) | Sem fonte no código; a Parte 11 (B.5) chegou a listar CT/CA como fora do escopo | Fonte primária e operador — o "?" (R15.3) diz "fonte ainda não registrada" |
-| Eixo cardíaco **25–65°** (45° ± 20°) | Sem fonte registrada aqui (faixa usada no rastreio cardíaco da ISUOG) | Registrar a fonte |
-| Perda gestacional por via **transabdominal**: CCN ≥ 15 mm sem atividade cardíaca | O painel SRU 2013 trata da via transvaginal | Fonte do corte transabdominal |
-| Prega nucal **< 6 mm** (16–24 sem) e cisterna magna **2–10 mm** | Atribuídos ao checklist FEBRASGO nº 43 na tela | Conferir no texto do protocolo, célula a célula |
-| Numeração "**Protocolo nº 43 (2025)**" | O app usa o número para o morfológico do 2º tri **e** para a "US obstétrica do 3º trimestre" (*Femina* 2025;53(6):831-5, DOI 10.61622/0100-7254536202507) | Confirmar a numeração oficial e corrigir a citação onde for o caso |
+| ~~Razão prega pré-nasal / osso nasal < 0,80~~ | **Resolvido (20/12/2026):** FEBRASGO, US morfológica do 2º trimestre (*Femina* 2025;53(6):821-30), "valor de referência < 0,8" | — |
+| Megacistia **> IG + 12 mm** (2º/3º tri) | 1º tri resolvido na R15.13 (FEBRASGO nº 63: > 6 mm). O de 2º/3º tri aparece numa revisão sistemática (Taghavi, Sharpe & Stringer, *J Pediatr Urol* 2017;13:7-15), fora da hierarquia | Autorização do médico para registrar como fonte fora da hierarquia, ou fonte da hierarquia |
+| Parede vesical espessada **> 3 mm** | A FEBRASGO (morfológico 2025) cita a parede espessada sem número; > 3 mm está na mesma revisão sistemática de 2017, fora da hierarquia | Autorização do médico ou fonte da hierarquia |
+| Relação **CT/CA < 0,80** (tórax pequeno) e 0,80–0,85 (limítrofe) | Normal ≈ 0,89 constante (Chitkara 1987); < 0,80 associado a hipoplasia pulmonar em Johnson 1987 (*AJOG* 157:764, texto integral não obtido); a faixa 0,80–0,85 não tem fonte; na displasia esquelética letal a literatura recente usa < 0,6. Nenhuma fonte da hierarquia | Decisão do médico; ler Johnson 1987 |
+| ~~Eixo cardíaco 25–65°~~ | **Resolvido (20/12/2026):** FEBRASGO, US morfológica do 2º trimestre (2025), "eixo de 45° ± 20°" | — |
+| ~~Perda gestacional por via transabdominal: CCN ≥ 15 mm~~ | **Resolvido (20/12/2026):** está em Doubilet 2013 (*NEJM*), nota da Tabela 1 (conferido no texto integral); a FEBRASGO (Abortamento espontâneo, 2025) adota os critérios de Doubilet. O registro anterior ("o painel trata só da via transvaginal") estava errado | — |
+| ~~Prega nucal < 6 mm e cisterna magna 2–10 mm~~ | **Resolvido (20/12/2026):** FEBRASGO, US morfológica do 2º trimestre (2025): prega "normal < 6,0 mm", cisterna "normal entre 2 e 10 mm" | — |
+| ~~Numeração "Protocolo nº 43 (2025)"~~ | **Resolvido (20/12/2026):** os dois PDFs (morfológico do 2º trimestre, 821-30, e US do 3º trimestre, 831-5) saem impressos como "nº 43". Citar sempre título, volume e páginas | — |
 
 ## 9.2 Documentos ainda não obtidos ou lidos só em parte
 
@@ -348,7 +349,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.12)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.13)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -389,6 +390,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.10** | `ff6ae15b…` | Sem efeito em fonte, corte ou operador. Só uso e visual: exame não é gravado; IG → DBP; mm com 1 casa; campo no meio da tela; tamanho (Vintzileos 1984, já autorizada) dentro do quadro do peso; cabeçalho enxuto |
 | **R15.11** | `87e419f3…` | Sem efeito em fonte, corte ou operador. Só uso: campo no meio da tela também no Safari |
 | **R15.12** | `f0d16b3d…` | **Redatação no 1º trimestre:** fonte trocada de ACOG CO 700 para **FEBRASGO nº 63 (2021)**: aviso com **5 dias ou mais** (inclusivo) em todo o 1º trimestre (antes: > 5 antes de 9+0 e > 7 de 9+0 a 13+6). De 14+0 em diante, ACOG sem mudança. **IG de exame anterior:** o aviso deixa de mandar redatar pelo CCN de hoje (FEBRASGO nº 43, 2025: vale o exame mais precoce). Só mudam o Confira, o aviso da DUM na Datação e a tela de referências; laudo, conclusão, classificação e estado (ST) não (diferencial de 300 exames: 15 diferenças por motor, todas no aviso de redatação) |
+| **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 
 ---
 

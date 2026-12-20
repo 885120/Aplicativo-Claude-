@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.12 | `f0d16b3dc43bc82538fbeb657711b8fb81abee604ce5a43876b3a2cd9c2c1d96` |
+| `index.html` | R15.13 | `b9d49b442296925355dcc05ba41c36cb95c928bf5803d784850c43c6db24c1fe` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -45,6 +45,9 @@ tamanho do bebê dentro do quadro do peso; cabeçalho mais baixo.
 **R15.12 (20/12/2026):** no 1º trimestre, o aviso de redatar pelo CCN segue a FEBRASGO (Protocolo nº 63): 5 dias ou mais de diferença;
 com a IG vinda de exame anterior, o aviso não manda redatar (vale o exame mais precoce). Laudo e conclusão não mudam.
 Para voltar à R15.11: Vercel → Instant Rollback, ou reenvie o `index.html` do commit `18ec556`.
+**R15.13 (20/12/2026):** megabexiga no 1º trimestre a partir de **acima de 6 mm** (FEBRASGO nº 63; antes 7 mm); o "?" da prega nucal,
+cisterna magna, osso nasal e eixo cardíaco passa a citar a FEBRASGO. Nenhum outro corte mudou.
+Para voltar à R15.12: Vercel → Instant Rollback, ou reenvie o `index.html` do commit `204f8c3`.
 
 ## Arquivos
 
@@ -54,7 +57,7 @@ Para voltar à R15.11: Vercel → Instant Rollback, ou reenvie o `index.html` do
 | `sw.js` | Service worker: guarda o app no aparelho para abrir **sem internet**. Não tem lógica clínica. |
 | `CONTEXTO.md` | Leitura obrigatória antes de alterar qualquer coisa: decisões fechadas, armadilhas, pendências. |
 | `manifest.json` | Manifesto do app instalado (nome, cor, abrir sem barra de endereço). Sem lógica clínica. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.12: 44 grupos de versão + 7 sentinelas (169.019 checagens no Chromium, 169.032 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.13: 45 grupos de versão + 7 sentinelas (169.052 checagens no Chromium, 169.052 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

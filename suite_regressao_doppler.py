@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.12; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.13; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -3145,6 +3145,43 @@ def g_r1512(pg):
     ok('FEBRASGO (Protocolo nº 63, 2021)' in r['av'] and 'tolerância da faixa' not in r['av'],('aviso da DUM',r['av'][:200]))
     grupo('51 Redatação no 1º trimestre pela FEBRASGO nº 63 (5 dias ou mais); IG de exame anterior não é redatada (R15.12)',C[0],F)
 
+def g_r1513(pg):
+    """Megabexiga no 1º trimestre pela FEBRASGO (Protocolo nº 63, 2021): diâmetro longitudinal ACIMA de 6 mm (até a R15.12,
+    ≥ 7 mm de Liao). Grupos de Liao mantidos: 7–15 mm 'mega', > 15 mm 'grave'; 6–7 mm 'mega' sem frequência de risco própria.
+    2º/3º trimestres sem mudança. Perda pela via transabdominal (Doubilet 2013, nota da Tabela 1: CCN ≥ 15 mm) sem mudança.
+    "?" com as fontes conferidas (FEBRASGO 2025) e tela de referências."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=13,('versão',_v))
+    def bex(cm,sem):
+        return pg.evaluate("""([cm,sem])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=sem; $('dias').value=0; IGSRC='mao';
+          $('eBex').value=cm; run(); return {e:(ST.estr||{}).bex, t:$('eBexRes').textContent, par:$('bexExtra').style.display}; }""",[cm,sem])
+    for cm,esp in (('0.59','ok'),('0.60','ok'),('0.61','mega'),('0.65','mega'),('0.69','mega'),('0.70','mega'),('1.50','mega'),('1.51','grave')):
+        r=bex(cm,12); ok(r['e']==esp,('megabexiga 1º tri',cm,r['e'],esp))
+        ok((r['par']=='none')==(esp=='ok'),('campo da parede só com megabexiga',cm,r['par']))
+    r=bex('0.65',12); ok('acima de 0,6 cm' in r['t'] and 'FEBRASGO' in r['t'] and 'grupos de Liao' in r['t'],('texto 6–7 mm',r['t'][:200]))
+    r=bex('0.80',12); ok('Liao' in r['t'],('texto 7–15 mm mantido',r['t'][:200]))
+    r=bex('0.50',12); ok('acima de 0,6 cm (FEBRASGO)' in r['t'],('texto normal',r['t'][:200]))
+    for cm,esp in (('3.20','ok'),('3.21','mega')):   # 2º trimestre: IG + 12 mm, sem mudança
+        r=bex(cm,20); ok(r['e']==esp,('megacistia 2º tri sem mudança',cm,r['e']))
+    # perda gestacional: via transabdominal com CCN ≥ 15 mm (Doubilet 2013) e transvaginal ≥ 7 mm — sem mudança
+    for via,cm,esp in (('ta','1.50','perda'),('ta','1.49','suspeito'),('tv','0.70','perda'),('tv','0.69','suspeito')):
+        c=pg.evaluate("""([via,cm])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=9; $('dias').value=0; IGSRC='mao'; run();
+          $('rCCN').value=cm; $('semBcf').value='aus'; VIA_VIAB=via; try{renderViaViab();}catch(_){} run(); return ST.tri1&&ST.tri1.cls; }""",[via,cm])
+        ok(c==esp,('perda gestacional por via',via,cm,c,esp))
+    # "?" e referências
+    aj=pg.evaluate("()=>{var o={}; ['eBex','eCis','ePrg','eON','eEix','eCT'].forEach(function(k){o[k]=AJUDA[k].c.replace(/<[^>]+>/g,'');}); return o;}")
+    ok('acima de 6 mm' in aj['eBex'] and 'nº 63' in aj['eBex'],('"?" da bexiga',aj['eBex'][:160]))
+    for k in ('eCis','ePrg','eON','eEix'):
+        ok('FEBRASGO' in aj[k] and 'ainda não registrada' not in aj[k] and 'pendente' not in aj[k],('"?" com fonte conferida',k,aj[k][:160]))
+    ok('ainda não registrada' in aj['eCT'],('CT/CA segue sem fonte registrada (não decidido)',aj['eCT'][:120]))
+    ref=pg.evaluate("()=>$('refOv').innerHTML")
+    ok('Protocolo de Obstetrícia nº 63, 2021): diâmetro longitudinal acima de 6 mm' in ref and 'CCN ≥ 15 mm' in ref and 'Femina</i> 2025;53(1):47-52' in ref,
+       ('tela de referências',))
+    grupo('52 Megabexiga no 1º trimestre acima de 6 mm (FEBRASGO nº 63); perda por via abdominal mantida (Doubilet 2013) (R15.13)',C[0],F)
+
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
     """exames para o diferencial: feto único com todos os blocos do laudo (biometria, líquido, Doppler fetal e
@@ -3234,7 +3271,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
