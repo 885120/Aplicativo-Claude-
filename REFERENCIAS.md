@@ -98,6 +98,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 - **Plausibilidade:** o cartão só classifica PFE entre **50 e 7.000 g**, inclusive (`peso()`). O mesmo limite vale para o outro feto no gemelar (`fetoOutro`). Abaixo de 1.000 g, a linha do cartão avisa que a fórmula perde precisão e tende a subestimar (R14.51).
 - **Margem do método:** ±10% exibida no cartão. É APP_POLICY de comunicação, não corte.
 - **Nível:** PRIMARY (equações).
+- **Por que Hadlock de 4 parâmetros é o padrão (conferido em 20/12/2026, texto integral):** a FEBRASGO recomenda essa fórmula no protocolo do morfológico do 2º trimestre (*Femina* 2025;53(6):821-30): "este comitê recomenda o cálculo do peso de acordo com a fórmula de Hadlock, utilizando como parâmetros DBP, CC, CA e medida do fêmur". No protocolo do 3º trimestre (*Femina* 2025;53(6):831-5), a FEBRASGO apenas observa que o Hadlock-3 "tem se mostrado uma das mais precisas" (Milner 2018), sem recomendá-lo no lugar do de 4 parâmetros nem indicar curva. Os dois protocolos saem impressos como "nº 43"; cite sempre volume e páginas. A ISUOG (2019;53:715-23) não nomeia fórmula e pede medir pela mesma metodologia da curva de referência; o CBR (Normatização 2026) não nomeia fórmula nem tabela. Decisão: manter o Hadlock-4, pareado com o percentil de Hadlock 1991. O Hadlock-3 fica só com a curva INTERGROWTH-21st, que o pressupõe. Não há divergência a corrigir. Pendente: confirmar no artigo de Hadlock 1991 com qual fórmula a tabela foi construída.
 
 ## 2.2 Percentil do peso
 
