@@ -971,7 +971,7 @@ body .origembox{margin-top:0}
       <tr><td>Percentil de peso</td><td><b>Hadlock</b>: Hadlock 1991, equação original em ln(EFW), SD=0,12 (escala log) — referência populacional recomendada pela SMFM; a Tabela 1 impressa do mesmo artigo é mantida só como referência histórica, por não ser matematicamente equivalente à equação (Roberts et al., <i>AJOG</i> 2025; Adu-Bredu et al., <i>BJOG</i> 2026). <b>INTERGROWTH-21st</b>: Stirnemann, Salomon &amp; Papageorghiou, <i>UOG</i> 2020;56:946-948, equações da Table S1; faixa recomendada 18–40 semanas, extensão até 41 semanas quando clinicamente justificada (política INTERGROWTH 2025). <b>Hadlock 1991</b>: tabela original de 10 a 40 semanas; de 40+1 a 41+0 o app usa a extensão da equação e avisa no Confira</td></tr>
       <tr><td>Idade por parâmetro</td><td>Hadlock 1984</td></tr>
       <tr><td>Datação pela biometria</td><td>INTERGROWTH-21st — Papageorghiou et al., <i>UOG</i> 2016;48:719-726, Equação 2 (CC + fêmur), a partir de 14 semanas e sem datação prévia confiável; recomendada pela ISUOG (Salomon 2019/2022). Gemelar: CC do maior feto (ISUOG 2025)</td></tr>
-      <tr><td>Redatação</td><td>ACOG/AIUM/SMFM, Committee Opinion 700 — redatar quando a diferença passa de 5 dias antes de 9+0 semanas; 7 dias de 9+0 a 15+6; 10 dias de 16+0 a 21+6; 14 dias de 22+0 a 27+6; 21 dias a partir de 28 semanas</td></tr>
+      <tr><td>Redatação</td><td><b>1º trimestre (até 13+6):</b> FEBRASGO, Protocolo de Obstetrícia nº 63 (2021) — mantém a DUM com diferença menor que 5 dias; com 5 dias ou mais, vale o CCN. <b>A partir de 14 semanas</b> (a FEBRASGO não dá limiar em dias): ACOG/AIUM/SMFM, Committee Opinion 700 — redatar quando a diferença passa de 7 dias de 14+0 a 15+6; 10 dias de 16+0 a 21+6; 14 dias de 22+0 a 27+6; 21 dias a partir de 28 semanas. <b>IG de ultrassom anterior:</b> a FEBRASGO fixa a IG pelo exame mais precoce e não a recalcula em exames seguintes (FEBRASGO — Ultrassonografia obstétrica do terceiro trimestre, <i>Femina</i> 2025, DOI 10.61622/0100-7254536202507)</td></tr>
       <tr><td>Relação CC/CA</td><td>Campbell S. &amp; Thoms A. <i>Br J Obstet Gynaecol</i> 1977;84:165-174 —
         domínio publicado <b>17 a 41 semanas</b>. Fora dessa faixa o app não calcula a relação
         (a extrapolação para 13–16 e 42 sem foi removida em 2026-09). O abstract usa
@@ -2648,19 +2648,25 @@ var ORIG_PEND=null;
 // origem da IG: 'ccn' | 'usant' | 'dum' | 'bio' | 'mao' | null
 var IGSRC=null;
 
-// limiares ISUOG/ACOG para redatar (contra DUM), por faixa de IG do exame
+// limiares para redatar (contra DUM): FEBRASGO no 1º trimestre, ACOG depois — por faixa de IG do exame
 /* valida o campo de dias de um bloco de datação */
 function limiarRedata(g){
-  // ACOG/AIUM/SMFM Committee Opinion 700 (reafirmado): a tolerancia ANTES de 9+0 e de
-  // 5 dias, nao 7. O app usava 7 dias para todo o 1o trimestre e por isso deixava de
-  // sinalizar redatacao em discordancias de 6-7 dias abaixo de 9 semanas.
-  if(g<9)     return {d:5,  txt:'antes de 9+0 sem', marg:'±5 dias'};
-  if(g<=13.86) return {d:7,  txt:'9+0 a 13+6 sem', marg:'±5–7 dias'};
-  if(g<=15.86) return {d:7,  txt:'14–15+6 sem', marg:'±7–10 dias'};
-  if(g<=21.86) return {d:10, txt:'16–21+6 sem', marg:'±7–10 dias'};
-  if(g<=27.86) return {d:14, txt:'22–27+6 sem', marg:'±10–14 dias'};
-  return {d:21, txt:'28 sem ou mais', marg:'±21–30 dias'};
+  // R15.12 — 1º trimestre (até 13+6): FEBRASGO, Protocolo de Obstetrícia nº 63 (2021), "Ultrassonografia
+  // no primeiro trimestre de gestação": mantém a DUM com diferença MENOR que 5 dias; com 5 dias OU MAIS,
+  // a IG passa a ser a do CCN. Limiar INCLUSIVO (ge:true) e igual em todo o 1º trimestre. Topo da
+  // hierarquia; substitui os 5/7 dias estritos da ACOG CO 700 usados aqui até a R15.11.
+  // A partir de 14+0 a FEBRASGO não dá limiar em dias: segue ACOG/AIUM/SMFM CO 700 (estrito, ">").
+  // `marg` é a margem do método (ACOG), só texto — não mudou.
+  if(g<9)      return {d:5,  ge:true, txt:'1º trimestre', marg:'±5 dias',   fonte:'FEBRASGO (Protocolo nº 63, 2021)'};
+  if(g<=13.86) return {d:5,  ge:true, txt:'1º trimestre', marg:'±5–7 dias', fonte:'FEBRASGO (Protocolo nº 63, 2021)'};
+  if(g<=15.86) return {d:7,  txt:'14–15+6 sem', marg:'±7–10 dias',  fonte:'ACOG/AIUM/SMFM'};
+  if(g<=21.86) return {d:10, txt:'16–21+6 sem', marg:'±7–10 dias',  fonte:'ACOG/AIUM/SMFM'};
+  if(g<=27.86) return {d:14, txt:'22–27+6 sem', marg:'±10–14 dias', fonte:'ACOG/AIUM/SMFM'};
+  return {d:21, txt:'28 sem ou mais', marg:'±21–30 dias', fonte:'ACOG/AIUM/SMFM'};
 }
+// R15.12 — o limiar de cada faixa decide aqui (inclusivo no 1º trimestre, estrito depois)
+function passaRedata(dias,l){ var a=Math.abs(dias); return l.ge ? a>=l.d : a>l.d; }
+function limiarRedataTxt(l){ return l.ge ? ('com '+l.d+' dias ou mais') : ('acima de '+l.d+' dias'); }
 function srcTxt(k){
   // C0-C1B-07: 'saco' deixou de ser origem formal de IG — não há mais rota que o produza.
   return {ccn:'CCN', usant:'ultrassom anterior', dum:'DUM',
@@ -2706,8 +2712,8 @@ function dtCalc(){
   if(av) av.innerHTML = (m==='dum')
     ? '<b>Havendo ultrassom de 1º trimestre, ele prevalece sobre a DUM.</b>'+
       '<div class="w">A DUM assume ciclos regulares de 28 dias e ovulação no 14º. '+
-      'ACOG/AIUM/SMFM: o CCN é o método mais acurado até 13+6 e substitui a DUM '+
-      'quando a diferença ultrapassa a tolerância da faixa.</div>'
+      'O CCN é o método mais acurado até 13+6. FEBRASGO (Protocolo nº 63, 2021): com diferença '+
+      'de 5 dias ou mais entre DUM e CCN, vale o CCN.</div>'
     : '<b>A IG se fixa pelo exame mais precoce.</b>'+
       '<div class="w">Use o ultrassom mais antigo disponível, não o mais recente. '+
       'Redatar um feto pequeno por biometria tardia "normaliza" o peso e apaga a '+
@@ -3923,10 +3929,21 @@ function coer(){
       '(transvaginal: CCN ≥ 7 mm; transabdominal: ≥ 15 mm). O laudo só descreve o achado.');
   if(ST.rccn && g!==null && IGSRC!=='ccn' && CTX==='B'){
     var dC=Math.round((ST.rccn.g-g)*7), lC=limiarRedata(g);
-    if(Math.abs(dC)>lC.d)
-      M.push('O CCN corresponde a <b>'+sdT(ST.rccn.g)+'</b>, '+Math.abs(dC)+' dias '+(dC<0?'a menos':'a mais')+
-        ' que a IG do exame ('+sdT(g)+'). ACOG/AIUM/SMFM: acima de '+lC.d+' dias ('+lC.txt+') redata-se pelo CCN — '+
-        'use "Usar esta IG" na Datação. O laudo segue a IG do exame.');
+    if(passaRedata(dC,lC)){
+      var dTxt=Math.abs(dC)+' dias '+(dC<0?'a menos':'a mais');
+      /* R15.12 (B) — IG vinda de ultrassom anterior: a FEBRASGO fixa a IG pelo exame mais precoce e não a
+         recalcula em exames seguintes (US do 3º trimestre, Femina 2025;53(6):831-5, DOI ...536202507). Não sugere
+         redatar; só se o exame anterior não tinha CCN (saco gestacional apenas) o CCN de hoje passa a datar. */
+      if(IGSRC==='usant')
+        M.push('O CCN corresponde a <b>'+sdT(ST.rccn.g)+'</b>, '+dTxt+' que a datação do <b>exame anterior</b> ('+sdT(g)+'). '+
+          'A FEBRASGO fixa a IG pelo exame mais precoce e não a recalcula em exames seguintes (US do 3º trimestre, 2025): '+
+          'mantenha a datação anterior e confira a medida. Só se o exame anterior não tinha CCN (apenas saco gestacional), '+
+          'date pelo CCN de hoje. O laudo segue a IG do exame.');
+      else
+        M.push('O CCN corresponde a <b>'+sdT(ST.rccn.g)+'</b>, '+dTxt+' que a IG do exame ('+sdT(g)+'). '+
+          lC.fonte+': '+limiarRedataTxt(lC)+' de diferença ('+lC.txt+') redata-se pelo CCN — '+
+          'use "Usar esta IG" na Datação. O laudo segue a IG do exame.');
+    }
   }
   if(ST.utd && ST.utd.cls==='incompleto' && ST.utd.apd!==null && ST.utd.falta && ST.utd.falta.length &&
      !(ST.utd.semGate&&ST.utd.semGate.length) && ST.utd.falta.indexOf('idade gestacional')<0)
@@ -10029,8 +10046,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.11';
-var APP_VERSAO_NOTA='base R15.10 (Safari: campo com cursor fica no meio — a rolagem do navegador ao focar não cancela mais a nossa)';
+var APP_VERSAO='R15.12';
+var APP_VERSAO_NOTA='base R15.11 (redatação no 1º trimestre pela FEBRASGO nº 63: 5 dias ou mais; IG de exame anterior não é redatada)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.

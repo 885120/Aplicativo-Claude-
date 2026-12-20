@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.11; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.12; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -1273,8 +1273,9 @@ def g_r47(pg):
         C[0]+=1
         if not c: F.append(m)
     CHK="()=>[].map.call(document.querySelectorAll('#chk .chk-ln'),function(l){return l.textContent})"
-    # 1º tri: IG do exame, origem, mm, sem instrução; aviso de redatação só acima do limiar ACOG
-    for sem,dias,src,bcf,redata in ((13,2,'dum','',False),(13,6,'dum','pres',True),(12,4,'mao','pres',False),(10,0,'usant','',True)):
+    # 1º tri: IG do exame, origem, mm, sem instrução; aviso de redatação com 5 dias ou mais (FEBRASGO nº 63 — R15.12;
+    # até a R15.11 era o limiar ACOG e 13+2 × CCN 12+4 = 5 dias não avisava). IG de exame anterior: não sugere redatar (R15.12)
+    for sem,dias,src,bcf,redata in ((13,2,'dum','',True),(13,6,'dum','pres',True),(12,4,'mao','pres',False),(10,0,'usant','',False)):
         r=pg.evaluate("""(a)=>{$('bRst').click();$('sem').value=a[0];$('dias').value=a[1];IGSRC=a[2];run();
           $('rCCN').value='6.10';$('rTN').value='0.16';$('semBcf').value=a[3];run();
           return {ld:$('ldT').textContent, ig:sdT(getGA())};}""",[sem,dias,src,bcf])
@@ -1284,6 +1285,7 @@ def g_r47(pg):
         ok('preencha' not in r['ld'] and 'CCN de 61,0 mm' in r['ld'] and 'cm.' not in r['ld'].split('\n')[2],('texto do 1º tri',r['ld'][:300]))
         ok(('Atividade cardíaca' in chk)==(bcf==''),('aviso da atividade cardíaca',bcf,chk[:200]))
         ok(('redata-se pelo CCN' in chk)==redata,('aviso de redatação',sem,dias,chk[:300]))
+        if src=='usant': ok('exame anterior' in chk and 'não a recalcula' in chk,('exame anterior: aviso sem redatar',chk[:300]))
     # UTD por exceção
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=22;$('dias').value=3;IGSRC='mao';setModo('bio');
       $('bDBP').value='5.30';$('bCC').value='19.80';$('bCA').value='17.20';$('bFL').value='3.90';$('ePel').value='0.6';run();
@@ -3095,6 +3097,54 @@ def g_r1510(pg):
     ok(r['toque']>=44,('área de toque do botão do tema',r))
     grupo('50 Sem gravação do exame; IG → DBP; mm avança com 1 casa; campo com cursor no meio da tela (R15.10)',C[0],F)
 
+def _ga_ccn_hadlock1992(cm):
+    """oráculo independente do motor: Hadlock 1992 (Radiology 182:501-505), IG em semanas, CCN em cm"""
+    return math.exp(1.684969+0.315646*cm-0.049306*cm**2+0.004057*cm**3-0.000120456*cm**4)
+
+def g_r1512(pg):
+    """Redatação no 1º trimestre pela FEBRASGO (Protocolo nº 63, 2021): com 5 dias OU MAIS de diferença entre a IG do
+    exame e o CCN, o Confira avisa (limiar inclusivo, igual antes e depois de 9+0). Até a R15.11 era a ACOG: > 5 dias antes de
+    9+0 e > 7 dias de 9+0 a 13+6. A partir de 14+0 continua a ACOG (estrito). IG vinda de ultrassom anterior: o aviso não manda
+    redatar (FEBRASGO nº 43, 2025: vale o exame mais precoce). Oráculo: Hadlock 1992 em Python e a regra escrita à parte."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=12,('versão',_v))
+    CHK="()=>[].map.call(document.querySelectorAll('#chk .chk-ln'),function(l){return l.textContent}).join(' | ')"
+    # CCN escolhidos com fração de dia entre 0,15 e 0,35: a diferença arredondada é exatamente k
+    for cm in (1.25, 4.5, 6.95):
+        gd=_ga_ccn_hadlock1992(cm)*7; base=math.floor(gd)
+        for k in (3,4,5,6,7,8,-4,-5,-6,-8):
+            igd=base-k; s,d=divmod(igd,7)
+            if igd>=98: continue   # 14+0 em diante não é 1º trimestre
+            dif=round(gd-igd)   # oráculo: dias de diferença CCN − IG do exame
+            for src in ('dum','mao','usant'):
+                pg.evaluate("""(a)=>{$('bRst').click();$('sem').value=a[0];$('dias').value=a[1];IGSRC=a[2];run();
+                  $('rCCN').value=a[3];$('semBcf').value='pres';run();}""",[s,d,src,'%.2f'%cm])
+                chk=pg.evaluate(CHK)
+                avisa=abs(dif)>=5    # FEBRASGO nº 63: 5 dias ou mais
+                if src=='usant':
+                    ok(('exame anterior' in chk and 'não a recalcula' in chk)==avisa and 'redata-se pelo CCN' not in chk,
+                       ('exame anterior',cm,k,dif,chk[:260]))
+                else:
+                    tem='redata-se pelo CCN' in chk
+                    ok(tem==avisa,('limiar FEBRASGO',src,cm,'%d+%d'%(s,d),dif,chk[:260]))
+                    if tem: ok('FEBRASGO (Protocolo nº 63, 2021)' in chk and 'com 5 dias ou mais' in chk and '%d dias'%abs(dif) in chk,
+                               ('texto do aviso',cm,k,chk[:260]))
+    # a partir de 14+0: ACOG, estrito; no 1º trimestre: inclusivo
+    r=pg.evaluate("""()=>{var a=limiarRedata(13+6/7), b=limiarRedata(14), c=limiarRedata(8.5);
+      return [a.d,!!a.ge,b.d,!!b.ge,c.d,!!c.ge,passaRedata(5,a),passaRedata(4,a),passaRedata(-5,c),passaRedata(7,b),passaRedata(8,b),
+              limiarRedata(17).d,limiarRedata(24).d,limiarRedata(30).d,a.marg,c.marg,b.marg];}""")
+    ok(r==[5,True,7,False,5,True,True,False,True,False,True,10,14,21,'±5–7 dias','±5 dias','±7–10 dias'],('limiares por faixa',r))
+    # referências do app e aviso da DUM citam a regra nova
+    r=pg.evaluate("""()=>{$('bRst').click(); $('dtModo').value='dum'; try{dtCalc();}catch(_){}
+      return {ref:$('refOv').innerHTML, av:($('dtAviso')||{}).innerHTML||''};}""")
+    ok('Protocolo de Obstetrícia nº 63 (2021)' in r['ref'] and 'mantém a DUM com diferença menor que 5 dias' in r['ref'] and
+       'Committee Opinion 700' in r['ref'] and 'exame mais precoce' in r['ref'],('tela de referências',r['ref'][:200]))
+    ok('FEBRASGO (Protocolo nº 63, 2021)' in r['av'] and 'tolerância da faixa' not in r['av'],('aviso da DUM',r['av'][:200]))
+    grupo('51 Redatação no 1º trimestre pela FEBRASGO nº 63 (5 dias ou mais); IG de exame anterior não é redatada (R15.12)',C[0],F)
+
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
     """exames para o diferencial: feto único com todos os blocos do laudo (biometria, líquido, Doppler fetal e
@@ -3184,7 +3234,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

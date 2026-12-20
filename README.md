@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.11 | `87e419f3f019235640ec9da800ff50b73fbc9cc6a00c483c1fd5f79324983414` |
+| `index.html` | R15.12 | `f0d16b3dc43bc82538fbeb657711b8fb81abee604ce5a43876b3a2cd9c2c1d96` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -42,6 +42,9 @@ Para voltar à R15.8: reenvie o `index.html` de `backup_R15_8`. A R15.8 também 
 em mm a biometria avança com 1 casa; o campo com cursor fica no meio da parte visível (acima do teclado);
 tamanho do bebê dentro do quadro do peso; cabeçalho mais baixo.
 **R15.11 (15/12/2026):** o campo com cursor fica no meio também no Safari (a rolagem do navegador não cancela mais a nossa).
+**R15.12 (20/12/2026):** no 1º trimestre, o aviso de redatar pelo CCN segue a FEBRASGO (Protocolo nº 63): 5 dias ou mais de diferença;
+com a IG vinda de exame anterior, o aviso não manda redatar (vale o exame mais precoce). Laudo e conclusão não mudam.
+Para voltar à R15.11: Vercel → Instant Rollback, ou reenvie o `index.html` do commit `18ec556`.
 
 ## Arquivos
 
@@ -51,7 +54,7 @@ tamanho do bebê dentro do quadro do peso; cabeçalho mais baixo.
 | `sw.js` | Service worker: guarda o app no aparelho para abrir **sem internet**. Não tem lógica clínica. |
 | `CONTEXTO.md` | Leitura obrigatória antes de alterar qualquer coisa: decisões fechadas, armadilhas, pendências. |
 | `manifest.json` | Manifesto do app instalado (nome, cor, abrir sem barra de endereço). Sem lógica clínica. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.11: 43 grupos de versão + 7 sentinelas (168.888 checagens no Chromium, 168.888 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.12: 44 grupos de versão + 7 sentinelas (169.019 checagens no Chromium, 169.032 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)
