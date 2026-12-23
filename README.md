@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.13 | `b9d49b442296925355dcc05ba41c36cb95c928bf5803d784850c43c6db24c1fe` |
+| `index.html` | R15.14 | `f68827ae9710e94366db3d0df45aa196b74a635a7c6314cd1b202ad04d2a4314` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -48,6 +48,10 @@ Para voltar à R15.11: Vercel → Instant Rollback, ou reenvie o `index.html` do
 **R15.13 (20/12/2026):** megabexiga no 1º trimestre a partir de **acima de 6 mm** (FEBRASGO nº 63; antes 7 mm); o "?" da prega nucal,
 cisterna magna, osso nasal e eixo cardíaco passa a citar a FEBRASGO. Nenhum outro corte mudou.
 Para voltar à R15.12: Vercel → Instant Rollback, ou reenvie o `index.html` do commit `204f8c3`.
+**R15.14 (23/12/2026):** a tela não pula mais ao digitar (um movimento só, e só se o campo estiver fora da faixa do meio;
+dia → mês → ano ficam parados); "Exame apagado / Desfazer" some ao tocar num campo; "Próximo pendente" some com o teclado aberto.
+Para voltar à R15.13: abra https://calculadora-doppler.vercel.app/backup_R15_13/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_13` (também no branch `backup-R15.13` do GitHub).
 
 ## Arquivos
 
@@ -57,7 +61,7 @@ Para voltar à R15.12: Vercel → Instant Rollback, ou reenvie o `index.html` do
 | `sw.js` | Service worker: guarda o app no aparelho para abrir **sem internet**. Não tem lógica clínica. |
 | `CONTEXTO.md` | Leitura obrigatória antes de alterar qualquer coisa: decisões fechadas, armadilhas, pendências. |
 | `manifest.json` | Manifesto do app instalado (nome, cor, abrir sem barra de endereço). Sem lógica clínica. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.13: 45 grupos de versão + 7 sentinelas (169.052 checagens no Chromium, 169.052 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.14: 46 grupos de versão + 7 sentinelas (169.184 checagens no Chromium, 169.184 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

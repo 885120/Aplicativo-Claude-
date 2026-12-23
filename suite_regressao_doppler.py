@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.13; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.14; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -77,7 +77,8 @@ fill(), que não digita como o dedo). Regra: teste novo que envolva digitação 
  46 R15.5                  auditoria externa, lote 2: marcador isolado, TAPS pelo Delphi e estágio 3 com ducto, alerta gemelar
  47 R15.6                  auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF, janelas do colo e da prega, casas no corte
  48 R15.8                  Nova paciente em 1 toque + Desfazer, aviso de salto de IG, faixa normal no campo = corte do motor
- 50 R15.10                 Sem gravação; IG → DBP; mm com 1 casa; campo com cursor no meio da tela
+ 53 R15.14                 Tela não pula ao digitar (1 movimento, faixa do meio); Desfazer e Próximo não tampam
+ 50 R15.10                 Sem gravação; IG → DBP; mm com 1 casa; campo com cursor no meio da tela (faixa do meio desde a R15.14)
  49 R15.9                  Tamanho do feto junto do peso (biometria completa) + quadro da IG sem aviso de falta
  45 Sentinela viabilidade  384 combinações: nunca "perda gestacional" com atividade presente ou não avaliada (N14)
 
@@ -3063,10 +3064,11 @@ def g_r1510(pg):
             pg.wait_for_timeout(900)
             r=pg.evaluate("""()=>{var e=$('%s'), H=innerHeight, c=document.querySelector('.topo').getBoundingClientRect().bottom, b=H;
               var tb=document.querySelector('.tabs'); if(tb&&getComputedStyle(tb).position==='fixed'){var rt=tb.getBoundingClientRect(); if(rt.height>0&&rt.top>c+80) b=Math.min(b,rt.top);}
-              var r=e.getBoundingClientRect(), m=r.top+r.height/2, alvo=c+(b-c)/2, maxY=document.documentElement.scrollHeight-H;
-              return {d:Math.round(m-alvo), tol:Math.max(16,(b-c)*0.12)+6, y:Math.round(scrollY), maxY:maxY, vis:(r.top>=c-1&&r.bottom<=b+1), at:document.activeElement===e};}"""%campo)
+              var r=e.getBoundingClientRect(), m=r.top+r.height/2, A=b-c, maxY=document.documentElement.scrollHeight-H;
+              return {m:Math.round(m-c), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, y:Math.round(scrollY), maxY:maxY, vis:(r.top>=c-1&&r.bottom<=b+1), at:document.activeElement===e};}"""%campo)
             no_limite = r['y']<=1 or r['y']>=r['maxY']-1   # rolagem no limite da página: não há como centrar mais
-            ok(r['at'] and r['vis'] and (abs(r['d'])<=r['tol'] or no_limite),('campo fora do meio',t_,campo,modo,r))
+            # R15.14: o campo fica na FAIXA do meio (20%–65% da área visível); dentro dela a tela não se mexe
+            ok(r['at'] and r['vis'] and (r['lo']<=r['m']<=r['hi'] or no_limite),('campo fora da faixa do meio',t_,campo,modo,r))
     pg.set_viewport_size(vp); novo()
     # 5) teclado do iPhone simulado (visualViewport 330 px menor): o campo fica no meio da parte ACIMA do teclado
     pk=pg.context.browser.new_page(viewport={'width':390,'height':844})
@@ -3081,10 +3083,10 @@ def g_r1510(pg):
             else: pk.click('#'+campo)
             pk.wait_for_timeout(900)
             r=pk.evaluate("""()=>{var e=$('%s'), b=innerHeight-window.__KB, c=document.querySelector('.topo').getBoundingClientRect().bottom;
-              var r=e.getBoundingClientRect(), m=r.top+r.height/2, alvo=c+(b-c)/2, maxY=document.documentElement.scrollHeight-innerHeight;
-              return {d:Math.round(m-alvo), tol:Math.max(16,(b-c)*0.12)+6, y:Math.round(scrollY), maxY:maxY, vis:(r.top>=c-1&&r.bottom<=b+1)};}"""%campo)
+              var r=e.getBoundingClientRect(), m=r.top+r.height/2, A=b-c, maxY=document.documentElement.scrollHeight-innerHeight;
+              return {m:Math.round(m-c), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, y:Math.round(scrollY), maxY:maxY, vis:(r.top>=c-1&&r.bottom<=b+1)};}"""%campo)
             no_limite = r['y']<=1 or r['y']>=r['maxY']-1
-            ok(r['vis'] and (abs(r['d'])<=r['tol'] or no_limite),('teclado: campo fora do meio da parte visível',t_,campo,modo,r))
+            ok(r['vis'] and (r['lo']<=r['m']<=r['hi'] or no_limite),('teclado: campo fora da faixa do meio da parte visível',t_,campo,modo,r))
     pk.close()
     # 6) visual escolhido: tamanho dentro do quadro do peso; cabeçalho enxuto (≤ 205 px no topo, era 225) com toque ≥ 44 px no tema
     novo(); r=pg.evaluate("""()=>{$('sem').value=32;$('dias').value=2;IGSRC='mao';$('bDBP').value='8.10';$('bCC').value='29.50';$('bCA').value='26.40';$('bFL').value='6.10';run();
@@ -3182,6 +3184,127 @@ def g_r1513(pg):
        ('tela de referências',))
     grupo('52 Megabexiga no 1º trimestre acima de 6 mm (FEBRASGO nº 63); perda por via abdominal mantida (Doubilet 2013) (R15.13)',C[0],F)
 
+# ------------------------------------------------------------------ 53 R15.14: tela não pula ao digitar; Desfazer e Próximo não tampam
+def g_r1514(pg):
+    """Vídeo do iPhone (23/12): a cada troca de campo a tela pulava 3–4 vezes; "Exame apagado / Desfazer" tampava o campo;
+    "Próximo pendente" ficava atrás da barra do teclado. Agora: no máximo UM movimento por campo, nenhum se o campo já está
+    na faixa do meio (dia → mês → ano parados), conta feita na parte que de fato aparece (teclado e parte visível deslocada,
+    como no iPhone); os pulos automáticos focam sem rolar; Desfazer some quando um campo recebe o cursor (e segue funcionando
+    se nenhum campo for tocado); Próximo pendente some com o teclado na tela ou digitando em tela de toque."""
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=14,('versão',_v))
+    INSTR="""()=>{ if(window.__mov) return; window.__mov=[]; window.__foc=[];
+      addEventListener('scroll',function(){ var n=window.__mov, y=Math.round(scrollY); if(!n.length||n[n.length-1].y!==y) n.push({t:performance.now(),y:y}); },{passive:true});
+      window.__focAll=[]; var f=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(o){ var x={id:this.id, ps:!!(o&&o.preventScroll)}; window.__foc.push(x); window.__focAll.push(x); return f.apply(this,arguments); }; }"""
+    def movimentos(p):
+        # agrupa eventos de rolagem em movimentos (pausa > 120 ms separa um movimento do outro)
+        ev=p.evaluate("()=>window.__mov.slice()"); n=0; ult=None
+        for e in ev:
+            if ult is None or e['t']-ult>120: n+=1
+            ult=e['t']
+        return n
+    def abre(p, kb=0, oy=0):
+        if kb:
+            p.add_init_script("""window.__KB=%d; window.__OY=%d; Object.defineProperty(window,'visualViewport',{configurable:true,get:function(){
+              return {get height(){return innerHeight-window.__KB;}, get offsetTop(){return window.__OY;}, get width(){return innerWidth;}, addEventListener:function(){}, removeEventListener:function(){}};}});"""%(kb,oy))
+        p.goto(pg.url); p.wait_for_timeout(500); p.evaluate(INSTR)
+    def prep(p, aba='p0'):
+        p.evaluate("()=>{if(document.activeElement) document.activeElement.blur(); $('bRst').click(); escondeDesfazer(); setUnidade('cm'); setModo('bio'); document.querySelector('.tab[data-p=\"%s\"]').click(); window.scrollTo(0,0);}"%aba)
+        p.wait_for_timeout(450); p.evaluate("()=>{window.__mov.length=0; window.__foc.length=0; CENTRA_N=0;}")
+    for kb,oy,rot in ((0,0,'sem teclado'),(330,0,'teclado'),(330,150,'teclado + parte visível deslocada (iPhone)')):
+        p=pg.context.browser.new_page(viewport={'width':390,'height':844}); abre(p,kb,oy)
+        # 1) mesma linha: data do exame anterior dia → mês → ano — a tela não se mexe
+        prep(p); p.click('#origUs'); p.wait_for_timeout(1000)
+        p.evaluate("()=>{window.__mov.length=0; CENTRA_N=0;}")
+        y0=p.evaluate("()=>Math.round(scrollY)")
+        p.keyboard.type('25'); p.wait_for_timeout(900); a1=p.evaluate("()=>document.activeElement.id")
+        p.keyboard.type('06'); p.wait_for_timeout(900); a2=p.evaluate("()=>document.activeElement.id")
+        y1=p.evaluate("()=>Math.round(scrollY)")
+        ok(a1=='dtDataM' and a2=='dtDataY',(rot,'avanço da data',a1,a2))
+        ok(y1==y0 and movimentos(p)==0,(rot,'dia → mês → ano mexeu a tela',y0,y1,movimentos(p)))
+        # 2) troca de linha / de campo longe: no máximo UM movimento, e o campo termina na faixa do meio da parte visível
+        # Medidas e estruturas da Morfologia: pulo automático; Doppler: sem pulo automático (de propósito) → Enter do teclado
+        for aba,seq in (('p1',[('bDBP','8.10'),('bCC','29.50'),('bCA','26.40'),('bFL',None)]),
+                        ('p6',[('eUme','5.50'),('eRad','4.80'),('eUln','5.20'),('eTib','5.10'),('eFib',None)]),
+                        ('p2',[('auip','1.00'),('ENTER','1.80'),('ENTER','0.80'),('ENTER',None)])):
+            prep(p,aba); p.evaluate("()=>{$('sem').value=32;$('dias').value=2;IGSRC='mao';run();}"); p.wait_for_timeout(300)
+            p.click('#'+seq[0][0]); p.wait_for_timeout(1000)
+            for k in range(len(seq)-1):
+                campo,val=seq[k]; prox=seq[k+1][0]
+                if campo=='ENTER': campo=p.evaluate("()=>document.activeElement.id")
+                p.evaluate("()=>{window.__mov.length=0; CENTRA_N=0;}")
+                p.keyboard.type(val)
+                if prox=='ENTER':
+                    # o valor digitado muda os cartões de resultado; a âncora mantém o campo parado (não é pulo): mede só o Enter
+                    p.wait_for_timeout(400); p.evaluate("()=>{window.__mov.length=0; CENTRA_N=0;}"); p.keyboard.press('Enter')
+                p.wait_for_timeout(1100)
+                if prox=='ENTER':
+                    prox=p.evaluate("()=>document.activeElement.id")
+                    ok(prox and prox!=campo,(rot,aba,'Enter não avançou',campo,prox))
+                r=p.evaluate("""(id)=>{var e=$(id), a=areaVisivel(), r=e.getBoundingClientRect(), m=r.top+r.height/2, A=a.baixo-a.cima, maxY=document.documentElement.scrollHeight-innerHeight;
+                  return {at:document.activeElement===e, n:CENTRA_N, m:Math.round(m-a.cima), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, vis:(r.top>=a.cima-1&&r.bottom<=a.baixo+1), y:Math.round(scrollY), maxY:maxY};}""",prox)
+                lim = r['y']<=1 or r['y']>=r['maxY']-1
+                ok(r['at'],(rot,aba,'avanço',campo,'→',prox,r))
+                ok(r['n']<=1 and movimentos(p)<=1,(rot,aba,'mais de um movimento',campo,'→',prox,r['n'],movimentos(p)))
+                ok(r['vis'] and (r['lo']<=r['m']<=r['hi'] or lim),(rot,aba,'campo fora da faixa do meio',prox,r))
+        # 3) pulos automáticos focam sem a rolagem própria do navegador
+        f=p.evaluate("()=>window.__focAll.filter(function(x){return /^(dtDataM|dtDataY|bCC|bCA|bFL|eRad|eUln|eTib|eFib)$/.test(x.id);})")
+        ok(f and all(x['ps'] for x in f),(rot,'foco automático sem preventScroll',f[:6]))
+        p.close()
+    # 2b) rolagem ATRASADA do próprio iPhone (chega ~300 ms depois do toque, como no vídeo): o app faz no máximo 1 movimento
+    #     depois dela — sem a briga de 3–4 pulos (90 ms + 520 ms + redimensionar da R15.11–R15.13)
+    p=pg.context.browser.new_page(viewport={'width':390,'height':844}); abre(p,330,0)
+    p.evaluate("""()=>{ document.addEventListener('focusin',function(ev){ if(window.__semNativo) return; var t=ev.target; setTimeout(function(){ window.scrollBy(0,70); },window.__NAT||300); },true); }""")
+    for aba,campo in (('p1','bFL'),('p1','bCA'),('p6','eFib'),('p6','eCer'),('p2','utE'),('p2','acmip')):
+        prep(p,aba); p.evaluate("()=>{$('sem').value=32;$('dias').value=2;IGSRC='mao';run();}"); p.wait_for_timeout(300)
+        # toque num campo que está na tela mas atrás do teclado (85% da janela; teclado cobre de 61% para baixo)
+        p.evaluate("(id)=>{var r=$(id).getBoundingClientRect(); window.scrollBy(0, r.top+r.height/2+scrollY - innerHeight*0.85 - scrollY);}",campo); p.wait_for_timeout(300)
+        p.evaluate("()=>{window.__mov.length=0; window.CENTRA_N=0;}")
+        p.evaluate("(id)=>{ try{ $(id).focus({preventScroll:true}); }catch(_){ $(id).focus(); } }",campo); p.wait_for_timeout(1500)
+        n=movimentos(p)
+        r=p.evaluate("""(id)=>{var e=$(id), b=innerHeight-window.__KB, c=Math.max(0,document.querySelector('.topo').getBoundingClientRect().bottom), r=e.getBoundingClientRect(), m=r.top+r.height/2, A=b-c, maxY=document.documentElement.scrollHeight-innerHeight;
+          return {m:Math.round(m-c), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, y:Math.round(scrollY), maxY:maxY};}""",campo)
+        lim = r['y']<=1 or r['y']>=r['maxY']-1
+        ok(n<=2,('rolagem atrasada do iPhone: tela pulou',aba,campo,n,'movimentos (máx. 2: o do iPhone + o do app)'))
+        ok(r['lo']<=r['m']<=r['hi'] or lim,('rolagem atrasada do iPhone: campo fora da faixa do meio',aba,campo,r))
+    p.close()
+    # Enter também foca sem rolar
+    p=pg.context.browser.new_page(viewport={'width':390,'height':844}); abre(p); prep(p,'p1')
+    p.click('#bDBP'); p.keyboard.type('8.1'); p.evaluate("()=>{window.__foc.length=0;}"); p.keyboard.press('Enter'); p.wait_for_timeout(300)
+    f=p.evaluate("()=>window.__foc.slice()"); ok(f and f[0]['ps'] and f[0]['id']!='bDBP',('Enter: foco sem rolar',f))
+    p.close()
+    # 4) Desfazer: some quando um campo recebe o cursor; segue funcionando se nenhum campo for tocado
+    p=pg.context.browser.new_page(viewport={'width':390,'height':844}); abre(p)
+    def comDados():
+        p.evaluate("()=>{if(document.activeElement) document.activeElement.blur(); $('sem').value=30;$('dias').value=1;IGSRC='mao';$('bDBP').value='7.90';run();}")
+    comDados(); p.click('#bRst'); p.wait_for_timeout(200)
+    r=p.evaluate("()=>[$('undoBar').className, !!UNDO_SNAP]"); ok(r==['undoBar on',True],('Desfazer aparece',r))
+    p.click('#origUs'); p.wait_for_timeout(300)
+    r=p.evaluate("()=>[$('undoBar').className, !!UNDO_SNAP, document.activeElement.id]"); ok(r[0]=='undoBar' and not r[1],('Desfazer não some quando o campo recebe o cursor',r))
+    comDados(); p.click('#bRst'); p.wait_for_timeout(200); p.click('#sem'); p.wait_for_timeout(200)
+    r=p.evaluate("()=>[$('undoBar').className, !!UNDO_SNAP]"); ok(r[0]=='undoBar' and not r[1],('toque no campo: Desfazer some',r))
+    comDados(); p.click('#bRst'); p.wait_for_timeout(300); p.click('#undoBt'); p.wait_for_timeout(200)
+    r=p.evaluate("()=>[$('sem').value,$('bDBP').value]"); ok(r==['30','7.90'],('Desfazer sem tocar em campo ainda devolve o exame',r))
+    p.close()
+    # 5) Próximo pendente: some com o teclado na tela e digitando em tela de toque; volta ao fechar; mouse sem teclado: igual a antes
+    def prox_vis(p): return p.evaluate("()=>{var b=$('bProx'); return !b.hidden && getComputedStyle(b).display!=='none';}")
+    for kb,toque,rot in ((0,False,'mouse'),(330,False,'teclado na tela'),(0,True,'tela de toque')):
+        ctx=pg.context.browser.new_context(viewport={'width':390,'height':844}, has_touch=toque, is_mobile=toque)
+        p=ctx.new_page(); abre(p,kb,0)
+        p.evaluate("()=>{$('sem').value=32;$('dias').value=2;IGSRC='mao';$('bDBP').value='8.10';run(); document.querySelector('.tab[data-p=\"p1\"]').click();}"); p.wait_for_timeout(400)
+        antes=prox_vis(p)
+        p.evaluate("()=>{ if(window.visualViewport&&window.__KB) document.body.classList.toggle('tecl',true); $('bCC').focus(); }"); p.wait_for_timeout(300)
+        dig=prox_vis(p)
+        p.evaluate("()=>{ document.activeElement.blur(); document.body.classList.remove('tecl'); }"); p.wait_for_timeout(300)
+        depois=prox_vis(p)
+        ok(antes and depois,(rot,'Próximo pendente sumiu sem teclado',antes,depois))
+        ok(dig == (rot=='mouse'),(rot,'Próximo pendente com teclado/digitando',dig))
+        ctx.close()
+    grupo('53 Tela não pula ao digitar; Desfazer e Próximo pendente não tampam o campo (R15.14)',C[0],F)
+
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
     """exames para o diferencial: feto único com todos os blocos do laudo (biometria, líquido, Doppler fetal e
@@ -3271,7 +3394,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

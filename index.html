@@ -710,6 +710,10 @@ body .hd-r h1 i{white-space:normal}   /* R14.47: em tela estreita o subtítulo q
   padding:0 16px;min-height:44px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 .prox:active{opacity:.75}
 .prox[hidden]{display:none}
+/* R15.14 — com o teclado na tela o "Próximo pendente" ficava atrás da barra do teclado (setas e ✓): some e volta ao fechar.
+   Tela de toque digitando = teclado na tela, mesmo se o navegador não informar o teclado. */
+body.tecl .prox{display:none}
+@media (pointer:coarse){ body.dig .prox{display:none} }
 .res details.pq{background:transparent;border:0;border-radius:0;margin:6px 0 0;overflow:visible}.res details.pq summary{display:block;padding:2px 0;font-size:12px;font-weight:600;color:inherit;opacity:.75;cursor:pointer}.res details.pq summary::after{content:' ▾';font-size:11px;color:inherit;display:inline;transition:none}.res details.pq[open] summary::after{content:' ▴';transform:none}
 /* R14.48 — área de toque dos botões de curva e do "trocar": o visual quase não muda, o alvo cresce
    (antes 19–22 px de altura). Prefixo body: ganha das regras anteriores de mesma especificidade. */
@@ -7976,7 +7980,7 @@ function enterAvanca(){
       var i=campos.indexOf(e);
       for(var j=i+1;j<campos.length;j++){
         var c=campos[j];
-        if(c.offsetParent!==null && !c.disabled){c.focus();if(c.select)c.select();return;}
+        if(c.offsetParent!==null && !c.disabled){focaSemRolar(c);if(c.select)c.select();return;}
       }
       e.blur();
     });
@@ -7994,7 +7998,7 @@ function autoDecimal(pares){
     if(!de||(!dyn&&!para)) return;
     var t=null;
     function ir(){ var p=dyn?$(par[1]()):para; if(!p||p.offsetParent===null) return;
-      p.focus(); if(p.select) p.select(); }
+      focaSemRolar(p); if(p.select) p.select(); }
     de.addEventListener('input',function(){
       clearTimeout(t);
       var v=de.value;
@@ -8016,7 +8020,7 @@ function autoAvanco(pares){
     if(!de||!para) return;
     function irPara(){
       if(para.offsetParent===null) return;
-      para.focus(); if(para.select) para.select();
+      focaSemRolar(para); if(para.select) para.select();
     }
     /* O foco só anda quando o campo está comprovadamente completo: ou encheu as
        casas, ou mais um dígito estouraria o máximo (ex.: semanas "5", já que 50>42).
@@ -8045,7 +8049,7 @@ function autoData(pares){
       var v=de.value.replace(/\D/g,'');
       if(v.length>=2){                       // so avanca com os dois digitos
         de.value=v.slice(0,2);
-        if(para && para.offsetParent!==null){ para.focus(); if(para.select) para.select(); }
+        if(para && para.offsetParent!==null){ focaSemRolar(para); if(para.select) para.select(); }
       }
     });
     de.addEventListener('blur',function(){   // 5 -> 05
@@ -9009,6 +9013,9 @@ var DIG_SEL='input.num,select.sel,select.selI,textarea,input[type=text],input[ty
 document.addEventListener('focusin',function(e){var t=e.target; if(t&&t.matches&&t.matches(DIG_SEL)) document.body.classList.add('dig');});
 document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement;
   if(!(a&&a.matches&&a.matches(DIG_SEL))) document.body.classList.remove('dig'); },80);});
+// R15.14: teclado na tela (visualViewport menor que a janela) → body.tecl; o "Próximo pendente" some (ficava atrás da barra do teclado)
+function marcaTeclado(){ var vv=window.visualViewport; document.body.classList.toggle('tecl', !!(vv && (window.innerHeight-vv.height>120))); }
+if(window.visualViewport) window.visualViewport.addEventListener('resize',marcaTeclado);
 
 /* R14.38 — nivela os rótulos de cada par de campos (.duo): mede os dois, iguala pela maior
    altura. Só muda algo quando um rótulo quebra em 2 linhas (telas estreitas). */
@@ -9740,28 +9747,52 @@ function voltaDatacao(){
    scrollIntoView({block:'center'}) centra na tela inteira, e no iPhone metade dela fica atrás do teclado — o campo
    parava lá embaixo. Uma rolagem só por foco (pedidos no mesmo quadro se fundem) e de novo quando o teclado termina de
    abrir. Campo já perto do meio não se mexe. */
-var CENTRA_RAF=null, CENTRA_EL=null, CENTRA_ATE=0, CENTRA_T=null, CENTRA_V=null;
+/* R15.14 — rolagem até o campo com cursor, refeita depois do vídeo do iPhone (23/12): na R15.10–R15.13 a tela pulava
+   3–4 vezes a cada troca de campo. Causas: (1) com o teclado aberto o iPhone desloca a parte visível (visualViewport.offsetTop)
+   e o cabeçalho sai de vista, mas a conta supunha o cabeçalho sempre no alto; (2) três correções seguidas (90 ms, 520 ms e a
+   de redimensionar) brigavam com a rolagem do próprio iPhone. Agora:
+   • a área visível é a real: de max(fim do cabeçalho, topo da parte visível) até a borda de cima do teclado;
+   • campo já na faixa do meio (20%–65% da área) NÃO mexe a tela — dia → mês → ano, na mesma linha, ficam parados;
+   • UM movimento só por campo, feito quando a tela para de se mexer (teclado abrindo, rolagem do iPhone): 160 ms sem
+     movimento, no máximo ~0,9 s depois do foco; depois disso nada mais corrige;
+   • os pulos automáticos de campo pedem ao navegador para não rolar sozinho (focaSemRolar). */
+var CENTRA_EL=null, CENTRA_T=null, CENTRA_LIM=0, CENTRA_N=0;
+var CENTRA_FX=[0.20,0.65];                                     // faixa do meio em que o campo fica parado
+function focaSemRolar(p){ if(!p) return; try{ p.focus({preventScroll:true}); }catch(_){ p.focus(); } }
+function areaVisivel(){
+  var vv=window.visualViewport, H=vv?vv.height:window.innerHeight, oy=vv?vv.offsetTop:0;
+  var teclado=!!(vv && (window.innerHeight-vv.height>120));
+  var topo=$('topo'), tb=topo?topo.getBoundingClientRect().bottom:0;
+  var B=oy+H;
+  if(!teclado){
+    var tbs=document.querySelector('.tabs');
+    if(tbs && getComputedStyle(tbs).position==='fixed'){ var rt=tbs.getBoundingClientRect(); if(rt.height>0 && rt.top>tb+80) B=Math.min(B, rt.top); }
+  }
+  return {oy:oy, H:H, cima:Math.max(oy,tb), baixo:B, teclado:teclado};
+}
+function campoNaFaixa(e,a){
+  var r=e.getBoundingClientRect(), A=a.baixo-a.cima; if(A<60) return true;
+  var m=r.top+r.height/2;
+  return r.top>=a.cima+6 && r.bottom<=a.baixo-6 && m>=a.cima+A*CENTRA_FX[0] && m<=a.cima+A*CENTRA_FX[1];
+}
 function centraCampo(e){
   if(!e || !e.getBoundingClientRect || e.offsetParent===null) return;
-  var vv=window.visualViewport, H=vv?vv.height:window.innerHeight, oy=vv?vv.offsetTop:0, y=window.pageYOffset||0;
-  var topo=$('topo'), hd=document.querySelector('.hd');
+  var a=areaVisivel(); if(a.baixo-a.cima<60 || campoNaFaixa(e,a)) return;
+  var y=window.pageYOffset||0, topo=$('topo'), hd=document.querySelector('.hd');
   var h=topo?topo.offsetHeight:0, st=topo?(parseFloat(getComputedStyle(topo).top)||0):0;
-  var S=st+h;                                                  // fundo do cabeçalho quando grudado no alto
-  var N=hd?(hd.getBoundingClientRect().bottom+y+h):S;          // fundo do cabeçalho na página, antes de grudar
-  var B=oy+H, teclado=!!(vv && (window.innerHeight-vv.height>120));   // borda de baixo da parte visível
-  if(!teclado){
-    var tb=document.querySelector('.tabs');
-    if(tb && getComputedStyle(tb).position==='fixed'){ var rt=tb.getBoundingClientRect(); if(rt.height>0 && rt.top>S+80) B=Math.min(B, rt.top); }
+  var S=st+h;                                                  // fim do cabeçalho quando grudado no alto
+  var N=hd?(hd.getBoundingClientRect().bottom+y+h):S;          // fim do cabeçalho na página, antes de grudar
+  var r=e.getBoundingClientRect(), Mp=r.top+r.height/2+y, B=a.baixo, oy=a.oy;
+  var y1=Mp-(Math.max(oy,S)+B)/2;                              // cabeçalho já grudado
+  if(y1 < N-S){                                                // ainda solto: sobe junto com a página
+    y1=2*Mp-N-B;
+    if(N-y1 < oy) y1=Mp-(oy+B)/2;                              // ...mas fora da parte visível
   }
-  if(B-S<60) return;
-  var r=e.getBoundingClientRect(), M=r.top+r.height/2+y;      // meio do campo, na página
-  var y1=M-(S+B)/2;                                            // rolagem com o cabeçalho já grudado
-  if(y1 < N-S) y1=2*M-N-B;                                     // ainda solto: ele sobe junto com a página
   if(y1<0) y1=0;
-  var d=y1-y;
-  if(Math.abs(d) < Math.max(16,(B-S)*0.12)) return;
+  var d=y1-y; if(Math.abs(d)<12) return;
   var maxY=document.documentElement.scrollHeight-window.innerHeight;
   if(y1>maxY) espacoFim(y1-maxY+8);                            // último campo da página: abre espaço embaixo
+  CENTRA_N++;
   try{ window.scrollBy({top:d,behavior:'smooth'}); }catch(_){ window.scrollBy(0,d); }
 }
 function espacoFim(px){
@@ -9773,25 +9804,24 @@ document.addEventListener('focusout',function(){
   setTimeout(function(){ var a=document.activeElement, s=$('fimEspaco');
     if(s && !(a && (a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))) s.style.height='0px'; },350);
 },true);
-function centraDepois(e){
-  /* R15.11: no Safari a rolagem que o próprio navegador faz ao focar chega DEPOIS do quadro seguinte e cancelava a
-     nossa (o campo parava colado no cabeçalho). Esperamos 90 ms (imperceptível) e conferimos de novo quando a rolagem
-     suave termina; só corrige se o campo ainda estiver fora do meio. */
-  if(!e) return; CENTRA_EL=e; CENTRA_ATE=Date.now()+900;
-  if(CENTRA_RAF) clearTimeout(CENTRA_RAF);
-  if(CENTRA_V) clearTimeout(CENTRA_V);
-  CENTRA_RAF=setTimeout(function(){ CENTRA_RAF=null; centraCampo(CENTRA_EL);
-    CENTRA_V=setTimeout(function(){ CENTRA_V=null; if(document.activeElement===CENTRA_EL) centraCampo(CENTRA_EL); },520);
-  },90);
+function agendaCentra(ms){
+  clearTimeout(CENTRA_T);
+  CENTRA_T=setTimeout(function(){ CENTRA_T=null; var e=CENTRA_EL; CENTRA_EL=null;
+    if(e && document.activeElement===e) centraCampo(e); },ms);
 }
+function centraDepois(e){
+  if(!e) return; CENTRA_EL=e; CENTRA_LIM=Date.now()+700; agendaCentra(160);
+}
+function centraMexeu(){ if(CENTRA_EL && CENTRA_T && Date.now()<CENTRA_LIM) agendaCentra(160); }   // a tela ainda se mexe: espera parar
 document.addEventListener('focusin',function(ev){
   var t=ev.target; if(!t || !t.tagName) return;
   if((t.tagName==='INPUT' && t.type!=='checkbox' && t.type!=='radio' && t.type!=='button') || t.tagName==='SELECT' || t.tagName==='TEXTAREA') centraDepois(t);
 },true);
-if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){
-  if(!CENTRA_EL || Date.now()>CENTRA_ATE || document.activeElement!==CENTRA_EL) return;
-  clearTimeout(CENTRA_T); CENTRA_T=setTimeout(function(){ centraCampo(CENTRA_EL); },70);
-});
+window.addEventListener('scroll',centraMexeu,{passive:true});
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',centraMexeu);
+  window.visualViewport.addEventListener('scroll',centraMexeu);
+}
 /* C3b — foco no MESMO toque. O iOS só abre o teclado se focus() acontecer dentro do
    gesto do usuário; os setTimeout de 130 ms anteriores perdiam o gesto, e o médico
    precisava tocar no campo. Rolagem suave vem depois, sem roubar o foco. */
@@ -9928,6 +9958,8 @@ $('undoBt').addEventListener('click',function(){
   toast('Exame anterior de volta');
 });
 document.addEventListener('input',function(){ if(UNDO_SNAP) escondeDesfazer(); },true);
+// R15.14: cursor num campo = a nova paciente começou; a barra tampava o campo com o teclado aberto (vídeo de 23/12)
+document.addEventListener('focusin',function(ev){ var t=ev.target; if(UNDO_SNAP && t && t.matches && t.matches(DIG_SEL)) escondeDesfazer(); },true);
 function novaPacienteLimpa(){
   ORIG_PEND=null;
   ['sem','dias','auip','acmip','psv','utD','utE','bDBP','bCC','bCA','bFL','pDir',
@@ -10056,8 +10088,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.13';
-var APP_VERSAO_NOTA='base R15.12 (megabexiga no 1º trimestre acima de 6 mm, FEBRASGO nº 63; fontes conferidas no "?")';
+var APP_VERSAO='R15.14';
+var APP_VERSAO_NOTA='base R15.13 (tela não pula ao digitar: um movimento só, e só fora da faixa do meio; Desfazer some ao tocar num campo; Próximo pendente some com o teclado aberto)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
