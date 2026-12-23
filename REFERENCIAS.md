@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.15**
-`index.html` SHA-256 `5244e07443ee1a904e77073bf04b461f126ff747859cf5e49f31f26deb6a2692` (685.635 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.16**
+`index.html` SHA-256 `21227dfb64b462d66ff2910df5c54fb32ac70e3161fa69f9417b1d66a06ecbcd` (689.536 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -108,6 +108,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 | **INTERGROWTH-21st** | Stirnemann J, Salomon LJ, Papageorghiou AT. *Ultrasound Obstet Gynecol* 2020;56:946-948, equações da Table S1 | Modelo LMS: λ, μ e σ em função da IG (`ig21Lambda`, `ig21Mu`, `ig21Sigma`, `ig21Z`) | 18 a 41 sem. A faixa recomendada é 18–40; a extensão até 41 segue a política INTERGROWTH 2025, com aviso | Alternativa **prescritiva**, não o padrão. Em dez/2025 o NHS England (alerta divulgado pelo RCOG) orientou deixar de usar as curvas de peso INTERGROWTH-21st por identificarem menos fetos pequenos |
 
 - **Cortes:** < p3, < p10 (PIG), > p90 (GIG), > p97, todos **estritos**, sobre o percentil de `pctAtivo`.
+- **Depois de 41+0 (R15.16, opção B do médico):** sem percentil. O peso é comparado com o p3/p10 de **41+0** da mesma curva (`pesoPosTermo`): abaixo ⇒ "<p3/<p10 (41+0)", válido porque os cortes de Hadlock 1991 continuam subindo até ~47 sem (derivada da média em ln, 0,332 − 0,00708·IG, positiva); acima ⇒ "sem percentil depois de 41+0 — não exclui PIG". Até 42+6. Sem fonte nova: usa só a tabela já em uso (Hadlock 1991 até 41+0 pela extensão da equação, ou INTERGROWTH-21st até 41).
 - **Por que Hadlock é o padrão:** é a curva da tabela de referência do Fetalmed e a referência populacional do protocolo de medicina fetal da FEBRASGO. O Protocolo FEBRASGO nº 90 (2026) aponta Hadlock como a tabela mais usada para o PFE.
 
 ## 2.3 Circunferência abdominal (CA)
@@ -117,7 +118,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
   - `T_CA` = p3/p50/p97 por semana;
   - `T_CA_P10` e `T_CA_P90` = colunas **oficiais** do p10 e do p90, conferidas linha a linha (27 semanas sem divergência).
   - Interpolação linear entre semanas.
-- **Faixa:** 14+0 a 40+0 sem. Fora disso, não classifica.
+- **Faixa:** 14+0 a 40+0 sem. Antes de 14+0, não classifica. **Depois de 40+0 (R15.16, opção B do médico), até 42+6:** sem percentil; a CA é comparada com o p3 (`T_CA`) e o p10 oficial (`T_CA_P10`) de **40+0** — abaixo ⇒ flag `baixo3`/`baixo10` com `lim:40` e rótulo "<p3/<p10 (40+0)" (a CA continua crescendo depois de 40 semanas, então o corte real é maior); acima ⇒ "sem percentil — não exclui CA < p10".
 - **Cortes:** < p3, < p10, > p90, > p97, estritos, pelo **valor bruto** contra a coluna oficial (`caPercentil`, `cmpMedida`). O percentil contínuo exibido é reconstruído de p3/p50/p97 e pode errar o corte oficial em até ±0,25 ponto. Por isso **ele não decide**.
 - **Limitação declarada:** com a curva de peso em Hadlock, CA e PFE vêm de referências diferentes, e o app sinaliza isso. Com INTERGROWTH, as duas vêm da mesma fonte.
 - **Nível:** PRIMARY_TABLE.
@@ -268,6 +269,7 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 | PSV 1,3–1,49 MoM | Faixa de atenção | Não é corte diagnóstico; o validado é 1,5 |
 | CPR < 1,0 com p5 ou mais | Alerta só na tela | Radar informativo, fora do laudo |
 | Faixas visuais da trajetória | 10/20 de queda, 15 de subida | Leitura do cartão, não critério |
+| Limite seguro no pós-datismo (R15.16) | CA depois de 40+0 e peso depois de 41+0: abaixo do p3/p10 da última semana da tabela = abaixo também na IG real; acima = sem percentil | Escolha do médico (opção B, 23/12/2026); nenhuma fonte da hierarquia cobre 41–42 sem; evita trocar de curva no meio |
 | Gate CF/CA ≥ 22+0 e CF/DBP ≥ 23+0 | Primeiro dia operacional de "after 21/22 weeks" | As fontes não definem o dia |
 | Semana completa nas órbitas | Sem interpolar | A fonte é por semana |
 | Bloco de Campbell | Por par de semanas, sem interpolar | Tabela em blocos |
@@ -349,7 +351,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.15)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.16)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -393,6 +395,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 | **R15.14** | `f68827ae…` | Sem efeito em fonte, corte ou operador. Só uso: a tela não pula ao digitar; "Desfazer" e "Próximo pendente" não tampam o campo |
 | **R15.15** | `5244e074…` | Sem efeito em fonte, corte ou operador. Só visual (ícone do tema, contraste). Pesquisa do pós-datismo registrada: FEBRASGO (3º tri, *Femina* 2025) só diz que Hadlock é "uma das mais utilizadas", sem tabela além de 40 sem; ISUOG 2019 (biometria) não indica tabela nem fala de pós-termo; Rumack traz Hadlock 1991 até 40 sem. Cobrem 41–42 sem: FMF 2018 (peso, até 42+6) e Chitty 1994 (CA, 12–42). Decisão do médico pendente |
+| **R15.16** | `21227dfb…` | Sem fonte nova. Pós-datismo pelo limite seguro (opção B): CA depois de 40+0 e peso depois de 41+0 comparados com o p3/p10 da última semana da tabela já em uso (§2.2, §2.3, §7.2) |
 
 ---
 

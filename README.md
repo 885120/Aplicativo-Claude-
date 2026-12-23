@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.15 | `5244e07443ee1a904e77073bf04b461f126ff747859cf5e49f31f26deb6a2692` |
+| `index.html` | R15.16 | `21227dfb64b462d66ff2910df5c54fb32ac70e3161fa69f9417b1d66a06ecbcd` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -57,6 +57,10 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_13` (também no branch `back
 (`.github/workflows/suite.yml`: suíte no Chromium e no WebKit a cada envio). O `main` é a única linha ativa.
 Para voltar à R15.14: abra https://calculadora-doppler.vercel.app/backup_R15_14/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_14` (também no branch `backup-R15.14` do GitHub).
+**R15.16 (23/12/2026):** pós-datismo pelo "limite seguro": depois do fim da tabela (CA 40+0, peso 41+0), medida abaixo do
+p3/p10 da última semana = abaixo também na IG real (PIG / restrição); acima = sem percentil (não exclui PIG).
+Para voltar à R15.15: abra https://calculadora-doppler.vercel.app/backup_R15_15/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_15` (também no branch `backup-R15.15` do GitHub).
 
 ## Arquivos
 
@@ -69,7 +73,7 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_14` (também no branch `back
 | `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
 | `CLAUDE.md` | Aponta para o `AGENTS.md`. |
 | `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.15: 47 grupos de versão + 7 sentinelas (170.421 checagens no Chromium, 170.421 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.16: 48 grupos de versão + 7 sentinelas (171.180 checagens no Chromium, 171.180 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

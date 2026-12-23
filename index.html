@@ -2615,10 +2615,15 @@ function rotP(q,lados){
 function ladoQ(q,c){ return q<c?-1:(q>c?1:0); }
 function ladoV(v,c){ return v<c?-1:(v>c?1:0); }
 // peso: a classe é decidida pelo próprio q (q<3, q<10, q<=90, q<=97)
-function rotPfeQ(q){ return rotP(q,[[3,ladoQ(q,3)],[10,ladoQ(q,10)],[90,ladoQ(q,90)],[97,ladoQ(q,97)]]); }
+function rotPfeQ(q){ if(ST.pfe && ST.pfe.lim && q===ST.pfe.q) return rotLim(q<3?3:10, ST.pfe.lim, ST.pfe.curva==='ig21'?'INTERGROWTH-21st':'Hadlock 1991');
+  return rotP(q,[[3,ladoQ(q,3)],[10,ladoQ(q,10)],[90,ladoQ(q,90)],[97,ladoQ(q,97)]]); }
+/* R15.16 — pós-datismo (opção B): depois do fim da tabela o app sabe só que a medida está ABAIXO do p3/p10 da
+   última semana — e, portanto, abaixo também na IG real (mais velha; os cortes sobem com a idade). Não há número. */
+var POS_MAX = 42+6/7;                                  // até 42+6 (o campo de semanas vai até 42)
+function rotLim(c,gl,fonte){ return {p:'<\u202fp'+c+' ('+gl+'+0)', n:'inferior a '+c+' em relação a '+gl+'+0 semanas, fim da tabela de '+fonte}; }
 function rotPfe(){ return ST.pfe ? rotPfeQ(ST.pfe.q) : {p:'p?',n:'?'}; }
 // CA: a classe é decidida pelo valor bruto contra os cortes oficiais (cmpMedida)
-function rotCA(){ var c=ST.ca; if(!c) return {p:'p?',n:'?'}; var L=[];
+function rotCA(){ var c=ST.ca; if(!c) return {p:'p?',n:'?'}; if(c.lim) return rotLim(c.flag==='baixo3'?3:10, c.lim, 'INTERGROWTH-21st'); var L=[];
   if(c.p3!=null) L.push([3,cmpMedida(c.bruto,c.p3)]);
   if(c.p10!=null) L.push([10,cmpMedida(c.bruto,c.p10)]);
   if(c.p90!=null) L.push([90,cmpMedida(c.bruto,c.p90)]);
@@ -3160,6 +3165,7 @@ function peso(){
   var q,m;
   if(CURVA==='ig21'){
     var z=ig21Z(w,g);
+    if(z===null && pesoPosTermo(el,w,g,viaBio)) return;   // R15.16
     if(z===null){
       ST.pfeMotivo='idade gestacional fora da faixa do padrão INTERGROWTH-21st para peso (18–41 sem).';
       show(el,'nt',Math.round(w)+' g','Fora da faixa do INTERGROWTH-21st',
@@ -3171,6 +3177,7 @@ function peso(){
     q=pctPesoFromZ(z); m=medIG21(g);
   } else {
     q=pctP(w,g); m=medP(g);
+    if(q===null && pesoPosTermo(el,w,g,viaBio)) return;   // R15.16
     if(q===null){
       ST.pfeMotivo='idade gestacional fora da faixa de cálculo do percentil de peso por Hadlock 1991 (10–41 sem).';
       show(el,'nt',Math.round(w)+' g','Fora da faixa do Hadlock 1991',
@@ -3203,6 +3210,31 @@ function peso(){
   else show(el,'bad',qt+' · GIG','Acima do p97 — avaliar macrossomia',det);
 }
 
+/* R15.16 — peso depois de 41+0 (opção B do médico): compara com o p3/p10 de 41+0 da mesma curva. Devolve true se tratou. */
+function pesoPosTermo(el,w,g,viaBio){
+  if(!(g>41 && g<=POS_MAX)) return false;
+  var fonte=(CURVA==='ig21')?'INTERGROWTH-21st':'Hadlock 1991', qL, mL;
+  if(CURVA==='ig21'){ var zL=ig21Z(w,41); qL=(zL===null)?null:pctPesoFromZ(zL); mL=medIG21(41); }
+  else { qL=pctP(w,41); mL=medP(41); }
+  if(qL===null) return false;
+  var mg=viaBio?(' &nbsp;·&nbsp; margem do método ±10%: '+Math.round(w*0.9)+'–'+Math.round(w*1.1)+' g'):'';
+  setBarW(null);
+  if(qL<10){
+    ST.pfe={w:w,q:qL,bio:viaBio,curva:CURVA,lim:41};
+    var c=qL<3?3:10;
+    var det='A tabela de '+fonte+' termina em 41+0. Comparado com 41+0 (mediana '+Math.round(mL)+' g), o peso está '+
+            '<b>abaixo do p'+c+'</b> — em '+sdT(g)+' ele só pode estar ainda mais abaixo, porque o p'+c+' continua subindo.'+mg;
+    if(c===3) show(el,'bad',rotPfeQ(qL).p,'Abaixo do p3 — muito abaixo do esperado',det);
+    else show(el,'bad',rotPfeQ(qL).p+' · PIG','Pequeno para a idade gestacional',det);
+    return true;
+  }
+  ST.pfeMotivo='IG depois de 41+0: o peso está acima do p10 de 41+0, o que não exclui PIG nesta IG; '+fonte+' não tem percentil depois de 41 semanas.';
+  show(el,'nt',Math.round(w)+' g','Sem percentil depois de 41+0',
+    'A tabela de '+fonte+' termina em 41+0. Comparado com 41+0 o peso está acima do p10 ('+rotPfeQ(qL).p+' em 41+0) — '+
+    'isso <b>não exclui PIG</b> em '+sdT(g)+', porque o p10 continua subindo depois de 41 semanas. Sem fonte da hierarquia para '+
+    'afirmar AIG ou GIG aqui.'+mg);
+  return true;
+}
 /* ---- vasos ---- */
 /* Percentil da circunferência abdominal. No consenso Delphi a CA tem o MESMO peso
    que o PFE: CA < p3 é critério solitário (precoce e tardia) e CA < p10 é
@@ -3254,7 +3286,21 @@ function caPercentil(){
   if(el) hide(el);
   if(v===null||v<=0||g===null||MODO!=='bio') return;
   var p=interp(T_CA,g);
-  if(!p) return;                       // fora de 14–40 sem: sem tabela, não inventa
+  if(!p){                              // fora de 14–40 sem: sem tabela, não inventa
+    // R15.16 — depois de 40+0 (até 42+6): compara com o p3/p10 OFICIAIS de 40+0; abaixo deles = abaixo também agora
+    if(g>40 && g<=POS_MAX){
+      var pL=interp(T_CA,40), p10L=interpP10ca(40);
+      if(pL && p10L!==null){
+        var b3=cmpMedida(v,pL[0])<0, b10=!b3 && cmpMedida(v,p10L)<0;
+        if(b3||b10){
+          ST.ca={q:pctOf(v,pL,1.881), flag:b3?'baixo3':'baixo10', bruto:v, p3:pL[0], p97:pL[2], p10:p10L, p90:interpP90ca(40),
+                 acima90:false, p10Aprox:false, lim:40};
+          if(el) show(el, b3?'bad':'wr', rotCA().p, '', '');
+        } else if(el) show(el,'nt','sem percentil','acima do p10 de 40+0 — não exclui CA < p10 nesta IG','');
+      }
+    }
+    return;
+  }
   var q=pctOf(v,p,1.881);
   if(q===null) return;
   // P0-07 — classificacao por comparacao BRUTA contra o corte BRUTO da tabela.
@@ -3829,9 +3875,15 @@ function coer(){
         (pfeMenos1000?TX1000:'')+(pfeEqTab?' '+TXEQ:'')});
 
   // IG fora da faixa validada por Hadlock 1991 (equação) para o percentil de peso
-  if(ST.pfe&&g!==null&&(g<10||g>41))
+  if(ST.pfe&&!ST.pfe.lim&&g!==null&&(g<10||g>41))
     M.push('IG de '+sdT(g)+' está fora da faixa de cálculo de Hadlock (10–41 sem) para o '+
       'percentil de peso. O valor é extrapolado — use com cautela extra.');
+  // R15.16 — pós-datismo: limite seguro, não percentil
+  if(g!==null&&g>40&&((ST.pfe&&ST.pfe.lim)||(ST.ca&&ST.ca.lim)))
+    M.push('IG de '+sdT(g)+': '+((ST.pfe&&ST.pfe.lim)?'o peso':'a CA')+((ST.pfe&&ST.pfe.lim)&&(ST.ca&&ST.ca.lim)?' e a CA estão':' está')+
+      ' abaixo do corte da <b>última semana da tabela</b> ('+((ST.pfe&&ST.pfe.lim)?'peso: 41+0':'')+((ST.pfe&&ST.pfe.lim)&&(ST.ca&&ST.ca.lim)?'; ':'')+
+      ((ST.ca&&ST.ca.lim)?'CA: 40+0':'')+'). Nesta IG o corte é maior, então a medida também está abaixo dele — mas o '+
+      'percentil exato não existe na fonte. Sem tabela depois de 41 semanas, AIG e GIG não podem ser afirmados.');
   // R14.49 — acima de 40 semanas o percentil vem da extensão da referência (Hadlock 1991: tabela até 40 semanas)
   if(ST.pfe&&typeof ST.pfe.q==='number'&&g!==null&&g>40&&g<=41)
     M.push('IG de '+sdT(g)+': acima de 40 semanas o percentil de peso vem da <b>extensão</b> da referência — '+
@@ -10100,8 +10152,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.15';
-var APP_VERSAO_NOTA='base R15.14 (ícone do tema desenhado, lua/sol; detalhes dos cartões e faixas sem transparência; cinza do tema escuro mais claro)';
+var APP_VERSAO='R15.16';
+var APP_VERSAO_NOTA='base R15.15 (pós-datismo, opção B: depois do fim da tabela, CA e peso abaixo do p3/p10 da última semana = abaixo também na IG real; acima, sem percentil)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.15; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.16; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -77,6 +77,7 @@ fill(), que não digita como o dedo). Regra: teste novo que envolva digitação 
  46 R15.5                  auditoria externa, lote 2: marcador isolado, TAPS pelo Delphi e estágio 3 com ducto, alerta gemelar
  47 R15.6                  auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF, janelas do colo e da prega, casas no corte
  48 R15.8                  Nova paciente em 1 toque + Desfazer, aviso de salto de IG, faixa normal no campo = corte do motor
+ 55 R15.16                 Pós-datismo: limite seguro depois do fim da tabela (CA 40+0, peso 41+0)
  54 R15.15                 Ícone do tema e contraste; conferência clínica independente (Hadlock); velocidade
  53 R15.14                 Tela não pula ao digitar (1 movimento, faixa do meio); Desfazer e Próximo não tampam
  50 R15.10                 Sem gravação; IG → DBP; mm com 1 casa; campo com cursor no meio da tela (faixa do meio desde a R15.14)
@@ -3404,6 +3405,73 @@ def g_r1515(pg):
     ok(r[0]<25 and r[1]<60,('tecla lenta (ms: mediana, p90)',[round(x,1) for x in r]))
     grupo('54 Ícone do tema e contraste; conferência clínica independente (Hadlock 1985/1991); velocidade (R15.15)',C[0],F)
 
+# ------------------------------------------------------------------ 55 R15.16: pós-datismo, limite seguro (opção B do médico)
+def g_r1516(pg):
+    """Depois do fim da tabela (CA INTERGROWTH-21st: 40+0; peso Hadlock 1991/INTERGROWTH: 41+0), a medida é comparada com
+    o p3/p10 da última semana: abaixo ⇒ "<p3/<p10 (40+0|41+0)", PIG / restrição pela síntese, laudo "inferior a X em relação a
+    …"; acima ⇒ sem percentil (não exclui PIG; nunca AIG/GIG; nunca número de percentil inventado). Conferência clínica
+    independente do peso (Hadlock 1985 + 1991 em Python) e da premissa: os cortes de Hadlock 1991 sobem depois de 41 semanas."""
+    import math, random, re
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=16,('versão',_v))
+    def efw(dbp,cc,ca,fl): return 10**(1.3596-0.00386*ca*fl+0.0064*cc+0.00061*dbp*ca+0.0424*ca+0.174*fl)
+    def mu(g): return 0.578+0.332*g-0.00354*g*g
+    def pct(w,g): z=(math.log(w)-mu(g))/0.12; return 50*(1+math.erf(z/math.sqrt(2)))
+    # premissa clínica: p3 e p10 de Hadlock 1991 continuam subindo até 43 semanas (derivada da média em ln > 0)
+    for g in (41.0,41.5,42.0,42.86,43.0): ok(0.332-0.00708*g>0,('premissa: p10 de Hadlock não sobe em',g))
+    # cortes oficiais de CA em 40+0 (validados linha a linha nos grupos da CA)
+    cort=pg.evaluate("()=>{var p=interp(T_CA,40); return {p3:p[0], p10:interpP10ca(40)};}")
+    rnd=random.Random(1516); casos=[]
+    for i in range(240):
+        sem=rnd.choice([40,41,41,42,42]); d=rnd.randint(0,6)
+        if sem==40 and d==0: d=1
+        g=sem+d/7
+        alvo=math.exp(mu(min(g,41.0)))*math.exp(rnd.gauss(-0.12,0.16))
+        dbp=0.25*g-0.05; cc=0.95*g-1.2; ca=0.95*g-2.6; fl=0.215*g-0.75
+        k=(alvo/efw(dbp,cc,ca,fl))**(1/3.2); ca*=k; cc*=k**0.6; fl*=k**0.7; dbp*=k**0.5
+        casos.append((sem,d,round(min(dbp,9.9),2),round(cc,2),round(ca,2),round(min(fl,7.9),2), rnd.random()<0.15))
+    res=pg.evaluate("""(cs)=>{ var out=[]; for(var i=0;i<cs.length;i++){ var c=cs[i];
+        $('bRst').click(); escondeDesfazer(); setUnidade('cm'); setModo('bio'); CURVA=c[6]?'ig21':'hadlock';
+        $('sem').value=c[0];$('dias').value=c[1];IGSRC='mao'; $('bDBP').value=c[2].toFixed(2);$('bCC').value=c[3].toFixed(2);$('bCA').value=c[4].toFixed(2);$('bFL').value=c[5].toFixed(2); run();
+        var ld=($('ldT')?$('ldT').textContent:'');
+        out.push({w:ST.pfe?ST.pfe.w:null, q:ST.pfe?ST.pfe.q:null, lim:ST.pfe?ST.pfe.lim||null:null, pres:$('pRes').textContent, pv:$('pV').textContent,
+          caflag:ST.ca?ST.ca.flag:null, calim:ST.ca?ST.ca.lim||null:null, caTxt:($('bCARes')?$('bCARes').textContent:''), ld:ld}); }
+      CURVA='hadlock'; $('bRst').click(); escondeDesfazer(); return out; }""",casos)
+    n_lim=n_sem=n_ca=0
+    for c,r in zip(casos,res):
+        sem,d,dbp,cc,ca,fl,ig21=c; g=sem+d/7
+        # --- CA depois de 40+0
+        cav=ca*10
+        if cav<cort['p3']: ok(r['caflag']=='baixo3' and r['calim']==40 and '<\u202fp3 (40+0)' in r['caTxt'],('CA < p3 de 40+0',c,r['caflag'],r['caTxt'])); n_ca+=1
+        elif cav<cort['p10']: ok(r['caflag']=='baixo10' and r['calim']==40 and '<\u202fp10 (40+0)' in r['caTxt'],('CA < p10 de 40+0',c,r['caflag'],r['caTxt'])); n_ca+=1
+        else: ok(r['caflag'] is None and 'sem percentil' in r['caTxt'],('CA ≥ p10 de 40+0: sem percentil',c,r['caflag'],r['caTxt']))
+        # --- peso (medida recusada pela plausibilidade do app: caso do gerador, fora do teste)
+        if 'confirme' in r['pres'] or 'Fora da faixa usual' in r['pres']: continue
+        w=efw(dbp,cc,ca,fl)
+        if g<=41.0 or ig21:
+            # até 41+0 (Hadlock) o percentil continua vindo da equação estendida; INTERGROWTH: conferido abaixo só pela estrutura
+            if not ig21: ok(r['lim'] is None and r['q'] is not None,('até 41+0 o percentil é numérico',c,r['lim']))
+            if not (ig21 and g>41.0): continue
+        q41=pct(w,41.0) if not ig21 else None
+        if not ig21:
+            if q41<10:
+                cc_=3 if q41<3 else 10; n_lim+=1
+                ok(r['lim']==41 and ('<\u202fp%d (41+0)'%cc_) in r['pres'],('peso < p%d de 41+0'%cc_,c,round(q41,2),r['pres'][:90]))
+                ok(('inferior a %d em relação a 41+0 semanas'%cc_) in r['ld'] or 'restrição' in r['ld'].lower(),('laudo sem o limite',c,r['ld'][:160]))
+            else:
+                n_sem+=1
+                ok(r['w'] is None and 'Sem percentil depois de 41+0' in r['pres'] and 'não exclui PIG' in r['pres'],('peso ≥ p10 de 41+0: sem percentil',c,round(q41,2),r['pres'][:90]))
+                ok('Adequado para a idade' not in r['pres'] and 'Grande para a idade' not in r['pres'] and '· AIG' not in r['pres'] and '· GIG' not in r['pres'],('AIG/GIG afirmado depois de 41+0',c,r['pres'][:90]))
+        else:
+            ok((r['lim']==41 and '(41+0)' in r['pres']) or 'Sem percentil depois de 41+0' in r['pres'],('INTERGROWTH depois de 41+0',c,r['pres'][:90]))
+        # nunca um percentil numérico depois de 41+0
+        ok(not re.search(r'PFE no percentil \d',r['ld']),('laudo com percentil numérico depois de 41+0',c,r['ld'][:200]))
+    ok(n_lim>=20 and n_sem>=20 and n_ca>=20,('poucos casos de cada tipo',n_lim,n_sem,n_ca))
+    grupo('55 Pós-datismo: limite seguro depois do fim da tabela (opção B; CA 40+0, peso 41+0) (R15.16)',C[0],F)
+
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
     """exames para o diferencial: feto único com todos os blocos do laudo (biometria, líquido, Doppler fetal e
@@ -3493,7 +3561,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
