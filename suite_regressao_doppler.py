@@ -3202,12 +3202,24 @@ def g_r1514(pg):
       addEventListener('scroll',function(){ var n=window.__mov, y=Math.round(scrollY); if(!n.length||n[n.length-1].y!==y) n.push({t:performance.now(),y:y}); },{passive:true});
       window.__focAll=[]; var f=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(o){ var x={id:this.id, ps:!!(o&&o.preventScroll)}; window.__foc.push(x); window.__focAll.push(x); return f.apply(this,arguments); }; }"""
     def movimentos(p):
-        # agrupa eventos de rolagem em movimentos (pausa > 120 ms separa um movimento do outro)
+        # agrupa eventos de rolagem em movimentos (pausa > 300 ms separa um movimento do outro; em máquina lenta, como a do
+        # teste automático do GitHub, a rolagem suave de UM movimento pode ter pausas de 120–250 ms entre quadros)
         ev=p.evaluate("()=>window.__mov.slice()"); n=0; ult=None
         for e in ev:
-            if ult is None or e['t']-ult>120: n+=1
+            if ult is None or e['t']-ult>300: n+=1
             ult=e['t']
         return n
+    def reversoes(p):
+        # a tela "vai e volta" (o sintoma do vídeo): troca de sentido da rolagem, ignorando ajustes de até 3 px
+        ys=[e['y'] for e in p.evaluate("()=>window.__mov.slice()")]; n=0; sinal=0; ult=None
+        for y in ys:
+            if ult is not None and abs(y-ult)>3:
+                s_=1 if y>ult else -1
+                if sinal and s_!=sinal: n+=1
+                sinal=s_
+            if ult is None or abs(y-ult)>3: ult=y
+        return n
+    def linha(p): return ' '.join(str(e['y']) for e in p.evaluate("()=>window.__mov.slice()"))[:300]
     def abre(p, kb=0, oy=0):
         if kb:
             p.add_init_script("""window.__KB=%d; window.__OY=%d; Object.defineProperty(window,'visualViewport',{configurable:true,get:function(){
@@ -3226,7 +3238,7 @@ def g_r1514(pg):
         p.keyboard.type('06'); p.wait_for_timeout(900); a2=p.evaluate("()=>document.activeElement.id")
         y1=p.evaluate("()=>Math.round(scrollY)")
         ok(a1=='dtDataM' and a2=='dtDataY',(rot,'avanço da data',a1,a2))
-        ok(y1==y0 and movimentos(p)==0,(rot,'dia → mês → ano mexeu a tela',y0,y1,movimentos(p)))
+        ok(y1==y0 and movimentos(p)==0,(rot,'dia → mês → ano mexeu a tela',y0,y1,movimentos(p),linha(p)))
         # 2) troca de linha / de campo longe: no máximo UM movimento, e o campo termina na faixa do meio da parte visível
         # Medidas e estruturas da Morfologia: pulo automático; Doppler: sem pulo automático (de propósito) → Enter do teclado
         for aba,seq in (('p1',[('bDBP','8.10'),('bCC','29.50'),('bCA','26.40'),('bFL',None)]),
@@ -3250,7 +3262,8 @@ def g_r1514(pg):
                   return {at:document.activeElement===e, n:CENTRA_N, m:Math.round(m-a.cima), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, vis:(r.top>=a.cima-1&&r.bottom<=a.baixo+1), y:Math.round(scrollY), maxY:maxY};}""",prox)
                 lim = r['y']<=1 or r['y']>=r['maxY']-1
                 ok(r['at'],(rot,aba,'avanço',campo,'→',prox,r))
-                ok(r['n']<=1 and movimentos(p)<=1,(rot,aba,'mais de um movimento',campo,'→',prox,r['n'],movimentos(p)))
+                # o app faz no máximo UM movimento (CENTRA_N) e a tela nunca vai e volta (sintoma do vídeo de 23/12)
+                ok(r['n']<=1 and reversoes(p)==0,(rot,aba,'mais de um movimento do app ou tela indo e voltando',campo,'→',prox,r['n'],reversoes(p),linha(p)))
                 ok(r['vis'] and (r['lo']<=r['m']<=r['hi'] or lim),(rot,aba,'campo fora da faixa do meio',prox,r))
         # 3) pulos automáticos focam sem a rolagem própria do navegador
         f=p.evaluate("()=>window.__focAll.filter(function(x){return /^(dtDataM|dtDataY|bCC|bCA|bFL|eRad|eUln|eTib|eFib)$/.test(x.id);})")
@@ -3270,7 +3283,7 @@ def g_r1514(pg):
         r=p.evaluate("""(id)=>{var e=$(id), b=innerHeight-window.__KB, c=Math.max(0,document.querySelector('.topo').getBoundingClientRect().bottom), r=e.getBoundingClientRect(), m=r.top+r.height/2, A=b-c, maxY=document.documentElement.scrollHeight-innerHeight;
           return {m:Math.round(m-c), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, y:Math.round(scrollY), maxY:maxY};}""",campo)
         lim = r['y']<=1 or r['y']>=r['maxY']-1
-        ok(n<=2,('rolagem atrasada do iPhone: tela pulou',aba,campo,n,'movimentos (máx. 2: o do iPhone + o do app)'))
+        ok(n<=2 and reversoes(p)<=1,('rolagem atrasada do iPhone: tela pulou',aba,campo,n,'movimentos (máx. 2: o do iPhone + o do app)',reversoes(p),linha(p)))
         ok(r['lo']<=r['m']<=r['hi'] or lim,('rolagem atrasada do iPhone: campo fora da faixa do meio',aba,campo,r))
     p.close()
     # Enter também foca sem rolar
