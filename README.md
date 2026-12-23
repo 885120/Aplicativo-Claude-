@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.14 | `f68827ae9710e94366db3d0df45aa196b74a635a7c6314cd1b202ad04d2a4314` |
+| `index.html` | R15.15 | `5244e07443ee1a904e77073bf04b461f126ff747859cf5e49f31f26deb6a2692` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -52,6 +52,11 @@ Para voltar à R15.12: Vercel → Instant Rollback, ou reenvie o `index.html` do
 dia → mês → ano ficam parados); "Exame apagado / Desfazer" some ao tocar num campo; "Próximo pendente" some com o teclado aberto.
 Para voltar à R15.13: abra https://calculadora-doppler.vercel.app/backup_R15_13/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_13` (também no branch `backup-R15.13` do GitHub).
+**R15.15 (23/12/2026):** ícone do tema desenhado (lua na tela clara, sol na escura); textos pequenos sem transparência
+(contraste ≥ 4,5:1); `AGENTS.md` (regras que o Codex lê sozinho), `CLAUDE.md` e teste automático no GitHub
+(`.github/workflows/suite.yml`: suíte no Chromium e no WebKit a cada envio). O `main` é a única linha ativa.
+Para voltar à R15.14: abra https://calculadora-doppler.vercel.app/backup_R15_14/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_14` (também no branch `backup-R15.14` do GitHub).
 
 ## Arquivos
 
@@ -61,7 +66,10 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_13` (também no branch `back
 | `sw.js` | Service worker: guarda o app no aparelho para abrir **sem internet**. Não tem lógica clínica. |
 | `CONTEXTO.md` | Leitura obrigatória antes de alterar qualquer coisa: decisões fechadas, armadilhas, pendências. |
 | `manifest.json` | Manifesto do app instalado (nome, cor, abrir sem barra de endereço). Sem lógica clínica. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.14: 46 grupos de versão + 7 sentinelas (169.184 checagens no Chromium, 169.184 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
+| `CLAUDE.md` | Aponta para o `AGENTS.md`. |
+| `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.15: 47 grupos de versão + 7 sentinelas (170.421 checagens no Chromium, 170.421 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

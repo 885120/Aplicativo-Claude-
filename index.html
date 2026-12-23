@@ -203,14 +203,14 @@ details.aux{margin-top:14px}
 .res{margin-top:10px;border-radius:var(--r);padding:9px 11px;display:none}
 .res.on{display:block;animation:resIn .32s ease-out}
 .res .t{font-size:15px;font-weight:700;letter-spacing:-.2px;display:block}
-.res .s{font-size:11.5px;font-weight:600;margin-top:2px;opacity:.9}
+.res .s{font-size:11.5px;font-weight:600;margin-top:2px}
 .duoResGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .resDuo{padding:7px 9px;margin-top:0}
 .resDuo .t{font-size:12.5px}
 .resDuo .s{font-size:10px;margin-top:1px}
 .resDuo .d{font-size:9.5px;margin-top:4px;padding-top:4px;line-height:1.35}
 .res .d{font-size:11.5px;margin-top:6px;padding-top:5px;border-top:1px solid rgba(0,0,0,.07);
-  font-variant-numeric:tabular-nums;opacity:.8}
+  font-variant-numeric:tabular-nums}
 .ok{background:var(--okbg);border:1px solid var(--okln);color:var(--ok)}
 .wr{background:var(--wrbg);border:1px solid var(--wrln);color:var(--wr)}
 .bad{background:var(--badbg);border:1px solid var(--badln);color:var(--bad)}
@@ -464,7 +464,7 @@ details[open] summary::after{transform:rotate(45deg)}
 .igSalto .sim{background:#f0c25a;color:#1b2a31}
 .igSalto .nao{background:rgba(255,255,255,.13);color:#e6eef2}
 /* R15.8 — faixa normal sob o campo vazio (só consulta) */
-.igp.fx{font-weight:500;opacity:.85}
+.igp.fx{font-weight:500}
 .igp.fxN{margin-top:5px}
 #bRst{display:flex;flex-direction:column;align-items:center;line-height:1.1;font-size:10px;padding:3px 12px;border-radius:13px;height:28px;justify-content:center}
 .ic svg{display:block;margin:0 auto}
@@ -883,6 +883,18 @@ body .hd .ic::after{content:'';position:absolute;inset:-7px}
 body .ga{margin-bottom:6px}
 body .ga input{padding:3px 12px}
 body .origembox{margin-top:0}
+/* R15.15 — ícone do tema desenhado (o ◐ do sistema aparecia cortado): lua na tela clara, sol na escura */
+#bTema svg{width:16px;height:16px;display:block;margin:auto}
+#bTema .sol{display:none}
+:root[data-tema="escuro"] #bTema .sol{display:block}
+:root[data-tema="escuro"] #bTema .lua{display:none}
+@media (prefers-color-scheme: dark){
+  :root:not([data-tema="claro"]) #bTema .sol{display:block}
+  :root:not([data-tema="claro"]) #bTema .lua{display:none}
+}
+/* R15.15 — texto pequeno cinza no tema escuro: 4,9:1 → ≈ 6:1 (sala de exame escura) */
+:root[data-tema="escuro"]{--ink3:#909ea8}
+@media (prefers-color-scheme: dark){ :root:not([data-tema="claro"]){--ink3:#909ea8} }
 </style>
 </head>
 <body>
@@ -901,7 +913,7 @@ body .origembox{margin-top:0}
     <h1>Doppler Obstétrico<i><span class="subL">Percentis por idade gestacional</span><span class="subC">Percentis por IG</span></i></h1>
     <div class="hd-b">
       <div class="unSw" role="group" aria-label="Unidade das medidas"><button type="button" id="unCm" class="on" aria-pressed="true">cm</button><button type="button" id="unMm" aria-pressed="false">mm</button></div>
-      <button class="ic" id="bTema" title="Tema">◐</button>
+      <button class="ic" id="bTema" title="Tema claro/escuro" aria-label="Trocar tema claro/escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8"/></g></svg></button>
       <button class="rst" id="bRst" aria-label="Nova paciente: apaga o exame, com opção de desfazer"><span>Nova</span><span>paciente</span></button>
     </div>
   </div>
@@ -10088,8 +10100,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.14';
-var APP_VERSAO_NOTA='base R15.13 (tela não pula ao digitar: um movimento só, e só fora da faixa do meio; Desfazer some ao tocar num campo; Próximo pendente some com o teclado aberto)';
+var APP_VERSAO='R15.15';
+var APP_VERSAO_NOTA='base R15.14 (ícone do tema desenhado, lua/sol; detalhes dos cartões e faixas sem transparência; cinza do tema escuro mais claro)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.

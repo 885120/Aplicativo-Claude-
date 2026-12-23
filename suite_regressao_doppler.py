@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.14; sentinelas e portão em 15/10/2026)
+SUÍTE DE REGRESSÃO — Calculadora Doppler Obstétrico (linhas R14–R15; validada na R15.15; sentinelas e portão em 15/10/2026)
 ===================================================================================
 Um arquivo só com os testes que validaram as versões R14.24 a R15.2. Cada grupo protege
 um defeito REAL que já existiu; nenhum grupo injeta classificação pronta em ST.
@@ -77,6 +77,7 @@ fill(), que não digita como o dedo). Regra: teste novo que envolva digitação 
  46 R15.5                  auditoria externa, lote 2: marcador isolado, TAPS pelo Delphi e estágio 3 com ducto, alerta gemelar
  47 R15.6                  auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF, janelas do colo e da prega, casas no corte
  48 R15.8                  Nova paciente em 1 toque + Desfazer, aviso de salto de IG, faixa normal no campo = corte do motor
+ 54 R15.15                 Ícone do tema e contraste; conferência clínica independente (Hadlock); velocidade
  53 R15.14                 Tela não pula ao digitar (1 movimento, faixa do meio); Desfazer e Próximo não tampam
  50 R15.10                 Sem gravação; IG → DBP; mm com 1 casa; campo com cursor no meio da tela (faixa do meio desde a R15.14)
  49 R15.9                  Tamanho do feto junto do peso (biometria completa) + quadro da IG sem aviso de falta
@@ -1693,7 +1694,8 @@ def g_r53(pg):
     pg.evaluate("()=>document.documentElement.setAttribute('data-tema','escuro')"); t1=pg.evaluate(TK)
     pg.evaluate("()=>document.documentElement.removeAttribute('data-tema')"); pg.emulate_media(color_scheme='dark'); t2=pg.evaluate(TK); pg.emulate_media(color_scheme='light')
     for t in (t1,t2):
-        ok(t['--ink3'].lower()=='#7f8e98',('cinza terciário escuro',t['--ink3']))
+        # R14.53: #6d7c86 → #7f8e98 (≥ 4,69:1); R15.15 (pedido do médico, contraste): #7f8e98 → #909ea8 (≈ 6:1), ainda abaixo de --ink2
+        ok(t['--ink3'].lower()=='#909ea8',('cinza terciário escuro',t['--ink3']))
         for k in ('--card','--bg','--fld','--ntbg','--okbg','--wrbg','--badbg','--confbg'):
             ok(cr(t['--ink3'],t[k])>=4.5,('contraste --ink3',k,t[k],round(cr(t['--ink3'],t[k]),2)))
         ok(lum(t['--ink3'])<lum(t['--ink2']),('hierarquia ink3 < ink2',t['--ink3'],t['--ink2']))
@@ -3305,6 +3307,90 @@ def g_r1514(pg):
         ctx.close()
     grupo('53 Tela não pula ao digitar; Desfazer e Próximo pendente não tampam o campo (R15.14)',C[0],F)
 
+# ------------------------------------------------------------------ 54 R15.15: visual + conferência clínica independente + velocidade
+def g_r1515(pg):
+    """(1) Ícone do tema desenhado (lua na tela clara, sol na escura; sem o ◐); (2) contraste ≥ 4,5:1 nas linhas de detalhe
+    dos cartões, nas faixas sob os campos e no cinza pequeno, nos dois temas; (3) CONFERÊNCIA CLÍNICA INDEPENDENTE: peso pela
+    equação de Hadlock 1985 (4 parâmetros, a do Rumack) e percentil pela equação de Hadlock 1991 (média em ln, DP 0,12),
+    recalculados em Python sem o código do app, em 400 biometrias de 20 a 40 semanas, mais a classificação PIG/AIG/GIG com
+    cortes estritos; (4) velocidade: cada tecla na biometria custa menos de 25 ms (mediana) e 60 ms (p90) neste computador."""
+    import math, random
+    F=[]; C=[0]
+    def ok(c,m):
+        C[0]+=1
+        if not c: F.append(m)
+    _v=pg.evaluate("()=>APP_VERSAO"); ok(_v.startswith('R15.') and int(_v.split('.')[1])>=15,('versão',_v))
+    # 1) ícone do tema
+    p=pg.context.browser.new_page(viewport={'width':390,'height':844}); p.goto(pg.url); p.wait_for_timeout(400)
+    def ico():
+        return p.evaluate("""()=>{var b=$('bTema'), l=b.querySelector('svg.lua'), s=b.querySelector('svg.sol');
+          return {txt:b.textContent.trim(), lua:!!l&&getComputedStyle(l).display!=='none', sol:!!s&&getComputedStyle(s).display!=='none', h:Math.round(b.getBoundingClientRect().height),
+                  w:l?Math.round(l.getBoundingClientRect().width):0};}""")
+    for esquema in ('light','dark'):
+        p.emulate_media(color_scheme=esquema); p.evaluate("()=>document.documentElement.removeAttribute('data-tema')"); p.wait_for_timeout(100)
+        r=ico(); esc=(esquema=='dark')
+        ok(r['txt']=='' and r['lua']==(not esc) and r['sol']==esc and r['h']==30,('ícone do tema, sistema',esquema,r))
+        p.click('#bTema'); p.wait_for_timeout(100); r2=ico()
+        ok(r2['lua']==esc and r2['sol']==(not esc),('ícone depois do toque',esquema,r2))
+        p.click('#bTema'); p.wait_for_timeout(100)
+    p.emulate_media(color_scheme='light'); p.evaluate("()=>document.documentElement.removeAttribute('data-tema')")
+    # 2) contraste real (cor final sobre o fundo final, com transparência) nos dois temas
+    CR="""(sel)=>{ function rgb(c){var m=c.match(/[\\d.]+/g).map(Number); return m;}
+      function L(c){ var a=c.slice(0,3).map(function(x){x/=255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4);}); return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2]; }
+      function fundo(e){ while(e){ var b=rgb(getComputedStyle(e).backgroundColor); if(b.length<4||b[3]>0.5) return b; e=e.parentElement; } return [255,255,255]; }
+      var out=[]; document.querySelectorAll(sel).forEach(function(e){ if(e.offsetParent===null||!e.textContent.trim()) return;
+        var cs=getComputedStyle(e), c=rgb(cs.color), bg=fundo(e), op=1, x=e; while(x){ op*=parseFloat(getComputedStyle(x).opacity); x=x.parentElement; }
+        var a=(c.length>3?c[3]:1)*op, f=[0,1,2].map(function(i){return a*c[i]+(1-a)*bg[i];});
+        var l1=L(f), l2=L(bg); out.push({id:(e.parentElement&&e.parentElement.id)||e.className, cr:Math.round(((Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05))*100)/100}); });
+      return out; }"""
+    for tema in ('claro','escuro'):
+        p.evaluate("(t)=>{document.documentElement.setAttribute('data-tema',t); $('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=2;IGSRC='mao';$('bDBP').value='8.10';$('bCC').value='29.50';$('bCA').value='26.40';$('bFL').value='6.10';run(); document.querySelector('.tab[data-p=\"p1\"]').click();}",tema)
+        p.wait_for_timeout(300)
+        for sel in ('.res.on .d','.res.on .s','.igp','.calc .tam small','.sub','.hint'):
+            for r in p.evaluate(CR,sel):
+                ok(r['cr']>=4.5,('contraste',tema,sel,r))
+        # faixa normal sob campo vazio (texto .igp.fx)
+        p.evaluate("()=>{$('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=2;IGSRC='mao';run();}"); p.wait_for_timeout(200)
+        for r in p.evaluate(CR,'.igp.fx'): ok(r['cr']>=4.5,('contraste faixa sob o campo',tema,r))
+    p.close()
+    # 3) conferência clínica independente (Hadlock 1985 + Hadlock 1991), sem o código do app
+    def efw(dbp,cc,ca,fl): return 10**(1.3596-0.00386*ca*fl+0.0064*cc+0.00061*dbp*ca+0.0424*ca+0.174*fl)
+    def pct(w,g): z=(math.log(w)-(0.578+0.332*g-0.00354*g*g))/0.12; return 50*(1+math.erf(z/math.sqrt(2)))
+    rnd=random.Random(1515); casos=[]
+    for i in range(400):
+        sem=rnd.randint(20,39); d=rnd.randint(0,6); g=sem+d/7
+        mu=math.exp(0.578+0.332*g-0.00354*g*g); alvo=mu*math.exp(rnd.gauss(0,0.16))
+        # biometria coerente que produza ~alvo: escala as 4 medidas de um feto mediano
+        dbp=0.25*g-0.05; cc=0.95*g-1.2; ca=0.95*g-2.6; fl=0.215*g-0.75
+        k=(alvo/efw(dbp,cc,ca,fl))**(1/3.2); ca*=k; cc*=k**0.6; fl*=k**0.7; dbp*=k**0.5
+        casos.append((sem,d,round(dbp,2),round(cc,2),round(ca,2),round(fl,2)))
+    res=pg.evaluate("""(cs)=>{ var out=[]; for(var i=0;i<cs.length;i++){ var c=cs[i];
+        $('bRst').click(); escondeDesfazer(); setUnidade('cm'); setModo('bio'); CURVA='hadlock';
+        $('sem').value=c[0];$('dias').value=c[1];IGSRC='mao'; $('bDBP').value=c[2].toFixed(2);$('bCC').value=c[3].toFixed(2);$('bCA').value=c[4].toFixed(2);$('bFL').value=c[5].toFixed(2); run();
+        out.push(ST.pfe?{w:ST.pfe.w, q:ST.pfe.q, t:$('pRes').textContent}:null); }
+      $('bRst').click(); escondeDesfazer(); return out; }""",casos)
+    nclass=0
+    for c,r in zip(casos,res):
+        sem,d,dbp,cc,ca,fl=c; g=sem+d/7; w=efw(dbp,cc,ca,fl); q=pct(w,g)
+        if r is None:
+            ok(dbp>=10.0 or fl>=8.0,('sem peso calculado (medidas plausíveis)',c)); continue   # DBP/F fora da faixa plausível: o app recusa, certo
+        ok(abs(r['w']-w)<=0.6 or abs(r['w']-round(w))<=0.6,('peso ≠ Hadlock 1985',c,r['w'],round(w,1)))
+        qa=r['q'] if isinstance(r['q'],(int,float)) else None
+        if qa is not None: ok(abs(qa-min(99.4,max(0.4,pct(r['w'],g))))<=0.06,('percentil ≠ Hadlock 1991 (exibição limitada a 0,4–99,4)',c,qa,round(pct(r['w'],g),3)))
+        qq=pct(r['w'],g); t=r['t'].lower().replace('pig','PIG').replace('gig','GIG').replace('aig','AIG').replace('pfe entre','PFE entre')
+        # o texto do cartão também pesa a CA (FEBRASGO: PIG se PFE OU CA < p10); aqui se confere só o lado do PFE
+        if qq<9.5:   ok('PIG' in t or 'abaixo do p10' in t or 'abaixo do p3' in t,('classificação: esperado PIG',c,round(qq,2),t[:80])); nclass+=1
+        elif qq>90.5: ok('GIG' in t or 'acima do p90' in t or 'acima do p97' in t,('classificação: esperado GIG',c,round(qq,2),t[:80])); nclass+=1
+        elif 10.5<qq<89.5: ok('AIG' in t or 'PFE entre p10 e p90' in t,('classificação: esperado AIG',c,round(qq,2),t[:80])); nclass+=1
+    ok(nclass>=300,('poucos casos classificados',nclass))
+    # 4) velocidade
+    r=pg.evaluate("""()=>{ $('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=2;IGSRC='mao';
+      var ids=['bDBP','bCC','bCA','bFL'], v=['8.10','29.50','26.40','6.10']; for(var i=0;i<4;i++) $(ids[i]).value=v[i]; run();
+      var t=[]; for(var k=0;k<40;k++){ var e=$('bCA'); e.value=(26.0+k*0.02).toFixed(2); var a=performance.now(); e.dispatchEvent(new Event('input',{bubbles:true})); t.push(performance.now()-a); }
+      t.sort(function(a,b){return a-b}); $('bRst').click(); escondeDesfazer(); return [t[20],t[36]]; }""")
+    ok(r[0]<25 and r[1]<60,('tecla lenta (ms: mediana, p90)',[round(x,1) for x in r]))
+    grupo('54 Ícone do tema e contraste; conferência clínica independente (Hadlock 1985/1991); velocidade (R15.15)',C[0],F)
+
 # ================================================================== PORTÃO DE PUBLICAÇÃO: comparar com a versão no ar
 def _gera_cmp(seed,N):
     """exames para o diferencial: feto único com todos os blocos do laudo (biometria, líquido, Doppler fetal e
@@ -3394,7 +3480,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

@@ -1,0 +1,77 @@
+# Teste automático do app: roda a suíte de regressão nos dois motores (Chromium e WebKit/Safari)
+# a cada envio ao main ou pull request que mexa no app. Vermelho = não publique; conserte antes.
+# Exit 2 da suíte = só diferenças de laudo nos 300 exames contra a versão anterior: vira AVISO
+# (pode ser mudança declarada da versão nova); exit 1 = falha de teste: o job fica vermelho.
+name: Suíte de regressão
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'manifest.json', 'suite_regressao_doppler.py', '.github/workflows/suite.yml']
+  pull_request:
+    branches: [main]
+    paths: ['index.html', 'sw.js', 'manifest.json', 'suite_regressao_doppler.py', '.github/workflows/suite.yml']
+  workflow_dispatch:
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        motor: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright e navegador
+        run: |
+          pip install 'playwright==1.63.0'
+          python -m playwright install --with-deps ${{ matrix.motor }}
+      - name: Fonte igual à do ambiente de teste (Inter no lugar das fontes do sistema)
+        run: |
+          sudo apt-get install -y fonts-inter fontconfig
+          sudo tee /etc/fonts/conf.d/56-prefer-inter.conf > /dev/null <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>-apple-system</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>BlinkMacSystemFont</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>SF Pro Text</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>Segoe UI</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f > /dev/null
+          fc-match sans-serif
+      - name: Versão anterior do app (para comparar o laudo de 300 exames)
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --depth=1 origin main && git show FETCH_HEAD:index.html > anterior.html
+          else
+            git show HEAD~1:index.html > anterior.html 2>/dev/null || cp index.html anterior.html
+          fi
+      - name: Suíte de regressão (${{ matrix.motor }})
+        run: |
+          FLAG=""; [ "${{ matrix.motor }}" = "webkit" ] && FLAG="--webkit"
+          set +e
+          python suite_regressao_doppler.py index.html $FLAG --comparar anterior.html 2>&1 | tee saida.txt
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" = "2" ]; then
+            echo "::warning::O laudo mudou em algum dos 300 exames contra a versão anterior. Confira se é mudança declarada desta versão (CONTEXTO.md)."
+            exit 0
+          fi
+          exit $rc
+      - name: Guardar a saída
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: saida-${{ matrix.motor }}
+          path: saida.txt
