@@ -1111,8 +1111,9 @@ body .origembox{margin-top:0}
       <tr><td>FCF — FC rápida</td><td>Doubilet, Benson &amp; Chow, <i>AJR</i> 2000 (≥135/≥155 bpm; bom prognóstico)</td></tr>
       <tr><td>FCF — fisiologia 6–9+6 sem</td><td>Silva &amp; Bailão, <i>RBGO</i> 2000, Tab. 2 (−2DP/M/+2DP por meia semana)</td></tr>
       <tr><td>FCF — fisiologia 10–13+6 sem</td><td>Pettersen &amp; Faria, <i>RBGO</i> 2001 (p5/p95 por semana completa)</td></tr>
-      <tr><td>FCF — 14–19+6 sem</td><td>Sem referência ultrassonográfica pontual validada: só registro</td></tr>
-      <tr><td>FCF — a partir de 20 sem</td><td>110–160 bpm como alerta: faixa basal de CTG (FIGO 2015; Pildner von Steinburg 2013)</td></tr>
+      <tr><td>FCF — 14–17+6 sem</td><td>Sem referência validada nas fontes do app (FEBRASGO e ISUOG não cobrem): só registro</td></tr>
+      <tr><td>FCF — 18+0 a 27+6 sem</td><td>Normal 120–160 bpm (FEBRASGO nº 43, 2025; ISUOG, <i>UOG</i> 2023;61:788-803 — rastreio cardíaco). ≤ 110 bpm = bradicardia se persistente; ≥ 180 bpm = taquicardia se persistente; 111–119 e 161–179 = fora da faixa habitual, reavaliar (ISUOG 2023: bradicardia e taquicardia leve transitórias podem ser normais)</td></tr>
+      <tr><td>FCF — a partir de 28 sem</td><td>110–160 bpm como alerta: faixa basal de CTG (FIGO 2015; Pildner von Steinburg 2013). O corte de 28 semanas é critério do app</td></tr>
       <tr><td>Translucência nucal</td><td>Faria 2004 — população brasileira · técnica FEBRASGO (Protocolo 63)</td></tr>
       <tr><td>Osso nasal, ducto, tricúspide, uterinas</td><td>FEBRASGO, Protocolo 77 — Ultrassonografia no 1º trimestre. Osso nasal, ducto venoso e tricúspide são classificados só entre 11+0 e 13+6 semanas</td></tr>
       <tr><td>Ducto venoso — IP (1º tri)</td><td>Pruksanusak et al., <i>Gynecol Obstet Invest</i> 2014;78:22-25, Tabela 2 (p. 24), lida no texto integral: PIV p5 0,69 · p50 0,92 · p95 1,13, constantes para CCN 45,9–75,5 mm (faixa observada). Onda A interpretada à parte.</td></tr>
@@ -7500,9 +7501,11 @@ function sintese(){
        limite alto de Silva & Bailão não é usado: Doubilet 2000 é mais amplo e específico.
      10+0–13+6: Pettersen & Faria 2001 (RBGO 23:567; 1.078 fetos, via abdominal), p5/p95 por
        semana COMPLETA (grupos definidos no artigo).
-     14+0–19+6: sem referência ultrassonográfica pontual validada — só descritiva.
-     >=20+0: 110–160 bpm como alerta — faixa basal de CTG (FIGO 2015; população de 20–42 sem
-       em Pildner von Steinburg 2013). Não é curva de ultrassom pontual. */
+     14+0–17+6: sem referência validada nas fontes do app — só descritiva.
+     18+0–27+6 (R15.22): ISUOG 2023 (rastreio cardíaco) e FEBRASGO nº 43 — 120–160 normal; ≤ 110 bradicardia se
+       persistente; ≥ 180 taquicardia se persistente; entre = fora da faixa habitual, reavaliar.
+     >=28+0: 110–160 bpm como alerta — faixa basal de CTG (FIGO 2015; população de 20–42 sem
+       em Pildner von Steinburg 2013). Não é curva de ultrassom pontual. Até a R15.21 valia desde 20+0. */
 var FCF_SB={6:[96,110,124],6.5:[105,124,143],7:[113,135,157],7.5:[136,152,168],8:[148,162,176],
   8.5:[158,170,183],9:[164,175,186],9.5:[155,173,191],10:[151,165,179],10.5:[145,166,186],
   11:[151,166,182],11.5:[157,167,177],12:[143,160,176],12.5:[143,158,173],13:[145,156,167],
@@ -7542,12 +7545,27 @@ function fcfLeitura(g,v){
     R.fis={flag:v<r[0]?'baixo':v>r[2]?'alto':'ok',
       txt:(v<r[0]?'abaixo do p5':v>r[2]?'acima do p95':'entre p5 e p95')+' em '+w+' semanas completas (p5 '+r[0]+
         ' · p95 '+r[2]+' bpm, Pettersen & Faria 2001)'};
-  } else if(g>=14 && g<20){
-    R.desc='Entre 14 e 19+6 semanas não há referência ultrassonográfica pontual validada — valor registrado, sem classificação automática.';
-  } else if(g>=20){
+  } else if(g>=14 && g<18){
+    R.desc='Entre 14+0 e 17+6 semanas não há referência validada nas fontes do app (FEBRASGO e ISUOG não cobrem esta janela) — valor registrado, sem classificação automática.';
+  } else if(g>=18 && g<28){
+    /* R15.22 — ISUOG Practice Guidelines (updated): fetal cardiac screening, UOG 2023;61:788-803 (rastreio de 18 a 22 sem):
+       FC normal 120–160 bpm com ritmo regular; bradicardia persistente ≤ 110 bpm; taquicardia persistente ≥ 180 bpm;
+       bradicardia transitória (pressão do transdutor) e taquicardia leve transitória (160–180, com movimento) podem ser
+       normais. FEBRASGO nº 43 (Femina 2025;53(6):821-30): "frequência cardíaca normal (120 a 160 bpm)". O fim em 27+6
+       (FIGO a partir de 28+0) é critério do app. */
+    var fI = v<=110?'baixo' : v>=180?'alto' : (v<120||v>160)?'lim' : 'ok';
+    R.fis={flag:fI, isuog:true, lado:(v<120?'baixo':v>160?'alto':null),
+      tit:{baixo:'Bradicardia se persistente (≤ 110 bpm)',alto:'Taquicardia se persistente (≥ 180 bpm)',
+           lim:(v<120?'Abaixo da faixa habitual (120–160 bpm)':'Acima da faixa habitual (120–160 bpm)'),ok:'Dentro da referência'}[fI],
+      txt:{baixo:'110 bpm ou menos — bradicardia se persistente; bradicardia transitória (pressão do transdutor) é comum no 2º trimestre: reavaliar após alguns minutos',
+           alto:'180 bpm ou mais — taquicardia se persistente: reavaliar a frequência e o ritmo',
+           lim:(v<120?'abaixo da faixa habitual de 120–160 bpm, acima do limite de bradicardia (≤ 110); pode ser transitória — reavaliar'
+                     :'acima da faixa habitual de 120–160 bpm, abaixo do limite de taquicardia (≥ 180); taquicardia leve e transitória pode ser variante normal durante o movimento fetal — reavaliar'),
+           ok:'dentro de 120–160 bpm'}[fI]+' (ISUOG 2023, rastreio cardíaco; FEBRASGO nº 43)'};
+  } else if(g>=28){
     R.fis={flag:v<110?'baixo':v>160?'alto':'ok',basal:true,
       txt:(v<110?'abaixo de 110':v>160?'acima de 160':'dentro de 110–160')+' bpm — faixa basal de CTG (FIGO 2015; '+
-        'Pildner von Steinburg 2013, 20–42 sem), usada como alerta; não é curva de ultrassom pontual'};
+        'Pildner von Steinburg 2013, 20–42 sem), usada como alerta a partir de 28 semanas; não é curva de ultrassom pontual'};
   }
   return R;
 }
@@ -7560,8 +7578,9 @@ function fcfCartao(v,R){
   R.notas.forEach(function(n){L.push(n);});
   if(R.prog&&R.prog.flag==='grave'){c='bad';t='Abaixo do limite prognóstico precoce';}
   else if(R.prog&&R.prog.flag==='baixo'){c='wr';t='Abaixo do limite prognóstico precoce';}
-  else if(R.fis&&R.fis.flag==='baixo'){c='wr';t=R.fis.basal?'Abaixo de 110 bpm':'Abaixo da faixa de referência';}
-  else if(R.fis&&R.fis.flag==='alto'){c='wr';t=R.fis.basal?'Acima de 160 bpm':'Acima da faixa de referência';}
+  else if(R.fis&&R.fis.flag==='baixo'){c='wr';t=R.fis.tit||(R.fis.basal?'Abaixo de 110 bpm':'Abaixo da faixa de referência');}
+  else if(R.fis&&R.fis.flag==='alto'){c='wr';t=R.fis.tit||(R.fis.basal?'Acima de 160 bpm':'Acima da faixa de referência');}
+  else if(R.fis&&R.fis.flag==='lim'){c='wr';t=R.fis.tit;}
   else if(R.rap){c='nt';t='FC embrionária rápida';}
   else if(R.fis&&R.fis.flag==='ok'&&R.fis.pos==='acima'){c='nt';t='Acima da faixa fisiológica, sem alteração prognóstica';}
   else if((R.fis&&R.fis.flag==='ok')||(R.prog&&R.prog.flag==='ok')){c='ok';t='Dentro da referência';}
@@ -7588,7 +7607,7 @@ function fcf2(){
   if(v===null){hide(el);return;}
   if(g===null){show(el,'nt',v+' bpm','Informe a IG para interpretar','');return;}
   var R=fcfLeitura(g,v), K=fcfCartao(v,R), fl=R.fis&&R.fis.flag;
-  ST.fcf2={v:v, flag: fl==='baixo'?'bradi':fl==='alto'?'taqui':fl==='ok'?'ok':'descritivo'};
+  ST.fcf2={v:v, flag: fl==='baixo'?'bradi':fl==='alto'?'taqui':fl==='ok'?'ok':fl==='lim'?'lim':'descritivo'};   // R15.22: 'lim' = fora de 120–160 sem chegar a ≤ 110 / ≥ 180
   var extra = ST.fcf2.flag==='bradi' ? ' Atenção: bradicardia <b>eleva</b> o IP — os índices abaixo podem sair falsamente alterados.'
             : ST.fcf2.flag==='taqui' ? ' Atenção: taquicardia <b>reduz</b> o IP — os índices abaixo podem sair falsamente normais.' : '';
   show(el, ST.fcf2.flag==='bradi'?'bad':K.c, v+' bpm', K.t, K.d+extra);
@@ -10292,8 +10311,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.21';
-var APP_VERSAO_NOTA='base R15.20 (gemelar: colo uma vez só no laudo e na conclusão, fora das linhas de cada feto)';
+var APP_VERSAO='R15.22';
+var APP_VERSAO_NOTA='base R15.21 (FC fetal: 18+0–27+6 pela ISUOG 2023/FEBRASGO nº 43, 120–160; 14+0–17+6 sem classificação; FIGO só a partir de 28 sem)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11012,8 +11031,9 @@ function bioLista(m2){
   return L;
 }
 /* R15.18 — FC interpretada pela IG com a MESMA leitura do app (fcfLeitura): Doubilet & Benson 1995/2000 (até 7+0),
-   Silva & Bailão 2000 (6+0–9+6), Pettersen & Faria 2001 (10+3–13+6), FIGO 2015 110–160 bpm (≥ 20 sem). Sem referência
-   validada (antes de 6+0, 10+0–10+2, 14+0–19+6): sai só o valor. Fora do esperado vira item da conclusão. */
+   Silva & Bailão 2000 (6+0–9+6), Pettersen & Faria 2001 (10+3–13+6), ISUOG 2023 / FEBRASGO nº 43 120–160 bpm (18+0–27+6,
+   R15.22), FIGO 2015 110–160 bpm (≥ 28 sem). Sem referência validada (antes de 6+0, 10+0–10+2, 14+0–17+6): sai só o valor.
+   Fora do esperado vira item da conclusão. */
 function fcLeit(){
   var v=parseFloat(String(sel('fc')).replace(',','.')), g=getGA();
   if(!(v>0)||g===null) return null;
@@ -11028,6 +11048,15 @@ function fcLeit(){
   }
   if(R.fis){
     var f=R.fis.flag;
+    if(R.fis.isuog){   // R15.22: 18+0–27+6, ISUOG 2023 / FEBRASGO nº 43
+      if(f==='baixo'){ o.corpo=', de 110 bpm ou menos'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (110 bpm ou menos); confirmar se persistente.'; }
+      else if(f==='alto'){ o.corpo=', de 180 bpm ou mais'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (180 bpm ou mais); confirmar se persistente.'; }
+      else if(f==='lim'){ var lq=(R.fis.lado==='baixo')?'abaixo':'acima';
+        o.corpo=', '+lq+' da faixa habitual de 120 a 160 bpm';
+        o.conc='Frequência cardíaca fetal de '+v+' bpm, '+lq+' da faixa habitual de 120 a 160 bpm; reavaliar.'; }
+      else o.corpo=', dentro do esperado para a idade gestacional';
+      return o;
+    }
     if(R.fis.basal){
       if(f==='baixo'){ o.corpo=', abaixo de 110 bpm'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (abaixo de 110 bpm).'; }
       else if(f==='alto'){ o.corpo=', acima de 160 bpm'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (acima de 160 bpm).'; }

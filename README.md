@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.21 | `5cdb776c255ba8666bab22cb29f044ca7ae3e164b8c2cfe8be01526cc59dbd43` |
+| `index.html` | R15.22 | `3528bc73b5d4ed23308b12f2a8ee5599c5b687ebae91210626548f02bf6fc5aa` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -80,6 +80,10 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_19` (também no branch `back
 **R15.21 (24/12/2026):** no gemelar, o colo sai uma vez só no laudo e na conclusão, fora das linhas de cada feto.
 Para voltar à R15.20: abra https://calculadora-doppler.vercel.app/backup_R15_20/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_20` (também no branch `backup-R15.20` do GitHub).
+**R15.22 (24/12/2026):** FC fetal de 18+0 a 27+6 pela ISUOG 2023/FEBRASGO nº 43 (120–160; ≤ 110 e ≥ 180 se persistente);
+14+0–17+6 sem classificação; a faixa da FIGO (110–160) só a partir de 28 semanas.
+Para voltar à R15.21: abra https://calculadora-doppler.vercel.app/backup_R15_21/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_21` (também no branch `backup-R15.21` do GitHub).
 
 ## Arquivos
 
@@ -92,7 +96,7 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_20` (também no branch `back
 | `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
 | `CLAUDE.md` | Aponta para o `AGENTS.md`. |
 | `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.21: 53 grupos de versão + 7 sentinelas (178.734 checagens no Chromium, 178.734 no WebKit; na R15.20, 177.526 checagens no Chromium, 177.526 no WebKit; na R15.19, 176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.22: 54 grupos de versão + 7 sentinelas (178.843 checagens no Chromium, 178.843 no WebKit; na R15.21, 178.734 checagens no Chromium, 178.734 no WebKit; na R15.20, 177.526 checagens no Chromium, 177.526 no WebKit; na R15.19, 176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

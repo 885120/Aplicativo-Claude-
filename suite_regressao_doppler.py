@@ -3851,7 +3851,7 @@ def g_r1518(pg):
         r=pg.evaluate("""(a)=>{ WX.abre(); if(WX.tipo()!==a[0]) WX.troca(a[0]); WX.set('fc',String(a[1])); var D=WX.monta();
            var f=(a[0]==='obs')?(ST.fcf2&&ST.fcf2.flag):(ST.fcf1&&ST.fcf1.flag); var L=WX.fc(); $('wxX').click();
            return {flag:f||null, item:!!(L&&L.conc), sem:!!(L&&L.semRef), g:getGA()}; }""",[tipo,fc])
-        alt=r['flag'] in ('bradi','taqui','baixo','alto','grave')
+        alt=r['flag'] in ('bradi','taqui','baixo','alto','grave','lim')   # R15.22: 'lim' (fora de 120–160 entre 18 e 27+6) também vira item da conclusão do Word
         ok(alt==r['item'],('FC Word ≠ app',sem,dias,fc,r))
     grupo('57 Contraste dos botões (2 temas) + FC do Word interpretada pela IG (= leitura do app) + dica Salvar em Arquivos',N[0],F)
 
@@ -4093,13 +4093,69 @@ def g_r1521(pg):
     pg.evaluate("()=>{ $('bRst').click(); run(); }")
     grupo('60 Gemelar: colo uma vez no corpo e na conclusão, fora das linhas de cada feto (R15.21)',N[0],F)
 
+
+# ------------------------------------------------------------------ R15.22 — grupo 61: FC fetal de 14 a 27+6 semanas
+def g_r1522(pg):
+    """Grupo 61 (R15.22): FC fetal — 14+0–17+6 sem classificação (nenhuma fonte cobre); 18+0–27+6 pela ISUOG 2023 (rastreio
+    cardíaco) e FEBRASGO nº 43: 120–160 normal, ≤ 110 bradicardia se persistente, ≥ 180 taquicardia se persistente, entre =
+    fora da faixa habitual (reavaliar); FIGO 2015 (110–160, CTG) só a partir de 28+0. Mesma leitura no cartão, no estado
+    (ST.fcf2), no aviso do Doppler e no Word (corpo e conclusão)."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    U=lambda **k: dict({'tipo':'u','diast':'na','incD':'na','incE':'na','via':None},**k)
+    L="(a)=>{ var R=fcfLeitura(a[0],a[1]); return {fis:R.fis?{flag:R.fis.flag,tit:R.fis.tit||null,basal:!!R.fis.basal,isuog:!!R.fis.isuog,txt:R.fis.txt}:null, desc:R.desc||null}; }"
+    for g in (14.0,15.5,17+6/7):
+        for v in (100,140,175,200):
+            r=pg.evaluate(L,[g,v]); ok(r['fis'] is None and r['desc'] and '14+0 e 17+6' in r['desc'],('14–17+6 sem classificação',g,v,r))
+    ESP={100:'baixo',110:'baixo',111:'lim',119:'lim',120:'ok',140:'ok',160:'ok',161:'lim',179:'lim',180:'alto',200:'alto'}
+    for g in (18.0,20.0,22+3/7,25.0,27+6/7):
+        for v,f in ESP.items():
+            r=pg.evaluate(L,[g,v]); x=r['fis'] or {}
+            ok(x.get('flag')==f and x.get('isuog') and not x.get('basal') and 'ISUOG 2023' in x.get('txt',''),('18–27+6',g,v,f,x))
+    for g in (28.0,33.0,40.0):
+        for v,f in ((109,'baixo'),(110,'ok'),(160,'ok'),(161,'alto'),(175,'alto')):
+            r=pg.evaluate(L,[g,v]); x=r['fis'] or {}
+            ok(x.get('flag')==f and x.get('basal') and 'FIGO 2015' in x.get('txt',''),('≥ 28 FIGO',g,v,f,x))
+    # cartão, estado e aviso do Doppler
+    TIT={105:('Bradicardia se persistente (≤ 110 bpm)','bradi'),115:('Abaixo da faixa habitual (120–160 bpm)','lim'),
+         140:('Dentro da referência','ok'),170:('Acima da faixa habitual (120–160 bpm)','lim'),185:('Taquicardia se persistente (≥ 180 bpm)','taqui')}
+    for v,(t,fl) in TIT.items():
+        pg.evaluate(_JS_CMP,U(sem=24,dias=0,bDBP=6.0,bCC=22.4,bCA=19.6,bFL=4.3,auip=1.1))
+        r=pg.evaluate("(v)=>{ var l=$('lnkFcf2'); if(l&&l.offsetParent) l.click(); $('fcf2').value=String(v); run(); return {res:$('fcf2Res').innerText, fl:ST.fcf2&&ST.fcf2.flag, av:$('chk').textContent.indexOf('fora do esperado para')>=0}; }",v)
+        ok(t in r['res'] and r['fl']==fl,('cartão/estado FC 24 sem',v,t,fl,r['res'][:120],r['fl']))
+        ok(r['av']==(fl in ('bradi','taqui')),('aviso do Doppler',v,fl,r['av']))
+    # Word: corpo e conclusão
+    WT=[(22,105,'frequência de 105 bpm, de 110 bpm ou menos','Bradicardia fetal: frequência cardíaca de 105 bpm (110 bpm ou menos); confirmar se persistente.'),
+        (22,115,'frequência de 115 bpm, abaixo da faixa habitual de 120 a 160 bpm','Frequência cardíaca fetal de 115 bpm, abaixo da faixa habitual de 120 a 160 bpm; reavaliar.'),
+        (22,140,'frequência de 140 bpm, dentro do esperado para a idade gestacional',None),
+        (25,170,'frequência de 170 bpm, acima da faixa habitual de 120 a 160 bpm','Frequência cardíaca fetal de 170 bpm, acima da faixa habitual de 120 a 160 bpm; reavaliar.'),
+        (25,185,'frequência de 185 bpm, de 180 bpm ou mais','Taquicardia fetal: frequência cardíaca de 185 bpm (180 bpm ou mais); confirmar se persistente.'),
+        (30,170,'frequência de 170 bpm, acima de 160 bpm','Taquicardia fetal: frequência cardíaca de 170 bpm (acima de 160 bpm).'),
+        (16,150,'frequência de 150 bpm.',None)]
+    BIO={16:(3.5,12.5,10.5,2.1),22:(5.3,19.8,17.3,3.8),25:(6.3,23.4,20.6,4.6),30:(7.6,27.5,26.0,5.7)}
+    for sem,fc,corpo,conc in WT:
+        b=BIO[sem]; pg.evaluate(_JS_CMP,U(sem=sem,dias=0,bDBP=b[0],bCC=b[1],bCA=b[2],bFL=b[3],mbv=5.0))
+        r=pg.evaluate("(fc)=>{ WX.abre(); WX.set('fc',String(fc)); var D=WX.monta(), p=$('wxPrev').innerText; $('wxX').click(); return {c:D.corpo.filter(function(x){return typeof x==='string';}).join('\\n'), k:D.conc.join('\\n'), p:p}; }",fc)
+        ok(corpo in r['c'],('Word corpo',sem,fc,corpo,r['c'][:200]))
+        if conc: ok(conc in r['k'],('Word conclusão',sem,fc,conc,r['k'][-300:]))
+        else: ok('requência cardíaca' not in r['k'] and 'cardia fetal' not in r['k'],('FC normal virou item',sem,fc))
+        if sem==16: ok('sem referência validada' in r['p'],('aviso da prévia 16 sem',))
+    # tabela de referências da tela e textos antigos
+    h=pg.evaluate("()=>document.documentElement.innerHTML")
+    ok('FCF — 18+0 a 27+6 sem' in h and 'FCF — a partir de 28 sem' in h and 'FCF — 14–17+6 sem' in h and 'FCF — 14–19+6 sem' not in h and 'FCF — a partir de 20 sem' not in h,('tabela de referências',))
+    ok('Entre 14 e 19+6 semanas' not in h,('texto antigo 14–19+6',))
+    pg.evaluate("()=>{ $('bRst').click(); run(); }")
+    grupo('61 FC fetal: 14+0–17+6 sem classificação; 18+0–27+6 ISUOG 2023/FEBRASGO nº 43 (120–160; ≤ 110 / ≥ 180 se persistente); FIGO a partir de 28 sem (R15.22)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

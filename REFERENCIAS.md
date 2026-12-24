@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.21**
-`index.html` SHA-256 `5cdb776c255ba8666bab22cb29f044ca7ae3e164b8c2cfe8be01526cc59dbd43` (819.308 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.22**
+`index.html` SHA-256 `3528bc73b5d4ed23308b12f2a8ee5599c5b687ebae91210626548f02bf6fc5aa` (822.808 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -172,8 +172,9 @@ Estas regras explicam por que o mesmo número pode aparecer "igual" ao corte e a
 | FCF — FC rápida | Doubilet PM, Benson CB, Chow JS. *AJR* 2000;175:67-69 | ≥ 135/≥ 155 bpm, bom prognóstico isolado | PRIMARY_ABSTRACT |
 | FCF — fisiologia 6+0–9+6 | Silva & Bailão. *RBGO* 2000;22(9), Tab. 2 | −2DP/média/+2DP por meia semana; classifica só quando as duas alocações plausíveis dos dias concordam | PRIMARY_TABLE + APP_POLICY |
 | FCF — 10+0–13+6 | Pettersen & Faria. *RBGO* 2001;23:567 | p5/p50/p95 por semana completa | PRIMARY_TABLE |
-| FCF — 14+0–19+6 | — | Sem referência pontual validada: só registro | — |
-| FCF — ≥ 20 sem | FIGO 2015 · Pildner von Steinburg 2013 | 110–160 bpm como alerta (faixa basal de CTG) | GUIDELINE |
+| FCF — 14+0–17+6 | — | Sem referência validada nas fontes do app: só registro (até a R15.21: 14+0–19+6) | — |
+| FCF — 18+0–27+6 (R15.22) | ISUOG, Carvalho JS et al., *UOG* 2023;61:788-803 (rastreio cardíaco) · FEBRASGO nº 43, *Femina* 2025;53(6):821-30 | 120–160 normal; ≤ 110 = bradicardia se persistente; ≥ 180 = taquicardia se persistente; 111–119 e 161–179 = fora da faixa habitual, reavaliar | GUIDELINE |
+| FCF — ≥ 28 sem | FIGO 2015 · Pildner von Steinburg 2013 | 110–160 bpm como alerta (faixa basal de CTG). Corte de 28 sem = critério do app (até a R15.21 valia desde 20 sem). FIGO fora das 4 fontes preferenciais do médico — mantida por não haver número no protocolo FEBRASGO do 3º trimestre | GUIDELINE |
 | FCF no laudo (R14.48) | Modelo de laudo CBR-FEBRASGO 2026 | "CCN de X mm e atividade cardíaca presente, com frequência de Y bpm". FCF digitada com atividade em branco marca "Presente"; com "Ausente", a FCF fica fora do laudo e o Confira aponta a contradição | APP_POLICY |
 | **Translucência nucal** | Padrão **Faria 2004** (população brasileira; reprodução autoral Pettersen & Faria, *RBUS* 2010, 119/119 células) · alternativa **FMF**: Nicolaides KH, Snijders RJM, Cuckle HS, carta, *Prenat Diagn* 1998 (log10 TN = −0,3599 + 0,0127·CCN − 0,000058·CCN²) · técnica: FEBRASGO, Protocolo 63 | p5/p50/p95 pelo CCN, de **45 a 84 mm** (`tabTN`, `CURVA_TN`). **TN > p95** (estrito) = acima do esperado; **TN ≥ 3,5 mm** = aumentada em qualquer CCN. Sem zona limítrofe reconstruída | PRIMARY / AUTHORIAL_REPRODUCTION |
 | Osso nasal, ducto venoso, tricúspide | FEBRASGO, Protocolo 77, Ultrassonografia no 1º trimestre | Classificados **só de 11+0 a 13+6**. Fora da janela: registro, sem classificar e fora do laudo (R14.34) | GUIDELINE |
@@ -351,7 +352,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.21)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.22)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -395,6 +396,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 | **R15.14** | `f68827ae…` | Sem efeito em fonte, corte ou operador. Só uso: a tela não pula ao digitar; "Desfazer" e "Próximo pendente" não tampam o campo |
 | **R15.15** | `5244e074…` | Sem efeito em fonte, corte ou operador. Só visual (ícone do tema, contraste). Pesquisa do pós-datismo registrada: FEBRASGO (3º tri, *Femina* 2025) só diz que Hadlock é "uma das mais utilizadas", sem tabela além de 40 sem; ISUOG 2019 (biometria) não indica tabela nem fala de pós-termo; Rumack traz Hadlock 1991 até 40 sem. Cobrem 41–42 sem: FMF 2018 (peso, até 42+6) e Chitty 1994 (CA, 12–42). Decisão do médico pendente |
+| **R15.22** | `3528bc73…` | FC fetal: ISUOG 2023 (fetal cardiac screening) e FEBRASGO nº 43 (2025) de 18+0 a 27+6; FIGO 2015 restrita a ≥ 28 sem. |
 | **R15.21** | `5cdb776c…` | Sem fonte nova nem regra clínica nova: só onde o colo (materno) aparece no laudo gemelar. |
 | **R15.20** | `0f572fc2…` | Colo: FEBRASGO, Protocolo nº 43, *Femina* 2025;53(6):821-30 (lido em 24/12/2026: técnica; relatar sludge e eco glandular endocervical; colo aberto e não mensurável = encaminhamento imediato à emergência) · FEBRASGO, fluxograma Insuficiência istmocervical, CNE Gestação de Alto Risco, 2023 (diagnóstico pela história; cerclagem de urgência até 25 sem com dilatação ou protrusão de membranas) · ISUOG, Coutinho CM et al., *UOG* 2022;60:435-456 (afunilamento sem medida preditora independente e fora do comprimento; sludge sem consenso de conduta; linha reta). Não usado como fonte: *Femina* 2021;49(3):161-4 ("Especial Fleury", sem comissão FEBRASGO — gradação do funil 25%/50%). |
 | **R15.19** | `732773a6…` | Sem fonte nova nem regra clínica nova. O Word passa a derivar estruturas, líquido e cordão das linhas que o app já gera (mesmas fontes). Formato .docx: ECMA-376 / `w:compatSetting compatibilityMode=15`. Contraste: WCAG 2.x ≥ 4,5:1. |
@@ -448,8 +450,9 @@ Níveis de evidência: PRIMARY_FULLTEXT · PRIMARY_TABLE · PRIMARY_FIGURE · PR
 - **Mapeamento de tempo:** `DOUBILET_TIME_MAPPING`: 6+0/6+1 = 1º grupo; 6+3–7+0 = 2º grupo; **6+2 = zona indeterminada** — APP_POLICY.
 - **Fisiologia 6+0–9+6:** Silva & Bailão, *RBGO* 2000;22(9), Tab. 2 — colunas −2DP/M/+2DP **publicadas**, por meia semana. Alocação dos dias nas meias semanas não definida no artigo — o app testa as duas alocações plausíveis (APP_POLICY) e só classifica quando concordam.
 - **Fisiologia 10+0–13+6:** Pettersen & Faria, *RBGO* 2001;23:567 — p5/p50/p95 por semana completa (1.078 fetos).
-- **14+0–19+6:** sem referência ultrassonográfica pontual validada — descritivo.
-- **≥20+0:** 110–160 bpm como alerta, faixa basal de CTG (FIGO 2015; Pildner von Steinburg 2013).
+- **14+0–17+6:** sem referência validada nas fontes do app — descritivo.
+- **18+0–27+6 (R15.22):** ISUOG 2023 (rastreio cardíaco) e FEBRASGO nº 43 — 120–160 normal; ≤ 110 bradicardia se persistente; ≥ 180 taquicardia se persistente; entre = fora da faixa habitual, reavaliar.
+- **≥28+0:** 110–160 bpm como alerta, faixa basal de CTG (FIGO 2015; Pildner von Steinburg 2013).
 - **Status:** CONFIRMADO (todas as camadas, PRIMARY_TABLE/PRIMARY_ABSTRACT conforme o trecho).
 
 ## A.4 Translucência nucal (TN)
