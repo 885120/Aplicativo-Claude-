@@ -2699,8 +2699,14 @@ function oligoUrinario(){ var E=ST.estr||{}, o=$('eOligoUrin');
 /* R15.23 — megabexiga no 1º trimestre (FEBRASGO nº 63: diâmetro longitudinal acima de 6 mm; > 15 mm = grupo grave de Liao). */
 function bex1Linha(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null; var mm=valmm('eBex'); if(mm===null) return null;
   return 'Bexiga com diâmetro longitudinal de '+n1(mm)+' mm — megabexiga'+(E.bex==='grave'?' (acima de 15 mm)':'')+'.'; }
+function fcf1Conc(){   // R15.24: item de conclusão da FC do 1º trimestre (só com atividade cardíaca presente)
+  if(!ST.fcf1 || !(ST.fcf1.v>0)) return null; var g=getGA(); if(g===null) return null;
+  var t=fcfTextos(g,Math.round(ST.fcf1.v)); return (t&&t.conc)?t.conc:null; }
 function bex1Conc(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null;
   return 'achado morfológico: megabexiga'+(E.bex==='grave'?' acima de 15 mm':'')+'.'; }
+/* R15.24 — CA medida mas sem percentil (INTERGROWTH-21st vai de 14 a 40 semanas): não é "CA não avaliada". */
+function caMedidaSemRef(){ return MODO==='bio' && !ST.ca && val('bCA')!==null; }
+function caAusTxt(){ return caMedidaSemRef() ? 'CA sem referência de percentil nesta idade gestacional' : 'CA não avaliada'; }
 function ehMaterno(x){ return ACHADOS_MATERNOS.indexOf(x)>=0 || /^(colo curto|comprimento cervical reduzido|colo uterino) /.test(x); }
 function achadosTxt(lst){
   lst=lst||[]; var f=lst.filter(function(x){return !ehMaterno(x);}),
@@ -3366,7 +3372,7 @@ function peso(){
     var caC=null; if(MODO==='bio'){ caPercentil(); caC=ST.ca; }
     if(caC && caC.flag==='ok' && !caC.acima90) show(el,'ok',qt+' · AIG','Adequado para a idade gestacional',det);
     else if(caC) show(el,'ok',qt,'PFE entre p10 e p90',det+' &nbsp;·&nbsp; a CA está fora de p10–p90: o tamanho fetal é decidido na síntese');
-    else show(el,'ok',qt,'PFE entre p10 e p90 · CA não avaliada',det+' &nbsp;·&nbsp; AIG exige também a CA entre p10 e p90');
+    else show(el,'ok',qt,'PFE entre p10 e p90 · '+caAusTxt(),det+' &nbsp;·&nbsp; AIG exige também a CA entre p10 e p90');
   }
   else if(q<=97)show(el,'wr',qt+' · GIG','Grande para a idade gestacional',det);
   else show(el,'bad',qt+' · GIG','Acima do p97 — avaliar macrossomia',det);
@@ -4345,7 +4351,11 @@ function laudo(){
     var txt=[];
     if(g!==null){var oo=sd(g);txt.push('Ultrassonografia obstétrica — '+igExt(oo)+'.');txt.push('');}
     if(ST.tri1.txt)txt.push(ST.tri1.txt);
-    if(!bloqueiaRastreio){ var b1=bex1Linha(); if(b1){ txt.push(b1); txt.push(''); txt.push('CONCLUSÃO: '+bex1Conc()); } }   // R15.23
+    if(!bloqueiaRastreio){   // R15.23 megabexiga; R15.24 FC embrionária/fetal fora do esperado
+      var b1=bex1Linha(); if(b1) txt.push(b1);
+      var cq=[], fq=fcf1Conc(); if(fq) cq.push(fq); if(bex1Conc()) cq.push(bex1Conc().charAt(0).toUpperCase()+bex1Conc().slice(1));
+      if(cq.length){ var c0=cq.join(' '); txt.push(''); txt.push('CONCLUSÃO: '+c0.charAt(0).toLowerCase()+c0.slice(1)); }
+    }
     /* C0-C1B.1: removida a injeção genérica de "7 a 14 dias". Cada cenário do C1B já
        carrega seu próprio texto em ST.tri1.txt — 7 a 10 dias nos suspeitos transvaginais
        (janela da própria Table 2), e orientação de limitação técnica / necessidade de
@@ -4440,6 +4450,8 @@ function laudo(){
     } else if(dvipAlto){
       R.push('CONCLUSÃO:'+dvipNota);
     }
+    var fq1=fcf1Conc();   // R15.24: FC fetal fora da faixa de referência (Pettersen & Faria 2001) — linha própria na conclusão
+    if(fq1){ var temC0=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC0 ? fq1 : 'CONCLUSÃO: '+fq1.charAt(0).toLowerCase()+fq1.slice(1)); }
     var b1c=bex1Conc();   // R15.23: megabexiga é achado morfológico, não marcador — linha própria na conclusão
     if(b1c){ var temC=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC ? b1c.charAt(0).toUpperCase()+b1c.slice(1) : 'CONCLUSÃO: '+b1c); }
     /* C0-C1E-04 (C1-P0-09): o IP das uterinas é COMPONENTE do rastreio combinado de
@@ -4498,7 +4510,7 @@ function laudo(){
         (TZb.rot==='conflito' ? '' : (' ('+(TZb.caPeq?'CA abaixo do p10':'CA acima do p90')+')'));
     else
       linPFE='PFE: '+Math.round(ST.pfe.w)+' g ('+rotPfe().p+') — '+cl+
-        (ST.ca ? ('; '+caP_) : (TZb.rot==='incompleto' ? '; CA não avaliada' : ''));
+        (ST.ca ? ('; '+caP_) : (TZb.rot==='incompleto' ? '; '+caAusTxt() : ''));
     // R14.18: método e curva saem do meio da frase e vão para a linha de Referências.
     // No modo peso direto o laudo não diz mais "fórmula de Hadlock" (o peso foi informado).
     REFS.push(MODO==='dir'
@@ -4739,7 +4751,7 @@ function laudo(){
           pfePer+'), com '+(ST.sint.la||'alteração do volume de líquido amniótico');
     else if(ST.sint.cls==='aig')
       cab='feto com peso adequado para a idade gestacional (percentil '+
-          pfePer+(ST.ca?'':'; CA não avaliada')+')';
+          pfePer+(ST.ca?'':'; '+caAusTxt())+')';
     else if(ST.sint.cls==='anemia')
       cab='feto com peso adequado para a idade gestacional (percentil '+
           pfePer+'), com velocimetria da cerebral média sugestiva de anemia fetal';
@@ -4751,7 +4763,7 @@ function laudo(){
           '), '+achadosTxt(ST.sint.estr);
     else if(ST.sint.cls==='tamanho-incompleto')
       cab=ST.pfe
-        ? ('PFE entre p10 e p90 (percentil '+pfePer+'); CA não avaliada — classificação de tamanho fetal incompleta'+
+        ? ('PFE entre p10 e p90 (percentil '+pfePer+'); '+caAusTxt()+' — classificação de tamanho fetal incompleta'+
            ((ST.sint.base==='aig-estr'&&ST.sint.estr&&ST.sint.estr.length)?', '+achadosTxt(ST.sint.estr):''))
         : ('classificação de tamanho fetal incompleta: circunferência abdominal no percentil '+caPer+' entre p10 e p90; PFE não calculado');
 
@@ -4846,6 +4858,13 @@ function laudo(){
   /* R15.23 — achados estruturais fetais (e 2 ou mais marcadores) entram SEMPRE na conclusão, uma vez. Antes só entravam
      com peso adequado e Doppler/líquido sem alteração (classe aig-estr); com PIG/RCF/GIG, Doppler alterado ou sem biometria
      ficavam só no corpo — e cisterna magna, eixo cardíaco, megacistia, DIO e parede vesical nunca entravam. */
+  (function(){   // R15.24: FC fora da faixa na conclusão do app (antes só no cartão e no Word)
+    if(CTX!=='A' || !ST.fcf2) return;
+    var tF=fcfTextos(getGA(),Math.round(ST.fcf2.v)); if(!tF || !tF.conc) return;
+    if(CC.core){ CC.core=CC.core.replace(/\s+$/,''); if(!/\.$/.test(CC.core)) CC.core+='.'; CC.core+=' '+tF.conc; }
+    else CC.core=tF.conc.charAt(0).toLowerCase()+tF.conc.slice(1);
+    CC.sug=true;
+  })();
   (function(){
     if(CTX!=='A') return;
     var eF=estruturaisFetais(), nM=0;
@@ -5285,6 +5304,14 @@ var T_DBO={15:[17.22,20,22.96],16:[21.8,22.9,25.04],17:[24.08,25.4,27.7],18:[24.
 var T_DIO={15:[7.69,8.7,10.15],16:[8.4,10,11.41],17:[9.24,10.9,11.56],18:[10.12,11.1,13.16],19:[10.26,11.8,13.21],20:[11.71,13.25,14.25],21:[11.45,13.6,15.45],22:[12.2,14.2,15.37],23:[12.7,14.3,16.4],24:[13.28,15.05,16.3],25:[13.9,15.3,17.7],26:[14.73,15.85,17.42],27:[15.09,16.05,17.83],28:[15.13,16.85,19.55],29:[15.62,17.15,19.66],30:[16,17.3,19.24],31:[16,17.5,19.98],32:[16.21,18.05,19.99],33:[17.1,18.75,20.17],34:[17.92,19.55,21.91],35:[18.01,20.05,22.4],36:[18.22,20.4,22.5],37:[18.55,20.75,22.82],38:[19.22,21.7,24.72],39:[19.79,22,25],40:[21.13,22.1,25.16]};
 
 /* ---- ossos longos: Chitty & Altman, BJOG 2002 (mm) — [p3,p50,p97] ---- */
+/* R15.24 — fêmur: Chitty LS, Altman DG. Charts of fetal size: limb bones. BJOG 2002;109:919-29, Tabela 4 (reapresenta
+   Chitty et al. 1994, Charts of fetal size 4: femur length) — p3/p50/p97 em mm, semana a semana, 14 a 40 sem (texto integral
+   conferido em 24/12/2026; o úmero da Tabela 1 confere com T_UME). Média = 3,4162w − 0,0004791w³ − 32,425; DP = 0,058328w + 1,0605. */
+var T_FEM={14:[10.6,14.1,17.6],15:[13.6,17.2,20.8],16:[16.5,20.3,24.0],17:[19.4,23.3,27.2],18:[22.3,26.3,30.2],19:[25.1,29.2,33.3],
+ 20:[27.9,32.1,36.3],21:[30.6,34.9,39.2],22:[33.2,37.6,42.0],23:[35.8,40.3,44.8],24:[38.3,42.9,47.6],25:[40.8,45.5,50.2],
+ 26:[43.1,48.0,52.8],27:[45.4,50.4,55.3],28:[47.6,52.7,57.8],29:[49.8,55.0,60.1],30:[51.8,57.1,62.4],31:[53.8,59.2,64.6],
+ 32:[55.7,61.2,66.7],33:[57.5,63.1,68.7],34:[59.2,64.9,70.6],35:[60.8,66.6,72.4],36:[62.3,68.2,74.1],37:[63.7,69.7,75.8],
+ 38:[64.9,71.1,77.3],39:[66.1,72.4,78.7],40:[67.2,73.6,79.9]};
 var T_UME={14:[10.5,14.1,17.7],16:[16.7,20.4,24.2],18:[22.3,26.2,30.1],20:[27.4,31.5,35.5],
  22:[32.1,36.3,40.5],24:[36.4,40.7,45.1],26:[40.3,44.8,49.3],28:[43.9,48.5,53.2],
  30:[47.1,51.9,56.7],32:[50.0,55.0,59.9],34:[52.7,57.8,62.9],36:[55.1,60.3,65.6],
@@ -5355,9 +5382,14 @@ function ossosLongos(g){
     if(rEl) show(rEl, flag==='baixo'?'bad':(flag==='lim'?'wr':'ok'), ro, '', '');
   });
   ST.ossos=null;
-  if(!preenchidos){hide(el);return;}
+  /* R15.24 — fêmur da biometria: só entra se estiver ABAIXO do p3 (Chitty & Altman 2002). Fêmur normal não muda o cartão
+     (que continua só para os ossos digitados aqui) nem conta como "ossos longos avaliados". */
+  var femC=false;
+  if(MODO==='bio' && g!==null){ var vF=valmm('bFL'), pF=(vF!==null)?interp(T_FEM,g):null;
+    if(pF && cmpMedida(vF,pF[0])<0){ femC=true; curtos.unshift('Fêmur'); } }
+  if(!preenchidos && !femC){hide(el);return;}
   if(g===null){show(el,'nt','Informe a IG','Sem idade gestacional não há percentil','');return;}
-  if(!classificados){
+  if(!classificados && !femC){
     show(el,'nt','Ossos longos medidos — sem classificação',
       'IG fora da tabela atualmente implementada',
       'Medidas registradas ('+semRef.join(', ')+'), mas a IG está fora de 14–40 semanas, '+
@@ -6611,6 +6643,7 @@ function guia(){
       if(chk.indexOf(i)<0 && !jaFeito.some(function(j){return i.indexOf(j)===0;})) chk.push(i); }); }
 
   /* --- marcadores de aneuploidia (SMFM #57) --- */
+  if(E.on==='alt') mk.push('osso nasal hipoplásico (LR '+LR.nasal+')');   // R15.24: era cadastrado (LR) e não era contado
   if(E.prg==='alt'){ mk.push('prega nucal espessa (LR '+LR.prega+')');
     add('Prega nucal ≥ 6 mm',['coração — 4 câmaras e vias de saída','osso nasal','ossos longos','intestino','pelve renal']); }
   if(ST.ossos&&ST.ossos.flag==='curto'){
@@ -6627,7 +6660,7 @@ function guia(){
   if($('mAu').value==='pres'){ mk.push('artéria umbilical única (LR '+LR.au+' — isolada não aumenta risco)');
     add('Artéria umbilical única',['rins e trato urinário','coração','crescimento fetal']); }
   var U=ST.utd;
-  if(U&&(U.cls==='a1'||U.cls==='a23')){
+  if(U&&U.cls==='a1'){   // R15.24: o marcador leve é a dilatação A1 (SMFM #57); A2-3 é achado estrutural (conta como associação)
     mk.push('dilatação urinária (LR '+LR.utd+')');
     if(U.cls==='a1') add('Dilatação urinária UTD A1',['cálices','ureter','parênquima renal','bexiga']);
   }
@@ -7148,7 +7181,7 @@ function sintese(){
      conta como UM critério, não dois. */
   var caQ    = ST.ca ? ST.ca.q : null;
   var TZ     = tamanhoFetal();
-  var aigTit = TZ.caAus ? 'Peso adequado · CA não avaliada' : 'AIG · peso adequado';   // R14.20: sem CA não se afirma AIG
+  var aigTit = TZ.caAus ? 'Peso adequado · '+caAusTxt() : 'AIG · peso adequado';   // R14.20: sem CA não se afirma AIG
   // R14.20: CA < p3 / < p10 pelo corte OFICIAL estrito (o mesmo do card), não pelo q aproximado (erra até ±0,25 ponto).
   var pq3    = (q<3), cq3 = !!(ST.ca && ST.ca.flag==='baixo3');
   var pq10   = (q<10), cq10 = TZ.caPeq;
@@ -7223,19 +7256,20 @@ function sintese(){
          classe derivada. Fica "tamanho incompleto"; o achado associado permanece na mesma tela e na conclusão. */
       ST.sint.base=ST.sint.cls; ST.sint.plain=(ST.sint.cls==='aig'); ST.sint.cls='tamanho-incompleto';
       t = (t===aigTit) ? 'Classificação de tamanho incompleta' : t.replace(/^Peso adequado\s*(?:[—,]\s*)?/,'Classificação de tamanho incompleta · ');
-      sb = /^PFE entre p10 e p90/.test(sb) ? sb.replace(/^PFE entre p10 e p90/,'PFE entre p10 e p90 · CA não avaliada')
-                                            : ('PFE entre p10 e p90 · CA não avaliada · '+sb);
-      d = d.replace('O peso fetal está adequado para a idade gestacional. ','O PFE está entre p10 e p90, mas a CA não foi avaliada — o tamanho fetal só se classifica com PFE e CA (FEBRASGO nº 43). ')
-           .replace('O peso fetal está adequado e não foram','O PFE está entre p10 e p90 (CA não avaliada) e não foram')
-           .replace('O peso fetal está adequado, porém','O PFE está entre p10 e p90 (CA não avaliada), porém')
-           .replace('O peso fetal está adequado; ','O PFE está entre p10 e p90 (CA não avaliada); ')
-           .replace('O peso fetal está adequado. ','O PFE está entre p10 e p90 (CA não avaliada). ')
+      var cAT=caAusTxt(), cSR=caMedidaSemRef();   // R15.24: CA medida acima de 40 sem não é "não avaliada"
+      sb = /^PFE entre p10 e p90/.test(sb) ? sb.replace(/^PFE entre p10 e p90/,'PFE entre p10 e p90 · '+cAT)
+                                            : ('PFE entre p10 e p90 · '+cAT+' · '+sb);
+      d = d.replace('O peso fetal está adequado para a idade gestacional. ','O PFE está entre p10 e p90, mas '+(cSR?'a CA medida não tem referência de percentil nesta idade gestacional':'a CA não foi avaliada')+' — o tamanho fetal só se classifica com PFE e CA (FEBRASGO nº 43). ')
+           .replace('O peso fetal está adequado e não foram','O PFE está entre p10 e p90 ('+cAT+') e não foram')
+           .replace('O peso fetal está adequado, porém','O PFE está entre p10 e p90 ('+cAT+'), porém')
+           .replace('O peso fetal está adequado; ','O PFE está entre p10 e p90 ('+cAT+'); ')
+           .replace('O peso fetal está adequado. ','O PFE está entre p10 e p90 ('+cAT+'). ')
            .replace('O peso e o Doppler fetal avaliado estão dentro do esperado','O PFE (entre p10 e p90) e o Doppler fetal avaliado estão dentro do esperado')
            .replace('A adequação do peso não exclui esses achados.','O PFE entre p10 e p90 não exclui esses achados.')
            .replace('independente do peso','independente do tamanho')
            .replace('com peso ainda normal','com PFE ainda entre p10 e p90');
       if(ST.sint.plain && d.indexOf('O PFE está entre p10 e p90')<0)
-        d='O PFE está entre p10 e p90, mas o tamanho fetal só se classifica com PFE e CA (FEBRASGO nº 43). Meça a CA para concluir. '+d;
+        d='O PFE está entre p10 e p90, mas o tamanho fetal só se classifica com PFE e CA (FEBRASGO nº 43). '+(cSR?'A CA foi medida, mas a referência de percentil dela (INTERGROWTH-21st) vai até 40 semanas. ':'Meça a CA para concluir. ')+d;
     }
     show(el,c,t,sb,d+laNota);
   }
@@ -7629,6 +7663,48 @@ function fcfLeitura(g,v){
         'Pildner von Steinburg 2013, 20–42 sem), usada como alerta a partir de 28 semanas; não é curva de ultrassom pontual'};
   }
   return R;
+}
+/* R15.24 — interpretação da FC pela IG em texto de laudo (corpo e item de conclusão), a MESMA no app e no Word.
+   Até a R15.23 morava só no módulo do Word (fcLeit). */
+function fcfTextos(g,v){
+  if(!(v>0)||g===null) return null;
+  var R=fcfLeitura(g,v), nome=g<10?'embrionária':'fetal', o={v:v,corpo:'',conc:null,semRef:false};
+  if(R.prog && R.prog.flag!=='ok'){
+    var d=Math.round(g*7), lo=(d<=43)?100:120, poor=(d<=43)?90:110;     // mesmos limites de fcfLeitura (Doubilet & Benson)
+    o.corpo=', abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)';
+    o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)'+
+      (R.prog.flag==='grave'?'; abaixo de '+poor+' bpm, faixa associada a pior prognóstico, porém não diagnóstica de perda gestacional':'')+'. Sugere-se controle ultrassonográfico em 7 a 10 dias.';
+    return o;
+  }
+  if(R.fis){
+    var f=R.fis.flag;
+    if(R.fis.isuog){   // R15.22: 18+0–27+6, ISUOG 2023 / FEBRASGO nº 43
+      if(f==='baixo'){ o.corpo=', de 110 bpm ou menos'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (110 bpm ou menos); confirmar se persistente.'; }
+      else if(f==='alto'){ o.corpo=', de 180 bpm ou mais'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (180 bpm ou mais); confirmar se persistente.'; }
+      else if(f==='lim'){ var lq=(R.fis.lado==='baixo')?'abaixo':'acima';
+        o.corpo=', '+lq+' da faixa habitual de 120 a 160 bpm';
+        o.conc='Frequência cardíaca fetal de '+v+' bpm, '+lq+' da faixa habitual de 120 a 160 bpm; reavaliar.'; }
+      else o.corpo=', dentro do esperado para a idade gestacional';
+      return o;
+    }
+    if(R.fis.basal){
+      if(f==='baixo'){ o.corpo=', abaixo de 110 bpm'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (abaixo de 110 bpm).'; }
+      else if(f==='alto'){ o.corpo=', acima de 160 bpm'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (acima de 160 bpm).'; }
+      else o.corpo=', dentro do esperado para a idade gestacional';
+      return o;
+    }
+    var m=R.fis.txt.match(/p5 (\d+) · p95 (\d+) bpm/), m2=R.fis.txt.match(/\((\d+–\d+(?: ou \d+–\d+)? bpm)\)/);
+    var fx=m?('p5 a p95: '+m[1]+' a '+m[2]+' bpm'):(m2?m2[1].replace(/–/g,' a '):'');
+    if(f==='baixo'||f==='alto'){ var q=(f==='baixo')?'abaixo':'acima';
+      o.corpo=', '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'');
+      o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'')+'.'; }
+    else if(f==='ok' && R.fis.pos==='acima') o.corpo=', acima da média para a idade gestacional, sem significado prognóstico';
+    else if(f==='ok') o.corpo=', dentro do esperado para a idade gestacional';
+    else o.corpo=', no limite da faixa de referência para a idade gestacional';
+    return o;
+  }
+  if(R.prog && R.prog.flag==='ok'){ o.corpo=', dentro do esperado para a idade gestacional'; return o; }
+  o.semRef=true; return o;
 }
 function fcfCartao(v,R){
   var L=[], c='nt', t='FCF registrada';
@@ -10372,8 +10448,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.23';
-var APP_VERSAO_NOTA='base R15.22 (auditoria: achados estruturais sempre na conclusão; megabexiga do 1º trimestre no laudo; teto de digitação mm/cm)';
+var APP_VERSAO='R15.24';
+var APP_VERSAO_NOTA='base R15.23 (auditoria 2: FC fora da faixa na conclusão do app; CA acima de 40 sem sem referência; fêmur abaixo do p3; contagem de marcadores)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11095,47 +11171,10 @@ function bioLista(m2){
    Silva & Bailão 2000 (6+0–9+6), Pettersen & Faria 2001 (10+3–13+6), ISUOG 2023 / FEBRASGO nº 43 120–160 bpm (18+0–27+6,
    R15.22), FIGO 2015 110–160 bpm (≥ 28 sem). Sem referência validada (antes de 6+0, 10+0–10+2, 14+0–17+6): sai só o valor.
    Fora do esperado vira item da conclusão. */
-function fcLeit(){
+function fcLeit(){   // R15.24: a interpretação mora no app (fcfTextos), a mesma que vai para o laudo do app
   var v=parseFloat(String(sel('fc')).replace(',','.')), g=getGA();
   if(!(v>0)||g===null) return null;
-  v=Math.round(v);
-  var R=fcfLeitura(g,v), nome=g<10?'embrionária':'fetal', o={v:v,corpo:'',conc:null,semRef:false};
-  if(R.prog && R.prog.flag!=='ok'){
-    var d=Math.round(g*7), lo=(d<=43)?100:120, poor=(d<=43)?90:110;     // mesmos limites de fcfLeitura (Doubilet & Benson)
-    o.corpo=', abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)';
-    o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)'+
-      (R.prog.flag==='grave'?'; abaixo de '+poor+' bpm, faixa associada a pior prognóstico, porém não diagnóstica de perda gestacional':'')+'. Sugere-se controle ultrassonográfico em 7 a 10 dias.';
-    return o;
-  }
-  if(R.fis){
-    var f=R.fis.flag;
-    if(R.fis.isuog){   // R15.22: 18+0–27+6, ISUOG 2023 / FEBRASGO nº 43
-      if(f==='baixo'){ o.corpo=', de 110 bpm ou menos'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (110 bpm ou menos); confirmar se persistente.'; }
-      else if(f==='alto'){ o.corpo=', de 180 bpm ou mais'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (180 bpm ou mais); confirmar se persistente.'; }
-      else if(f==='lim'){ var lq=(R.fis.lado==='baixo')?'abaixo':'acima';
-        o.corpo=', '+lq+' da faixa habitual de 120 a 160 bpm';
-        o.conc='Frequência cardíaca fetal de '+v+' bpm, '+lq+' da faixa habitual de 120 a 160 bpm; reavaliar.'; }
-      else o.corpo=', dentro do esperado para a idade gestacional';
-      return o;
-    }
-    if(R.fis.basal){
-      if(f==='baixo'){ o.corpo=', abaixo de 110 bpm'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (abaixo de 110 bpm).'; }
-      else if(f==='alto'){ o.corpo=', acima de 160 bpm'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (acima de 160 bpm).'; }
-      else o.corpo=', dentro do esperado para a idade gestacional';
-      return o;
-    }
-    var m=R.fis.txt.match(/p5 (\d+) · p95 (\d+) bpm/), m2=R.fis.txt.match(/\((\d+–\d+(?: ou \d+–\d+)? bpm)\)/);
-    var fx=m?('p5 a p95: '+m[1]+' a '+m[2]+' bpm'):(m2?m2[1].replace(/–/g,' a '):'');
-    if(f==='baixo'||f==='alto'){ var q=(f==='baixo')?'abaixo':'acima';
-      o.corpo=', '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'');
-      o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'')+'.'; }
-    else if(f==='ok' && R.fis.pos==='acima') o.corpo=', acima da média para a idade gestacional, sem significado prognóstico';
-    else if(f==='ok') o.corpo=', dentro do esperado para a idade gestacional';
-    else o.corpo=', no limite da faixa de referência para a idade gestacional';
-    return o;
-  }
-  if(R.prog && R.prog.flag==='ok'){ o.corpo=', dentro do esperado para a idade gestacional'; return o; }
-  o.semRef=true; return o;
+  return fcfTextos(g,Math.round(v));
 }
 function fcFrase(ALT){ var L=fcLeit(); if(!L) return ''; if(L.conc&&ALT) ALT.push(L.conc); return '; frequência de '+L.v+' bpm'+L.corpo; }
 function frasesFeto(ALT){
@@ -11209,6 +11248,9 @@ function ausenciaMorfo(S,extra){
 var A_DOPPLER='Dopplerfluxometria das circulações uteroplacentária e fetoplacentária dentro dos limites da normalidade.';
 function concApp(){
   var c=linhasApp().conc; if(!c) return '';
+  var Lf=fcLeit();   // R15.24: a FC fora da faixa já sai como item próprio no Word
+  if(Lf&&Lf.conc){ var t0=Lf.conc, t1=t0.charAt(0).toLowerCase()+t0.slice(1); c=c.split(t0).join('').split(t1).join('').replace(/\s{2,}/g,' ').trim(); }
+  if(!c) return '';
   c=cap(c);
   if(ST.pfe && rotPfe().n) c=c.replace(' (percentil '+rotPfe().n+')','');                // não repete o percentil do item do PFE
   var corpo=linhasApp().corpo, ut=corpo.filter(function(x){return /^Artérias uterinas/.test(x);})[0], au=corpo.some(function(x){return /^Artéria umbilical/.test(x);});

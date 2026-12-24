@@ -4237,13 +4237,107 @@ def g_r1523(pg):
     pg.evaluate("()=>{ $('bRst').click(); try{ setUnidade('cm'); }catch(_){} run(); }")
     grupo('62 Auditoria 1: achados estruturais sempre na conclusão; megabexiga do 1º trimestre; teto de digitação mm/cm (R15.23)',N[0],F)
 
+
+# ------------------------------------------------------------------ R15.24 — grupo 63: auditoria 2 (FC, CA > 40, fêmur, marcadores)
+def g_r1524(pg):
+    """Grupo 63 (R15.24): (4) FC fora da faixa na conclusão do laudo do app, com o mesmo texto do Word (fcfTextos): 18–27+6
+    ISUOG/FEBRASGO (≤ 110, ≥ 180, faixa habitual), ≥ 28 FIGO, 14–17+6 sem frase, FC normal sem frase, 1º trimestre (Doubilet,
+    Silva & Bailão, Pettersen & Faria) com e sem marcadores, gemelar no feto certo; no Word a frase da FC sai uma vez. (5) Acima
+    de 40 semanas, CA medida = "CA sem referência de percentil nesta idade gestacional"; modo peso direto continua "CA não
+    avaliada". (6) Fêmur da biometria abaixo do p3 de Chitty & Altman 2002 (Tabela 4) = osso longo curto; fêmur normal não abre o
+    cartão; fora de 14–40 sem e no modo direto não classifica. (7) Contagem de marcadores: osso nasal hipoplásico conta; UTD A2-3
+    não conta; UTD A1 completa conta."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    def H(g):
+        return {'bDBP':-3.08+0.41*g-0.000061*g**3,'bCC':-11.48+1.56*g-0.0002548*g**3,'bCA':-13.3+1.61*g-0.00998*g*g,'bFL':-3.91+0.427*g-0.0034*g*g}
+    def BIO(g,fCA=1.0,fFL=1.0):
+        b=H(g); b['bCA']*=fCA; b['bFL']*=fFL; return {k:round(v,1) for k,v in b.items()}
+    J=r"""(c)=>{ $('bRst').click(); try{ setUnidade('cm'); }catch(_){}
+      $('sem').value=c.sem; $('dias').value=c.dias||0; IGSRC='mao'; if(c.dir){ setModo('dir'); } else { try{ setModo('bio'); }catch(_){} }
+      if(c.gem){ $('gemelar').checked=true; $('corion').value=c.gem; run(); }
+      function put(k,v){ var e=$(k); if(!e) return; if(k==='fcf2'){ var l=$('lnkFcf2'); if(l&&l.offsetParent) l.click(); }
+        if(k==='fcf1'){ var l1=$('lnkFcf1'); if(l1&&l1.offsetParent) l1.click(); } if(e.type==='checkbox') e.checked=!!v; else e.value=String(v); }
+      Object.keys(c.f||{}).forEach(function(k){ put(k,c.f[k]); });
+      if(c.B){ run(); trocaFeto('B'); Object.keys(c.B).forEach(function(k){ put(k,c.B[k]); }); run(); trocaFeto('A'); }
+      if(c.js){ (new Function(c.js))(); }
+      run();
+      var t=$('ldT').textContent, L=t.split('\n'), i=L.findIndex(function(x){return /^CONCLUSÃO/.test(x);});
+      var r={ld:t, conc:i<0?'':L.slice(i).join(' '), sint:($('sintRes')||{textContent:''}).textContent, guia:($('guiaBox')||{textContent:''}).textContent,
+             oss:($('ossosRes')||{className:''}).className, ossQ:JSON.stringify(ST.ossos||null)};
+      if(c.word){ navigator.canShare=function(){return false;}; WX.abre(); if(c.wt && WX.tipo()!==c.wt) WX.troca(c.wt); WX.set('plLoc',['anterior']);
+        var D=WX.monta(); r.wc=D.conc; $('wxX').click(); }
+      return r; }"""
+    R=lambda c: pg.evaluate(J,c)
+    TV="VIA_VIAB='tv'; renderViaViab();"
+    # (4) FC
+    FC=[(22,185,'Taquicardia fetal: frequência cardíaca de 185 bpm (180 bpm ou mais); confirmar se persistente.'),
+        (22,105,'Bradicardia fetal: frequência cardíaca de 105 bpm (110 bpm ou menos); confirmar se persistente.'),
+        (25,170,'Frequência cardíaca fetal de 170 bpm, acima da faixa habitual de 120 a 160 bpm; reavaliar.'),
+        (22,115,'Frequência cardíaca fetal de 115 bpm, abaixo da faixa habitual de 120 a 160 bpm; reavaliar.'),
+        (30,95,'Bradicardia fetal: frequência cardíaca de 95 bpm (abaixo de 110 bpm).'),
+        (30,170,'Taquicardia fetal: frequência cardíaca de 170 bpm (acima de 160 bpm).'),
+        (30,140,None),(22,140,None),(16,150,None),(16,200,None)]
+    for sem,fc,txt in FC:
+        r=R({'sem':sem,'f':dict(BIO(sem),fcf2=fc),'word':True})
+        if txt:
+            ok(r['conc'].count(txt)==1,('FC na conclusão do app',sem,fc,r['conc'][-260:]))
+            ok(sum(x.count(txt) for x in r['wc'])==1,('FC uma vez no Word',sem,fc,r['wc']))
+        else:
+            ok('requência cardíaca' not in r['conc'] and 'cardia fetal' not in r['conc'],('FC sem frase',sem,fc,r['conc'][-200:]))
+    r=R({'sem':30,'gem':'dc','f':dict(BIO(30),mbv=5),'B':dict(BIO(30),mbv=5,fcf2=185)})
+    la=[l for l in r['ld'].split('\n') if l.startswith('Feto A:')]; lb=[l for l in r['ld'].split('\n') if l.startswith('Feto B:')]
+    ok(lb and 'Taquicardia fetal' in lb[0] and la and 'Taquicardia' not in la[0],('FC gemelar no feto certo',la,lb))
+    T1=[({'sem':6,'dias':3,'f':{'rCCN':0.4,'semBcf':'pres','fcf1':110},'js':TV},'frequência cardíaca embrionária de 110 bpm, abaixo do esperado para a idade gestacional (limite de 120 bpm). Sugere-se controle ultrassonográfico em 7 a 10 dias.'),
+        ({'sem':8,'dias':1,'f':{'rCCN':1.6,'semBcf':'pres','fcf1':120}},'frequência cardíaca embrionária de 120 bpm, abaixo da faixa de referência para a idade gestacional (148 a 176 bpm).'),
+        ({'sem':12,'dias':4,'f':{'rCCN':6.0,'rTN':0.18,'semBcf':'pres','fcf1':120}},'Frequência cardíaca fetal de 120 bpm, abaixo da faixa de referência para a idade gestacional (p5 a p95: 152 a 171 bpm).'),
+        ({'sem':6,'dias':5,'f':{'rCCN':0.7,'semBcf':'pres','fcf1':160}},None),
+        ({'sem':12,'dias':4,'f':{'rCCN':6.0,'rTN':0.18,'semBcf':'pres','fcf1':160}},None)]
+    for c,txt in T1:
+        r=R(c)
+        if txt: ok(txt in r['conc'],('FC 1º tri na conclusão',c['f'],r['conc'][-260:]))
+        else: ok('requência cardíaca' not in r['conc'],('FC 1º tri normal sem frase',c['f'],r['conc'][-200:]))
+    r=R({'sem':6,'dias':3,'f':{'rCCN':0.4,'semBcf':'pres','fcf1':110},'js':TV,'word':True,'wt':'ini'})
+    ok(sum(x.count('requência cardíaca embrionária de 110') for x in r['wc'])==1,('FC 1º tri uma vez no Word',r['wc']))
+    # (5) CA > 40
+    r=R({'sem':41,'f':dict(BIO(41),mbv=3)})
+    ok('CA sem referência de percentil nesta idade gestacional' in r['ld'] and 'CA não avaliada' not in r['ld'] and 'Meça a CA' not in r['sint'] and 'vai até 40 semanas' in r['sint'],('CA > 40',r['ld'][-300:],r['sint'][:200]))
+    r=R({'sem':41,'dir':True,'js':"$('pDir').value='3600'; run();"})
+    ok('CA não avaliada' in r['ld'] and 'sem referência' not in r['ld'],('modo direto',r['ld'][-200:]))
+    r=R({'sem':38,'f':dict(BIO(38),mbv=4)})
+    ok('CA p' in r['ld'] and 'sem referência de percentil' not in r['ld'],('38 sem inalterado',r['ld'][:200]))
+    # (6) fêmur
+    tf=pg.evaluate("()=>[T_FEM[14],T_FEM[20],T_FEM[34],T_FEM[40]]")
+    ok(tf==[[10.6,14.1,17.6],[27.9,32.1,36.3],[59.2,64.9,70.6],[67.2,73.6,79.9]],('tabela do fêmur',tf))
+    for sem,fl,curto in ((24,3.70,True),(24,3.95,False),(33,5.60,True),(33,5.85,False),(20,2.70,True),(20,2.90,False),(13,0.5,False),(41,6.0,False)):
+        b=BIO(sem); b['bFL']=fl
+        r=R({'sem':sem,'f':dict(b,mbv=4.5)})
+        tem='Osso longo abaixo do percentil 3: Fêmur' in r['ld']
+        ok(tem==curto,('fêmur',sem,fl,curto,r['ossQ']))
+        if not curto and sem in (24,33,20): ok(' on ' not in (' '+r['oss']+' ') or 'Fêmur' not in r['ossQ'],('fêmur normal sem cartão',sem,fl,r['oss']))
+    r=R({'sem':24,'dir':True,'js':"$('bFL').value='3.0'; $('pDir').value='600'; run();"})
+    ok('Fêmur' not in r['ld'],('fêmur no modo direto',))
+    r=R({'sem':24,'f':dict(BIO(24),bFL=3.6,eUme=3.4,mbv=4.5)})
+    ok('Osso longo abaixo do percentil 3: Fêmur, Úmero' in r['ld'] and r['conc'].count('osso longo abaixo do p3')==1,('fêmur + úmero',r['ld'][-300:]))
+    # (7) marcadores
+    r=R({'sem':22,'f':dict(BIO(22),eON=0.3,ePrg=0.7,mbv=4.5)})
+    ok('2 marcadores de aneuploidia' in r['guia'] and 'osso nasal hipoplásico (LR 6,6)' in r['guia'],('ON conta',r['guia'][-300:]))
+    r=R({'sem':22,'f':dict(BIO(22),ePel=0.8,mbv=4.5)})
+    ok('marcador de aneuploidia' not in r['guia'] and 'marcadores de aneuploidia' not in r['guia'],('A2-3 não conta',r['guia'][-300:]))
+    r=R({'sem':22,'f':dict(BIO(22),ePel=0.5,eCal='nao',ePar2='norm',eUreUTD='norm',eBexUTD='norm',eOligoUrin='nao',mbv=4.5)})
+    ok('dilatação urinária (LR' in r['guia'],('A1 conta',r['guia'][-300:]))
+    pg.evaluate("()=>{ $('bRst').click(); run(); }")
+    grupo('63 Auditoria 2: FC fora da faixa na conclusão do app; CA acima de 40 sem; fêmur abaixo do p3; contagem de marcadores (R15.24)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
