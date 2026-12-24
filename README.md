@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.18 | `e514da02cc15995454e0f532ec44ad0eee42f70fa5d74b008829cd77ff298a80` |
+| `index.html` | R15.19 | `732773a6583bf010069feb491fcedfa686e4065f0310856dd49de91a6f592d69` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -69,6 +69,10 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_16` (também no branch `back
 e há a dica "Salvar em Arquivos".
 Para voltar à R15.17: abra https://calculadora-doppler.vercel.app/backup_R15_17/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_17` (também no branch `backup-R15.17` do GitHub).
+**R15.19 (24/12/2026):** Word sem perguntas que o app já responde (estruturas, líquido, cordão e modelo vêm do app), dorso,
+.docx abrindo editável no Word do iPhone, selo do percentil dentro da barra, "0," sem aviso falso ao digitar.
+Para voltar à R15.18: abra https://calculadora-doppler.vercel.app/backup_R15_18/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_18` (também no branch `backup-R15.18` do GitHub).
 
 ## Arquivos
 
@@ -81,7 +85,7 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_17` (também no branch `back
 | `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
 | `CLAUDE.md` | Aponta para o `AGENTS.md`. |
 | `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.18: 50 grupos de versão + 7 sentinelas (176.244 checagens no Chromium, 176.244 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.19: 51 grupos de versão + 7 sentinelas (176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

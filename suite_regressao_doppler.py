@@ -3574,7 +3574,8 @@ GER=r"""async (a)=>{ var tipo=a[0],f=a[1],extra=a[2];
   var g=getGA(), h=$('dtHoje').value, dpp=(g!==null&&h)?addDias(h,280-Math.round(g*7)):null;
   var r={ok:!!b, indisp:LAUDO_INDISP, msg:$('wxMsg').textContent, ms:ms, A:A, ig:g===null?null:igExt(sd(g)), dpp:dpp, st:st, prev:prev, g:g,
      pfe:ST.pfe?{w:Math.round(ST.pfe.w), n:rotPfe().n}:null, tri1:ST.tri1?{cls:ST.tri1.cls,txt:ST.tri1.txt}:null,
-     estr:(typeof laudoEstruturas==='function')?laudoEstruturas().length:0, conc:b?WX.D.conc:null};
+     estr:(typeof laudoEstruturas==='function')?laudoEstruturas().length:0, conc:b?WX.D.conc:null,
+     lf:(WX.lf?WX.lf():[]), anom:!!($('anom')&&$('anom').checked), auu:($('mAu')&&$('mAu').value==='pres')};
   if(b){ var u=new Uint8Array(await b.arrayBuffer()), s=''; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); r.raw=btoa(s); } else r.raw=null;
   $('wxX').click(); r.mem=[WX.ultimo,WX.D,WX.nome].filter(function(x){return x!==null;}).length;
   r.ls=Object.keys(localStorage).map(function(k){return k+'='+localStorage.getItem(k).slice(0,200);}).join('|');
@@ -3617,7 +3618,7 @@ def checa(nome,r,raw,tipo,f,sig=True):
     if tipo in('obs','m2'):
         if r['pfe']: ok('Peso fetal estimado: %s g, percentil %s'%(format(r['pfe']['w'],',').replace(',','.'),r['pfe']['n']) in C,(nome,'PFE ≠ tela',r['pfe']))
         for l in r['A']['corpo']:
-            if not l.startswith('PFE') and not l.startswith('FCF:'): ok(l in ps,(nome,'linha do app faltando no Word',l[:80]))
+            if not l.startswith('PFE') and not l.startswith('FCF:'): ok(l in ps or any(l.rstrip('.') in p for p in ps),(nome,'linha do app faltando no Word',l[:80]))   # R15.19: no morfológico o achado vai dentro do sistema
         ac=r['A']['conc']
         if ac:
             for fr in [x.strip() for x in re.split(r'(?<=\.)\s+',ac) if x.strip()]:
@@ -3627,12 +3628,13 @@ def checa(nome,r,raw,tipo,f,sig=True):
         if A_DOP in C:
             ut=[l for l in r['A']['corpo'] if l.startswith('Artérias uterinas')]
             ok(ut and not re.search('acima|abaixo|aument',ut[0],re.I) and any(l.startswith('Artéria umbilical') for l in r['A']['corpo']) and 'Parâmetros Doppler fetais avaliados sem alterações' in ac,(nome,'frase A sem sustentação'))
-        if tipo=='obs': ok(('Não se observam alterações evidentes' in T)==(st.get('estr')!='alt'),(nome,'estruturas incoerente',st.get('estr')))
+        if tipo=='obs': ok(('Não se observam alterações evidentes' in T)==(len(r['lf'])==0 and not r['anom']),(nome,'estruturas incoerente com o app',r['lf'][:2],r['anom']))
         if tipo=='m2':
-            semAlt=all(st.get(k)!='alt' for k in ('sSNC','sFace','sCol','sTor','sAbd','sMem'))
-            ok(('Ausência de alterações morfológicas' in C)==(semAlt and r['estr']==0),(nome,'ausência morfológica incoerente',semAlt,r['estr']))
+            estrut=[x for x in r['lf'] if not x.startswith('Marcadores observados')]
+            ok(('Ausência de alterações morfológicas' in C)==(not estrut and not r['anom']),(nome,'ausência morfológica incoerente',estrut[:2],r['anom']))
         ok(('localização ______' in T)==(not st.get('plLoc')),(nome,'placenta sem localização',st.get('plLoc')))
-        ok(('Artéria umbilical única' in C)==(st.get('cord')=='2v'),(nome,'AUU'))
+        ok(('umbilical única' in C.lower())==bool(r['auu']) and (('dois vasos' in T)==bool(r['auu'])),(nome,'AUU ≠ marcador do app'))
+        if r['g'] is not None: ok(('Líquido amniótico em volume normal à avaliação subjetiva' in T)==(not any(l.startswith('Líquido amniótico') for l in r['A']['corpo'])),(nome,'líquido ≠ app'))
         if r['g'] is not None and r['g']>=36 and st.get('apr') in ('pélvica','córmica'): ok('apresentação '+st['apr'] in C,(nome,'pélvica a termo fora da conclusão'))
         ok(T.count('frequência de')<=1,(nome,'FC duplicada'))
     if tipo=='ini':
@@ -3676,11 +3678,11 @@ def g_r1517(pg):
     T='\n'.join(ps); ok('presentes e rítmicos' in T and 'Não se observam alterações evidentes' in T and 'três vasos' in T and 'localização ______' in T,('tudo normal','padrão normal/placenta'))
     r,ps=caso('FC do app (fcf2) sem duplicar',U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',{'plLoc':['posterior']},{'fcf2':'95'})
     T='\n'.join(ps); ok('frequência de 95 bpm' in T and 'FCF: 95' not in T,('fcf2','FC'))
-    r,ps=caso('alterações livres',U(sem=37,dias=2,bDBP=9.0,bCC=32.5,bCA=32.0,bFL=7.0),'obs',{'apr':'pélvica','cord':'2v','la':'red','plLoc':['posterior','fúndica'],'plAsp':['alt','lagos venosos placentários'],'estr':['alt','dilatação leve da pelve renal direita'],'rit':['alt','extrassístoles isoladas']})
-    C='\n'.join(ps); ok('apresentação pélvica' in C and 'Artéria umbilical única' in C and 'reduzido à avaliação subjetiva' in C and 'posterior e fúndica' in C,('alterações','itens categóricos'))
+    r,ps=caso('alterações livres + achados do app',U(sem=37,dias=2,bDBP=9.0,bCC=32.5,bCA=32.0,bFL=7.0,mbv=1.5),'obs',{'apr':'pélvica','dorso':'à esquerda','plLoc':['posterior','fúndica'],'plAsp':['alt','lagos venosos placentários'],'rit':['alt','extrassístoles isoladas']},{'mAu':'pres','ePel':'1.2'})
+    C='\n'.join(ps); ok('apresentação pélvica' in C and 'Artéria umbilical única' in C and 'posterior e fúndica' in C and 'dorso à esquerda' in C and 'Estruturas fetais avaliadas, com os achados descritos a seguir.' in C and 'Líquido amniótico em volume normal' not in C,('alterações','itens categóricos / achados do app',[x for x in ps if 'Estrut' in x or 'Líquido' in x]))
     r,ps=caso('morfo 2 com ventriculomegalia',U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5,eAtr=1.3),'m2',FULL)
     ok('Ausência de alterações morfológicas' not in '\n'.join(ps),('VM','ausência com achado do app'))
-    r,ps=caso('morfo 2 face não caracterizada',U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5),'m2',dict(FULL,sFace='nc'))
+    r,ps=caso('morfo 2 face não caracterizada',U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5),'m2',dict(FULL,nc2=['sFace']))
     ok(any('Ausência de alterações morfológicas' in x and 'face não caracterizad' in x for x in ps),('m2 nc','ressalva da face'))
     r,ps=caso('inicial perda',U(sem=8,dias=0,rCCN=0.8),'ini',{'bcfE':'aus'})
     r,ps=caso('inicial evolução + descolamento',U(sem=8,dias=1,rCCN=1.6),'ini',{'fc':'165','trof':'posterior','cl':'direito','desc':['alt','área de descolamento ovular subcoriônica medindo 2,1 x 0,8 cm']})
@@ -3693,19 +3695,21 @@ def g_r1517(pg):
     ok(not any('Ausência de alterações morfológicas' in x or 'Data provável' in x for x in ps),('morfo1 sem BCF','rotina com perda',[x for x in ps if x[:2] in('1.','2.','3.')]))
     r,ps=caso('morfo 1 normal',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{})
     ok(any('Ausência de alterações morfológicas' in x for x in ps),('morfo1','ausência ausente'))
-    r,ps=caso('morfo 1 alterado',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{'sAbd1':['alt','onfalocele com conteúdo hepático']})
-    ok(not any('Ausência de alterações morfológicas' in x for x in ps) and any('onfalocele' in x.lower() for x in ps if x[:2] in('2.','3.')),('morfo1','alteração',[x for x in ps if x[:2] in('1.','2.','3.','4.')]))
+    r,ps=caso('morfo 1 com estrutura não caracterizada',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{'nc1':['sFace']})
+    ok(any('Ausência de alterações morfológicas' in x and 'face não caracterizad' in x for x in ps) and any(x=='Face: não caracterizado nas condições do exame.' for x in ps),('morfo1','não caracterizado',[x for x in ps if x[:2] in('1.','2.','3.','4.')]))
+    r,ps=caso('morfo 1 com anomalia marcada no app',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{},{'anom':True})
+    ok(not any('Ausência de alterações morfológicas' in x for x in ps) and any('Anomalia congênita marcada no exame: ______.' in x for x in ps),('morfo1','anomalia marcada',[x for x in ps if x[:2] in('1.','2.','3.','4.')]))
     r,ps=caso('incisura bilateral com IP normal',U(sem=24,dias=0,bDBP=6.0,bCC=22.0,bCA=19.5,bFL=4.4,mbv=4.5,auip=1.1,acmip=1.8,diast='pres',utD=1.0,utE=1.1,via='ta',incD='pres',incE='pres'),'obs',FULL)
     ok(A_DOP not in '\n'.join(ps) and any('incisura' in x for x in ps),('incisura','frase A com incisura'))
-    r,ps=caso('caracteres de controle',U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',dict(FULL,estr=['alt','foco\u000becogênico\u0001 intracardíaco <E> & "x"']))
-    ok(any('foco' in x and 'intracardíaco <E> & "x"' in x for x in ps),('controle','texto livre perdido/escapado errado'))
+    r,ps=caso('caracteres de controle',U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',dict(FULL,plAsp=['alt','foco\u000becogênico\u0001 intracardíaco <E> & "x"']))
+    ok(any('foco ecogênico' in x.lower() and 'intracardíaco <E> & "x"' in x for x in ps),('controle','texto livre perdido/escapado errado'))
     # modelo deduzido (sem pergunta): IG + título do laudo do app
     pg.evaluate(_JS_CMP if False else _JS_CMP,U(sem=8,dias=1,rCCN=1.6)); ok(pg.evaluate("()=>{WX.abre(); var t=WX.tipo(); $('wxX').click(); return t;}")=='ini',('modelo','8 sem ≠ inicial'))
     pg.evaluate(_JS_CMP,U(sem=12,dias=4,rCCN=6.0,rTN=0.15)); ok(pg.evaluate("()=>{WX.abre(); var t=WX.tipo(); $('wxX').click(); return t;}")=='m1',('modelo','TN ≠ morfo 1º'))
     t=pg.evaluate("()=>{WX.abre(); WX.titulo('obst'); var t=WX.tipo(), s=document.querySelector('#segTit button.on').getAttribute('data-t'); WX.titulo('morfo'); var t2=WX.tipo(); $('wxX').click(); return [t,s,t2];}")
     ok(t==['ini','obst','m1'],('modelo','troca pelo título no 1º tri',t))
     pg.evaluate(_JS_CMP,U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5))
-    t=pg.evaluate("()=>{WX.abre(); var a=WX.tipo(); WX.set('apr','pélvica'); WX.set('estr','alt','achado X'); WX.titulo('morfo'); var b=WX.tipo(), s=document.querySelector('#segTit button.on').getAttribute('data-t'), st=WX.estado(); $('wxX').click(); return [a,b,s,st.apr];}")
+    t=pg.evaluate("()=>{WX.abre(); var a=WX.tipo(); WX.set('apr','pélvica'); WX.set('plAsp','alt','achado X'); WX.titulo('morfo'); var b=WX.tipo(), s=document.querySelector('#segTit button.on').getAttribute('data-t'), st=WX.estado(); $('wxX').click(); return [a,b,s,st.apr];}")
     ok(t==['obs','m2','morfo','pélvica'],('modelo','troca obst→morfo no 2º tri / carregar marcações',t))
     # coerência situação ⇄ apresentação pelo toque
     t=pg.evaluate("()=>{WX.abre(); document.querySelector('.wxC[data-k=\"sit\"][data-v=\"transversa\"]').click(); var a=WX.estado().apr; document.querySelector('.wxC[data-k=\"apr\"][data-v=\"cefálica\"]').click(); var s=WX.estado().sit; $('wxX').click(); return [a,s];}")
@@ -3721,7 +3725,7 @@ def g_r1517(pg):
     ok(t[0]==t[1],('fechar sem gerar','título do laudo não voltou',t))
     # contraste (≥ 4,5:1) das opções marcadas, alteração e "marque", nos dois temas
     for tema in ('claro','escuro'):
-        cs=pg.evaluate("""(tema)=>{ document.documentElement.setAttribute('data-tema',tema); WX.abre(); WX.set('estr','alt','x');
+        cs=pg.evaluate("""(tema)=>{ document.documentElement.setAttribute('data-tema',tema); WX.abre(); WX.set('rit','alt','x');
           function rgb(s){ var m=s.match(/\\d+(\\.\\d+)?/g).map(Number); return m.slice(0,3); }
           function L(c){ c=c.map(function(v){v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
           function cr(a,b){ var x=L(rgb(a)),y=L(rgb(b)); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
@@ -3745,13 +3749,14 @@ def g_r1517(pg):
     pz.evaluate("()=>{ $('dtHoje').value=''; WX.abre(); WX.gera(); }"); raw=pz.evaluate(BYTES); ps_,_=doc_txt(base64.b64decode(raw))
     ok(ps_[2]=='DATA: 23/12/2026',('data local',ps_[2])); ctx.close()
     BLOQ=[]; rnd=random.Random(17); casos=[c for c in _gera_cmp(1717,400) if c['tipo']=='u' and c['sem']>=14][:150]; tempos=[]
-    OPS={'sit':['longitudinal','longitudinal','transversa'],'apr':['cefálica','cefálica','pélvica'],'fc':['','138'],'mov':['pres','nobs'],'estr':['ok','ok',['alt','foco ecogênico intracardíaco'],['alt','']],
-         'plLoc':[[],['anterior'],['posterior','lateral direita']],'plGrau':['I','III'],'cord':['3v','3v','nc','2v'],'sexo':['','feminino'],'la':['ok','red'],'plAsp':['ok',['alt','calcificações difusas']],
-         'sSNC':['ok','ok',['alt','cisto de plexo coroide à direita'],'nc'],'sFace':['ok','ok','nc'],'sCol':['ok','ok'],'sTor':['ok','ok',['alt','']],'sAbd':['ok','ok'],'sMem':['ok','ok'],'rit':['ok','ok',['alt','extrassístoles']]}
+    OPS={'sit':['longitudinal','longitudinal','transversa'],'apr':['cefálica','cefálica','pélvica'],'fc':['','138'],'mov':['pres','nobs'],'dorso':['','','à direita','posterior'],
+         'plLoc':[[],['anterior'],['posterior','lateral direita']],'plGrau':['I','III'],'sexo':['','feminino'],'plAsp':['ok',['alt','calcificações difusas']],
+         'nc2':[[],[],['sFace'],['sCol','sMem']],'rit':['ok','ok',['alt','extrassístoles']]}
     for i,c in enumerate(casos):
         tipo='m2' if 18<=c['sem']<=30 and rnd.random()<.5 else 'obs'
         f={k:rnd.choice(v) for k,v in OPS.items()}
-        r,ps=caso('aleatório %d (%ss)'%(i,c['sem']),c,tipo,f,sig=rnd.random()<.8); tempos.append(r['ms'])
+        ex={'mAu':rnd.choice(['','','aus','pres']),'anom':rnd.random()<.12}
+        r,ps=caso('aleatório %d (%ss)'%(i,c['sem']),c,tipo,f,ex,sig=rnd.random()<.8); tempos.append(r['ms'])
         if ps is None: BLOQ.append(i); ok(r['indisp'] and 'bloqueou' in r['msg'],('aleatório %d'%i,'não gerou sem motivo',r['msg']))
     tempos.sort(); print('aleatórios bloqueados pelo próprio app (valor impossível):',len(BLOQ),'de',len(casos))
     print('tempo para gerar o Word: mediana %.1f ms · p90 %.1f ms · máx %.1f ms'%(tempos[len(tempos)//2],tempos[int(len(tempos)*.9)],tempos[-1]))
@@ -3850,13 +3855,108 @@ def g_r1518(pg):
         ok(alt==r['item'],('FC Word ≠ app',sem,dias,fc,r))
     grupo('57 Contraste dos botões (2 temas) + FC do Word interpretada pela IG (= leitura do app) + dica Salvar em Arquivos',N[0],F)
 
+
+# ------------------------------------------------------------------ R15.19 — grupo 58: Word sem pergunta redundante + selo nas pontas + "0," + contraste
+def g_r1519(pg):
+    """Grupo 58 (R15.19): (a) Word: modelo só informativo (sem botões) e "com Doppler" quando há Doppler; dorso opcional na
+    frase do feto; estruturas, líquido e cordão vêm do app (achado vai para o sistema certo; anomalia marcada sem descrição
+    vira ______; colo curto e espessura placentária não impedem a "ausência de alterações morfológicas"); docx com
+    word/settings.xml em modo Word 2013+ (abre editável no Word do iPhone). (b) Selo do percentil nas pontas da barra fica
+    dentro da própria coluna (umbilical alta + cerebral média baixa não se encostam). (c) "0" e "0," com o cursor no campo
+    não acendem "valor inválido"; ao sair com zero, o aviso aparece. (d) Contraste ≥ 4,5:1 do título "Origem da IG" no
+    cabeçalho e da versão no rodapé, nos dois temas."""
+    import base64 as _b, io as _i, zipfile as _z, re as _re, random as _r
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    U=lambda **k: dict({'tipo':'u','diast':'na','incD':'na','incE':'na','via':None},**k)
+    pg.evaluate("()=>{ navigator.canShare=function(){return false;}; HTMLAnchorElement.prototype.click=function(){}; }")
+    GERA=r"""async (a)=>{ var f=a[0], ex=a[1]||{}, tit=a[2];
+      Object.keys(ex).forEach(function(k){ var e=$(k); if(!e) return; if(e.type==='checkbox') e.checked=!!ex[k]; else e.value=ex[k]; }); run();
+      if(tit) document.querySelector('#segTit button[data-t="'+tit+'"]').click();
+      WX.abre(); Object.keys(f).forEach(function(k){ WX.set(k,f[k]); });
+      var mod=$('wxMod').innerHTML, botoes=$('wxMod').querySelectorAll('button').length;
+      WX.gera(); var D=WX.D, u=new Uint8Array(await WX.ultimo.arrayBuffer()), s=''; for(var i=0;i<u.length;i++) s+=String.fromCharCode(u[i]);
+      $('wxX').click(); return {mod:mod, botoes:botoes, corpo:D.corpo.filter(function(x){return typeof x==='string';}), conc:D.conc, raw:btoa(s)}; }"""
+    def gera(c,f,ex=None,tit=None):
+        pg.evaluate(_JS_CMP,c); return pg.evaluate(GERA,[f,ex or {},tit])
+    # (a) modelo + Doppler + dorso + settings.xml
+    r=gera(U(sem=35,dias=2,bDBP=8.7,bCC=32.0,bCA=31.0,bFL=6.7,auip=1.0,acmip=1.9,diast='pres'),{'plLoc':['anterior'],'apr':'pélvica','dorso':'à esquerda'})
+    ok(r['botoes']==0 and 'com Doppler' in r['mod'],('modelo','não é só informativo / sem "com Doppler"',r['mod'][:120]))
+    ok('Feto único, em situação longitudinal, apresentação pélvica e dorso à esquerda.' in r['corpo'],('dorso',r['corpo'][:1]))
+    z=_z.ZipFile(_i.BytesIO(_b.b64decode(r['raw']))); st=z.read('word/settings.xml').decode() if 'word/settings.xml' in z.namelist() else ''
+    ok('compatibilityMode' in st and 'w:val="15"' in st,('settings.xml','sem modo Word 2013+'))
+    ok('settings.xml' in z.read('word/_rels/document.xml.rels').decode() and 'wordprocessingml.settings+xml' in z.read('[Content_Types].xml').decode(),('settings.xml','sem relação/tipo'))
+    r=gera(U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),{'plLoc':['anterior']})
+    ok('Feto único, em situação longitudinal e apresentação cefálica.' in r['corpo'],('sem dorso',r['corpo'][:1]))
+    ok(any(x.startswith('Estruturas fetais avaliadas: calota') for x in r['corpo']) and 'Cordão umbilical com três vasos.' in r['corpo'],('obs normal',))
+    ok(not any('normal à avaliação subjetiva' in x for x in r['corpo']) and any(x.startswith('Líquido amniótico: MBV') for x in r['corpo']),('líquido medido no app',))
+    r=gera(U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7),{'plLoc':['anterior']})
+    ok('Líquido amniótico em volume normal à avaliação subjetiva.' in r['corpo'],('líquido sem medida',))
+    # achados do app nas estruturas (obstétrico)
+    r=gera(U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),{'plLoc':['anterior']},{'ePel':'1.2'})
+    ok('Estruturas fetais avaliadas, com os achados descritos a seguir.' in r['corpo'] and not any('Não se observam alterações evidentes' in x for x in r['corpo']),('obs achado do app',r['corpo'][6:9]))
+    r=gera(U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),{'plLoc':['anterior']},{'anom':True})
+    ok(any('anomalia congênita marcada no exame — ______' in x for x in r['corpo']) and any('Anomalia congênita marcada no exame: ______.' in x for x in r['conc']),('anomalia marcada',))
+    r=gera(U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),{'plLoc':['anterior']},{'mAu':'pres'})
+    ok('Cordão umbilical com dois vasos (artéria umbilical única).' in r['corpo'] and any('umbilical única' in x.lower() for x in r['conc']),('AUU do app',))
+    # morfológico: achado vai para o sistema; colo curto não impede a ausência
+    r=gera(U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5,eAtr=1.3,eCer=2.2),{'plLoc':['posterior']},None,'morfo')
+    snc=[x for x in r['corpo'] if x.startswith('Crânio e sistema nervoso central:')]
+    ok(snc and 'ventriculomegalia' in snc[0] and 'átrio ventricular' not in snc[0] and 'diâmetro transverso do cerebelo 2,2 cm' in snc[0],('morfo SNC',snc[:1]))
+    ok(not any('Ausência de alterações morfológicas' in x for x in r['conc']),('morfo VM sem ausência',))
+    r=gera(U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5,eColo=2.0),{'plLoc':['posterior']},None,'morfo')
+    ok(any('Ausência de alterações morfológicas' in x for x in r['conc']) and any('colo curto' in x for x in r['corpo']),('colo curto não é morfologia fetal',r['conc']))
+    r=gera(U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5),{'plLoc':['posterior'],'nc2':['sCol','sMem']},None,'morfo')
+    ok(any('Ausência de alterações morfológicas' in x and 'coluna e membros não caracterizados' in x for x in r['conc']),('nc2',r['conc']))
+    # nenhuma pergunta redundante na tela
+    for c,tit in ((U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7),None),(U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8),'morfo'),(U(sem=12,dias=4,rCCN=6.0,rTN=0.15),None)):
+        pg.evaluate(_JS_CMP,c)
+        if tit: pg.evaluate("()=>document.querySelector('#segTit button[data-t=\"morfo\"]').click()")
+        ks=pg.evaluate("()=>{ WX.abre(); var k=Array.from(document.querySelectorAll('#wxCampos .wxC')).map(function(b){return b.getAttribute('data-k');}); $('wxX').click(); return k.filter(function(x,i,a){return a.indexOf(x)===i;}); }")
+        ok(not (set(ks)&{'estr','cord','la','la1','sSNC','sFace','sCol','sTor','sAbd','sMem','sAbd1','sColMem'}),('redundância',sorted(ks)))
+    # (b) selo nas pontas: 120 combinações AU × ACM, nos limites e no meio
+    rnd=_r.Random(1519)
+    for i in range(120):
+        sem=rnd.randint(24,39); au=round(rnd.uniform(0.4,2.2),2); acm=round(rnd.uniform(0.6,3.0),2)
+        pg.evaluate(_JS_CMP,U(sem=sem,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,auip=au,acmip=acm))
+        pg.evaluate("()=>{ document.querySelector('.tab[data-p=\"p2\"]').click(); }")
+        r=pg.evaluate("""()=>{ function bx(id){ var m=$(id); if(!m||!m.offsetParent) return null; var b=m.querySelector('b').getBoundingClientRect(); return [b.left,b.right]; }
+           var a=bx('auMk'), c=bx('acmMk'), ca=$('auip').getBoundingClientRect(), cc=$('acmip').getBoundingClientRect(); return {a:a,c:c,ca:[ca.left,ca.right],cc:[cc.left,cc.right]}; }""")
+        if r['a'] and r['c']:
+            ok(r['a'][1] <= r['c'][0]-4,('selos encostando',sem,au,acm,r))
+            ok(r['a'][0] >= r['ca'][0]-8 and r['a'][1] <= r['ca'][1]+8 and r['c'][0] >= r['cc'][0]-8 and r['c'][1] <= r['cc'][1]+8,('selo fora da coluna',sem,au,acm,r))
+    # (c) "0" e "0," durante a digitação
+    pg.evaluate(_JS_CMP,U(sem=32,dias=3,bDBP=8.2,bCC=29.8,bCA=28.0,bFL=6.2))
+    pg.evaluate("()=>{ document.querySelector('.tab[data-p=\"p2\"]').click(); }")
+    for campo in ('acmip','auip','utD'):
+        pg.click('#'+campo); pg.fill('#'+campo,''); pg.keyboard.type('0'); pg.wait_for_timeout(60)
+        a=pg.evaluate("(c)=>[LAUDO_INDISP, document.body.innerText.indexOf('Valor inválido')>=0]",campo)
+        ok(a==[False,False],('"0" com o cursor acendeu inválido',campo,a))
+        pg.keyboard.type('.6'); pg.wait_for_timeout(60)
+        ok(pg.evaluate("(c)=>val(c)",campo)==0.6,('0.6 não entrou',campo))
+        pg.fill('#'+campo,'0'); pg.evaluate("(c)=>{ $(c).focus(); $(c).blur(); }",campo); pg.wait_for_timeout(80)
+        ok(pg.evaluate("()=>LAUDO_INDISP"),('zero ao sair do campo não acendeu o aviso',campo))
+        pg.fill('#'+campo,''); pg.evaluate("()=>run()")
+    # (d) contraste do título do cabeçalho e da versão
+    for tema in ('claro','escuro'):
+        cs=pg.evaluate("""(tema)=>{ document.documentElement.setAttribute('data-tema',tema);
+          function rgb(s){ return (s.match(/[\\d.]+/g)||[]).map(Number); }
+          function L(c){ c=c.slice(0,3).map(function(v){v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
+          function bg(e){ while(e){ var c=rgb(getComputedStyle(e).backgroundColor); if(c.length>=3&&(c.length<4||c[3]>0.95)) return c; e=e.parentElement; } return [255,255,255]; }
+          function cr(e){ var s=getComputedStyle(e), a=L(rgb(s.color)), b=L(bg(e)); return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)*(parseFloat(s.opacity)<1?0:1); }
+          var r=[cr(document.querySelector('.origembox .sctit')), cr($('verFt'))]; document.documentElement.removeAttribute('data-tema'); return r; }""",tema)
+        ok(all(x>=4.5 for x in cs),('contraste cabeçalho/rodapé',tema,[round(x,2) for x in cs]))
+    grupo('58 Word sem perguntas redundantes (modelo, estruturas, líquido, cordão do app) + dorso + .docx editável no iPhone + selo nas pontas + "0," + contraste',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
