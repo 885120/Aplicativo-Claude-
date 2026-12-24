@@ -2225,7 +2225,7 @@ body .origembox{margin-top:0}
       <li><b>Filtro de parede alto</b> apaga a diástole real e simula diástole zero. Baixe ao mínimo antes de cravar AEDF/reversa.</li>
       <li><b>PRF/escala alta</b> comprime a diástole contra o zero — mesmo erro.</li>
       <li><b>Ganho excessivo</b> preenche a janela espectral com ruído e simula fluxo inexistente.</li>
-      <li><b>Fora da FC basal</b> (110–160): bradicardia sobe o IP, taquicardia desce.</li>
+      <li><b>FC fora da faixa</b> (120–160 de 18 a 27+6 semanas; 110–160 a partir de 28): bradicardia sobe o IP, taquicardia desce.</li>
       <li><b>Movimento respiratório fetal</b> distorce a onda — espere apneia, registre 3+ ciclos.</li>
       <li><b>ACM:</b> não comprima o polo cefálico. Ângulo 0° para PSV.</li>
       <li><b>AU:</b> padronize alça livre — o IP muda entre inserção fetal e placentária.</li>
@@ -2691,6 +2691,9 @@ function estruturaisFetais(){
   if(E.eix==='alt') L.push('eixo cardíaco desviado');
   if(E.bex==='grave') L.push('megacistia grave'); else if(E.bex==='mega') L.push('megacistia');
   if(E.par==='alt') L.push('parede vesical espessada');
+  var eAu=$('mAu');   // R15.25: artéria umbilical única isolada (com 2+ marcadores ela entra na contagem "N marcadores")
+  if(eAu && eAu.value==='pres'){ var nAu=0; ['mFoco','mInt','mCpc','mAu'].forEach(function(i){var e=$(i); if(e&&e.value==='pres') nAu++;});
+    if(nAu<2) L.push('artéria umbilical única'); }
   return L;
 }
 /* R15.23 — oligoâmnio com causa urinária identificada não é "achado sugestivo de alteração placentária". */
@@ -4689,7 +4692,7 @@ function laudo(){
       if(tardRes) cabRec='Se a restrição de crescimento já havia sido diagnosticada antes de 32 semanas, a forma é precoce';
     }
     else if(ST.sint.cls==='pig')
-      cab='feto pequeno para a idade gestacional'+pigP+', sem critérios de restrição de crescimento no momento';
+      cab='feto pequeno para a idade gestacional'+pigP+', '+'com suspeita de restrição de crescimento pela FEBRASGO (PFE e/ou CA abaixo do p10), sem critérios Delphi/ISUOG no momento';   // R15.25: as duas leituras (FEBRASGO nº 90 e Delphi)
     else if(ST.sint.cls==='indef'){
       cab='feto com '+pesoP10;
       cabRec=ST.sint.auForaRef
@@ -4734,7 +4737,7 @@ function laudo(){
       cab=ST.sint.hemo ? ('feto pequeno para a idade gestacional'+pigP)
         : ('feto pequeno para a idade gestacional'+pigP+
           ', associado a achados sugestivos de alteração placentária ('+ST.sint.motivo+'), '+
-          'sem critérios formais de restrição de crescimento entre os parâmetros avaliados');
+          'com suspeita de restrição de crescimento pela FEBRASGO (PFE e/ou CA abaixo do p10), sem critérios Delphi/ISUOG entre os parâmetros avaliados');
     else if(ST.sint.cls==='aig-risco')
       cab='feto com peso adequado para a idade gestacional (percentil '+
           pfePer+'), com achados sugestivos de alteração placentária ('+
@@ -4796,7 +4799,7 @@ function laudo(){
       var riscoSoUmaVez = !ST.gemelar && ST.sint && (ST.sint.cls==='aig-risco' || (ST.sint.cls==='pig-risco' && !ST.sint.hemo));
       var cabRisco = !riscoSoUmaVez ? null : (ST.sint.cls==='aig-risco'
           ? 'feto com peso adequado para a idade gestacional (percentil '+pfePer+'), com achados sugestivos de alteração placentária'
-          : 'feto pequeno para a idade gestacional'+pigP+', sem critérios formais de restrição de crescimento entre os parâmetros avaliados, com achados sugestivos de alteração placentária');
+          : 'feto pequeno para a idade gestacional'+pigP+', '+'com suspeita de restrição de crescimento pela FEBRASGO (PFE e/ou CA abaixo do p10), sem critérios Delphi/ISUOG entre os parâmetros avaliados, com achados sugestivos de alteração placentária');
       if(riscoSoUmaVez){
         // só o que sugere alteração placentária vai depois dos dois-pontos; polidrâmnio, discordância de
         // métodos e anemia ficam como achado associado
@@ -5536,7 +5539,7 @@ function classificaUTD(g){
   function porGate(cond,txt){ if(!cond) return; if(gateUTD) u.crit.push(txt); else semGate.push(txt); }
   if(u.apdFaixa==='a23') u.crit.push('APRPD na faixa A2-3');
   if(calDil) u.crit.push(cal==='per'?'cálices periféricos dilatados':'cálices centrais dilatados');
-  porGate(par2==='fino'||par2==='eco','parênquima renal alterado');
+  porGate(par2==='fino'||par2==='eco',par2==='fino'?'parênquima renal afilado':'parênquima renal hiperecogênico ou com cistos');   // R15.25: descrição específica (a linha própria saiu)
   porGate(ure==='dil','ureter dilatado');
   porGate(bex==='alt','bexiga anormal');
   porGate(oligoPos,'oligohidrâmnio com suspeita de origem urinária');
@@ -6450,9 +6453,11 @@ function laudoEstruturas(){
   } else if(U&&U.cls==='indeterminado'){
     L.push('Avaliação UTD indeterminada: combinação dos achados urinários requer revisão antes de atribuir A1/A2-3.');
   }
-  if(E.cal==='per') L.push('Dilatação de cálices periféricos.');
-  else if(E.cal==='cen') L.push('Dilatação de cálices centrais.');
-  if(E.par2==='alt') L.push($('ePar2').value==='fino'
+  // R15.25: cálices e parênquima já listados na linha da classificação UTD A2-3 não se repetem em linha própria
+  var uCrit=(U&&U.cls==='a23'&&U.crit)?U.crit.join(' | '):'';
+  if(E.cal==='per'){ if(uCrit.indexOf('cálices periféricos')<0) L.push('Dilatação de cálices periféricos.'); }
+  else if(E.cal==='cen'){ if(uCrit.indexOf('cálices centrais')<0) L.push('Dilatação de cálices centrais.'); }
+  if(E.par2==='alt' && uCrit.indexOf('parênquima renal')<0) L.push($('ePar2').value==='fino'
     ? 'Parênquima renal afilado.' : 'Parênquima renal hiperecogênico ou com cistos.');
   // R14: laudo do ureter em mm não classifica mais (dilatado/megaureter) — sem fonte
   // antenatal auditável (ver estruturas()). O achado formal vem do UTD qualitativo, já
@@ -6823,7 +6828,7 @@ function semRefSint(dop){ var nc=(dop&&dop.naoClassificaveis)||[]; return nc.len
 function semRefLaudo(){ var nc=statusDopplerFetal().naoClassificaveis; return nc.length ? ' '+listaPt(nc)+' sem referência aplicável nesta idade gestacional.' : ''; }
 /* R14.17 — termo do concepto: "embrião" antes de 10+0 semanas de IG, "feto" a partir daí
    (convenção embriológica padrão: fim do período embrionário com 10 semanas de IG). */
-function concepto(cap){ var g=getGA(); var fet=(g!==null && g>=11); return fet ? (cap?'Feto':'feto') : (cap?'Embrião':'embrião'); }   // R15.6 (N18): léxico SRU 2024 — embrião até 10+6
+function concepto(cap){ var g=(ST.rccn&&typeof ST.rccn.g==='number')?ST.rccn.g:getGA(); var fet=(g!==null && g>=11);   /* R15.25: pela IG do CCN quando houver */ return fet ? (cap?'Feto':'feto') : (cap?'Embrião':'embrião'); }   // R15.6 (N18): léxico SRU 2024 — embrião até 10+6
 function statusDopplerFetal(){
   var di=diastValor(), dvv=$('dv').value;
   /* C0-C1C.1: PSV fora de 15+0–40+6 foi MEDIDA mas não INTERPRETADA (psvAcm não calcula
@@ -7492,6 +7497,9 @@ function sintese(){
   if(comAnemia){ ST.sint={cls:'anemia'};
     put('bad','Peso adequado — suspeita de anemia fetal','PSV-ACM de '+momTxt(ST.psv.mom)+' MoM',
       'Achado independente do crescimento. Encaminhar a centro de referência.'+ress); return; }
+  if(radar.length===1 && radar[0]==='oligoâmnio'){ ST.sint={cls:'aig-la',la:'oligoâmnio'};   // R15.25: sem presumir causa placentária
+    put('wr','Peso adequado, oligoâmnio','PFE entre p10 e p90',
+      'Oligoâmnio com peso adequado: investigar a causa (rotura de membranas, trato urinário, função placentária) e manter vigilância.'+ress); return; }
   if(radar.length){ ST.sint={cls:'aig-risco',motivo:radar.join(', ')};
     put('wr','Peso adequado, achados sugestivos','PFE entre p10 e p90',
       'Não preenche critério de restrição pelo peso, mas há: '+radar.join(', ')+
@@ -7668,7 +7676,7 @@ function fcfLeitura(g,v){
    Até a R15.23 morava só no módulo do Word (fcLeit). */
 function fcfTextos(g,v){
   if(!(v>0)||g===null) return null;
-  var R=fcfLeitura(g,v), nome=g<10?'embrionária':'fetal', o={v:v,corpo:'',conc:null,semRef:false};
+  var R=fcfLeitura(g,v), nome=(concepto()==='feto')?'fetal':'embrionária', o={v:v,corpo:'',conc:null,semRef:false};   // R15.25: mesmo léxico do laudo
   if(R.prog && R.prog.flag!=='ok'){
     var d=Math.round(g*7), lo=(d<=43)?100:120, poor=(d<=43)?90:110;     // mesmos limites de fcfLeitura (Doubilet & Benson)
     o.corpo=', abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)';
@@ -10448,8 +10456,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.24';
-var APP_VERSAO_NOTA='base R15.23 (auditoria 2: FC fora da faixa na conclusão do app; CA acima de 40 sem sem referência; fêmur abaixo do p3; contagem de marcadores)';
+var APP_VERSAO='R15.25';
+var APP_VERSAO_NOTA='base R15.24 (auditoria 3: PIG com as duas leituras; oligoâmnio isolado sem presumir causa; AUU na conclusão; embrião/feto pelo CCN; UTD sem repetição; ajuda do Doppler)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11241,8 +11249,9 @@ function sistemas(tipo,ALT){
   if(anomMarcada() && ok){ ok=false; ALT.push('Anomalia congênita marcada no exame: '+B+'.'); }
   return {txt:out, ok:ok, nc:nc, usadas:usadas};
 }
-function ausenciaMorfo(S,extra){
-  var t='Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas'+(extra||'');
+function ausenciaMorfo(S,extra){   // R15.25: "outras" quando a conclusão do app já cita achado morfológico (AUU, marcadores)
+  var outras=/achados? morfológicos?/i.test(linhasApp().conc);
+  var t='Ausência de '+(outras?'outras ':'')+'alterações morfológicas evidentes nas estruturas adequadamente avaliadas'+(extra||'');
   return S.nc.length?t+'; '+lista(S.nc)+' não caracterizad'+(S.nc.length>1?'os':'o')+' nas condições do exame.':t+'.';
 }
 var A_DOPPLER='Dopplerfluxometria das circulações uteroplacentária e fetoplacentária dentro dos limites da normalidade.';
@@ -11278,9 +11287,10 @@ function monta(tipo){
     if(im==='baixa') ALT.push('Implantação baixa do saco gestacional'+(txt('imp')?': '+txt('imp').replace(/\.$/,''):' ('+B+')')+'.');
     if(ccn!==null){
       var b=sel('bcfE');
-      D.corpo.push('Visualiza-se embrião único. Comprimento cabeça-nádegas (CCN) de '+n1(ccn)+' mm.');
-      D.corpo.push(b==='aus'?'Não se identificam batimentos cardíacos embrionários nas condições do exame.':'Batimentos cardíacos embrionários presentes e rítmicos'+fcFrase(ALT)+'.');
-      if(b!=='aus') D.corpo.push(sel('movE')==='na'?'Movimentos embrionários não aplicáveis à idade gestacional.':'Movimentos embrionários presentes.');
+      var fetI=(concepto()==='feto'), adjI=fetI?'fetais':'embrionários';   // R15.25: feto a partir de 11+0 (léxico SRU 2024, como no laudo)
+      D.corpo.push('Visualiza-se '+concepto()+' único. Comprimento cabeça-nádegas (CCN) de '+n1(ccn)+' mm.');
+      D.corpo.push(b==='aus'?'Não se identificam batimentos cardíacos '+adjI+' nas condições do exame.':'Batimentos cardíacos '+adjI+' presentes e rítmicos'+fcFrase(ALT)+'.');
+      if(b!=='aus') D.corpo.push(sel('movE')==='na'?'Movimentos '+adjI+' não aplicáveis à idade gestacional.':'Movimentos '+adjI+' presentes.');
     }
     var vv=sel('vv');
     D.corpo.push(vv==='alt'?'Vesícula vitelina: '+(txt('vv')?txt('vv').replace(/\.$/,''):B)+'. Membrana e cavidade amnióticas identificadas.':
@@ -11300,7 +11310,7 @@ function monta(tipo){
     corpoApp(fora1).forEach(function(x){ D.corpo.push(x); });
     var evo=ST.tri1&&ST.tri1.cls==='evolucao';
     if(perda1()) D.conc.push(ponto(cap(ST.tri1.txt)));
-    else if(evo&&ig) D.conc.push('Gestação intrauterina única, com vitalidade embrionária presente, de '+ig+', '+origemIG()+'.');
+    else if(evo&&ig) D.conc.push('Gestação intrauterina única, com vitalidade '+(concepto()==='feto'?'fetal':'embrionária')+' presente, de '+ig+', '+origemIG()+'.');
     else if(ST.tri1&&ST.tri1.txt) D.conc.push(ponto(cap(ST.tri1.txt)));
     else D.conc.push(ig?'Gestação intrauterina de '+ig+', '+origemIG()+'.':B);
     ALT.forEach(function(x){ D.conc.push(x); });

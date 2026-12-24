@@ -3631,7 +3631,9 @@ def checa(nome,r,raw,tipo,f,sig=True):
         if tipo=='obs': ok(('Não se observam alterações evidentes' in T)==(len(r['lf'])==0 and not r['anom']),(nome,'estruturas incoerente com o app',r['lf'][:2],r['anom']))
         if tipo=='m2':
             estrut=[x for x in r['lf'] if not x.startswith('Marcadores observados')]
-            ok(('Ausência de alterações morfológicas' in C)==(not estrut and not r['anom']),(nome,'ausência morfológica incoerente',estrut[:2],r['anom']))
+            ok(bool(re.search(r'Ausência de (outras )?alterações morfológicas',C))==(not estrut and not r['anom']),(nome,'ausência morfológica incoerente',estrut[:2],r['anom']))
+            if re.search(r'Ausência de (outras )?alterações morfológicas',C):   # R15.25: "outras" se e só se a conclusão do app já cita achado morfológico
+                ok(('Ausência de outras alterações morfológicas' in C)==bool(re.search(r'achados? morfológicos?',ac or '',re.I)),(nome,'"outras" incoerente com a conclusão do app',(ac or '')[-120:]))
         ok(('localização ______' in T)==(not st.get('plLoc')),(nome,'placenta sem localização',st.get('plLoc')))
         ok(('umbilical única' in C.lower())==bool(r['auu']) and (('dois vasos' in T)==bool(r['auu'])),(nome,'AUU ≠ marcador do app'))
         if r['g'] is not None: ok(('Líquido amniótico em volume normal à avaliação subjetiva' in T)==(not any(l.startswith('Líquido amniótico') for l in r['A']['corpo'])),(nome,'líquido ≠ app'))
@@ -3679,7 +3681,7 @@ def g_r1517(pg):
     r,ps=caso('FC do app (fcf2) sem duplicar',U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',{'plLoc':['posterior']},{'fcf2':'95'})
     T='\n'.join(ps); ok('frequência de 95 bpm' in T and 'FCF: 95' not in T,('fcf2','FC'))
     r,ps=caso('alterações livres + achados do app',U(sem=37,dias=2,bDBP=9.0,bCC=32.5,bCA=32.0,bFL=7.0,mbv=1.5),'obs',{'apr':'pélvica','dorso':'à esquerda','plLoc':['posterior','fúndica'],'plAsp':['alt','lagos venosos placentários'],'rit':['alt','extrassístoles isoladas']},{'mAu':'pres','ePel':'1.2'})
-    C='\n'.join(ps); ok('apresentação pélvica' in C and 'Artéria umbilical única' in C and 'posterior e fúndica' in C and 'dorso à esquerda' in C and 'Estruturas fetais avaliadas, com os achados descritos a seguir.' in C and 'Líquido amniótico em volume normal' not in C,('alterações','itens categóricos / achados do app',[x for x in ps if 'Estrut' in x or 'Líquido' in x]))
+    C='\n'.join(ps); ok('apresentação pélvica' in C and 'artéria umbilical única' in C.lower() and 'posterior e fúndica' in C and 'dorso à esquerda' in C and 'Estruturas fetais avaliadas, com os achados descritos a seguir.' in C and 'Líquido amniótico em volume normal' not in C,('alterações','itens categóricos / achados do app',[x for x in ps if 'Estrut' in x or 'Líquido' in x]))
     r,ps=caso('morfo 2 com ventriculomegalia',U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5,eAtr=1.3),'m2',FULL)
     ok('Ausência de alterações morfológicas' not in '\n'.join(ps),('VM','ausência com achado do app'))
     r,ps=caso('morfo 2 face não caracterizada',U(sem=22,dias=0,bDBP=5.3,bCC=19.8,bCA=17.3,bFL=3.8,mbv=4.5),'m2',dict(FULL,nc2=['sFace']))
@@ -4205,7 +4207,7 @@ def g_r1523(pg):
     r=R({'sem':22,'f':dict(BIO(22),eBex=4.0,mbv=1.0)})
     ok('associado a oligoâmnio' in r['conc'] and 'alteração placentária' not in r['conc'],('oligo urinário',r['conc'][-220:]))
     r=R({'sem':38,'f':dict(BIO(38),mbv=1.5)})
-    ok('alteração placentária: oligoâmnio' in r['conc'],('oligo isolado inalterado nesta versão',r['conc'][-200:]))
+    ok('com oligoâmnio' in r['conc'] and 'alteração placentária' not in r['conc'],('oligo isolado (R15.25: sem presumir causa placentária)',r['conc'][-200:]))
     # gemelar: achado no feto certo, uma vez
     r=R({'sem':24,'gem':'dc','f':dict(BIO(24),mbv=5),'B':dict(BIO(24,0.86,0.93),mbv=4,eEix=70)})
     lb=[l for l in r['ld'].split('\n') if l.startswith('Feto B:')]; la=[l for l in r['ld'].split('\n') if l.startswith('Feto A:')]
@@ -4331,13 +4333,81 @@ def g_r1524(pg):
     pg.evaluate("()=>{ $('bRst').click(); run(); }")
     grupo('63 Auditoria 2: FC fora da faixa na conclusão do app; CA acima de 40 sem; fêmur abaixo do p3; contagem de marcadores (R15.24)',N[0],F)
 
+
+# ------------------------------------------------------------------ R15.25 — grupo 64: auditoria 3 (ajustes menores)
+def g_r1525(pg):
+    """Grupo 64 (R15.25): (8) PIG com as duas leituras na conclusão (suspeita de RCF pela FEBRASGO; sem critérios Delphi/ISUOG),
+    também com achado placentário; (9) oligoâmnio isolado com peso adequado = "com oligoâmnio" (sem "alteração placentária"),
+    síntese "Peso adequado, oligoâmnio"; com outro sinal placentário continua no grupo placentário; (10) artéria umbilical única
+    isolada na conclusão do app (com 2+ marcadores fica na contagem); no Word, "Ausência de outras alterações morfológicas";
+    (11) embrião × feto pelo CCN quando houver, no laudo e no Word obstétrico inicial; (12) UTD sem linhas repetidas de cálices e
+    parênquima; (13) ajuda do Doppler com a faixa da FC por IG."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    def H(g):
+        return {'bDBP':-3.08+0.41*g-0.000061*g**3,'bCC':-11.48+1.56*g-0.0002548*g**3,'bCA':-13.3+1.61*g-0.00998*g*g,'bFL':-3.91+0.427*g-0.0034*g*g}
+    def BIO(g,fCA=1.0,fFL=1.0):
+        b=H(g); b['bCA']*=fCA; b['bFL']*=fFL; return {k:round(v,1) for k,v in b.items()}
+    J=r"""(c)=>{ $('bRst').click(); try{ setUnidade('cm'); }catch(_){}
+      $('sem').value=c.sem; $('dias').value=c.dias||0; IGSRC=c.src||'mao'; try{ setModo('bio'); }catch(_){}
+      function put(k,v){ var e=$(k); if(!e) return; if(k==='fcf1'){ var l1=$('lnkFcf1'); if(l1&&l1.offsetParent) l1.click(); } if(e.type==='checkbox') e.checked=!!v; else e.value=String(v); }
+      Object.keys(c.f||{}).forEach(function(k){ put(k,c.f[k]); });
+      if(c.tit){ var b=document.querySelector('#segTit button[data-t="'+c.tit+'"]'); if(b) b.click(); }
+      run();
+      var t=$('ldT').textContent, L=t.split('\n'), i=L.findIndex(function(x){return /^CONCLUSÃO/.test(x);});
+      var r={ld:t, conc:i<0?'':L.slice(i).join(' '), sint:($('sintRes')||{textContent:''}).textContent};
+      if(c.word){ navigator.canShare=function(){return false;}; WX.abre(); if(c.wt && WX.tipo()!==c.wt) WX.troca(c.wt); WX.set('plLoc',['anterior']);
+        var D=WX.monta(); r.wc=D.conc; r.wb=D.corpo.filter(function(x){return typeof x==='string';}); $('wxX').click(); }
+      return r; }"""
+    R=lambda c: pg.evaluate(J,c)
+    FEB='com suspeita de restrição de crescimento pela FEBRASGO (PFE e/ou CA abaixo do p10), sem critérios Delphi/ISUOG'
+    # (8)
+    r=R({'sem':34,'f':dict(BIO(34,0.90,0.97),mbv=4.5,auip=0.85,acmip=1.8,diast='pres')})
+    ok(FEB+' no momento' in r['conc'] and 'sem critérios de restrição de crescimento no momento' not in r['conc'],('PIG duas leituras',r['conc'][:300]))
+    r=R({'sem':36,'f':dict(BIO(36,0.90,0.97),mbv=1.5,auip=0.85,acmip=1.6,diast='pres')})
+    ok(FEB+' entre os parâmetros avaliados' in r['conc'] and 'sem critérios formais' not in r['conc'],('PIG com achado placentário',r['conc'][:400]))
+    # (9)
+    r=R({'sem':38,'f':dict(BIO(38),mbv=1.5),'word':True})
+    ok('com oligoâmnio' in r['conc'] and 'alteração placentária' not in r['conc'] and 'Peso adequado, oligoâmnio' in r['sint'],('oligo isolado',r['conc'][-200:],r['sint'][:80]))
+    ok(any('com oligoâmnio' in x for x in r['wc']),('oligo isolado no Word',r['wc']))
+    r=R({'sem':34,'f':dict(BIO(34),mbv=1.5,auip=1.4,acmip=1.9,diast='pres')})
+    ok('alteração placentária' in r['conc'] and 'oligoâmnio' in r['conc'],('oligo com sinal placentário',r['conc'][-250:]))
+    # (10)
+    r=R({'sem':22,'f':dict(BIO(22),mAu='pres',mbv=4.5),'tit':'morfo','word':True,'wt':'m2'})
+    ok(r['conc'].count('artéria umbilical única')==1,('AUU na conclusão',r['conc'][-200:]))
+    ok(sum(x.lower().count('umbilical única') for x in r['wc'])==1 and any(x.startswith('Ausência de outras alterações morfológicas') for x in r['wc']),('AUU no Word',r['wc']))
+    r=R({'sem':22,'f':dict(BIO(22),mAu='pres',mFoco='pres',mbv=4.5)})
+    ok('2 marcadores de aneuploidia' in r['conc'] and 'artéria umbilical única' not in r['conc'],('AUU + foco',r['conc'][-200:]))
+    r=R({'sem':19,'f':{'mAu':'pres','mbv':5.0}})
+    ok('CONCLUSÃO: achado morfológico: artéria umbilical única.' in r['ld'],('AUU sem biometria',r['ld'][-200:]))
+    r=R({'sem':22,'f':dict(BIO(22),mbv=4.5),'tit':'morfo','word':True,'wt':'m2'})
+    ok(any(x.startswith('Ausência de alterações morfológicas') for x in r['wc']),('ausência sem "outras" quando não há achado',r['wc']))
+    # (11)
+    r=R({'sem':10,'dias':0,'src':'dum','f':{'rCCN':5.2,'semBcf':'pres'},'word':True,'wt':'ini'})
+    ok('Feto com' in r['ld'] and 'Embrião' not in r['ld'],('feto pelo CCN',r['ld'][:200]))
+    ok(any(x.startswith('Visualiza-se feto único') for x in r['wb']) and any('vitalidade fetal' in x for x in r['wc']),('Word inicial feto',r['wb'][:4],r['wc'][:1]))
+    r=R({'sem':8,'dias':0,'f':{'rCCN':1.6,'semBcf':'pres'},'word':True,'wt':'ini'})
+    ok('Embrião' in r['ld'] and any(x.startswith('Visualiza-se embrião único') for x in r['wb']) and any('vitalidade embrionária' in x for x in r['wc']),('embrião',r['ld'][:200]))
+    # (12)
+    r=R({'sem':22,'f':dict(BIO(22),eCal='per',ePar2='eco',mbv=4.5)})
+    ok('cálices periféricos dilatados, parênquima renal hiperecogênico ou com cistos' in r['ld'] and 'Dilatação de cálices periféricos.' not in r['ld'] and 'Parênquima renal hiperecogênico ou com cistos.' not in r['ld'],('UTD sem repetição',r['ld']))
+    r=R({'sem':22,'f':dict(BIO(22),ePar2='fino',ePel=0.8,mbv=4.5)})
+    ok('parênquima renal afilado' in r['ld'] and 'Parênquima renal afilado.' not in r['ld'],('UTD afilado',r['ld']))
+    # (13)
+    t=pg.evaluate("()=>{var e=[].find.call(document.querySelectorAll('li'),function(l){return /FC fora da faixa|Fora da FC basal/.test(l.textContent);}); return e?e.textContent:'';}")
+    ok('120–160 de 18 a 27+6 semanas; 110–160 a partir de 28' in t,('ajuda do Doppler',t))
+    pg.evaluate("()=>{ $('bRst').click(); run(); }")
+    grupo('64 Auditoria 3: PIG com as duas leituras; oligoâmnio isolado; AUU na conclusão; embrião/feto pelo CCN; UTD sem repetição; ajuda do Doppler (R15.25)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

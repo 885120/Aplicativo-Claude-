@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.24**
-`index.html` SHA-256 `b43f8815e06277f97b5d137953638f4be1535a2a54bc48590deed8f778cda8f3` (832.028 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.25**
+`index.html` SHA-256 `438742d99c675d19c151d6a97f68a5823eeee1b2646ca2f55a479ea51fa004e2` (833.971 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -352,7 +352,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.24)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.25)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -396,6 +396,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 | **R15.14** | `f68827ae…` | Sem efeito em fonte, corte ou operador. Só uso: a tela não pula ao digitar; "Desfazer" e "Próximo pendente" não tampam o campo |
 | **R15.15** | `5244e074…` | Sem efeito em fonte, corte ou operador. Só visual (ícone do tema, contraste). Pesquisa do pós-datismo registrada: FEBRASGO (3º tri, *Femina* 2025) só diz que Hadlock é "uma das mais utilizadas", sem tabela além de 40 sem; ISUOG 2019 (biometria) não indica tabela nem fala de pós-termo; Rumack traz Hadlock 1991 até 40 sem. Cobrem 41–42 sem: FMF 2018 (peso, até 42+6) e Chitty 1994 (CA, 12–42). Decisão do médico pendente |
+| **R15.25** | `438742d9…` | Sem fonte nova nem corte novo: PIG com as duas leituras (FEBRASGO nº 90 e Delphi, já usadas); léxico embrião/feto SRU 2024 (já usado) pela IG do CCN; demais itens são de texto. |
 | **R15.24** | `b43f8815…` | Fêmur: Chitty LS, Altman DG. Charts of fetal size: limb bones. *BJOG* 2002;109:919-29, Tabela 4 (reapresenta Chitty et al. 1994, Charts of fetal size 4: femur length), p3/p50/p97 por semana, 14–40 sem (texto integral lido em 24/12/2026; a Tabela 1 — úmero — confere com a tabela já usada no app). FC na conclusão do app: mesmas fontes da R15.18/R15.22. CA: INTERGROWTH-21st, 14–40 sem (sem mudança). Contagem de marcadores: SMFM Consult Series #57 (sem mudança de fonte). |
 | **R15.23** | `ea9723e8…` | Sem fonte nova nem corte clínico novo: os achados já classificados pelo app passam a entrar sempre na conclusão; megabexiga do 1º tri pelo corte que o app já usava (FEBRASGO nº 63, > 6 mm; Liao 2003, > 15 mm). Teto de digitação `PL_MAX` é checagem de integridade (mm/cm), não critério clínico. |
 | **R15.22** | `3528bc73…` | FC fetal: ISUOG 2023 (fetal cardiac screening) e FEBRASGO nº 43 (2025) de 18+0 a 27+6; FIGO 2015 restrita a ≥ 28 sem. |
