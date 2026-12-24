@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.17 | `932ec0322c88f1133f1bd3acd80b7d99a4e6b52d0afeae5d4c36a0f4be024a1f` |
+| `index.html` | R15.18 | `e514da02cc15995454e0f532ec44ad0eee42f70fa5d74b008829cd77ff298a80` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -65,6 +65,10 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_15` (também no branch `back
 prévia da conclusão ao vivo, assinatura embutida, nada do paciente salvo.
 Para voltar à R15.16: abra https://calculadora-doppler.vercel.app/backup_R15_16/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_16` (também no branch `backup-R15.16` do GitHub).
+**R15.18 (24/12/2026):** contraste ≥ 4,5:1 em todos os botões (dois temas); no Word, a FC é interpretada pela IG
+e há a dica "Salvar em Arquivos".
+Para voltar à R15.17: abra https://calculadora-doppler.vercel.app/backup_R15_17/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_17` (também no branch `backup-R15.17` do GitHub).
 
 ## Arquivos
 
@@ -77,7 +81,7 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_16` (também no branch `back
 | `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
 | `CLAUDE.md` | Aponta para o `AGENTS.md`. |
 | `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.17: 49 grupos de versão + 7 sentinelas (176.033 checagens no Chromium, 176.033 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.18: 50 grupos de versão + 7 sentinelas (176.244 checagens no Chromium, 176.244 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

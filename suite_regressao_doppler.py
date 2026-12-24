@@ -3759,13 +3759,104 @@ def g_r1517(pg):
     ok(not err,('erros JS',err[:3]))
     grupo('56 Laudo em Word (emergência): modelo pela IG, tudo normal até marcar, achados do app prevalecem, nada salvo',N,F)
 
+
+# ------------------------------------------------------------------ R15.18 — grupo 57: contraste dos botões + FC do Word pela IG
+_JS_CONTRASTE_BOTOES = r"""(tema)=>{
+  if(tema) document.documentElement.setAttribute('data-tema',tema); else document.documentElement.removeAttribute('data-tema');
+  function rgb(s){ return (s.match(/[\d.]+/g)||[]).map(Number); }
+  function L(c){ c=c.slice(0,3).map(function(v){v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
+  function cr(a,b){ var x=L(a),y=L(b); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+  var amostras=[['<button class="cpy">x</button>','.cpy'],['<button class="cpy fail">x</button>','.cpy.fail'],
+    ['<div class="undoBar"><button>x</button></div>','.undoBar button'],['<div class="tab"><b style="display:block">5</b></div>','.tab b'],
+    ['<button class="prox">x</button>','.prox'],['<button class="rec-ok">x</button>','.rec-ok'],['<div class="tipoEx"><button class="on">x</button></div>','.tipoEx button.on'],
+    ['<button class="apply">x</button>','.apply'],['<span class="teo-n">1</span>','.teo-n'],['<div id="wxCampos"><button class="wxC on">x</button></div>','.wxC.on'],
+    ['<div id="wxCampos"><button class="wxC x on">x</button></div>','.wxC.x.on'],['<div id="estPfe"><span class="chipF on fA">x</span></div>','#estPfe .chipF.on.fA']];
+  var host=document.createElement('div'); host.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(host);
+  var out=amostras.map(function(a){ host.innerHTML=a[0]; var e=host.querySelector(a[1].replace(/^#[\w-]+ /,'').replace(/^\.\w+ /,'')) || host.querySelector('*:last-child');
+    var s=getComputedStyle(e), fg=rgb(s.color), bg=rgb(s.backgroundColor); return [a[1], bg.length>3&&bg[3]<0.95?99:Math.round(cr(fg,bg)*100)/100]; });
+  host.remove(); document.documentElement.removeAttribute('data-tema'); return out; }"""
+
+def g_r1518(pg):
+    """Grupo 57 (R15.18): (A) todo botão/opção com fundo de destaque tem contraste ≥ 4,5:1 nos dois temas (claro com o teal
+    escurecido #2b7393; escuro com texto escuro sobre o destaque) e nenhum texto de botão visível fica abaixo disso;
+    (B) dica "Salvar em Arquivos"; (D) FC do Word interpretada pela IG com a mesma leitura do app — tabela dirigida
+    (Doubilet, Silva & Bailão, Pettersen & Faria, FIGO 110–160, faixas sem referência) e concordância com o flag do app
+    em exames aleatórios do 1º ao 3º trimestre."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    # (A) amostras de cada estilo de botão, nos dois temas
+    for tema in ('claro','escuro'):
+        for sel,c in pg.evaluate(_JS_CONTRASTE_BOTOES,tema):
+            ok(c>=4.5,('contraste',tema,sel,c))
+    # (A) varredura do que está visível: nenhum texto de botão abaixo de 4,5:1
+    VARRE=r"""(tema)=>{ if(tema) document.documentElement.setAttribute('data-tema',tema); else document.documentElement.removeAttribute('data-tema');
+      function rgb(s){ return (s.match(/[\d.]+/g)||[]).map(Number); }
+      function L(c){ c=c.slice(0,3).map(function(v){v/=255; return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}); return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; }
+      function bgOf(e){ while(e){ var c=rgb(getComputedStyle(e).backgroundColor); if(c.length>=3&&(c.length<4||c[3]>0.95)) return c; if(c.length>3&&c[3]>0.5) return null; e=e.parentElement; } return [255,255,255]; }
+      var out=[]; document.querySelectorAll('button, .cpy, .wxC, .tab b, a').forEach(function(e){
+        var r=e.getBoundingClientRect(), s=getComputedStyle(e); if(!(r.width>0&&r.height>0)||s.visibility==='hidden'||parseFloat(s.opacity)<0.6||e.disabled) return;
+        if(!e.textContent.trim()) return; var bg=bgOf(e); if(!bg) return; var fg=rgb(s.color), x=L(fg), y=L(bg), c=(Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+        var fs=parseFloat(s.fontSize), fw=parseInt(s.fontWeight)||400, lim=(fs>=24||(fs>=18.66&&fw>=700))?3:4.5;
+        if(c<lim) out.push((e.id||e.className||e.tagName)+' '+e.textContent.trim().slice(0,20)+' '+(Math.round(c*100)/100)); });
+      document.documentElement.removeAttribute('data-tema'); return out; }"""
+    pg.evaluate(_JS_CMP,{'tipo':'u','sem':32,'dias':3,'bDBP':8.2,'bCC':29.8,'bCA':28.0,'bFL':6.2,'mbv':5.0,'auip':0.95,'acmip':1.9,'diast':'pres','utD':0.8,'utE':0.7,'incD':'na','incE':'na','via':'ta'})
+    for tema in ('claro','escuro'):
+        ruins=[]
+        for aba in ('p1','p2','p3','p4'):
+            pg.evaluate("(t)=>{ var b=document.querySelector('.tab[data-p=\"'+t+'\"]'); if(b) b.click(); }",aba); pg.wait_for_timeout(120)
+            ruins+=pg.evaluate(VARRE,tema)
+        pg.evaluate("()=>WX.abre()"); pg.wait_for_timeout(120); ruins+=pg.evaluate(VARRE,tema); pg.evaluate("()=>$('wxX').click()")
+        ok(not ruins,('botões abaixo de 4,5:1',tema,sorted(set(ruins))[:6]))
+    # (B) dica Salvar em Arquivos
+    t=pg.evaluate("()=>{ WX.abre(); var d=document.querySelector('.wxDica'); var v=d&&d.textContent; $('wxX').click(); return v||''; }")
+    ok('Salvar em Arquivos' in t,('dica Salvar em Arquivos',t))
+    # (D) tabela dirigida: corpo e conclusão
+    U=lambda **k: dict({'tipo':'u','diast':'na','incD':'na','incE':'na','via':None},**k)
+    TAB=[(U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',95,'abaixo de 110 bpm','Bradicardia fetal: frequência cardíaca de 95 bpm'),
+         (U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',140,'dentro do esperado para a idade gestacional',None),
+         (U(sem=30,dias=0,bDBP=7.6,bCC=27.5,bCA=26.0,bFL=5.7,mbv=5.0),'obs',175,'acima de 160 bpm','Taquicardia fetal: frequência cardíaca de 175 bpm'),
+         (U(sem=16,dias=0,bDBP=3.5,bCC=12.5,bCA=10.5,bFL=2.1,mbv=4.0),'obs',150,'frequência de 150 bpm.',None),
+         (U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',120,'abaixo da faixa de referência para a idade gestacional (p5 a p95: 152 a 171 bpm)','Frequência cardíaca fetal de 120 bpm, abaixo'),
+         (U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',160,'dentro do esperado para a idade gestacional',None),
+         (U(sem=8,dias=1,rCCN=1.6),'ini',120,'abaixo da faixa de referência para a idade gestacional (148 a 176 bpm)','Frequência cardíaca embrionária de 120 bpm, abaixo'),
+         (U(sem=8,dias=1,rCCN=1.6),'ini',165,'dentro do esperado para a idade gestacional',None),
+         (U(sem=6,dias=1,rCCN=0.4),'ini',85,'(limite de 100 bpm)','abaixo de 90 bpm, faixa associada a pior prognóstico'),
+         (U(sem=6,dias=5,rCCN=0.7),'ini',115,'(limite de 120 bpm)','Sugere-se controle ultrassonográfico em 7 a 10 dias'),
+         (U(sem=6,dias=5,rCCN=0.7),'ini',160,'sem significado prognóstico',None)]
+    for c,tipo,fc,corpo,conc in TAB:
+        pg.evaluate(_JS_CMP,c)
+        r=pg.evaluate("(a)=>{ WX.abre(); if(WX.tipo()!==a[0]) WX.troca(a[0]); WX.set('fc',String(a[1])); var D=WX.monta(), p=$('wxPrev').innerText; $('wxX').click(); return {c:D.corpo.filter(function(x){return typeof x==='string';}).join('\\n'), k:D.conc.join('\\n'), p:p}; }",[tipo,fc])
+        ok(corpo in r['c'],('FC corpo',tipo,fc,corpo,r['c'][:300]))
+        if conc: ok(conc in r['k'],('FC conclusão',tipo,fc,conc))
+        else: ok('requência cardíaca' not in r['k'] and 'cardia fetal' not in r['k'],('FC normal virou item',tipo,fc))
+        if fc==150: ok('sem referência validada' in r['p'],('FC sem referência sem aviso na prévia',))
+    # (D) concordância com o flag do próprio app (fcf1/fcf2), aleatórios do 6º à 41ª semana
+    import random as _r
+    rnd=_r.Random(1518)
+    for i in range(160):
+        sem=rnd.randint(6,41); dias=rnd.randint(0,6); fc=rnd.randint(70,210)
+        if sem<14:
+            ccn={6:0.5,7:1.0,8:1.6,9:2.4,10:3.3,11:4.4,12:5.7,13:7.1}[sem]
+            c=U(sem=sem,dias=dias,rCCN=ccn); tipo='ini' if sem<11 else 'm1'
+        else:
+            c=U(sem=sem,dias=dias); tipo='obs'
+        pg.evaluate(_JS_CMP,c)
+        r=pg.evaluate("""(a)=>{ WX.abre(); if(WX.tipo()!==a[0]) WX.troca(a[0]); WX.set('fc',String(a[1])); var D=WX.monta();
+           var f=(a[0]==='obs')?(ST.fcf2&&ST.fcf2.flag):(ST.fcf1&&ST.fcf1.flag); var L=WX.fc(); $('wxX').click();
+           return {flag:f||null, item:!!(L&&L.conc), sem:!!(L&&L.semRef), g:getGA()}; }""",[tipo,fc])
+        alt=r['flag'] in ('bradi','taqui','baixo','alto','grave')
+        ok(alt==r['item'],('FC Word ≠ app',sem,dias,fc,r))
+    grupo('57 Contraste dos botões (2 temas) + FC do Word interpretada pela IG (= leitura do app) + dica Salvar em Arquivos',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

@@ -12,7 +12,7 @@
 :root{
   --bg:#f2f5f6; --card:#fff; --ink:#18222a; --ink2:#57666f; --ink3:#647079;   /* R14.47: era #8a97a0 (3:1) → ≥ 4,5:1 */
   --line:#e0e6e9; --line2:#eef2f4; --fld:#fafcfc; --fldln:#cdd6db;
-  --brand:#22607d; --deep:#152730; --accent:#3d8cad;
+  --brand:#22607d; --deep:#152730; --accent:#2b7393; --onAcc:#fff;
   --ok:#136b4c; --okbg:#e9f5ef; --okln:#a9d7c1;
   --wr:#8a6212; --wrbg:#fdf6e9; --wrln:#e6d1a2;
   --bad:#a63229; --badbg:#fceeec; --badln:#eeb9b3;
@@ -27,7 +27,7 @@
     color-scheme:dark;
     --bg:#0e1418; --card:#182027; --ink:#e3eaee; --ink2:#9aa8b1; --ink3:#7f8e98;
     --line:#26313a; --line2:#1e272e; --fld:#111920; --fldln:#33414b;
-    --brand:#3d8cad; --deep:#0a1015; --accent:#4fa3c4;
+    --brand:#4a9cbd; --deep:#0a1015; --accent:#4fa3c4; --onAcc:#0a1015;
     --ok:#5fcfa4; --okbg:#172420; --okln:#3aa47a;
     --wr:#e0b45f; --wrbg:#26221a; --wrln:#c99a3f;
     --bad:#ef8c80; --badbg:#291d1c; --badln:#cf6b5d;
@@ -40,7 +40,7 @@
   color-scheme:dark;
   --bg:#0e1418; --card:#182027; --ink:#e3eaee; --ink2:#9aa8b1; --ink3:#7f8e98;
   --line:#26313a; --line2:#1e272e; --fld:#111920; --fldln:#33414b;
-  --brand:#3d8cad; --deep:#0a1015; --accent:#4fa3c4;
+  --brand:#4a9cbd; --deep:#0a1015; --accent:#4fa3c4; --onAcc:#0a1015;
   --ok:#5fcfa4; --okbg:#172420; --okln:#3aa47a;
   --wr:#e0b45f; --wrbg:#26221a; --wrln:#c99a3f;
   --bad:#ef8c80; --badbg:#291d1c; --badln:#cf6b5d;
@@ -133,7 +133,7 @@ select,option{color-scheme:inherit}
 .incChk input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
 .plc-b{display:inline-block;margin:6px 0 0;min-height:44px;padding:8px 14px;border-radius:var(--rSmall);border:1px solid var(--line);background:var(--card);font-family:inherit;font-size:13px;font-weight:700;color:var(--ink)}
 .cpy:disabled{opacity:.4}
-.cpy.fail{background:var(--wr,#b45309);color:#fff}
+.cpy.fail{background:var(--wr,#b45309);color:var(--onAcc)}
 /* R14.17 — card "Conclusão" no topo da aba Laudo */
 .ldConc{display:none}
 .ldConc.on{display:block;margin:0 0 12px;padding:14px 16px;border-radius:var(--rSmall);background:var(--card);border:1px solid var(--line)}
@@ -291,7 +291,7 @@ body.gemOn.fetoB .cFetal{box-shadow:inset 4px 0 0 var(--fB)}
 body.gemOn .fTag{display:flex}
 body.fetoB .fTag{color:var(--fB)}
 .fTag i{width:10px;height:10px;border-radius:50%;background:currentColor;display:inline-block}
-body.gemOn #segFeto #fA.on,body.gemOn .segFetoDop button.on[data-f="A"]{background:var(--accent);color:#fff}
+body.gemOn #segFeto #fA.on,body.gemOn .segFetoDop button.on[data-f="A"]{background:var(--accent);color:var(--onAcc)}
 body.gemOn #segFeto #fB.on,body.gemOn .segFetoDop button.on[data-f="B"]{background:var(--fBchip);color:#fff}
 body.gemOn .segFetoDop{display:flex;margin:0 0 12px}
 .utMat{font-size:11px;font-weight:600;color:var(--ink3)}
@@ -302,7 +302,7 @@ body.gemOn .segFetoDop{display:flex;margin:0 0 12px}
 body #estBar:not([hidden]) + .hd{padding-top:calc(11px + var(--estH, calc(env(safe-area-inset-top) + 36px)))}
 #estPfe .chipF{display:inline-flex;align-items:center;margin-left:6px;padding:2px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.28);color:#cfe3ec;cursor:pointer;white-space:nowrap}
 #estPfe .chipF.alt{color:#ffb4a8}
-#estPfe .chipF.on.fA{background:var(--accent);border-color:var(--accent);color:#fff}
+#estPfe .chipF.on.fA{background:var(--accent);border-color:var(--accent);color:var(--onAcc)}
 #estPfe .chipF.on.fB{background:var(--fBchip);border-color:var(--fBchip);color:#fff}
 .cmpT{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:13px;font-variant-numeric:tabular-nums}
 .cmpT th,.cmpT td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
@@ -314,7 +314,7 @@ body #estBar:not([hidden]) + .hd{padding-top:calc(11px + var(--estH, calc(env(sa
 .cmpT tr.disc td{font-weight:700;color:var(--ink)}
 .tipoEx{display:flex;gap:4px;background:rgba(255,255,255,.09);border-radius:var(--r);padding:3px;margin-bottom:12px}
 .tipoEx button{flex:1;border:0;background:none;color:#8fb4c6;font-family:inherit;font-size:13px;font-weight:700;min-height:40px;border-radius:10px}
-.tipoEx button.on{background:var(--accent);color:#fff}
+.tipoEx button.on{background:var(--accent);color:var(--onAcc)}
 body.semDop #seqBox{display:none}
 .compPac{display:none;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
 .compPac.on{display:block}
@@ -334,7 +334,7 @@ summary > .qbtn ~ *,#laBox > summary::after{margin-left:10px}
 .ld{background:var(--deep);border-radius:var(--r);padding:15px;margin-bottom:12px}
 .ld-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .ld-h h2{color:#fff;font-size:15px;font-weight:600}
-.cpy{background:var(--accent);border:none;color:#fff;font-size:13px;font-weight:700;
+.cpy{background:var(--accent);border:none;color:var(--onAcc);font-size:13px;font-weight:700;
   padding:9px 17px;border-radius:var(--rPill);font-family:inherit}
 .cpy:active{background:#1c5570}
 .cpy.done{background:#7fc0dc;color:var(--deep)}
@@ -362,7 +362,7 @@ summary::after{content:"+";font-size:20px;color:var(--ink3);font-weight:400;
 details[open] summary::after{transform:rotate(45deg)}
 .db{padding:0 15px 15px;font-size:11.5px;color:var(--ink2);line-height:1.55}
 .db ol{padding-left:17px}.db li{margin-bottom:8px;font-size:11.5px}
-.apply{width:100%;margin-top:12px;background:var(--brand);border:none;color:#fff;font-size:13px;
+.apply{width:100%;margin-top:12px;background:var(--brand);border:none;color:var(--onAcc);font-size:13px;
   font-weight:700;padding:14px;border-radius:var(--r);font-family:inherit;min-height:44px}
 .apply:active{background:var(--deep)}
 .warn{background:var(--wrbg);border:1px solid var(--wrln);border-left:4px solid var(--wr);
@@ -411,7 +411,7 @@ details[open] summary::after{transform:rotate(45deg)}
 .qbtn{background:var(--line2);border:1.5px solid var(--fldln);color:var(--ink2);
   width:44px;height:44px;border-radius:50%;font-family:inherit;font-size:13px;font-weight:600;
   flex-shrink:0;line-height:1}
-.qbtn:active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.qbtn:active{background:var(--brand);color:var(--onAcc);border-color:var(--brand)}
 #teoriaCard .ch{align-items:center}
 .teo{position:fixed;inset:0;z-index:250;background:var(--bg);display:none;flex-direction:column}
 .teo.on{display:flex}
@@ -436,7 +436,7 @@ details[open] summary::after{transform:rotate(45deg)}
 .teo-r{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line2)}
 .teo-r:first-of-type{border-top:none;padding-top:0}
 .teo-r>div{font-size:13px;color:var(--ink)}
-.teo-n{width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;
+.teo-n{width:24px;height:24px;border-radius:50%;background:var(--brand);color:var(--onAcc);
   font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .teo-s{font-size:11.5px;color:var(--ink3);margin-top:2px;line-height:1.45}
 .teo-alert{background:var(--badbg);border:1px solid var(--badln);border-left:4px solid var(--bad);
@@ -455,7 +455,7 @@ details[open] summary::after{transform:rotate(45deg)}
   background:rgba(20,32,26,.96);color:#fff;font-size:13.5px;font-weight:600;padding:8px 8px 8px 18px;border-radius:var(--rPill);
   z-index:310;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;box-shadow:0 6px 22px rgba(0,0,0,.35);white-space:nowrap;border:1px solid rgba(255,255,255,.22)}
 .undoBar.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
-.undoBar button{background:#5b9bb5;color:#fff;border:none;font:inherit;font-weight:700;padding:9px 16px;border-radius:var(--rPill)}
+.undoBar button{background:var(--accent);color:var(--onAcc);border:none;font:inherit;font-weight:700;padding:9px 16px;border-radius:var(--rPill)}
 /* R15.8 — aviso de IG que mudou muito com medidas preenchidas */
 .igSalto{margin:6px 12px 8px;padding:9px 11px;border-radius:var(--rSmall);background:rgba(244,190,80,.14);
   border:1px solid rgba(244,190,80,.55);color:#f6d68e;font-size:12.5px;font-weight:600;line-height:1.45}
@@ -481,7 +481,7 @@ details[open] summary::after{transform:rotate(45deg)}
 .tab u{position:absolute;top:9px;right:6px;width:5px;height:5px;border-radius:50%;
   background:var(--accent);display:none;text-decoration:none}
 .tab u.on{display:block}
-.tab b{position:absolute;top:6px;right:2px;background:var(--accent);color:#fff;font-size:9px;
+.tab b{position:absolute;top:6px;right:2px;background:var(--accent);color:var(--onAcc);font-size:9px;
   font-weight:800;min-width:14px;height:14px;border-radius:var(--rSmall);line-height:14px;
   display:none;padding:0 3px}
 .tab b.on{display:block}
@@ -678,7 +678,7 @@ body .hd-r h1 i{white-space:normal}   /* R14.47: em tela estreita o subtítulo q
 .rec-b{display:flex;gap:7px;flex-shrink:0}
 .rec-ok,.rec-no{font-size:12px;font-weight:700;border-radius:var(--rSmall);
   padding:7px 11px;border:1px solid var(--line);cursor:pointer}
-.rec-ok{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rec-ok{background:var(--accent);color:var(--onAcc);border-color:var(--accent)}
 .rec-no{background:transparent;color:var(--ink3)}
 .tgb{cursor:pointer;border:1px solid var(--accent);color:var(--accent);
   background:transparent;font-family:inherit}
@@ -705,7 +705,7 @@ body .hd-r h1 i{white-space:normal}   /* R14.47: em tela estreita o subtítulo q
 
 /* botão flutuante: leva ao próximo campo obrigatório vazio */
 .prox{position:fixed;right:14px;bottom:18px;z-index:70;
-  background:var(--accent);color:#fff;border:none;border-radius:var(--rPill);
+  background:var(--accent);color:var(--onAcc);border:none;border-radius:var(--rPill);
   font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.2px;
   padding:0 16px;min-height:44px;box-shadow:0 4px 14px rgba(0,0,0,.28)}
 .prox:active{opacity:.75}
@@ -914,9 +914,7 @@ body .origembox{margin-top:0}
 .wxCh{display:flex;flex-wrap:wrap;gap:6px}
 .wxC{font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);
   border-radius:999px;padding:8px 13px;min-height:38px;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wxC.on{background:var(--brand);border-color:var(--brand);color:#fff}
-@media (prefers-color-scheme: dark){ :root:not([data-tema="claro"]) .wxC.on{background:var(--accent);border-color:var(--accent);color:var(--deep)} }
-:root[data-tema="escuro"] .wxC.on{background:var(--accent);border-color:var(--accent);color:var(--deep)}
+.wxC.on{background:var(--accent);border-color:var(--accent);color:var(--onAcc)}
 .wxC.x.on{background:#b3412e;border-color:#b3412e;color:#fff}
 #wxBd .wxT{margin-top:7px;font-size:15px}
 #wxBd .wxN{max-width:180px}
@@ -933,6 +931,7 @@ body .origembox{margin-top:0}
 .wxFoot{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-top:4px}
 #wxGerar{width:100%;min-height:50px;border-radius:12px;font-size:15px}
 #wxMsg{margin-top:6px;text-align:center}
+.wxDica{font-size:12px;color:var(--ink2);text-align:center;margin-top:7px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1021,7 +1020,7 @@ body .origembox{margin-top:0}
     <div class="wxF" id="wxMod"></div>
     <div id="wxCampos"></div>
     <div class="wxPrev"><h3>Conclusão que vai sair</h3><div id="wxPrev"></div></div>
-    <div class="wxFoot"><button type="button" class="cpy" id="wxGerar">Gerar Word</button><div class="hint" id="wxMsg"></div></div>
+    <div class="wxFoot"><button type="button" class="cpy" id="wxGerar">Gerar Word</button><div class="wxDica">No compartilhar do iPhone, toque em <b>Salvar em Arquivos</b> e depois abra no Word.</div><div class="hint" id="wxMsg"></div></div>
   </div>
 </div>
 <div class="teo" id="refOv">
@@ -10208,8 +10207,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.17';
-var APP_VERSAO_NOTA='base R15.16 (laudo completo em Word para emergência, na aba Laudo; nada do paciente é salvo)';
+var APP_VERSAO='R15.18';
+var APP_VERSAO_NOTA='base R15.17 (contraste dos botões ≥ 4,5:1 nos dois temas; Word: FC interpretada pela IG e dica Salvar em Arquivos)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -10912,11 +10911,48 @@ function bioLista(m2){
   var cc=valmm('bCC'), ca=valmm('bCA'); if(cc!==null&&ca!==null&&ca>0) L.push({tab:['Relação CC/CA:',n2(cc/ca)]});
   return L;
 }
+/* R15.18 — FC interpretada pela IG com a MESMA leitura do app (fcfLeitura): Doubilet & Benson 1995/2000 (até 7+0),
+   Silva & Bailão 2000 (6+0–9+6), Pettersen & Faria 2001 (10+3–13+6), FIGO 2015 110–160 bpm (≥ 20 sem). Sem referência
+   validada (antes de 6+0, 10+0–10+2, 14+0–19+6): sai só o valor. Fora do esperado vira item da conclusão. */
+function fcLeit(){
+  var v=parseFloat(String(sel('fc')).replace(',','.')), g=getGA();
+  if(!(v>0)||g===null) return null;
+  v=Math.round(v);
+  var R=fcfLeitura(g,v), nome=g<10?'embrionária':'fetal', o={v:v,corpo:'',conc:null,semRef:false};
+  if(R.prog && R.prog.flag!=='ok'){
+    var d=Math.round(g*7), lo=(d<=43)?100:120, poor=(d<=43)?90:110;     // mesmos limites de fcfLeitura (Doubilet & Benson)
+    o.corpo=', abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)';
+    o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)'+
+      (R.prog.flag==='grave'?'; abaixo de '+poor+' bpm, faixa associada a pior prognóstico, porém não diagnóstica de perda gestacional':'')+'. Sugere-se controle ultrassonográfico em 7 a 10 dias.';
+    return o;
+  }
+  if(R.fis){
+    var f=R.fis.flag;
+    if(R.fis.basal){
+      if(f==='baixo'){ o.corpo=', abaixo de 110 bpm'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (abaixo de 110 bpm).'; }
+      else if(f==='alto'){ o.corpo=', acima de 160 bpm'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (acima de 160 bpm).'; }
+      else o.corpo=', dentro do esperado para a idade gestacional';
+      return o;
+    }
+    var m=R.fis.txt.match(/p5 (\d+) · p95 (\d+) bpm/), m2=R.fis.txt.match(/\((\d+–\d+(?: ou \d+–\d+)? bpm)\)/);
+    var fx=m?('p5 a p95: '+m[1]+' a '+m[2]+' bpm'):(m2?m2[1].replace(/–/g,' a '):'');
+    if(f==='baixo'||f==='alto'){ var q=(f==='baixo')?'abaixo':'acima';
+      o.corpo=', '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'');
+      o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'')+'.'; }
+    else if(f==='ok' && R.fis.pos==='acima') o.corpo=', acima da média para a idade gestacional, sem significado prognóstico';
+    else if(f==='ok') o.corpo=', dentro do esperado para a idade gestacional';
+    else o.corpo=', no limite da faixa de referência para a idade gestacional';
+    return o;
+  }
+  if(R.prog && R.prog.flag==='ok'){ o.corpo=', dentro do esperado para a idade gestacional'; return o; }
+  o.semRef=true; return o;
+}
+function fcFrase(ALT){ var L=fcLeit(); if(!L) return ''; if(L.conc&&ALT) ALT.push(L.conc); return '; frequência de '+L.v+' bpm'+L.corpo; }
 function frasesFeto(ALT){
-  var P=[], fc=sel('fc');
+  var P=[], fcT=fcFrase(ALT);
   P.push('Feto único, em situação '+(sel('sit')||B)+' e apresentação '+(sel('apr')||B)+'.');
-  var t=sel('rit')==='alt'?('Batimentos cardíacos fetais presentes, com ritmo irregular'+(txt('rit')?': '+txt('rit').replace(/\.$/,''):' ('+B+')')+(fc?'; frequência de '+fc+' bpm':'')+'.')
-                         :('Batimentos cardíacos fetais presentes e rítmicos'+(fc?'; frequência de '+fc+' bpm':'')+'.');
+  var t=sel('rit')==='alt'?('Batimentos cardíacos fetais presentes, com ritmo irregular'+(txt('rit')?': '+txt('rit').replace(/\.$/,''):' ('+B+')')+fcT+'.')
+                         :('Batimentos cardíacos fetais presentes e rítmicos'+fcT+'.');
   t+=sel('mov')==='nobs'?' Movimentos fetais não observados durante o exame.':' Movimentos fetais presentes.';
   if(sel('sexo')) t+=' Sexo fetal: '+sel('sexo')+'.';
   P.push(t);
@@ -11008,9 +11044,9 @@ function monta(tipo){
     D.corpo.push('Saco gestacional intrauterino, de implantação '+(im==='baixa'?'baixa'+(txt('imp')?' ('+txt('imp').replace(/\.$/,'')+')':''):(im||B))+', com contornos regulares.'+(dm!==null&&ccn===null?' Diâmetro médio de '+n1(dm)+' mm.':''));
     if(im==='baixa') ALT.push('Implantação baixa do saco gestacional'+(txt('imp')?': '+txt('imp').replace(/\.$/,''):' ('+B+')')+'.');
     if(ccn!==null){
-      var b=sel('bcfE'), fc=sel('fc');
+      var b=sel('bcfE');
       D.corpo.push('Visualiza-se embrião único. Comprimento cabeça-nádegas (CCN) de '+n1(ccn)+' mm.');
-      D.corpo.push(b==='aus'?'Não se identificam batimentos cardíacos embrionários nas condições do exame.':'Batimentos cardíacos embrionários presentes e rítmicos'+(fc?'; frequência de '+fc+' bpm':'')+'.');
+      D.corpo.push(b==='aus'?'Não se identificam batimentos cardíacos embrionários nas condições do exame.':'Batimentos cardíacos embrionários presentes e rítmicos'+fcFrase(ALT)+'.');
       if(b!=='aus') D.corpo.push(sel('movE')==='na'?'Movimentos embrionários não aplicáveis à idade gestacional.':'Movimentos embrionários presentes.');
     }
     var vv=sel('vv');
@@ -11037,8 +11073,8 @@ function monta(tipo){
     ALT.forEach(function(x){ D.conc.push(x); });
   } else if(tipo==='m1'){
     D.titulo='ULTRASSONOGRAFIA MORFOLÓGICA DO PRIMEIRO TRIMESTRE'+(dop?' COM DOPPLERFLUXOMETRIA':'');
-    var ccn1=valmm('rCCN'), b1=sel('bcfE'), fc1=sel('fc');
-    D.corpo.push('Identifica-se feto único'+(b1==='aus'?', sem atividade cardíaca identificável nas condições do exame':', com atividade cardíaca presente e rítmica'+(fc1?' (frequência de '+fc1+' bpm)':'')+(sel('mov')==='nobs'?'':' e movimentos observados'))+
+    var ccn1=valmm('rCCN'), b1=sel('bcfE');
+    D.corpo.push('Identifica-se feto único'+(b1==='aus'?', sem atividade cardíaca identificável nas condições do exame':', com atividade cardíaca presente e rítmica'+fcFrase(ALT)+(sel('mov')==='nobs'?'':'; movimentos observados'))+
       '. Comprimento cabeça-nádegas: '+(ccn1!==null?n1(ccn1)+' mm':B)+'.');
     var S1=sistemas('m1',ALT); S1.txt.forEach(function(x){ D.corpo.push(x); });
     var p1=sel('plac1'); D.corpo.push((p1?'Placenta de localização '+p1+', de aspecto habitual. ':'Placenta de aspecto habitual. ')+(sel('la1')==='alt'?'Líquido amniótico: '+(txt('la1')?txt('la1').replace(/\.$/,''):B)+'.':'Líquido amniótico em volume habitual, conforme avaliação.'));
@@ -11180,7 +11216,8 @@ function previa(){
   var D; try{ D=monta(TIPO); }catch(e){ el.textContent='—'; return; }
   var falta=POR_TIPO[TIPO].filter(function(k){ var c=CAMPOS[k]; return c&&c.req&&(!c.se||c.se())&&!(c.multi?(WXS[k]||[]).length:WXS[k]); }).map(function(k){ return CAMPOS[k].r.toLowerCase(); });
   el.innerHTML='<div class="wxPvT">'+esc(D.titulo)+'</div><ol>'+D.conc.map(function(c){ return '<li'+(c.indexOf(B)>=0?' class="lac"':'')+'>'+esc(c)+'</li>'; }).join('')+'</ol>'+
-    (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo)</div>':'');
+    (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo)</div>':'')+
+    ((function(){ var L=fcLeit(); return (L&&L.semRef)?'<div class="wxPv0">FC sem referência validada nesta idade gestacional: sai só o valor, sem interpretação.</div>':''; })());
 }
 function clique(e){
   var b=e.target.closest('.wxC'); if(!b) return;
@@ -11243,12 +11280,13 @@ function gera(){
     var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
   }
-  msg('Word gerado. Nada do paciente foi salvo no aplicativo.');
+  msg('Word gerado. Escolha “Salvar em Arquivos”. Nada do paciente fica salvo no aplicativo.');
   return blob;
 }
 WX.monta=function(t){ return monta(t||TIPO); }; WX.gera=gera; WX.abre=abre; WX.tipoPadrao=tipoPadrao; WX.troca=trocaTipo; WX.titulo=trocaTitulo; WX.tipo=function(){ return TIPO; };
 WX.set=function(k,v,t){ if(POR_TIPO[TIPO].indexOf(k)<0) return; WXS[k]=v; if(t!==undefined) WXS[k+'_t']=t; if(espelhoDe(k)) espelha(k); if(document.getElementById('wxCampos').innerHTML) redesenha(k); previa(); };
 WX.estado=function(){ return JSON.parse(JSON.stringify(WXS)); };
+WX.fc=function(){ return fcLeit(); };
 WX.campos=function(){ return POR_TIPO[TIPO].filter(function(k){ return k.charAt(0)!=='#'; }); };
 document.getElementById('bWord').addEventListener('click',abre);
 document.getElementById('wxX').addEventListener('click',fecha);
