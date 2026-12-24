@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.22**
-`index.html` SHA-256 `3528bc73b5d4ed23308b12f2a8ee5599c5b687ebae91210626548f02bf6fc5aa` (822.808 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.23**
+`index.html` SHA-256 `ea9723e877cb32e18d2b2aaaeecb9141940fd9b1fef88bdbb4dc06fef4502d90` (827.987 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -352,7 +352,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.22)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.23)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -396,6 +396,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 | **R15.14** | `f68827ae…` | Sem efeito em fonte, corte ou operador. Só uso: a tela não pula ao digitar; "Desfazer" e "Próximo pendente" não tampam o campo |
 | **R15.15** | `5244e074…` | Sem efeito em fonte, corte ou operador. Só visual (ícone do tema, contraste). Pesquisa do pós-datismo registrada: FEBRASGO (3º tri, *Femina* 2025) só diz que Hadlock é "uma das mais utilizadas", sem tabela além de 40 sem; ISUOG 2019 (biometria) não indica tabela nem fala de pós-termo; Rumack traz Hadlock 1991 até 40 sem. Cobrem 41–42 sem: FMF 2018 (peso, até 42+6) e Chitty 1994 (CA, 12–42). Decisão do médico pendente |
+| **R15.23** | `ea9723e8…` | Sem fonte nova nem corte clínico novo: os achados já classificados pelo app passam a entrar sempre na conclusão; megabexiga do 1º tri pelo corte que o app já usava (FEBRASGO nº 63, > 6 mm; Liao 2003, > 15 mm). Teto de digitação `PL_MAX` é checagem de integridade (mm/cm), não critério clínico. |
 | **R15.22** | `3528bc73…` | FC fetal: ISUOG 2023 (fetal cardiac screening) e FEBRASGO nº 43 (2025) de 18+0 a 27+6; FIGO 2015 restrita a ≥ 28 sem. |
 | **R15.21** | `5cdb776c…` | Sem fonte nova nem regra clínica nova: só onde o colo (materno) aparece no laudo gemelar. |
 | **R15.20** | `0f572fc2…` | Colo: FEBRASGO, Protocolo nº 43, *Femina* 2025;53(6):821-30 (lido em 24/12/2026: técnica; relatar sludge e eco glandular endocervical; colo aberto e não mensurável = encaminhamento imediato à emergência) · FEBRASGO, fluxograma Insuficiência istmocervical, CNE Gestação de Alto Risco, 2023 (diagnóstico pela história; cerclagem de urgência até 25 sem com dilatação ou protrusão de membranas) · ISUOG, Coutinho CM et al., *UOG* 2022;60:435-456 (afunilamento sem medida preditora independente e fora do comprimento; sludge sem consenso de conduta; linha reta). Não usado como fonte: *Femina* 2021;49(3):161-4 ("Especial Fleury", sem comissão FEBRASGO — gradação do funil 25%/50%). |

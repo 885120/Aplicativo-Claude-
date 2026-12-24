@@ -2570,7 +2570,15 @@ function plEstado(i,v,scope){
   if(s==='ok' && v!==null && UNIDADE==='mm' && UN_MIN[i]!==undefined && v<unMin(i) && !unConf(i,v,scope)) return 'un';
   return s;
 }
-function plEstado0(i,v,scope){
+function plEstado0(i,v,scope){   // R15.23: base + teto de digitação
+  var s0=plEstadoBase(i,v,scope);
+  if(s0==='ok' && v!==null && typeof PL_MAX!=='undefined' && PL_MAX[i] && v>PL_MAX[i][0]){
+    var scM=scope||plScope(i), arM=(PLC[scM]&&PLC[scM][i])||[];
+    return arM.indexOf(v)>=0 ? 'conf' : 'out';
+  }
+  return s0;
+}
+function plEstadoBase(i,v,scope){
   if(v===null) return 'ok';
   if(typeof PL!=='undefined' && PL[i]){
     if(!isFinite(v)||v<=0) return 'imp';
@@ -2593,7 +2601,7 @@ function plcSanitiza(x){
   Object.keys(x).forEach(function(sc){
     var inner=x[sc]; if(!inner||typeof inner!=='object'||Array.isArray(inner)) return;   // formato antigo (array) é ignorado, nunca reinterpretado
     var ri={};
-    Object.keys(inner).forEach(function(k){ if(PL[k]&&Array.isArray(inner[k]))
+    Object.keys(inner).forEach(function(k){ if((PL[k]||(typeof PL_MAX!=='undefined'&&PL_MAX[k]))&&Array.isArray(inner[k]))
       ri[k]=inner[k].filter(function(n){return typeof n==='number'&&isFinite(n);}).slice(-8); });
     if(Object.keys(ri).length) r[sc]=ri;
   });
@@ -2667,6 +2675,32 @@ function coloLinha(){
     } else if(pos.length) s='Colo uterino com '+listaPt(pos)+'.';
   return s;
 }
+/* R15.23 — achados estruturais FETAIS que vão sempre para a conclusão (uma vez), qualquer que seja a classe do feto.
+   Os 7 primeiros já existiam (só entravam com peso adequado); os demais estavam só no corpo do laudo. */
+function estruturaisFetais(){
+  var E=ST.estr||{}, L=[];
+  if(E.atr==='alt'||E.atr==='grave') L.push('ventriculomegalia');
+  if(E.prg==='alt') L.push('prega nucal espessa');
+  if(E.on==='alt') L.push('osso nasal alterado');
+  if(E.cer==='baixo') L.push('cerebelo pequeno');
+  if(ST.utd&&ST.utd.cls==='a23') L.push('dilatação urinária A2-3');
+  if(E.ct==='baixo') L.push('tórax pequeno');
+  if(ST.ossos&&ST.ossos.flag==='curto') L.push('osso longo abaixo do p3');
+  if(E.cis==='baixo') L.push('cisterna magna obliterada'); else if(E.cis==='alto') L.push('cisterna magna aumentada');
+  if(E.dio==='baixo') L.push('distância interocular abaixo do p10'); else if(E.dio==='alto') L.push('distância interocular acima do p90');
+  if(E.eix==='alt') L.push('eixo cardíaco desviado');
+  if(E.bex==='grave') L.push('megacistia grave'); else if(E.bex==='mega') L.push('megacistia');
+  if(E.par==='alt') L.push('parede vesical espessada');
+  return L;
+}
+/* R15.23 — oligoâmnio com causa urinária identificada não é "achado sugestivo de alteração placentária". */
+function oligoUrinario(){ var E=ST.estr||{}, o=$('eOligoUrin');
+  return !!(E.bex==='mega'||E.bex==='grave'||E.par2==='alt'||(ST.utd&&ST.utd.cls==='a23')||(o&&o.value==='sim')); }
+/* R15.23 — megabexiga no 1º trimestre (FEBRASGO nº 63: diâmetro longitudinal acima de 6 mm; > 15 mm = grupo grave de Liao). */
+function bex1Linha(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null; var mm=valmm('eBex'); if(mm===null) return null;
+  return 'Bexiga com diâmetro longitudinal de '+n1(mm)+' mm — megabexiga'+(E.bex==='grave'?' (acima de 15 mm)':'')+'.'; }
+function bex1Conc(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null;
+  return 'achado morfológico: megabexiga'+(E.bex==='grave'?' acima de 15 mm':'')+'.'; }
 function ehMaterno(x){ return ACHADOS_MATERNOS.indexOf(x)>=0 || /^(colo curto|comprimento cervical reduzido|colo uterino) /.test(x); }
 function achadosTxt(lst){
   lst=lst||[]; var f=lst.filter(function(x){return !ehMaterno(x);}),
@@ -3831,6 +3865,11 @@ PL_HARD={
    Só um valor NEGATIVO de dias decorridos é impossível. */
 PL_HARD0={ mbv:['maior bolsão vertical'], ila:['ILA'], eColo:['comprimento do colo'], segDias:['dias decorridos'],
   plOI:['distância da borda placentária ao orifício interno'] };
+/* R15.23 — teto de digitação (cm). NÃO é corte clínico: acima dele o valor quase certamente foi digitado em mm num campo em cm
+   (ex.: colo "25" = 25 cm sairia "adequado"; placenta "15" = 15 cm sairia "sem prévia"). Pede confirmação, como a faixa de
+   plausibilidade; confirmado, o valor é usado. Autorizado pelo médico em 24/12/2026 (auditoria, item 3). */
+var PL_MAX={eColo:[8,'comprimento do colo'],plOI:[10,'distância da borda placentária ao orifício interno'],
+  eAtr:[5,'átrio ventricular'],mbv:[25,'maior bolsão vertical'],ila:[60,'ILA']};
 /* R14.17 — eixo cardíaco é um ÂNGULO: zero e negativos podem ter sentido (desvio), então não entram
    na regra ">0"; o impossível é sair de −180°..180° (ex.: "450" digitado no lugar de "45,0").
    Limite geométrico, não corte clínico. */
@@ -3845,6 +3884,15 @@ function coer(){
     if(s==='imp'){ M.push(lbl.charAt(0).toUpperCase()+lbl.slice(1)+' de <b>'+nUn(id,v)+'</b> é '+
       (PL_HARD0[id] ? 'negativo — <b>fisicamente impossível</b>.' : PL_ANG[id] ? '<b>impossível para um ângulo</b> (fora de −180° a 180°).' : '<b>inválido</b> (deve ser maior que zero).')+
       ' O valor <b>não foi usado</b> nos cálculos — corrija-o.'); }
+  });
+  Object.keys(PL_MAX).forEach(function(id){   // R15.23: teto de digitação
+    if(CTX!=='A') return;
+    var v=valRaw(id); if(v===null) return; var r=PL_MAX[id], s=plEstado(id,v), nm=r[1].charAt(0).toUpperCase()+r[1].slice(1);
+    if(s==='conf'){ M.push(nm+' de <b>'+nUn(id,v)+'</b> acima do esperado para a medida — valor <b>confirmado por você</b> e usado nos cálculos.'); return; }
+    if(s!=='out') return;
+    var tq=(UNIDADE==='mm')?unDica(id):((v/10<=r[0])?' Quis digitar <b>'+n2(v/10)+'</b>? O campo está em centímetros.':'');
+    M.push(nm+' de <b>'+nUn(id,v)+'</b> está acima do esperado para esta medida.'+tq+
+      ' Confirme para usar o valor. <button type="button" class="plc-b" data-plc="'+id+'">Confirmo o valor</button>');
   });
   Object.keys(PL).forEach(function(id){
     var v=valRaw(id);if(v===null)return;var r=PL[id], s=plEstado(id,v);
@@ -4297,6 +4345,7 @@ function laudo(){
     var txt=[];
     if(g!==null){var oo=sd(g);txt.push('Ultrassonografia obstétrica — '+igExt(oo)+'.');txt.push('');}
     if(ST.tri1.txt)txt.push(ST.tri1.txt);
+    if(!bloqueiaRastreio){ var b1=bex1Linha(); if(b1){ txt.push(b1); txt.push(''); txt.push('CONCLUSÃO: '+bex1Conc()); } }   // R15.23
     /* C0-C1B.1: removida a injeção genérica de "7 a 14 dias". Cada cenário do C1B já
        carrega seu próprio texto em ST.tri1.txt — 7 a 10 dias nos suspeitos transvaginais
        (janela da própria Table 2), e orientação de limitação técnica / necessidade de
@@ -4359,6 +4408,7 @@ function laudo(){
       (ST.rut.flag==='alto'?', acima do percentil 95 para a idade gestacional':'')+
       ' ('+(ST.rut.ref==='cavoretto'?'Cavoretto et al., 2023':'Gómez 2008')+').');
 
+    var b1r=bex1Linha(); if(b1r) R.push(b1r);   // R15.23: megabexiga do 1º trimestre no laudo
     var alt1=[];
     if(ST.tn&&(ST.tn.flag==='alto'||ST.tn.flag==='alto35')) alt1.push('translucência nucal aumentada');
     if(ST.on&&ST.on.flag==='alt') alt1.push('osso nasal ausente/hipoplásico');
@@ -4390,6 +4440,8 @@ function laudo(){
     } else if(dvipAlto){
       R.push('CONCLUSÃO:'+dvipNota);
     }
+    var b1c=bex1Conc();   // R15.23: megabexiga é achado morfológico, não marcador — linha própria na conclusão
+    if(b1c){ var temC=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC ? b1c.charAt(0).toUpperCase()+b1c.slice(1) : 'CONCLUSÃO: '+b1c); }
     /* C0-C1E-04 (C1-P0-09): o IP das uterinas é COMPONENTE do rastreio combinado de
        pré-eclâmpsia, não sinônimo de alto risco (ISUOG 2019). Removidos o "risco >1:100",
        AAS, dose, período e cálcio que o achado isolado disparava. */
@@ -4791,6 +4843,21 @@ function laudo(){
         (dN.naoClassificaveis.length?' ('+listaPt(dN.naoClassificaveis)+')':'')+'.';
   }
   if(CC.core) CC.core=CC.core.replace(/ \(mesmo componente — não conta em dobro\)/g,'');   // R14.47: explicação só na tela
+  /* R15.23 — achados estruturais fetais (e 2 ou mais marcadores) entram SEMPRE na conclusão, uma vez. Antes só entravam
+     com peso adequado e Doppler/líquido sem alteração (classe aig-estr); com PIG/RCF/GIG, Doppler alterado ou sem biometria
+     ficavam só no corpo — e cisterna magna, eixo cardíaco, megacistia, DIO e parede vesical nunca entravam. */
+  (function(){
+    if(CTX!=='A') return;
+    var eF=estruturaisFetais(), nM=0;
+    ['mFoco','mInt','mCpc','mAu'].forEach(function(i){var e=$(i); if(e&&e.value==='pres') nM++;});
+    if(nM>=2) eF.push(nM+' marcadores de aneuploidia');
+    eF=eF.filter(function(t){ return !(CC.core && CC.core.indexOf(t)>=0); });
+    if(!eF.length) return;
+    var sF=((eF.length>1||/^\d+ /.test(eF[0]))?'Achados morfológicos: ':'Achado morfológico: ')+listaPt(eF)+'.';
+    if(CC.core){ CC.core=CC.core.replace(/\s+$/,''); if(!/\.$/.test(CC.core)) CC.core+='.'; CC.core+=' '+sF; }
+    else CC.core=sF.charAt(0).toLowerCase()+sF.slice(1);
+    CC.sug=true;
+  })();
   var SUGT=' Sugere-se correlação clínica e seguimento conforme protocolo assistencial.';
   var segAlto=!!(ST.seg && ST.seg.nivel>=3);
   if(GEM_SILENT){ CAPT={core:CC.core,sug:CC.sug,seg:segAlto,feto:FETO,fet:FETIDX.map(function(i){return T[i];}),ach:A0,al:AL0}; return; }
@@ -7132,7 +7199,7 @@ function sintese(){
   if(utAlto && !precoce) radar.push('IP das uterinas acima do p95');
   if(dvAlt) radar.push((dvv==='aus'||dvv==='rev')?'onda ‘a’ do ducto '+(dvv==='rev'?'reversa':'ausente'):'IP do ducto acima do p95');
   if(ST.psv&&ST.psv.flag==='alto') radar.push('PSV-ACM sugestiva de anemia fetal (MoM '+momTxt(ST.psv.mom)+')');
-  if(oligo) radar.push('oligoâmnio');
+  if(oligo && !oligoUrinario()) radar.push('oligoâmnio');   // R15.23: com causa urinária, o oligoâmnio vai como achado associado, não placentário
   // queda ≥ 50 que não fechou critério formal continua visível no radar
   if(quedaDelphi && !formal) radar.push('queda de 50 percentis ou mais entre exames (2 quartis ou mais)');
   else if(quedaRadar && !quedaDelphi) radar.push(estatico?'crescimento estático (≥14 dias sem progressão)'
@@ -7407,13 +7474,7 @@ function sintese(){
   var utAlt = (ST.ut && ST.ut.flag==='alto');
   var E2=ST.estr||{};
   var estruturais=[];
-  if(E2.atr==='alt'||E2.atr==='grave') estruturais.push('ventriculomegalia');
-  if(E2.prg==='alt') estruturais.push('prega nucal espessa');
-  if(E2.on==='alt') estruturais.push('osso nasal alterado');
-  if(E2.cer==='baixo') estruturais.push('cerebelo pequeno');
-  if(ST.utd&&ST.utd.cls==='a23') estruturais.push('dilatação urinária A2-3');
-  if(E2.ct==='baixo') estruturais.push('tórax pequeno');
-  if(ST.ossos&&ST.ossos.flag==='curto') estruturais.push('osso longo abaixo do p3');
+  estruturaisFetais().forEach(function(t){ estruturais.push(t); });   // R15.23: lista única (mesma da conclusão)
   var cTe=coloTermo(); if(cTe && !ST.gemelar) estruturais.push(cTe);   // R15.20: 'colo curto' / 'comprimento cervical reduzido' + achados marcados; R15.21: no gemelar não é achado de um feto
   var nMk=0;
   ['mFoco','mInt','mCpc','mAu'].forEach(function(i){var e=$(i); if(e&&e.value==='pres') nMk++;});
@@ -8339,7 +8400,7 @@ function marcarBloqueios(){
 
 
 var CAMPO_RES={
-  pDir:'pRes',auip:'auRes',acmip:'acmRes',psv:'psvRes',
+  pDir:'pRes',auip:'auRes',acmip:'acmRes',psv:'psvRes',plOI:'plRes',
   utD:'utDRes',utE:'utERes',dvip:'dvipRes',mbv:'mbvRes',ila:'ilaRes',
   eCer:'eCerRes',eCis:'eCisRes',eAtr:'eAtrRes',ePrg:'ePrgRes',
   eDbo:'eDboRes',eDio:'eDioRes',eON:'eONRes',ePFN:'eONRes',
@@ -9152,7 +9213,7 @@ function run(){
 }
 document.addEventListener('click',function(ev){
   var b=ev.target&&ev.target.closest?ev.target.closest('[data-plc]'):null; if(!b) return;
-  var id=b.getAttribute('data-plc'), v=valRaw(id); if(v===null||!PL[id]) return;
+  var id=b.getAttribute('data-plc'), v=valRaw(id); if(v===null||!(PL[id]||(typeof PL_MAX!=='undefined'&&PL_MAX[id]))) return;
   var sc=plScope(id);
   PLC[sc]=PLC[sc]||{}; PLC[sc][id]=PLC[sc][id]||[];
   if(PLC[sc][id].indexOf(v)<0) PLC[sc][id].push(v); if(PLC[sc][id].length>8) PLC[sc][id].shift();
@@ -10311,8 +10372,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.22';
-var APP_VERSAO_NOTA='base R15.21 (FC fetal: 18+0–27+6 pela ISUOG 2023/FEBRASGO nº 43, 120–160; 14+0–17+6 sem classificação; FIGO só a partir de 28 sem)';
+var APP_VERSAO='R15.23';
+var APP_VERSAO_NOTA='base R15.22 (auditoria: achados estruturais sempre na conclusão; megabexiga do 1º trimestre no laudo; teto de digitação mm/cm)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11201,6 +11262,7 @@ function monta(tipo){
     else if(ST.tri1&&ST.tri1.txt) D.conc.push(ponto(cap(ST.tri1.txt)));
     else D.conc.push(ig?'Gestação intrauterina de '+ig+', '+origemIG()+'.':B);
     ALT.forEach(function(x){ D.conc.push(x); });
+    if(!perda1()){ var cI=concApp(); if(cI) D.conc.push(ponto(cI)); }   // R15.23: marcadores e megabexiga do app
   } else if(tipo==='m1'){
     D.titulo='ULTRASSONOGRAFIA MORFOLÓGICA DO PRIMEIRO TRIMESTRE'+(dop?' COM DOPPLERFLUXOMETRIA':'');
     var ccn1=valmm('rCCN'), b1=sel('bcfE');

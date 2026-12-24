@@ -4149,13 +4149,101 @@ def g_r1522(pg):
     pg.evaluate("()=>{ $('bRst').click(); run(); }")
     grupo('61 FC fetal: 14+0–17+6 sem classificação; 18+0–27+6 ISUOG 2023/FEBRASGO nº 43 (120–160; ≤ 110 / ≥ 180 se persistente); FIGO a partir de 28 sem (R15.22)',N[0],F)
 
+
+# ------------------------------------------------------------------ R15.23 — grupo 62: auditoria 1 (estruturais, megabexiga 1º tri, teto)
+def g_r1523(pg):
+    """Grupo 62 (R15.23): (1) achados estruturais fetais — ventriculomegalia, prega, osso nasal, cerebelo, UTD A2-3, tórax,
+    osso longo, cisterna magna obliterada/aumentada, DIO < p10 / > p90, eixo desviado, megacistia, parede vesical — e 2+
+    marcadores entram SEMPRE e uma vez na conclusão, com feto AIG, PIG, RCF, GIG, Doppler alterado, sem biometria e no
+    gemelar; oligoâmnio com causa urinária vira "associado a", não "alteração placentária". (2) Megabexiga do 1º trimestre no
+    corpo e na conclusão (rastreio e sem marcadores), no Word morfológico e no obstétrico inicial; nunca na perda. (3) Teto de
+    digitação: colo > 8, placenta–OI > 10, átrio > 5, MBV > 25, ILA > 60 cm pedem confirmação ("Quis digitar …?"), bloqueiam o
+    laudo até confirmar; zero continua válido; abaixo do teto, nada muda."""
+    import math as _m
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    def H(g):   # biometria mediana aproximada (Hadlock 1984), cm
+        return {'bDBP':-3.08+0.41*g-0.000061*g**3,'bCC':-11.48+1.56*g-0.0002548*g**3,'bCA':-13.3+1.61*g-0.00998*g*g,'bFL':-3.91+0.427*g-0.0034*g*g}
+    def BIO(g,fCA=1.0,fFL=1.0):
+        b=H(g); b['bCA']*=fCA; b['bFL']*=fFL; return {k:round(v,1) for k,v in b.items()}
+    J=r"""(c)=>{ $('bRst').click(); try{ setUnidade(c.un||'cm'); }catch(_){}
+      if(c.sem!==undefined){ $('sem').value=c.sem; $('dias').value=c.dias||0; IGSRC='mao'; } try{ setModo('bio'); }catch(_){}
+      if(c.gem){ $('gemelar').checked=true; $('corion').value=c.gem; run(); }
+      function put(k,v){ var e=$(k); if(!e) return; if(e.type==='checkbox') e.checked=!!v; else e.value=String(v); }
+      Object.keys(c.f||{}).forEach(function(k){ put(k,c.f[k]); });
+      if(c.B){ run(); trocaFeto('B'); Object.keys(c.B).forEach(function(k){ put(k,c.B[k]); }); run(); trocaFeto('A'); }
+      if(c.js){ (new Function(c.js))(); }
+      run();
+      var t=$('ldT').textContent, L=t.split('\n'), i=L.findIndex(function(x){return /^CONCLUSÃO/.test(x);});
+      var r={ld:t, conc:i<0?'':L.slice(i).join(' '), sint:($('sintRes')||{textContent:''}).textContent, indisp:LAUDO_INDISP,
+             chk:$('chk').textContent};
+      if(c.word){ navigator.canShare=function(){return false;}; WX.abre(); if(WX.tipo()!==c.word) WX.troca(c.word); WX.set('plLoc',['anterior']);
+        var D=WX.monta(); r.wc=D.conc.join(' '); r.wb=D.corpo.filter(function(x){return typeof x==='string';}).join('\n'); $('wxX').click(); }
+      return r; }"""
+    R=lambda c: pg.evaluate(J,c)
+    ACH=[({'eAtr':1.2},'ventriculomegalia'),({'ePrg':0.7},'prega nucal espessa'),({'eON':0.3},'osso nasal alterado'),({'ePel':1.0},'dilatação urinária A2-3'),
+         ({'eCis':0.1},'cisterna magna obliterada'),({'eCis':1.3},'cisterna magna aumentada'),({'eDio':1.0},'distância interocular abaixo do p10'),
+         ({'eEix':70},'eixo cardíaco desviado'),({'eBex':4.0},'megacistia'),({'eBex':4.0,'ePar':0.5},'parede vesical espessada')]
+    CLS=[('AIG',BIO(22),{}),('PIG',BIO(22,0.86,0.93),{'auip':1.1,'diast':'pres'}),('RCF',BIO(22,0.80,0.90),{}),('GIG',BIO(22,1.2,1.08),{}),
+         ('AU alta',BIO(22),{'auip':1.75,'diast':'pres','acmip':1.8}),('sem biometria',{},{})]
+    for nomeC,b,ex in CLS:
+        for fa,termo in ACH:
+            f=dict(b); f.update(ex); f.update(fa); f['mbv']=4.5
+            r=R({'sem':22,'f':f})
+            ok(r['conc'].lower().count(termo.lower())==1,('estrutural na conclusão',nomeC,termo,r['conc'][-260:]))
+        r=R({'sem':22,'f':dict(b,mbv=4.5,**ex)})
+        ok('Achado morfológico' not in r['conc'] and 'Achados morfológicos' not in r['conc'] and 'achado morfológico' not in r['conc'],('sem achado não cria frase',nomeC,r['conc'][-200:]))
+    # dois achados + marcadores fora do AIG
+    r=R({'sem':24,'f':dict(BIO(24,0.80,0.90),eCis=0.1,eEix=70,mFoco='pres',mInt='pres',mbv=4)})
+    ok(all(r['conc'].count(t)==1 for t in ('cisterna magna obliterada','eixo cardíaco desviado','2 marcadores de aneuploidia')),('vários achados',r['conc'][-300:]))
+    # AIG: síntese e conclusão inline
+    r=R({'sem':22,'f':dict(BIO(22),eCis=0.1,mbv=4.5)})
+    ok('com achado morfológico: cisterna magna obliterada' in r['conc'] and 'achados morfológicos' in r['sint'].lower(),('AIG inline',r['conc'][-200:],r['sint'][:80]))
+    # oligoâmnio com causa urinária x isolado
+    r=R({'sem':22,'f':dict(BIO(22),eBex=4.0,mbv=1.0)})
+    ok('associado a oligoâmnio' in r['conc'] and 'alteração placentária' not in r['conc'],('oligo urinário',r['conc'][-220:]))
+    r=R({'sem':38,'f':dict(BIO(38),mbv=1.5)})
+    ok('alteração placentária: oligoâmnio' in r['conc'],('oligo isolado inalterado nesta versão',r['conc'][-200:]))
+    # gemelar: achado no feto certo, uma vez
+    r=R({'sem':24,'gem':'dc','f':dict(BIO(24),mbv=5),'B':dict(BIO(24,0.86,0.93),mbv=4,eEix=70)})
+    lb=[l for l in r['ld'].split('\n') if l.startswith('Feto B:')]; la=[l for l in r['ld'].split('\n') if l.startswith('Feto A:')]
+    ok(lb and 'eixo cardíaco desviado' in lb[0] and la and 'eixo' not in la[0] and r['conc'].count('eixo cardíaco desviado')==1,('gemelar estrutural',la,lb))
+    # (2) megabexiga do 1º trimestre
+    for f,wtipo,termo in (({'rCCN':6.0,'eBex':0.9,'semBcf':'pres'},'m1','megabexiga.'),({'rCCN':6.0,'eBex':0.9,'semBcf':'pres'},'ini','megabexiga.'),
+                          ({'rCCN':6.0,'rTN':0.18,'eBex':1.8,'semBcf':'pres'},'m1','megabexiga acima de 15 mm.'),({'rCCN':6.0,'rTN':0.36,'eBex':0.65,'semBcf':'pres'},'ini','megabexiga.')):
+        r=R({'sem':12,'dias':4,'f':f,'word':wtipo})
+        ok('Bexiga com diâmetro longitudinal de' in r['ld'] and termo in r['conc'],('megabexiga 1º tri laudo',f,r['ld'][-250:]))
+        ok(termo in r['wc'] and 'Ausência de alterações morfológicas' not in r['wc'] and 'megabexiga' in r['wb'],('megabexiga 1º tri Word',wtipo,f,r['wc'][-250:]))
+    r=R({'sem':12,'dias':4,'f':{'rCCN':6.0,'rTN':0.18,'eBex':0.5,'semBcf':'pres'}})
+    ok('megabexiga' not in r['ld'],('bexiga normal 1º tri',))
+    r=R({'sem':13,'dias':1,'f':{'rCCN':7.34,'semBcf':'aus','eBex':1.68},'js':"VIA_VIAB='tv'; renderViaViab();"})
+    ok('megabexiga' not in r['ld'] and 'perda gestacional' in r['ld'],('perda sem megabexiga',r['ld'][-200:]))
+    # (3) teto de digitação
+    TETO=[('eColo',8,'Comprimento do colo'),('plOI',10,'Distância da borda placentária'),('eAtr',5,'Átrio ventricular'),('mbv',25,'Maior bolsão vertical'),('ila',60,'ILA')]
+    for campo,teto,nome in TETO:
+        for v,fora in ((teto,False),(teto+0.01,True),(teto*3,True),(round(teto*0.6,2),False)):
+            r=R({'sem':30,'f':dict(BIO(30),**{campo:v})})
+            ok(r['indisp']==fora and ((nome in r['chk'] and 'acima do esperado' in r['chk'])==fora),('teto',campo,v,r['indisp'],r['chk'][:160]))
+            if fora and v/10<=teto: ok('Quis digitar' in r['chk'],('sugestão',campo,v))
+        r=R({'sem':30,'f':dict(BIO(30),**{campo:teto*3}),'js':"run(); var b=document.querySelector('[data-plc=\"%s\"]'); if(b) b.click();"%campo})
+        ok(not r['indisp'] and 'confirmado por você' in r['chk'],('teto confirmado',campo,r['chk'][:160]))
+    for campo in ('eColo','plOI','mbv','ila'):
+        r=R({'sem':30,'f':dict(BIO(30),**{campo:0})})
+        ok(not r['indisp'],('zero válido',campo))
+    r=R({'sem':22,'un':'mm','f':{'eColo':250}})
+    ok(r['indisp'] and 'unidade' in r['chk'],('teto em mm',r['chk'][:200]))
+    pg.evaluate("()=>{ $('bRst').click(); try{ setUnidade('cm'); }catch(_){} run(); }")
+    grupo('62 Auditoria 1: achados estruturais sempre na conclusão; megabexiga do 1º trimestre; teto de digitação mm/cm (R15.23)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
