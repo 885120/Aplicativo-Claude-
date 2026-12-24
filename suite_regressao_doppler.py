@@ -440,8 +440,8 @@ def g_r33(pg):
         if exp=='red':
             if g is not None: ok('comprimento cervical reduzido' in r['ld'],(nm,'colo laudo red',g,cm))
             ok(('Sem IG' in r['colo'])==(g is None),(nm,'colo texto sem IG',g,cm))
-            ok(('sinal do lama' in r['colo'])==(float(cm)<=1.5),(nm,'colo checar lama',g,cm))
-        if exp=='curto': ok('colo curto' in r['ld'],(nm,'colo laudo curto',g,cm)); ok(('sinal do lama' in r['colo'])==(float(cm)<=1.5),(nm,'colo lama janela',cm))
+            ok(('sinal da lama' in r['colo'])==(float(cm)<=1.5),(nm,'colo checar lama',g,cm))
+        if exp=='curto': ok('colo curto' in r['ld'],(nm,'colo laudo curto',g,cm)); ok(('sinal da lama' in r['colo'])==(float(cm)<=1.5),(nm,'colo lama janela',cm))
     # --- PSV
     med=lambda g: pg.evaluate("(g)=>medPSV(g)",g)
     for g,mom,expflag,need,forbid in ((36,1.0,'ok',['não exclui anemia'],['transfusão']),(35,1.0,'ok',['não exclui anemia'],[]),(34,1.0,'ok',[],['não exclui anemia']),
@@ -3950,13 +3950,111 @@ def g_r1519(pg):
         ok(all(x>=4.5 for x in cs),('contraste cabeçalho/rodapé',tema,[round(x,2) for x in cs]))
     grupo('58 Word sem perguntas redundantes (modelo, estruturas, líquido, cordão do app) + dorso + .docx editável no iPhone + selo nas pontas + "0," + contraste',N[0],F)
 
+
+# ------------------------------------------------------------------ R15.20 — grupo 59: achados do colo (app e Word)
+def g_r1520(pg):
+    """Grupo 59 (R15.20): achados do colo marcados pelo médico — afunilamento (Y/V/U), sludge, eco glandular ausente,
+    variação durante a observação, colo aberto e membranas protrusas. Laudo: frase do colo com os achados e, com colo
+    ≤ 3,0 cm, o que é normal ("Orifício interno fechado, sem afunilamento ou sludge"). Conclusão: o colo alterado entra
+    SEMPRE e uma vez só (antes só com peso adequado); colo aberto / membranas protrusas = primeira linha da conclusão no app
+    e primeiro item no Word (FEBRASGO nº 43: encaminhamento imediato à emergência). Nunca escreve insuficiência
+    istmocervical. Limpeza da nova paciente; forma do funil só com o funil marcado; "sinal do lama" corrigido."""
+    import itertools as _it, random as _r
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    U=lambda **k: dict({'tipo':'u','diast':'na','incD':'na','incE':'na','via':None},**k)
+    pg.evaluate("()=>{ navigator.canShare=function(){return false;}; HTMLAnchorElement.prototype.click=function(){}; }")
+    MARCA="""(ch)=>{ ['cFun','cSlu','cGla','cDin','cAb','cProt'].forEach(function(i){$(i).checked=!!ch[i];}); $('cFunF').value=ch.F||''; run();
+      var t=$('ldT').textContent, L=t.split('\\n'), i=-1; for(var k=0;k<L.length;k++){ if(/^CONCLUSÃO/.test(L[k])){ i=k; break; } }
+      return {L:L, i:i, conc:i<0?'':L.slice(i).join(' '), card:(function(){var e=$('ldConc').querySelector('.ldConc-t'); return e?e.innerHTML.split('<br>')[0]:'';})(), res:$('eColoRes').innerText, resOn:$('eColoRes').className,
+              guia:($('guiaBox')||{innerText:''}).innerText, fF:$('cFunF').style.display, rs:$('resCol').textContent}; }"""
+    def caso(c,ch):
+        pg.evaluate(_JS_CMP,c); return pg.evaluate(MARCA,ch)
+    def colo(r): return [l for l in r['L'][:r['i'] if r['i']>=0 else len(r['L'])] if l.startswith('Colo uterino') or l.startswith('Membranas')]
+    AIG20=dict(sem=20,dias=0,bDBP=4.7,bCC=17.5,bCA=15.0,bFL=3.3)
+    # frases do corpo
+    TAB=[({'eColo':2.0},{},'Colo uterino medindo 2,00 cm — colo curto. Orifício interno fechado, sem afunilamento ou sludge.','colo curto'),
+         ({'eColo':2.0},{'cFun':1,'F':'U','cSlu':1,'cDin':1},'Colo uterino medindo 2,00 cm — colo curto. Afunilamento cervical em U e sludge (material ecogênico) junto ao orifício interno. Variação do comprimento durante a observação; registrada a menor medida.','colo curto com afunilamento em U e sludge'),
+         ({'eColo':2.0},{'cSlu':1},'Colo uterino medindo 2,00 cm — colo curto. Sludge (material ecogênico) junto ao orifício interno. Orifício interno fechado, sem afunilamento.','colo curto com sludge'),
+         ({'eColo':2.0},{'cFun':1,'F':'V'},'Colo uterino medindo 2,00 cm — colo curto. Afunilamento cervical em V. Sem sludge.','colo curto com afunilamento em V'),
+         ({'eColo':2.8},{},'Colo uterino medindo 2,80 cm — limítrofe. Orifício interno fechado, sem afunilamento ou sludge.',None),
+         ({'eColo':2.8},{'cFun':1},'Colo uterino medindo 2,80 cm — limítrofe. Afunilamento cervical. Sem sludge.','colo uterino com afunilamento'),
+         ({'eColo':3.5},{},None,None),
+         ({'eColo':3.5},{'cSlu':1,'cGla':1},'Colo uterino medindo 3,50 cm. Sludge (material ecogênico) junto ao orifício interno e eco glandular endocervical não identificado.','colo uterino com sludge e eco glandular endocervical ausente'),
+         ({},{'cSlu':1},'Colo uterino com sludge (material ecogênico) junto ao orifício interno.','colo uterino com sludge'),
+         ({},{'cDin':1},None,None)]
+    for ex,ch,frase,termo in TAB:
+        r=caso(U(**dict(AIG20,**ex)),ch); cl=colo(r)
+        ok(cl==([frase] if frase else []),('frase do colo',ex,ch,cl))
+        if termo: ok(r['conc'].lower().count(termo.lower())==1,('termo na conclusão',ex,ch,termo,r['conc'][-200:]))
+        else: ok('colo' not in r['conc'].lower(),('colo sem achado na conclusão',ex,ch,r['conc'][-200:]))
+        ok(r['fF']==('' if ch.get('cFun') else 'none'),('forma do funil visível só com funil',ch,r['fF']))
+    # urgente: primeira linha da conclusão no app, no cartão e no Word; aviso no cartão do colo e no Confira
+    GW="""async ()=>{ WX.abre(); WX.set('plLoc',['anterior']); WX.gera(); var D=WX.D; $('wxX').click(); return D.conc; }"""
+    URG={(1,0):'Colo uterino aberto em toda a extensão — achado que requer avaliação obstétrica imediata.',
+         (0,1):'Membranas protrusas pelo orifício externo do colo uterino — achado que requer avaliação obstétrica imediata.',
+         (1,1):'Colo uterino aberto em toda a extensão, com membranas protrusas pelo orifício externo — achado que requer avaliação obstétrica imediata.'}
+    for (ab,pr),txt in URG.items():
+        for ex in ({},{'eColo':1.0},{'eColo':3.5}):
+            for bio in (AIG20,dict(sem=22,dias=0,bDBP=4.6,bCC=17.0,bCA=14.5,bFL=3.2),{'sem':21,'dias':0}):
+                r=caso(U(**dict(bio,**ex)),{'cAb':ab,'cProt':pr})
+                ok(r['i']>=0 and r['L'][r['i']]=='CONCLUSÃO: '+txt,('urgente primeira linha',ab,pr,ex,bio,r['L'][r['i']:r['i']+2]))
+                ok(r['conc'].count('avaliação obstétrica imediata')==1,('urgente uma vez',ab,pr,ex))
+                ok(r['card']==txt,('cartão da conclusão',ab,pr,r['card'][:160]))
+                ok('Avaliação obstétrica imediata' in r['res'] and ' bad' in r['resOn'],('cartão do colo',ab,pr,r['res'][:80]))
+                ok('avaliação obstétrica imediata' in r['guia'],('Confira',ab,pr))
+                ok(all('CONCLUSÃO' not in l for l in r['L'][r['i']+1:]),('CONCLUSÃO repetida',r['L'][r['i']:]))
+                w=pg.evaluate(GW)
+                ok(w[0]==txt and sum(x.count('avaliação obstétrica imediata') for x in w)==1,('Word: urgente primeiro e uma vez',ab,pr,ex,w[:3]))
+    # colo alterado SEMPRE na conclusão, uma vez, com qualquer classe do feto (antes só com peso adequado)
+    rnd=_r.Random(1520)
+    for k in range(90):
+        sem=rnd.randint(16,34); cm=round(rnd.uniform(0.6,2.5),2)
+        bio={}
+        if rnd.random()<0.8:
+            f=rnd.uniform(0.85,1.12); base=S_BIO(sem)
+            bio={k2:round(v*f,1) for k2,v in base.items()}
+        if rnd.random()<0.4: bio['auip']=round(rnd.uniform(0.7,2.2),2)
+        ch={'cFun':rnd.random()<0.3,'cSlu':rnd.random()<0.3,'F':rnd.choice(['','Y','V','U'])}
+        r=caso(U(sem=sem,dias=0,eColo=cm,**bio),ch)
+        termo=('colo curto' if sem<24 else 'comprimento cervical reduzido')
+        ok(r['conc'].lower().count(termo)==1,('colo na conclusão',sem,cm,bio,ch,r['conc'][-260:]))
+        ok('insuficiência' not in r['conc'].lower() and 'incompetência' not in r['conc'].lower(),('IIC escrita',sem,cm))
+    # nunca escreve IIC; nenhuma combinação quebra o laudo
+    for bits in _it.product((0,1),repeat=6):
+        ch=dict(zip(('cFun','cSlu','cGla','cDin','cAb','cProt'),bits)); ch['F']='U'
+        for ex in ({},{'eColo':1.8},{'eColo':2.9},{'eColo':3.6}):
+            r=caso(U(**dict(AIG20,**ex)),ch); t=' '.join(r['L']).lower()
+            ok('insuficiência istmo' not in t and 'incompetência' not in t and 'undefined' not in t and 'null' not in t,('texto',ch,ex))
+            ok(r['i']>=0,('sem conclusão',ch,ex))
+    # nova paciente limpa tudo; "sinal do lama" corrigido
+    caso(U(**dict(AIG20,eColo=2.0)),{'cFun':1,'F':'U','cSlu':1,'cGla':1,'cDin':1,'cAb':1,'cProt':1})
+    z=pg.evaluate("""()=>{ novaPacienteLimpa(); run(); return [['cFun','cSlu','cGla','cDin','cAb','cProt'].some(function(i){return $(i).checked;}), $('cFunF').value, $('ldT').textContent.indexOf('Colo')];}""")
+    ok(z==[False,'',-1],('nova paciente',z))
+    ok(pg.evaluate("()=>document.documentElement.innerHTML.indexOf('sinal do lama')<0 && JSON.stringify(AJUDA).indexOf('sinal do lama')<0"),('sinal do lama',))
+    # gemelar: urgente uma vez só
+    pg.evaluate("""()=>{ $('bRst').click(); $('sem').value=22; $('dias').value=0; IGSRC='mao'; $('gemelar').checked=true; $('corion').value='dc'; run();
+      ['bDBP','bCC','bCA','bFL'].forEach(function(k,i){$(k).value=[5.3,19.8,17.3,3.8][i];}); run(); trocaFeto('B');
+      ['bDBP','bCC','bCA','bFL'].forEach(function(k,i){$(k).value=[5.2,19.5,17.0,3.7][i];}); run(); $('cProt').checked=true; run(); }""")
+    t=pg.evaluate("()=>$('ldT').textContent")
+    ok(t.count('avaliação obstétrica imediata')==1 and t.split('CONCLUSÃO: ')[1].startswith('Membranas protrusas'),('gemelar urgente',t[-300:]))
+    pg.evaluate("()=>{ novaPacienteLimpa(); run(); }")
+    grupo('59 Achados do colo (afunilamento, sludge, eco glandular, variação, colo aberto, membranas protrusas) no app e no Word; colo sempre na conclusão; urgente em primeiro',N[0],F)
+
+def S_BIO(sem):
+    """Biometria aproximada (cm) em torno da mediana, só para gerar fetos de classes variadas."""
+    g=float(sem)
+    return {'bDBP':round(2.7+(g-14)*0.27,1),'bCC':round(10.0+(g-14)*1.05,1),'bCA':round(8.5+(g-14)*1.0,1),'bFL':round(1.4+(g-14)*0.24,1)}
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

@@ -1125,7 +1125,7 @@ body .origembox{margin-top:0}
       <tr><td>Checklist e valores de referência</td><td>FEBRASGO, Ultrassonografia morfológica do segundo trimestre (Protocolo de Obstetrícia nº 43, 2025; antes nº 78, 2018). O corte de osso nasal (≥ 4,5 mm) é aplicado só de 20 a 24 semanas, a janela do exame</td></tr>
       <tr><td>Líquido amniótico</td><td>FEBRASGO — Ultrassonografia obstétrica do terceiro trimestre (<i>Femina</i> 2025, DOI 10.61622/0100-7254536202507), Tabela 1 — diagnóstico formal · SMFM Consult Series #46 (AJOG 2018), Tabela 2 — graduação do polidrâmnio · FEBRASGO nº 82 (2018) — referência histórica e técnica · Cochrane CD006593 (Nabhan &amp; Abdelmoula 2008) — preferência do maior bolsão para oligoâmnio</td></tr>
       <tr><td>Átrio do ventrículo lateral</td><td>Normal abaixo de 10 mm em qualquer IG: FEBRASGO (morfológico, 2025) e ISUOG 2020 (Malinger et al., <i>UOG</i> 2020;56:476-484). Graduação leve/moderada/grave: SMFM Consult Series #45 (10–12, 13–15 e &gt; 15 mm; as faixas decimais são tradução operacional do app). Snijders &amp; Nicolaides, <i>UOG</i> 1994 — referência histórica</td></tr>
-      <tr><td>Colo uterino</td><td>FEBRASGO (morfológico, 2025) — corte de 25 mm antes de 24 semanas · ISUOG 2022 (Coutinho et al., <i>UOG</i> 2022;60:435-456) — rastreio transvaginal entre 18 e 24 semanas; valores fixos como &lt; 15 mm são do contexto de gestante sintomática · SMFM Consult Series #70 (2024) — a conduta depende do contexto clínico, e o app não a automatiza. Fora da janela de rastreio o app descreve "comprimento cervical reduzido", sem categoria de risco</td></tr>
+      <tr><td>Colo uterino</td><td>FEBRASGO (morfológico, 2025) — corte de 25 mm antes de 24 semanas · ISUOG 2022 (Coutinho et al., <i>UOG</i> 2022;60:435-456) — rastreio transvaginal entre 18 e 24 semanas; valores fixos como &lt; 15 mm são do contexto de gestante sintomática · SMFM Consult Series #70 (2024) — a conduta depende do contexto clínico, e o app não a automatiza. Fora da janela de rastreio o app descreve "comprimento cervical reduzido", sem categoria de risco · Achados marcáveis (R15.20): FEBRASGO nº 43 (2025) — relatar sludge e eco glandular endocervical; colo aberto e não mensurável = encaminhamento imediato à emergência · ISUOG 2022 — afunilamento só descritivo, fora do comprimento · insuficiência istmocervical é diagnóstico clínico (FEBRASGO, CNE Alto Risco, 2023): o app não o escreve</td></tr>
       <tr><td>Órbitas</td><td>Sukonpan &amp; Phupong, <i>J Med Assoc Thai</i> 2008;91(9):1318-22, Tabelas 1 e 2 (p10/p50/p90, 15–40 sem, 595 medidas; conferidas célula a célula). Fora de p10–p90 = alerta, não diagnóstico.</td></tr>
       <tr><td>Placenta — espessura</td><td>Bonilla-Musoles F. <i>Diagnóstico con Ultrasonidos en
         Obstetricia y Ginecología</i>. Valencia, 1972 — valores reproduzidos pelo Fetalmed, 16 a 38 sem.
@@ -1626,10 +1626,23 @@ body .origembox{margin-top:0}
       <div class="res" id="ePlaRes"></div>
       </div></details>
       <details class="sub-a" id="sCOL"><summary>Colo uterino<b class="resumo" id="resCol"></b></summary><div>
-        <label class="fl">Comprimento<button type="button" class="qh" data-h="eColo" aria-label="O que é e como medir: colo uterino">?</button> <span style="text-transform:none;font-weight:500">— via transvaginal</span></label>
+        <label class="fl">Comprimento<button type="button" class="qh" data-h="eColo" aria-label="O que é e como medir: colo uterino">?</button> <span style="text-transform:none;font-weight:500">— via transvaginal; com funil, só a parte fechada</span></label>
         <div class="unit"><input class="num" type="number" id="eColo" step="0.01" inputmode="decimal" placeholder="0,00">
           <span class="u">cm</span></div><div class="igp" id="eColoIg"></div>
         <div class="res" id="eColoRes"></div>
+        <div class="fl" style="margin:12px 0 0">Achados do colo (toque só se viu)</div>
+        <label class="incChk"><input type="checkbox" id="cFun"> Afunilamento</label>
+        <select class="sel" id="cFunF" style="display:none" aria-label="Forma do afunilamento">
+          <option value="">forma não especificada</option>
+          <option value="Y">em Y</option>
+          <option value="V">em V</option>
+          <option value="U">em U</option>
+        </select>
+        <label class="incChk"><input type="checkbox" id="cSlu"> Sludge (sinal da lama)</label>
+        <label class="incChk"><input type="checkbox" id="cGla"> Eco glandular endocervical ausente</label>
+        <label class="incChk"><input type="checkbox" id="cDin"> Variação do comprimento durante a observação</label>
+        <label class="incChk"><input type="checkbox" id="cAb"> Colo aberto em toda a extensão (não mensurável)</label>
+        <label class="incChk"><input type="checkbox" id="cProt"> Membranas protrusas pelo orifício externo</label>
       </div></details>
   </div>
 
@@ -2606,9 +2619,31 @@ function momTxt(m){ return fxVal(m,[1.3,1.5]); }
 function n1(x){return x.toFixed(1).replace('.',',');}
 /* R14.35 — colo uterino é achado materno: a conclusão não o chama de "morfológico". */
 var ACHADOS_MATERNOS=['colo curto','comprimento cervical reduzido'];
+/* R15.20 — achados do colo, marcados pelo médico (tudo normal até marcar). FEBRASGO, Protocolo nº 43 (Femina 2025;53(6):821-30):
+   relatar sludge e eco glandular endocervical; colo aberto e não mensurável = encaminhamento imediato à emergência.
+   ISUOG 2022 (UOG 60:435-56): afunilamento só descritivo (nenhuma medida do funil é preditor independente) e fora do
+   comprimento. Insuficiência istmocervical é diagnóstico clínico (FEBRASGO, CNE Alto Risco, 2023): o app não a escreve. */
+function coloAch(){ function c(i){ var e=document.getElementById(i); return !!(e&&e.checked); }
+  var f=document.getElementById('cFunF');
+  return {fun:c('cFun'), funF:(c('cFun')&&f)?f.value:'', slu:c('cSlu'), gla:c('cGla'), din:c('cDin'), ab:c('cAb'), prot:c('cProt')}; }
+function coloUrg(){ var A=coloAch(), t;
+  if(A.ab&&A.prot) t='Colo uterino aberto em toda a extensão, com membranas protrusas pelo orifício externo';
+  else if(A.ab) t='Colo uterino aberto em toda a extensão';
+  else if(A.prot) t='Membranas protrusas pelo orifício externo do colo uterino';
+  else return '';
+  return t+' — achado que requer avaliação obstétrica imediata.'; }
+function coloTermo(){
+  var A=coloAch(), E=ST.estr||{}, p=[],
+      base=(E.colo==='curto'||E.colo==='muito')?'colo curto':(E.colo==='red'?'comprimento cervical reduzido':null);
+  if(A.fun) p.push('afunilamento'+(A.funF?' em '+A.funF:''));
+  if(A.slu) p.push('sludge');
+  if(A.gla) p.push('eco glandular endocervical ausente');
+  if(base) return base+(p.length?' com '+listaPt(p):'');
+  return p.length ? 'colo uterino com '+listaPt(p) : null; }
+function ehMaterno(x){ return ACHADOS_MATERNOS.indexOf(x)>=0 || /^(colo curto|comprimento cervical reduzido|colo uterino) /.test(x); }
 function achadosTxt(lst){
-  lst=lst||[]; var f=lst.filter(function(x){return ACHADOS_MATERNOS.indexOf(x)<0;}),
-      m=lst.filter(function(x){return ACHADOS_MATERNOS.indexOf(x)>=0;}), t=[];
+  lst=lst||[]; var f=lst.filter(function(x){return !ehMaterno(x);}),
+      m=lst.filter(function(x){return ehMaterno(x);}), t=[];
   // R14.48: singular/plural pelo número de achados ("2 marcadores de aneuploidia" conta como plural)
   if(f.length) t.push((f.length>1||/^\d+ /.test(f[0])?'com achados morfológicos: ':'com achado morfológico: ')+f.join(', '));
   if(m.length) t.push((f.length?'e ':'com ')+'achado materno: '+m.join(', '));
@@ -4742,6 +4777,16 @@ function laudo(){
   // 32 sem faz parte da própria suspeita (FEBRASGO: diagnóstico só após 28 sem), autorizada pelo médico.
   var plC=laudoPlacenta().concl;
   if(plC){ if(T.length===iConc) T.push('CONCLUSÃO: '+plC); else T.push(plC); }
+  /* R15.20 — o colo alterado entrava na conclusão só com peso adequado (classe aig-estr); com PIG/RCF, Doppler alterado
+     ou sem biometria ficava só no corpo. Agora entra sempre, uma vez. Colo aberto / membranas protrusas: primeira linha. */
+  var cTm=coloTermo();
+  if(cTm && T.slice(iConc).join(' ').indexOf(cTm)<0){
+    var xc=cTm.charAt(0).toUpperCase()+cTm.slice(1)+' (achado materno).';
+    if(T.length===iConc) T.push('CONCLUSÃO: '+xc); else T.push(xc); }
+  var cUr=coloUrg();
+  if(cUr){
+    if(T.length>iConc && /^CONCLUSÃO:\s*/.test(T[iConc])){ var r0=T[iConc].replace(/^CONCLUSÃO:\s*/,''); T[iConc]=r0.charAt(0).toUpperCase()+r0.slice(1); }
+    T.splice(iConc,0,'CONCLUSÃO: '+cUr); }
   /* C0-C1E-09 (C1-GOV-01): o plano de seguimento NÃO é mais serializado no texto assinado.
      (R14.12: a frase de alta gravidade hemodinâmica passou a ser emitida logo acima, junto da conclusão.) */
   /* Realce só visual: a conclusão é o que a referência lê primeiro. Como os
@@ -4760,9 +4805,9 @@ function laudo(){
     }
     T=nb.concat(T.slice(iConc)); iConc=nb.length;
   }
-  el.innerHTML = T.map(function(l){
+  el.innerHTML = T.map(function(l,ix){
     var h=l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    if(/^CONCLUS/.test(l)||/^Feto [AB]: /.test(l)||/^(Placenta prévia|Suspeita de placenta prévia)/.test(l))  return '<span class="ld-cc">'+h+'</span>';
+    if(/^CONCLUS/.test(l)||/^Feto [AB]: /.test(l)||/^(Placenta prévia|Suspeita de placenta prévia)/.test(l)||/\(achado materno\)\.$/.test(l)||(cUr&&ix===iConc+1))  return '<span class="ld-cc">'+h+'</span>';
     if(/^(Achado de alta gravidade)/.test(l))
       return '<span class="ld-sg">'+h+'</span>';
     return h;
@@ -5484,7 +5529,8 @@ function resumosCartoes(){
     if(P.vel) tp.push('velamentosa'); }
   set('resPla',tp.join(' · '),!!(P&&(P.prev||P.forma||P.vel)));
   var cv=val('eColo'), ce=ST.estr?ST.estr.colo:null;
-  set('resCol',cv!==null?(n2(cv)+' cm'+((ce==='curto'||ce==='muito')?' · curto':(ce==='red'?' · reduzido':''))):'',(ce==='curto'||ce==='muito'||ce==='red'));
+  var cAr=coloAch(), cXs=[]; if(cAr.ab) cXs.push('aberto'); if(cAr.prot) cXs.push('membranas protrusas'); if(cAr.fun) cXs.push('funil'); if(cAr.slu) cXs.push('sludge');
+  set('resCol',[cv!==null?(n2(cv)+' cm'+((ce==='curto'||ce==='muito')?' · curto':(ce==='red'?' · reduzido':''))):''].concat(cXs).filter(Boolean).join(' · '),(ce==='curto'||ce==='muito'||ce==='red'||cXs.length>0));
   set('resEstr',nTxt(conta('estrBox')),false);
   set('resSNC',nTxt(conta('sSNC')),false); set('resURI',nTxt(conta('sURI')),false);
   set('resTOR',nTxt(conta('sTOR')),false); set('resMRC',nTxt(conta('sMRC')),false);
@@ -5903,6 +5949,7 @@ function estruturas(){
   /* ---- colo uterino ---- */
   el=$('eColoRes'); v=valmm('eColo');
   ST.estr.colo=null;
+  var cAch=coloAch(), cFF=$('cFunF'); if(cFF) cFF.style.display=cAch.fun?'':'none';
   if(v===null) hide(el);
   else{
     var janela = (g!==null && g>=16 && g<24);   // R15.6 (P02): 16+0 a 23+6 (FEBRASGO: antes de 24; SMFM #70: 16–24)
@@ -5919,8 +5966,8 @@ function estruturas(){
        18–24 sem). Fora dela (ou sem IG) a medida vira "comprimento cervical reduzido", estado
        'red'. O rótulo separado de 15 mm saiu: na ISUOG, <15 mm pertence à gestante sintomática.
        O estado 'muito' deixou de ser gerado; consumidores antigos ficam inertes. */
-    var chk15 = v<=15 ? ' Checar: afunilamento, sinal do lama, dinâmica ao esforço.'
-                      : ' Checar: afunilamento e dinâmica ao esforço.';
+    var chk15 = v<=15 ? ' Se presentes, marque abaixo: afunilamento, sinal da lama (sludge), variação durante a observação.'
+                      : ' Se presentes, marque abaixo: afunilamento e variação durante a observação.';
     if(v<=25 && janela){
       show(el,'bad',cmT(v),'Colo curto', dc+coloCtx+chk15);
       ST.estr.colo='curto';
@@ -5938,6 +5985,9 @@ function estruturas(){
       ST.estr.colo='lim';
     } else { show(el,'ok',cmT(v),'Adequado',dc); ST.estr.colo='ok'; }
   }
+  if(coloUrg()) show(el,'bad',v!==null?cmT(v):'—','Avaliação obstétrica imediata',
+    'Colo aberto ou membranas protrusas. FEBRASGO nº 43 (2025): colo aberto e não mensurável — encaminhamento '+
+    'imediato à emergência. Sai em primeiro lugar na conclusão do laudo.');
 
 
   ossosLongos(g);
@@ -6296,11 +6346,29 @@ function laudoEstruturas(){
   // "placenta espessa/fina", que soa como diagnostico firmado.
   if(E.pla==='alto') L.push('Espessura placentária de '+v('ePla')+' cm, acima da faixa de referência para a idade gestacional.');
   else if(E.pla==='baixo') L.push('Espessura placentária de '+v('ePla')+' cm, abaixo da faixa de referência para a idade gestacional.');
-  if(E.colo==='muito') L.push('Colo uterino medindo '+v('eColo')+' cm — colo muito curto.');
-  else if(E.colo==='curto') L.push('Colo uterino medindo '+v('eColo')+' cm — colo curto.');
-  else if(E.colo==='lim') L.push('Colo uterino medindo '+v('eColo')+' cm — limítrofe.');
-  else if(E.colo==='red') L.push('Colo uterino medindo '+v('eColo')+' cm — comprimento cervical '+
-    'reduzido; interpretação conforme a idade gestacional e o contexto clínico.');
+  (function(){   // R15.20: achados do colo marcados no cartão; com colo ≤ 3,0 cm o laudo documenta também o que é normal
+    var A=coloAch(), cm=v('eColo'), s='', pos=[];
+    if(A.fun) pos.push('afunilamento cervical'+(A.funF?' em '+A.funF:''));
+    if(A.slu) pos.push('sludge (material ecogênico) junto ao orifício interno');
+    if(A.gla) pos.push('eco glandular endocervical não identificado');
+    var posTxt=pos.length?(function(t){return t.charAt(0).toUpperCase()+t.slice(1)+'.';})(listaPt(pos)):'';
+    if(A.ab||A.prot){
+      var u=[]; if(A.ab) u.push('aberto em toda a extensão'+(cm===null?' (não mensurável)':''));
+      if(A.prot) u.push('com membranas protrusas pelo orifício externo');
+      s='Colo uterino '+(cm!==null?'medindo '+cm+' cm, ':'')+u.join(', ')+'.'+(posTxt?' '+posTxt:'');
+    } else if(E.colo==='muito'||E.colo==='curto'||E.colo==='lim'||E.colo==='red'){
+      s='Colo uterino medindo '+cm+' cm — '+({muito:'colo muito curto.',curto:'colo curto.',lim:'limítrofe.',
+        red:'comprimento cervical reduzido; interpretação conforme a idade gestacional e o contexto clínico.'})[E.colo];
+      if(posTxt) s+=' '+posTxt;
+      var neg=[]; if(!A.fun) neg.push('afunilamento'); if(!A.slu) neg.push('sludge');
+      if(!A.fun) s+=' Orifício interno fechado'+(neg.length?', sem '+neg.join(' ou '):'')+'.';
+      else if(neg.length) s+=' Sem '+neg.join(' ou ')+'.';
+      if(A.din) s+=' Variação do comprimento durante a observação; registrada a menor medida.';
+    } else if(cm!==null && (pos.length||A.din)){
+      s='Colo uterino medindo '+cm+' cm.'+(posTxt?' '+posTxt:'')+(A.din?' Variação do comprimento durante a observação; registrada a menor medida.':'');
+    } else if(pos.length) s='Colo uterino com '+listaPt(pos)+'.';
+    if(s) L.push(s);
+  })();
   var mk=[];
   if($('mFoco').value==='pres') mk.push('foco ecogênico intracardíaco');
   if($('mInt').value==='pres') mk.push('intestino hiperecogênico');
@@ -6507,9 +6575,10 @@ function guia(){
   if(E.on==='alt')
     add('Osso nasal hipoplásico ou razão prega/ON aumentada',
       ['prega nucal','coração — 4 câmaras e vias de saída','ossos longos','intestino','pelve renal']);
-  if(E.colo==='curto'||E.colo==='muito'||E.colo==='red')
-    add(E.colo==='red'?'Comprimento cervical reduzido':'Colo uterino curto',['afunilamento e sinal do lama','dinâmica ao esforço',
-        'sinais de infecção','apresentação e placenta']);
+  if(coloUrg()) add('Colo aberto ou membranas protrusas — avaliação obstétrica imediata (FEBRASGO nº 43)',[]);
+  if(E.colo==='curto'||E.colo==='muito'||E.colo==='red'){ var cAc=coloAch();
+    add(E.colo==='red'?'Comprimento cervical reduzido':'Colo uterino curto',(cAc.fun&&cAc.slu?[]:['afunilamento e sinal da lama (sludge) — marcar no cartão do colo']).concat(['variação durante a observação (3–5 min)',
+        'sinais de infecção','apresentação e placenta'])); }
   if(E.cal==='per')
     add('Dilatação de cálices periféricos',['ureteres','bexiga','rim contralateral','líquido amniótico']);
   if(E.par2==='alt')
@@ -7339,8 +7408,7 @@ function sintese(){
   if(ST.utd&&ST.utd.cls==='a23') estruturais.push('dilatação urinária A2-3');
   if(E2.ct==='baixo') estruturais.push('tórax pequeno');
   if(ST.ossos&&ST.ossos.flag==='curto') estruturais.push('osso longo abaixo do p3');
-  if(E2.colo==='curto'||E2.colo==='muito') estruturais.push('colo curto');
-  else if(E2.colo==='red') estruturais.push('comprimento cervical reduzido');
+  var cTe=coloTermo(); if(cTe) estruturais.push(cTe);   // R15.20: 'colo curto' / 'comprimento cervical reduzido' + achados marcados
   var nMk=0;
   ['mFoco','mInt','mCpc','mAu'].forEach(function(i){var e=$(i); if(e&&e.value==='pres') nMk++;});
 
@@ -7358,7 +7426,7 @@ function sintese(){
            'atenção, descritos acima'
          : 'O peso fetal está adequado e não foram identificadas alterações nos parâmetros '+
            'Doppler fetais avaliados'+semRefSint(dop));
-    put('wr',(lst.every(function(x){return ACHADOS_MATERNOS.indexOf(x)>=0;})?'Peso adequado, achado materno':'Peso adequado, achados morfológicos'),'PFE entre p10 e p90',
+    put('wr',(lst.every(function(x){return ehMaterno(x);})?'Peso adequado, achado materno':'Peso adequado, achados morfológicos'),'PFE entre p10 e p90',
       txtDopEstr+', mas há: <b>'+lst.join(', ')+
       '</b>. A adequação do peso não exclui esses achados.'+
       (utAlt?' Há ainda alteração das artérias uterinas.':'')+(igBio?ress:''));
@@ -9087,6 +9155,7 @@ function pontosAba(){
     var tem = mapa[pid].some(function(i){var e=$(i); return e && e.value.trim()!=='';});
     if(!tem && selMapa[pid])
       tem = selMapa[pid].some(function(i){var e=$(i); return e && e.value!=='' && e.value!=='na';});
+    if(!tem && pid==='p1') tem=['cFun','cSlu','cGla','cDin','cAb','cProt'].some(function(i){var e=$(i); return e && e.checked;});
     u.className = tem?'on':'';
   });
 }
@@ -9166,7 +9235,7 @@ document.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.
 window.addEventListener('load',nivelaDuo);
 
 /* R14.42 — placenta */
-['plOI','plRec','plCes','plAcr','plForma','plVel'].forEach(function(i){var e=$(i); if(!e) return; e.addEventListener('input',run); e.addEventListener('change',run);});
+['plOI','plRec','plCes','plAcr','plForma','plVel','cFun','cSlu','cGla','cDin','cAb','cProt','cFunF'].forEach(function(i){var e=$(i); if(!e) return; e.addEventListener('input',run); e.addEventListener('change',run);});
 document.querySelectorAll('.plViaSeg button').forEach(function(b){ b.addEventListener('click',function(){
   $('plVia').value=b.getAttribute('data-via'); salvaEstado(); run(); }); });
 
@@ -9502,9 +9571,9 @@ var AJUDA={
   a:'Contração uterina e corte oblíquo aumentam a medida. <b>Acima da faixa, com suspeita clínica:</b> líquido, derrames e ascite (hidropisia), PSV da cerebral média (anemia), diabetes e infecção. <b>Abaixo:</b> crescimento e Doppler.'},
  eColo:{t:'Colo uterino',
   o:'Comprimento do canal cervical: o colo curto no 2º trimestre prediz parto prematuro espontâneo.',
-  m:'Via transvaginal, bexiga vazia, corte sagital com o canal inteiro e o colo ocupando a maior parte da tela, sem pressionar (afaste o transdutor até a imagem perder nitidez e reaproxime só o necessário). Do orifício interno ao externo; três medidas, anote a menor.',
-  c:'De 16+0 a 23+6 semanas: <b>25 mm ou menos</b> = colo curto (FEBRASGO nº 43: antes de 24 sem; SMFM #70: rastreio de 16 a 24 sem); 26 a 30 mm = limítrofe. Fora da janela ou sem IG: "comprimento cervical reduzido", sem categoria de risco. O app não sugere conduta.',
-  a:'Pressão do transdutor e bexiga cheia alongam falsamente; contração do segmento inferior pode simular colo longo. Observe alguns minutos — o colo pode mudar. <b>Se curto:</b> afunilamento, sinal da lama (sludge) e dinâmica ao esforço.'}
+  m:'Via transvaginal, bexiga vazia, corte sagital com o canal inteiro e o colo ocupando 50 a 75% da tela, sem pressionar (afaste o transdutor até a imagem perder nitidez e reaproxime só o necessário). Linha reta do orifício interno ao externo — colo curto é sempre reto. Com afunilamento, meça só a parte fechada (comprimento funcional). Observe 3 a 5 minutos, três medidas, anote a menor (FEBRASGO nº 43).',
+  c:'De 16+0 a 23+6 semanas: <b>25 mm ou menos</b> = colo curto (FEBRASGO nº 43: antes de 24 sem; SMFM #70: rastreio de 16 a 24 sem); 26 a 30 mm = limítrofe. Fora da janela ou sem IG: "comprimento cervical reduzido", sem categoria de risco. O app não sugere conduta — exceto <b>colo aberto e não mensurável ou membranas protrusas</b>: encaminhamento imediato à emergência (FEBRASGO nº 43), em primeiro lugar na conclusão. Sludge e eco glandular endocervical: relatar (FEBRASGO nº 43). Afunilamento: só descritivo (forma em Y, V ou U); nenhuma medida do funil é preditor independente (ISUOG 2022). Insuficiência istmocervical é diagnóstico clínico, pela história (FEBRASGO, CNE Alto Risco, 2023): o app não a escreve.',
+  a:'Pressão do transdutor e bexiga cheia alongam falsamente; contração do segmento inferior pode simular colo longo. Contração e segmento inferior espesso também simulam afunilamento, e muco no canal pode parecer funil — siga as membranas no orifício interno (ISUOG 2022). Observe alguns minutos — o colo pode mudar. <b>Se curto:</b> afunilamento, sinal da lama (sludge) e variação durante a observação — marque no cartão do colo.'}
 };
 var AJUDA_ORIG=null, AJUDA_HIST=false;
 function abreAjuda(k,orig){
@@ -10099,7 +10168,7 @@ function novaPacienteLimpa(){
   $('igpCard').style.display='none'; $('taxasCard').style.display='none';
   $('datasCard').style.display='none';
   ['diast','dv','dtModo','segTipo','segBcfAnt','segViaAnt','rON','rDV','rTRdur','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin','corion',
-   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia']
+   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','cFunF']
     .forEach(function(i){$(i).selectedIndex=0;});
   PLC={}; UN_CONF={};
   ST={};IGSRC=null;VEL_TOCADA=false;
@@ -10110,7 +10179,7 @@ function novaPacienteLimpa(){
   var pk=$('origPick'); if(pk) pk.hidden=true;
   VIA_UT='ta'; VIA_UT_PADRAO=true; renderViaUt(); // R14.36: exame novo começa em transabdominal (nunca herda a via da paciente anterior)
   VIA_VIAB=null; renderViaViab(); // C0-C1B: idem para a via da viabilidade
-  ['anom','gemelar','plRec','plCes','plAcr','plVel'].forEach(function(i){var e=$(i); if(e) e.checked=false;});
+  ['anom','gemelar','plRec','plCes','plAcr','plVel','cFun','cSlu','cGla','cDin','cAb','cProt'].forEach(function(i){var e=$(i); if(e) e.checked=false;});
   VIAB_MODE='embryo'; SAC_REL_ENABLED=false; renderViabUI();
   iniciaDataExame();   // STATE-P1-05 (B6): novo exame de verdade começa com hoje, não com a data antiga
   FETO='A'; DADOS={A:null,B:null};
@@ -10218,8 +10287,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.19';
-var APP_VERSAO_NOTA='base R15.18 (Word: sem perguntas que o app já responde, dorso, abre editável no Word do iPhone; selo do percentil não sai da barra; 0, não acende inválido)';
+var APP_VERSAO='R15.20';
+var APP_VERSAO_NOTA='base R15.19 (colo: afunilamento, sludge, eco glandular, variação, colo aberto e membranas protrusas no app e no Word; colo sempre na conclusão; urgente em primeiro lugar)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11135,6 +11204,8 @@ function monta(tipo){
     ALT.forEach(function(x){ D.conc.push(x); });
   }
   if(!(tipo==='ini'&&perda1())){ var dp=dpp(); D.conc.push('Data provável do parto: '+(dp||B)+'.'); }
+  var cU=coloUrg();   // R15.20: o mesmo texto do app, sempre o primeiro item da conclusão do Word
+  if(cU){ D.conc=D.conc.map(function(x){ return x.split(cU).join('').trim(); }).filter(Boolean); D.conc.unshift(cU); }
   return D;
 }
 
