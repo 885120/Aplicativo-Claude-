@@ -46,7 +46,10 @@ Erro aqui chega na paciente. O app não grava exame e não exporta laudo.
 - Enfraquecer ou apagar teste para "passar". Se a expectativa mudou de propósito, declare no `CONTEXTO.md`.
 - Mudar o `sw.js` sem necessidade. Ele só guarda páginas que contêm `<title>Doppler Obstétrico</title>`,
   `APP_VERSAO` e `id="sintRes"`: tirar uma dessas marcas quebra o uso sem internet.
-- Gravar dados de paciente no aparelho (decisão R15.10) ou mandar dados para fora.
+- Gravar dados de paciente no aparelho (decisão R15.10) ou mandar dados para fora. O Word de emergência (R15.17) só monta o
+  arquivo na hora: nome e idade não vão para `localStorage`.
+- Tirar a assinatura embutida (`SIG_EMB`, R15.17) ou trocar o "tudo começa normal" do Word: são decisões do médico de 23/12/2026,
+  registradas no `CONTEXTO.md`. A conclusão do app (peso, Doppler, achados) sempre prevalece sobre o normal do formulário.
 
 ## 5. Velocidade
 
