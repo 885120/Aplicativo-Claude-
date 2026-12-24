@@ -2640,6 +2640,32 @@ function coloTermo(){
   if(A.gla) p.push('eco glandular endocervical ausente');
   if(base) return base+(p.length?' com '+listaPt(p):'');
   return p.length ? 'colo uterino com '+listaPt(p) : null; }
+/* R15.20 — frase do colo com os achados marcados; com colo ≤ 3,0 cm documenta também o que é normal.
+   R15.21: função própria — no feto único entra nas linhas de estruturas; no gemelar, uma vez, como linha da gestação. */
+function coloLinha(){
+  var E=ST.estr||{}; function v(id){var x=valmm(id); return x===null?null:n2(x/10);}
+    var A=coloAch(), cm=v('eColo'), s='', pos=[];
+    if(A.fun) pos.push('afunilamento cervical'+(A.funF?' em '+A.funF:''));
+    if(A.slu) pos.push('sludge (material ecogênico) junto ao orifício interno');
+    if(A.gla) pos.push('eco glandular endocervical não identificado');
+    var posTxt=pos.length?(function(t){return t.charAt(0).toUpperCase()+t.slice(1)+'.';})(listaPt(pos)):'';
+    if(A.ab||A.prot){
+      var u=[]; if(A.ab) u.push('aberto em toda a extensão'+(cm===null?' (não mensurável)':''));
+      if(A.prot) u.push('com membranas protrusas pelo orifício externo');
+      s='Colo uterino '+(cm!==null?'medindo '+cm+' cm, ':'')+u.join(', ')+'.'+(posTxt?' '+posTxt:'');
+    } else if(E.colo==='muito'||E.colo==='curto'||E.colo==='lim'||E.colo==='red'){
+      s='Colo uterino medindo '+cm+' cm — '+({muito:'colo muito curto.',curto:'colo curto.',lim:'limítrofe.',
+        red:'comprimento cervical reduzido; interpretação conforme a idade gestacional e o contexto clínico.'})[E.colo];
+      if(posTxt) s+=' '+posTxt;
+      var neg=[]; if(!A.fun) neg.push('afunilamento'); if(!A.slu) neg.push('sludge');
+      if(!A.fun) s+=' Orifício interno fechado'+(neg.length?', sem '+neg.join(' ou '):'')+'.';
+      else if(neg.length) s+=' Sem '+neg.join(' ou ')+'.';
+      if(A.din) s+=' Variação do comprimento durante a observação; registrada a menor medida.';
+    } else if(cm!==null && (pos.length||A.din)){
+      s='Colo uterino medindo '+cm+' cm.'+(posTxt?' '+posTxt:'')+(A.din?' Variação do comprimento durante a observação; registrada a menor medida.':'');
+    } else if(pos.length) s='Colo uterino com '+listaPt(pos)+'.';
+  return s;
+}
 function ehMaterno(x){ return ACHADOS_MATERNOS.indexOf(x)>=0 || /^(colo curto|comprimento cervical reduzido|colo uterino) /.test(x); }
 function achadosTxt(lst){
   lst=lst||[]; var f=lst.filter(function(x){return !ehMaterno(x);}),
@@ -4467,6 +4493,7 @@ function laudo(){
   }
   var lE=laudoEstruturas(); if(lE.length){ lE.forEach(function(x){pf(x);}); }
   var lPl=laudoPlacenta(); lPl.body.forEach(function(x){T.push(x);});   // R14.42: placenta é da gestação, não do feto
+  if(ST.gemelar){ var cLg=coloLinha(); if(cLg) T.push(cLg); }   // R15.21: colo é da gestação — uma vez só
   /* C0-C1D-07: os dois métodos são descritos pelos seus próprios subestados. Em
      discordância, ambos aparecem obrigatoriamente e o texto não conclui "normal". */
   if(ST.la){
@@ -6346,29 +6373,7 @@ function laudoEstruturas(){
   // "placenta espessa/fina", que soa como diagnostico firmado.
   if(E.pla==='alto') L.push('Espessura placentária de '+v('ePla')+' cm, acima da faixa de referência para a idade gestacional.');
   else if(E.pla==='baixo') L.push('Espessura placentária de '+v('ePla')+' cm, abaixo da faixa de referência para a idade gestacional.');
-  (function(){   // R15.20: achados do colo marcados no cartão; com colo ≤ 3,0 cm o laudo documenta também o que é normal
-    var A=coloAch(), cm=v('eColo'), s='', pos=[];
-    if(A.fun) pos.push('afunilamento cervical'+(A.funF?' em '+A.funF:''));
-    if(A.slu) pos.push('sludge (material ecogênico) junto ao orifício interno');
-    if(A.gla) pos.push('eco glandular endocervical não identificado');
-    var posTxt=pos.length?(function(t){return t.charAt(0).toUpperCase()+t.slice(1)+'.';})(listaPt(pos)):'';
-    if(A.ab||A.prot){
-      var u=[]; if(A.ab) u.push('aberto em toda a extensão'+(cm===null?' (não mensurável)':''));
-      if(A.prot) u.push('com membranas protrusas pelo orifício externo');
-      s='Colo uterino '+(cm!==null?'medindo '+cm+' cm, ':'')+u.join(', ')+'.'+(posTxt?' '+posTxt:'');
-    } else if(E.colo==='muito'||E.colo==='curto'||E.colo==='lim'||E.colo==='red'){
-      s='Colo uterino medindo '+cm+' cm — '+({muito:'colo muito curto.',curto:'colo curto.',lim:'limítrofe.',
-        red:'comprimento cervical reduzido; interpretação conforme a idade gestacional e o contexto clínico.'})[E.colo];
-      if(posTxt) s+=' '+posTxt;
-      var neg=[]; if(!A.fun) neg.push('afunilamento'); if(!A.slu) neg.push('sludge');
-      if(!A.fun) s+=' Orifício interno fechado'+(neg.length?', sem '+neg.join(' ou '):'')+'.';
-      else if(neg.length) s+=' Sem '+neg.join(' ou ')+'.';
-      if(A.din) s+=' Variação do comprimento durante a observação; registrada a menor medida.';
-    } else if(cm!==null && (pos.length||A.din)){
-      s='Colo uterino medindo '+cm+' cm.'+(posTxt?' '+posTxt:'')+(A.din?' Variação do comprimento durante a observação; registrada a menor medida.':'');
-    } else if(pos.length) s='Colo uterino com '+listaPt(pos)+'.';
-    if(s) L.push(s);
-  })();
+  if(!ST.gemelar){ var cLn=coloLinha(); if(cLn) L.push(cLn); }   // R15.21: no gemelar o colo sai uma vez, fora dos blocos dos fetos
   var mk=[];
   if($('mFoco').value==='pres') mk.push('foco ecogênico intracardíaco');
   if($('mInt').value==='pres') mk.push('intestino hiperecogênico');
@@ -7408,7 +7413,7 @@ function sintese(){
   if(ST.utd&&ST.utd.cls==='a23') estruturais.push('dilatação urinária A2-3');
   if(E2.ct==='baixo') estruturais.push('tórax pequeno');
   if(ST.ossos&&ST.ossos.flag==='curto') estruturais.push('osso longo abaixo do p3');
-  var cTe=coloTermo(); if(cTe) estruturais.push(cTe);   // R15.20: 'colo curto' / 'comprimento cervical reduzido' + achados marcados
+  var cTe=coloTermo(); if(cTe && !ST.gemelar) estruturais.push(cTe);   // R15.20: 'colo curto' / 'comprimento cervical reduzido' + achados marcados; R15.21: no gemelar não é achado de um feto
   var nMk=0;
   ['mFoco','mInt','mCpc','mAu'].forEach(function(i){var e=$(i); if(e&&e.value==='pres') nMk++;});
 
@@ -10287,8 +10292,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.20';
-var APP_VERSAO_NOTA='base R15.19 (colo: afunilamento, sludge, eco glandular, variação, colo aberto e membranas protrusas no app e no Word; colo sempre na conclusão; urgente em primeiro lugar)';
+var APP_VERSAO='R15.21';
+var APP_VERSAO_NOTA='base R15.20 (gemelar: colo uma vez só no laudo e na conclusão, fora das linhas de cada feto)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.

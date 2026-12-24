@@ -4048,13 +4048,58 @@ def S_BIO(sem):
     g=float(sem)
     return {'bDBP':round(2.7+(g-14)*0.27,1),'bCC':round(10.0+(g-14)*1.05,1),'bCA':round(8.5+(g-14)*1.0,1),'bFL':round(1.4+(g-14)*0.24,1)}
 
+
+# ------------------------------------------------------------------ R15.21 — grupo 60: colo no gemelar uma vez só
+def g_r1521(pg):
+    """Grupo 60 (R15.21): no gemelar o colo é da gestação — a frase do colo sai UMA vez no corpo (fora dos blocos
+    "— Feto A —"/"— Feto B —"), o "achado materno" não aparece nas linhas "Feto A:"/"Feto B:" da conclusão e o colo
+    entra uma vez na conclusão; colo aberto / membranas protrusas continuam na primeira linha, uma vez. Vale com o
+    feto A ou o B aberto na tela, em dicoriônica e monocoriônica."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    G="""(a)=>{ $('bRst').click(); $('sem').value=a.sem; $('dias').value=0; IGSRC='mao'; $('gemelar').checked=true; $('corion').value=a.cor; run();
+      ['bDBP','bCC','bCA','bFL'].forEach(function(k,i){$(k).value=a.A[i];}); if(a.colo) $('eColo').value=a.colo; run(); trocaFeto('B');
+      ['bDBP','bCC','bCA','bFL'].forEach(function(k,i){$(k).value=a.B[i];}); run();
+      Object.keys(a.ch).forEach(function(k){$(k).checked=!!a.ch[k];}); run(); if(a.ver==='A') trocaFeto('A');
+      var t=$('ldT').textContent; return t; }"""
+    BIO={22:([5.3,19.8,17.3,3.8],[5.2,19.5,17.0,3.7],[4.4,16.4,13.9,3.0]),28:([7.2,26.0,23.5,5.3],[7.1,25.7,23.2,5.2],[6.2,22.6,19.6,4.4])}
+    n=0
+    for sem in (22,28):
+        for cor in ('dc','mc'):
+            for bB in (1,2):
+                for colo,termo in (('2.0','colo curto' if sem==22 else 'comprimento cervical reduzido'),('2.8',None),('3.5',None),('',None)):
+                    for ch in ({},{'cFun':1},{'cSlu':1},{'cProt':1}):
+                        for ver in ('A','B'):
+                            t=pg.evaluate(G,{'sem':sem,'cor':cor,'A':BIO[sem][0],'B':BIO[sem][bB],'colo':colo,'ch':ch,'ver':ver}); n+=1
+                            L=t.split('\n'); i=next((k for k,l in enumerate(L) if l.startswith('CONCLUSÃO')),-1)
+                            corpo=L[:i]; conc=L[i:] if i>=0 else []
+                            cl=[l for l in corpo if l.startswith('Colo uterino') or l.startswith('Membranas')]
+                            esp_linha = bool(ch) or (colo in ('2.0','2.8') and not (sem==28 and colo=='2.8'))
+                            ok(len(cl)==(1 if esp_linha else 0),('linhas do colo no corpo',sem,cor,colo,ch,ver,cl))
+                            if cl:
+                                k=corpo.index(cl[0]); fb=max([x for x,l in enumerate(corpo) if l.startswith('— Feto')] or [-1])
+                                ok(k>fb and not any(corpo[x].startswith('— Feto') for x in range(k,len(corpo))),('colo dentro do bloco de um feto',sem,colo,ch,ver))
+                            ok(not any('achado materno' in l for l in conc if l.startswith('Feto A:') or l.startswith('Feto B:')),('achado materno na linha do feto',sem,cor,colo,ch,ver))
+                            cj=' '.join(conc).lower()
+                            tm=(termo or ('colo uterino com' if (ch.get('cFun') or ch.get('cSlu')) else None))
+                            if termo and ch.get('cFun'): tm=termo+' com afunilamento'
+                            if termo and ch.get('cSlu'): tm=termo+' com sludge'
+                            if tm: ok(cj.count(tm)==1,('colo uma vez na conclusão',sem,cor,colo,ch,ver,tm,cj[-220:]))
+                            ok(cj.count('(achado materno)')<=1,('achado materno repetido',sem,colo,ch,ver))
+                            if ch.get('cProt'):
+                                ok(conc and conc[0].startswith('CONCLUSÃO: Membranas protrusas') and cj.count('avaliação obstétrica imediata')==1,('urgente gemelar',sem,cor,colo,ver,conc[:2]))
+    pg.evaluate("()=>{ $('bRst').click(); run(); }")
+    grupo('60 Gemelar: colo uma vez no corpo e na conclusão, fora das linhas de cada feto (R15.21)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
