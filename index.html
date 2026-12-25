@@ -4568,7 +4568,8 @@ function laudo(){
     T.push(tituloExame()+' — '+igExt(o)+ref+'.');T.push('');
   }
   if(ST.fcf2)pf('FCF: '+ST.fcf2.v+' bpm.');
-  if(ST.pfe && IGSRC==='bio')
+  var ressIG=IGSRC==='bio' && !!(ST.pfe || (ST.gemelar && CONCL_OUTRO && CONCL_OUTRO.fet && CONCL_OUTRO.fet.some(function(x){ return /^PFE: \d/.test(x); })));   // R15.29: vale para a gestação, com qualquer feto aberto
+  if(ressIG)
     T.push('Idade gestacional estimada pela biometria deste exame — a avaliação de crescimento '+
       'é inicial e deve ser confirmada em exame subsequente.');
   if(ST.gemelar){
@@ -4969,6 +4970,12 @@ function laudo(){
   } else {
     gemConclusao(T,CC,segAlto,SUGT);
   }
+  /* R15.29 — com a IG estimada pela biometria do próprio exame, o percentil tende a sair normal mesmo num feto pequeno (o tamanho define a
+     idade e a idade julga o tamanho). A ressalva já estava no corpo; passa a acompanhar a conclusão, que é o que a referência lê. Aval do médico
+     em 25/12/2026. ISUOG 2019 (UOG 53:715-23): IG confiável é pré-requisito para julgar o tamanho; crescimento exige pelo menos 2 exames. */
+  if(ressIG && T.length>iConc){   // com comparação a exame anterior no laudo, "inicial" contradiria a "desaceleração do crescimento": sai só a parte da idade
+    var temAnt=T.concat((ST.gemelar&&CONCL_OUTRO&&CONCL_OUTRO.fet)||[]).some(function(x){ return /^Comparação com exame anterior/.test(x); });
+    T.push('Avaliação '+(temAnt?'do crescimento a confirmar':'inicial do crescimento, a confirmar')+' em exame subsequente: a idade gestacional foi estimada pela biometria deste exame.'); }
   // R14.42 — achado placentário na conclusão (uma vez só, também no gemelar). A reavaliação com
   // 32 sem faz parte da própria suspeita (FEBRASGO: diagnóstico só após 28 sem), autorizada pelo médico.
   var plC=laudoPlacenta().concl;
@@ -10567,8 +10574,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.28';
-var APP_VERSAO_NOTA='base R15.27 (laudo completo na tela para conferir e editar; PDF e Word; trava de digitação da frequência cardíaca)';
+var APP_VERSAO='R15.29';
+var APP_VERSAO_NOTA='base R15.28 (ressalva do crescimento também na conclusão quando a IG vem da biometria)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.

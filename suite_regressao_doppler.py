@@ -3284,7 +3284,7 @@ def g_r1514(pg):
         p.evaluate("(id)=>{ try{ $(id).focus({preventScroll:true}); }catch(_){ $(id).focus(); } }",campo); p.wait_for_timeout(1500)
         n=movimentos(p)
         r=p.evaluate("""(id)=>{var e=$(id), b=innerHeight-window.__KB, c=Math.max(0,document.querySelector('.topo').getBoundingClientRect().bottom), r=e.getBoundingClientRect(), m=r.top+r.height/2, A=b-c, maxY=document.documentElement.scrollHeight-innerHeight;
-          return {m:Math.round(m-c), lo:Math.round(A*0.20)-6, hi:Math.round(A*0.65)+6, y:Math.round(scrollY), maxY:maxY};}""",campo)
+          return {m:Math.round(m-c), lo:Math.round(A*0.20)-6, hi:Math.round(A*CENTRA_FX[1])+6, y:Math.round(scrollY), maxY:maxY};}""",campo)
         lim = r['y']<=1 or r['y']>=r['maxY']-1
         ok(n<=2 and reversoes(p)<=1,('rolagem atrasada do iPhone: tela pulou',aba,campo,n,'movimentos (máx. 2: o do iPhone + o do app)',reversoes(p),linha(p)))
         ok(r['lo']<=r['m']<=r['hi'] or lim,('rolagem atrasada do iPhone: campo fora da faixa do meio',aba,campo,r))
@@ -4658,10 +4658,43 @@ def g_r1528(pg):
         else: q.evaluate("()=>{$('wxFcN').value='132';$('wxFcDef').click();}"); ok(q.evaluate("()=>WX.fc().v")==132,('outro valor',))
         q.evaluate("()=>{$('wxX').click();}")
     folha('15'); q.evaluate("()=>{$('wxFcConf').click();$('wxGerar').click();}"); ok(q.evaluate("()=>$('lvOv').className==='teo on' && /15 bpm/.test(WX.final().corpo.join())"),('FC confirmada na folha',)); q.evaluate("()=>{$('lvX').click();$('wxX').click();}")
-    # 10) a ressalva do crescimento (IG pela biometria) continua só no corpo: levar para a conclusão depende do aval do médico
-    q.evaluate("(a)=>__ex(...a)",[20,4,'bio',BIO]); r=q.evaluate("()=>({c:$('ldConc').textContent,b:$('ldT').textContent,w:WX.monta('obs')})"); ok('estimada pela biometria deste exame' in r['b'] and 'crescimento' not in r['c'] and not any('crescimento' in x for x in r['w']['conc']),('texto da conclusão mudou sem liberação',r['c'][:200]))
     ok(not er,('erro de JavaScript',er[:2])); q.close()
     grupo('67 Laudo completo na tela, edição, PDF e Word; trava da FC (R15.28)',N[0],F)
+
+def g_r1529(pg):
+    """Grupo 68 (R15.29): com a IG estimada pela biometria do próprio exame e peso calculado, a ressalva do crescimento sai uma vez na
+    conclusão (laudo, cartão, "Copiar conclusão" e laudo completo) e uma vez no corpo; nunca com IG de outra origem ou sem peso; no
+    gemelar, igual com qualquer feto aberto, mesmo com biometria em um feto só."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    RS='Avaliação inicial do crescimento, a confirmar em exame subsequente: a idade gestacional foi estimada pela biometria deste exame.'; RB='Idade gestacional estimada pela biometria deste exame — a avaliação de crescimento é inicial'
+    J=r"""(a)=>{ $('bRst').click(); setModo('bio'); const set=(o)=>Object.keys(o).forEach(k=>{const e=$(k); if(e.type==='checkbox') e.checked=!!o[k]; else e.value=o[k];}); if(a.gem){ $('gemelar').checked=true; $('corion').value=a.gem; }
+      $('sem').value=a.sem; $('dias').value=a.dias; IGSRC=a.src; run(); set(a.A); run(); if(a.gem){ trocaFeto('B'); set(a.B); run(); if(a.ab==='A') trocaFeto('A'); }
+      const t=$('ldT').textContent, i=t.indexOf('CONCLUSÃO'); return {src:IGSRC,corpo:i<0?t:t.slice(0,i),conc:i<0?'':t.slice(i),card:$('ldConc').textContent,cop:textoConclusao(),wo:a.gem?[]:['obs','m2'].map(x=>{const D=WX.monta(x); return [D.conc.join(' '),D.corpo.map(c=>typeof c==='string'?c:'').join(' ')];}),pfe:!!ST.pfe}; }"""
+    def BIO(g,ca=1.0): 
+        v={'bDBP':-3.08+0.41*g-0.000061*g**3,'bCC':-11.48+1.56*g-0.0002548*g**3,'bCA':(-13.3+1.61*g-0.00998*g*g)*ca,'bFL':-3.91+0.427*g-0.0034*g*g}; return {k:str(round(x,1)) for k,x in v.items()}
+    CASOS=[('adequado',{}),('CA pequena',{'ca':0.86}),('CA grande',{'ca':1.14}),('Doppler alterado',{'x':{'auip':'2.2','acmip':'1.0','diast':'rev'}}),('colo curto',{'x':{'eColo':'1.4'}}),('oligoâmnio',{'x':{'mbv':'1.2'}}),('achado morfológico',{'x':{'eAtr':'1.3'}}),('FC baixa',{'x':{'fcf2':'100'}})]
+    for g,d in ((16,0),(20,4),(28,3),(34,1),(39,6)):
+        for nm,c in CASOS:
+            f=dict(BIO(g,c.get('ca',1.0)),mbv='4.5',**{k:v for k,v in c.get('x',{}).items() if k!='mbv'}); f.update({k:v for k,v in c.get('x',{}).items() if k=='mbv'})
+            for src,n in (('bio',1),('mao',0),('dum',0),('usant',0)):
+                if src!='bio' and nm not in ('adequado','CA pequena'): continue
+                r=pg.evaluate(J,{'sem':g,'dias':d,'src':src,'A':f}); ok(r['src']==src and r['pfe'],('caso não montou',g,nm,src))
+                ok(r['conc'].count(RS)==n and r['card'].count(RS)==n and r['cop'].count(RS)==n,('conclusão',g,nm,src,r['conc'][-260:])); ok(r['corpo'].count(RB)==n and RS not in r['corpo'],('corpo',g,nm,src))
+                ok(all(x[0].count(RS)==n and x[1].count(RB)==n for x in r['wo']),('laudo completo',g,nm,src,[x[0][-200:] for x in r['wo']]))
+                if n: ok(r['conc'].index('CONCLUSÃO')==0 and not r['conc'].startswith('CONCLUSÃO: Avaliação inicial'),('ressalva não pode abrir a conclusão',g,nm,r['conc'][:90]))
+    r=pg.evaluate(J,{'sem':20,'dias':4,'src':'bio','A':{'mbv':'4.5'}}); ok(RS not in r['conc'] and RB not in r['corpo'],('sem peso',r['conc']))
+    V=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=30;$('dias').value=0;IGSRC=a[0];run(); [['bDBP','7.4'],['bCC','27.4'],['bCA','25.6'],['bFL','5.6'],['mbv','5'],['dtHojeD','25'],['dtHojeM','12'],['dtHojeY','2026'],['vPeso',a[1]],['vD','27'],['vM','11'],['vY','2026']].forEach(x=>{$(x[0]).value=x[1]; if(/^(v|dt)/.test(x[0])) $(x[0]).dispatchEvent(new Event('input',{bubbles:true}));}); run(); return $('ldT').textContent; }"""
+    R2='Avaliação do crescimento a confirmar em exame subsequente: a idade gestacional foi estimada pela biometria deste exame.'
+    t=pg.evaluate(V,['bio','1150']); ok('Comparação com exame anterior' in t and t.count(R2)==1 and RS not in t,('com exame anterior, "inicial" contradiz',t[-330:])); t=pg.evaluate(V,['usant','1150']); ok('Comparação com exame anterior' in t and R2 not in t and RS not in t,('exame anterior como origem da IG',t[-200:])); t=pg.evaluate(V,['bio','']); ok(t.count(RS)==1 and R2 not in t,('sem exame anterior',t[-200:]))
+    B=dict(BIO(28),mbv='4.5')
+    for gem in ('di','mcda'):
+        for nm,A,BB in (('dois',B,B),('só A',B,{'mbv':'4'}),('só B',{'mbv':'4'},B)):
+            R=[pg.evaluate(J,{'sem':28,'dias':3,'src':'bio','gem':gem,'A':A,'B':BB,'ab':ab}) for ab in 'AB']; ok(all(r['conc'].count(RS)==1 and r['corpo'].count(RB)==1 for r in R),('gemelar',gem,nm,[(r['corpo'].count(RB),r['conc'].count(RS)) for r in R])); ok(R[0]['conc']==R[1]['conc'] and R[0]['corpo']==R[1]['corpo'],('gemelar depende do feto aberto',gem,nm))
+        r=pg.evaluate(J,{'sem':28,'dias':3,'src':'mao','gem':gem,'A':B,'B':B,'ab':'A'}); ok(RS not in r['conc'],('gemelar com IG de outra origem',gem))
+    pg.evaluate("()=>$('bRst').click()"); grupo('68 Ressalva do crescimento na conclusão quando a IG vem da biometria (R15.29)',N[0],F)
 
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
@@ -4669,7 +4702,7 @@ def roda(alvo,webkit):
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

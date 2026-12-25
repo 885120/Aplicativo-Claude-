@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.28**
-`index.html` SHA-256 `4514b979962ea85ce2748f0eaf1a7ec3da5a4880f91d0f2f8e0e048d4806eb90` (881.671 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.29**
+`index.html` SHA-256 `f98855a46cc1af13cdb3e23d9986ea393bf806285fcfc42f52c09af396933328` (882.786 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -352,7 +352,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.28)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.29)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -396,6 +396,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 | **R15.14** | `f68827ae…` | Sem efeito em fonte, corte ou operador. Só uso: a tela não pula ao digitar; "Desfazer" e "Próximo pendente" não tampam o campo |
 | **R15.15** | `5244e074…` | Sem efeito em fonte, corte ou operador. Só visual (ícone do tema, contraste). Pesquisa do pós-datismo registrada: FEBRASGO (3º tri, *Femina* 2025) só diz que Hadlock é "uma das mais utilizadas", sem tabela além de 40 sem; ISUOG 2019 (biometria) não indica tabela nem fala de pós-termo; Rumack traz Hadlock 1991 até 40 sem. Cobrem 41–42 sem: FMF 2018 (peso, até 42+6) e Chitty 1994 (CA, 12–42). Decisão do médico pendente |
+| **R15.29** | `f98855a4…` | Ressalva do crescimento também na conclusão quando a IG vem da biometria do próprio exame. Fonte: ISUOG 2019 (Salomon LJ et al., *UOG* 2019;53:715-723; resumo relido em 25/12/2026): IG confiável é pré-requisito para julgar o tamanho, e crescimento exige pelo menos dois exames separados no tempo. Coerente com o ACOG Committee Opinion nº 688 (2017, fora da hierarquia): novo exame em 3 a 4 semanas na gestação mal datada; o app não imprime esse intervalo. Nenhum corte mudou. |
 | **R15.28** | `4514b979…` | Nenhuma mudança de fonte ou de corte clínico. FC abaixo de 40 ou acima de 300 bpm pede confirmação: filtro de digitação, sem valor diagnóstico. |
 | **R15.27** | `0bc42991…` | **Bexiga no 2º/3º tri:** normal até IG + 2 mm (antes o app dizia normal até IG + 12), aumentada até IG + 12, megacistia acima (Maizels 2004; SMFM 2021). **Parede vesical** > 3 mm: SMFM 2021. **Corionicidade:** janela ideal de 11 a 14 semanas (FEBRASGO nº 86, *Femina* 2026;54(7):572-80). |
 | **R15.26** | `e3a0efda…` | Sem fonte nova nem corte novo: rolagem com teclado, atalho para a datação por CC + fêmur que o app já fazia (INTERGROWTH-21st, 14 a 40 semanas) e avisos do Word. |
