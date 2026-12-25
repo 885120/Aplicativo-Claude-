@@ -2624,7 +2624,8 @@ _AJUDA_CORTES=[  # (chave do "?", texto que o "?" afirma, [(campo, valor em cm, 
  ('ePrg','abaixo de 6 mm (0,60 cm)',[('ePrg','0.59',20,('ok',)),('ePrg','0.60',20,('alt',)),('ePrg','0.70',25,(None,))]),
  ('eON','a partir de 4,5 mm (0,45 cm)',[('eON','0.44',22,('alt',)),('eON','0.45',22,('ok',))]),
  ('ePel','abaixo de 4 mm',[('ePel','0.39',22,('normal',)),('ePel','0.40',22,('a1',)),('ePel','0.70',22,('a23',)),('ePel','0.69',30,('normal',)),('ePel','0.70',30,('a1',)),('ePel','1.00',30,('a23',))]),
- ('eBex','maior que IG em semanas + 12 mm',[('eBex','3.20',20,('ok',)),('eBex','3.21',20,('mega',))]),
+ ('eBex','normal até IG em semanas + 2 mm',[('eBex','2.20',20,('ok',)),('eBex','2.21',20,('aum',))]),
+ ('eBex','megacistia maior que IG em semanas + 12 mm',[('eBex','3.20',20,('aum',)),('eBex','3.21',20,('mega',))]),
  ('eEix','45° ± 20° (25 a 65°)',[('eEix','24',22,('alt',)),('eEix','25',22,('ok',)),('eEix','65',22,('ok',)),('eEix','66',22,('alt',))]),
  ('eColo','25 mm ou menos',[('eColo','2.50',20,('curto',)),('eColo','2.51',20,('lim',)),('eColo','3.00',20,('lim',)),('eColo','3.01',20,('ok',)),('eColo','2.00',30,('red',))]),
  ('plOI','a 20 mm ou menos',[('plOI','2.00',30,('pp',)),('plOI','2.01',30,('longe',)),('plOI','1.50',20,('susp',)),('plOI','1.50',14,('precoce',))]),
@@ -3170,8 +3171,8 @@ def g_r1513(pg):
     r=bex('0.65',12); ok('acima de 0,6 cm' in r['t'] and 'FEBRASGO' in r['t'] and 'grupos de Liao' in r['t'],('texto 6–7 mm',r['t'][:200]))
     r=bex('0.80',12); ok('Liao' in r['t'],('texto 7–15 mm mantido',r['t'][:200]))
     r=bex('0.50',12); ok('acima de 0,6 cm (FEBRASGO)' in r['t'],('texto normal',r['t'][:200]))
-    for cm,esp in (('3.20','ok'),('3.21','mega')):   # 2º trimestre: IG + 12 mm, sem mudança
-        r=bex(cm,20); ok(r['e']==esp,('megacistia 2º tri sem mudança',cm,r['e']))
+    for cm,esp in (('2.20','ok'),('2.21','aum'),('3.20','aum'),('3.21','mega')):   # 2º trimestre: megacistia > IG + 12 mm, sem mudança; R15.27: normal só até IG + 2 (Maizels 2004)
+        r=bex(cm,20); ok(r['e']==esp,('faixas da bexiga no 2º tri',cm,r['e']))
     # perda gestacional: via transabdominal com CCN ≥ 15 mm (Doubilet 2013) e transvaginal ≥ 7 mm — sem mudança
     for via,cm,esp in (('ta','1.50','perda'),('ta','1.49','suspeito'),('tv','0.70','perda'),('tv','0.69','suspeito')):
         c=pg.evaluate("""([via,cm])=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=9; $('dias').value=0; IGSRC='mao'; run();
@@ -4480,13 +4481,78 @@ def g_r1526(pg):
     ok(len(r)>0 and all(x[1] for x in r),('ajuda invisível',r)); ok(not er,('erro de JavaScript',er[:3])); q.close()
     grupo('65 Vídeo de 24/12: campo nunca atrás do teclado; IG pela biometria com 1 toque; Word diz o que falta; "?" sempre visível (R15.26)',N[0],F)
 
+
+def g_r1527(pg):
+    """Grupo 66 (R15.27): bexiga no 2º/3º trimestre em 3 faixas (Maizels 2004; mesma régua de normal na SMFM 2021): normal até
+    IG + 2 mm; aumentada até IG + 12, com pedido de confirmar o esvaziamento; megacistia acima. Oráculo próprio de 15 a 40
+    semanas nas duas bordas. "Aspecto normal" encerra o achado da faixa do meio e só dela. Laudo, conclusão, Word, Confira,
+    gemelar, unidade mm e causa urinária do oligoâmnio; 1º trimestre inalterado; textos de fonte."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    J=r"""(c)=>{ $('bRst').click(); try{ setUnidade(c.un||'cm'); }catch(_){}
+      if(c.sem!==undefined){ $('sem').value=c.sem; $('dias').value=c.dias||0; IGSRC='mao'; } try{ setModo('bio'); }catch(_){}
+      if(c.gem){ $('gemelar').checked=true; $('corion').value=c.gem; run(); }
+      function put(k,v){ var e=$(k); if(!e) return; if(e.type==='checkbox') e.checked=!!v; else e.value=String(v); }
+      Object.keys(c.f||{}).forEach(function(k){ put(k,c.f[k]); });
+      if(c.B){ run(); trocaFeto('B'); Object.keys(c.B).forEach(function(k){ put(k,c.B[k]); }); run(); trocaFeto('A'); }
+      if(c.js){ (new Function(c.js))(); }
+      run();
+      var t=$('ldT').textContent, L=t.split('\n'), i=L.findIndex(function(x){return /^CONCLUSÃO/.test(x);});
+      var r={ld:t, conc:i<0?'':L.slice(i).join(' '), sint:($('sintRes')||{textContent:''}).textContent, indisp:LAUDO_INDISP,
+             chk:$('chk').textContent};
+      if(c.word){ navigator.canShare=function(){return false;}; WX.abre(); if(WX.tipo()!==c.word) WX.troca(c.word); WX.set('plLoc',['anterior']);
+        var D=WX.monta(); r.wc=D.conc.join(' '); r.wb=D.corpo.filter(function(x){return typeof x==='string';}).join('\n'); $('wxX').click(); }
+      return r; }"""
+    R=lambda c: pg.evaluate(J,c)
+    EST="()=>({b:(ST.estr||{}).bex||null,t:$('eBexRes').textContent,p:$('bexExtra').style.display!=='none',ig:$('eBexIg').textContent})"
+    def BIO(g): return {k:round(v,1) for k,v in {'bDBP':-3.08+0.41*g-0.000061*g**3,'bCC':-11.48+1.56*g-0.0002548*g**3,'bCA':-13.3+1.61*g-0.00998*g*g,'bFL':-3.91+0.427*g-0.0034*g*g}.items()}
+    # 1) bordas, em cm e em mm, com IG quebrada (arredonda para a semana mais próxima, como antes)
+    for g in range(15,41):
+        for dd in (0,3,4):
+            G=g+(1 if dd>=4 else 0)
+            for mm,e in ((G-5,'ok'),(G+2,'ok'),(G+2.1,'aum'),(G+7,'aum'),(G+12,'aum'),(G+12.1,'mega')):
+                if dd and mm in (G-5,G+7): continue
+                R({'sem':g,'dias':dd,'f':{'eBex':'%.2f'%(mm/10)}}); r=pg.evaluate(EST); ok(r['b']==e and r['p']==(e!='ok'),('borda',g,dd,mm,e,r['b'],r['p']))
+    for mm,e in ((30,'ok'),(30.1,'aum'),(40,'aum'),(40.1,'mega')):
+        R({'un':'mm','sem':28,'f':{'eBex':str(mm)}}); r=pg.evaluate(EST); ok(r['b']==e,('em mm',mm,e,r['b']))
+    pg.evaluate("()=>setUnidade('cm')")
+    # 2) 1º trimestre como antes
+    for v,e in (('0.60','ok'),('0.61','mega'),('1.50','mega'),('1.51','grave')):
+        R({'sem':12,'f':{'eBex':v}}); ok(pg.evaluate(EST)['b']==e,('1º tri mudou',v,e))
+    # 3) laudo, conclusão, Word e Confira
+    T='bexiga aumentada para a idade gestacional'
+    for g,v in ((22,2.9),(28,3.8),(34,4.4)):
+        b=dict(BIO(g),mbv=4.5,eBex=v); r=R({'sem':g,'f':b,'word':'m2'})
+        ok(r['conc'].count(T)==1,('conclusão',g,r['conc'][-220:])); ok('Bexiga medindo' in r['ld'] and 'megacistia' not in r['ld'].lower(),('corpo',g)); ok('confirme se ela esvazia' in r['chk'],('Confira',g,r['chk'][:200]))
+        ok(r['wc'].count(T)==1 and 'aumentada para a idade gestacional' in r['wb'] and 'Ausência de alterações' not in r['wc'],('Word',g,r['wc'][-250:]))
+        ok('estômago, rins e bexiga identificados, sem alterações' not in r['wb'],('Word diz normal e alterado',g))
+        r=R({'sem':g,'f':dict(b,eBexUTD='norm'),'word':'m2'}); ok(T not in r['conc'] and 'Bexiga medindo' not in r['ld'] and T not in r['wc'] and 'esvazia' not in r['chk'],('"Aspecto normal" não encerrou',g,r['conc'][-160:])); R({'sem':g,'f':dict(b,ePel=0.3,eCal='nao',ePar2='norm',eUreUTD='norm',eBexUTD='norm',eOligoUrin='nao')}); u=pg.evaluate("()=>ST.utd&&ST.utd.cls"); ok(u=='normal',('UTD com bexiga da faixa do meio marcada normal',g,u))
+        R({'sem':g,'f':dict(b,eBex=(g+13)/10,ePel=0.3,eCal='nao',ePar2='norm',eUreUTD='norm',eBexUTD='norm',eOligoUrin='nao')}); u=pg.evaluate("()=>ST.utd&&ST.utd.cls"); ok(u=='indeterminado',('megacistia marcada normal devia seguir em conflito',g,u))
+        r=R({'sem':g,'f':dict(b,eBexUTD='alt')}); ok(r['conc'].count(T)==1 and 'confirme se ela esvazia' not in r['chk'],('"Aspecto anormal"',g,r['conc'][-160:]))
+        r=R({'sem':g,'f':dict(b,ePar=0.4)}); ok(T in r['conc'] and 'parede vesical espessada' in r['conc'],('parede na faixa do meio',g,r['conc'][-200:]))
+        r=R({'sem':g,'f':dict(b,eBex=(g+2)/10)}); ok('exiga' not in r['conc'] and 'Bexiga medindo' not in r['ld'],('normal criou texto',g))
+        r=R({'sem':g,'f':dict(b,eBex=(g+13)/10,eBexUTD='norm')}); ok('megacistia' in r['conc'],('"Aspecto normal" escondeu megacistia',g,r['conc'][-160:]))
+    # 4) "Aspecto normal" não apaga a parede digitada; oligoâmnio com bexiga aumentada não vira causa placentária
+    R({'sem':28,'f':{'eBex':3.8,'ePar':0.4,'eBexUTD':'norm'}}); ok(pg.evaluate("()=>[$('ePar').value,(ST.estr||{}).par]")==['0.4','alt'],('parede apagada',pg.evaluate("()=>$('ePar').value")))
+    r=R({'sem':28,'f':dict(BIO(28),mbv=1.0,eBex=3.8)}); ok('placentária' not in r['conc'] and 'oligoâmnio' in r['conc'] and T in r['conc'],('oligo + bexiga',r['conc'][-240:]))
+    # 5) gemelar: só no feto certo
+    r=R({'sem':28,'gem':'di','f':dict(BIO(28),mbv=4.5),'B':dict(BIO(28),mbv=4.5,eBex=3.8)}); ok(r['ld'].count(T)>=1 and r['ld'].find('Feto B')<r['ld'].find('aumentada para a idade gestacional'),('gemelar',r['ld'][-420:]))
+    # 6) fontes
+    r=pg.evaluate("()=>({h:AJUDA.eBex.c.replace(/<[^>]+>/g,''),d:document.body.textContent.replace(/\\s+/g,' ')})")
+    ok('Maizels 2004' in r['h'] and 'SMFM 2021' in r['h'] and 'ainda não registrada' not in r['h'],('ajuda sem fonte',r['h'][-200:]))
+    ok('corionicidade entre 8 e 15' not in r['d'] and 'entre 11 e 14 semanas (FEBRASGO nº 86, 2026)' in r['d'],('janela da corionicidade',)); ok('172:1995-9' in r['d'],('referência',))
+    pg.evaluate("()=>$('bRst').click()")
+    grupo('66 Bexiga no 2º/3º tri em 3 faixas; fontes da parede e da corionicidade (R15.27)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

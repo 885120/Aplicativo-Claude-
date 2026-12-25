@@ -1115,6 +1115,9 @@ body .origembox{margin-top:0}
       <tr><td>Perda gestacional precoce</td><td>Doubilet PM et al., painel SRU, <i>N Engl J Med</i> 2013 (transvaginal: CCN ≥ 7 mm sem atividade cardíaca; transabdominal isolada: CCN ≥ 15 mm, nota da Tabela 1) ·
         FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 2, adota os mesmos critérios · léxico multissociedades 2024</td></tr>
       <tr><td>Megabexiga (1º trimestre)</td><td>FEBRASGO, Ultrassonografia no primeiro trimestre de gestação (Protocolo de Obstetrícia nº 63, 2021): diâmetro longitudinal acima de 6 mm · grupos de risco de Liao AW et al., <i>Ultrasound Obstet Gynecol</i> 2003;21:338-341 (7 a 15 mm; acima de 15 mm)</td></tr>
+      <tr><td>Bexiga (2º e 3º trimestres)</td><td>Maizels M et al., <i>J Urol</i> 2004;172:1995-9: média IG − 5 mm (IC95% ± 7), normal até IG + 2; dilatada até IG + 12; megacistia acima · a mesma régua de normal é citada em SMFM, Genitourinary anomalies (Fetal Anomalies Consult Series #4), <i>Am J Obstet Gynecol</i> 2021 · esvaziamento em 40 min: consenso ERKNet, <i>Nat Rev Urol</i> 2022;19:295-303. Fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR; autorizado pelo médico</td></tr>
+      <tr><td>Parede vesical</td><td>Acima de 3 mm: SMFM, Fetal Anomalies Consult Series #4, <i>Am J Obstet Gynecol</i> 2021. Fora da hierarquia; autorizado pelo médico</td></tr>
+      <tr><td>Corionicidade</td><td>FEBRASGO, Gestações múltiplas: diagnóstico, avaliação e conduta nas gestações não complicadas (Protocolo de Obstetrícia nº 86), <i>Femina</i> 2026;54(7):572-80</td></tr>
       <tr><td>Datação pelo CCN</td><td>Hadlock 1992 · Robinson &amp; Fleming permanece como comparação histórica</td></tr>
        <tr><td>Tamanho do bebê (só para a paciente)</td><td>Vintzileos AM et al., <i>Obstet Gynecol</i> 1984;64:779-82 — comprimento ≈ 6,18 + 0,59 × fêmur (mm), fêmur 30–90 mm; erro ~±6% (Milner 1994). Fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR (nenhuma traz fórmula); autorizado pelo médico. Não entra no laudo.</td></tr>
       <tr><td>FCF — prognóstico precoce</td><td>Doubilet &amp; Benson, <i>JUM</i> 1995 (limite inferior 100/120 bpm) e resumo autoral de Doubilet (faixa "poor")</td></tr>
@@ -2059,8 +2062,10 @@ body .origembox{margin-top:0}
           <div class="w">• DBP abaixo do p5 pede atenção redobrada à coluna.<br>
             • Não diagnostique placenta prévia no 1º trimestre — a migração ocorre na maioria
             dos casos.</div></div></div>
-      <p style="font-size:11.5px;margin-top:12px"><b>Gemelar:</b> corionicidade entre 8 e 15
-        semanas — sinal do <b>lambda</b> indica dicoriônica; sinal do <b>T</b>, monocoriônica.</p>
+      <p style="font-size:11.5px;margin-top:12px"><b>Gemelar:</b> corionicidade de preferência entre <b>11 e 14 semanas</b>
+        (FEBRASGO nº 86, 2026) — sinal do <b>lambda</b> indica dicoriônica; sinal do <b>T</b>, monocoriônica diamniótica.
+        Antes de 10 semanas, conte os sacos gestacionais: dois sacos, dicoriônica. Depois de 14 semanas o lambda pode desaparecer;
+        na dúvida, acompanhe como monocoriônica.</p>
     </div>
   </details>
 
@@ -2701,7 +2706,7 @@ function estruturaisFetais(){
   if(E.cis==='baixo') L.push('cisterna magna obliterada'); else if(E.cis==='alto') L.push('cisterna magna aumentada');
   if(E.dio==='baixo') L.push('distância interocular abaixo do p10'); else if(E.dio==='alto') L.push('distância interocular acima do p90');
   if(E.eix==='alt') L.push('eixo cardíaco desviado');
-  if(E.bex==='grave') L.push('megacistia grave'); else if(E.bex==='mega') L.push('megacistia');
+  if(E.bex==='grave') L.push('megacistia grave'); else if(E.bex==='mega') L.push('megacistia'); else if(E.bex==='aum') L.push('bexiga aumentada para a idade gestacional');
   if(E.par==='alt') L.push('parede vesical espessada');
   var eAu=$('mAu');   // R15.25: artéria umbilical única isolada (com 2+ marcadores ela entra na contagem "N marcadores")
   if(eAu && eAu.value==='pres'){ var nAu=0; ['mFoco','mInt','mCpc','mAu'].forEach(function(i){var e=$(i); if(e&&e.value==='pres') nAu++;});
@@ -2710,7 +2715,7 @@ function estruturaisFetais(){
 }
 /* R15.23 — oligoâmnio com causa urinária identificada não é "achado sugestivo de alteração placentária". */
 function oligoUrinario(){ var E=ST.estr||{}, o=$('eOligoUrin');
-  return !!(E.bex==='mega'||E.bex==='grave'||E.par2==='alt'||(ST.utd&&ST.utd.cls==='a23')||(o&&o.value==='sim')); }
+  return !!(E.bex==='mega'||E.bex==='grave'||E.bex==='aum'||E.par2==='alt'||(ST.utd&&ST.utd.cls==='a23')||(o&&o.value==='sim')); }
 /* R15.23 — megabexiga no 1º trimestre (FEBRASGO nº 63: diâmetro longitudinal acima de 6 mm; > 15 mm = grupo grave de Liao). */
 function bex1Linha(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null; var mm=valmm('eBex'); if(mm===null) return null;
   return 'Bexiga com diâmetro longitudinal de '+n1(mm)+' mm — megabexiga'+(E.bex==='grave'?' (acima de 15 mm)':'')+'.'; }
@@ -4172,6 +4177,8 @@ function coer(){
   if((ST.estr&&((ST.estr.bex==='mega'||ST.estr.bex==='grave')||ST.estr.par==='alt')) && bexU!=='alt')
     { M.push('Há megacistia e/ou parede vesical espessada, mas o estado formal UTD da <b>bexiga</b> não está marcado como anormal. Reconfira.');
  }
+  if(ST.estr&&ST.estr.bex==='aum'&&ST.estr.par!=='alt'&&bexU==='')
+    M.push('<b>Bexiga</b> acima do habitual para a idade gestacional: confirme se ela esvazia durante o exame e marque o Estado UTD da bexiga.');
   if($('eOligoUrin').value==='sim' && liquidoOligoParaUTD()!==true)
     M.push('Origem urinária foi marcada, mas não há <b>oligohidrâmnio confirmado</b> pelo método preferencial do módulo de líquido (maior bolsão; ILA apenas na ausência dele). Esse item não conta como critério A2-3 até confirmação.');
 
@@ -5476,7 +5483,7 @@ function structInline(){
     par2:{alt:['Alterado','mto']},
     pel:{a23:['UTD A2-3','mto'],a1:['UTD A1','dif'],normal:['Normal',''],
          incompleto:['UTD incompl.','dif'],indeterminado:['Revisar UTD','dif'],'fora-faixa':['Fora UTD','']},
-    bex:{grave:['Megacistia grave','mto'],mega:['Megacistia','mto'],ok:['Normal','']},
+    bex:{grave:['Megacistia grave','mto'],mega:['Megacistia','mto'],aum:['Aumentada','dif'],ok:['Normal','']},
     par:{alt:['Espessada','mto'],ok:['Normal','']},
     ct:{baixo:['Pequeno','mto'],lim:['Limítrofe','dif'],ok:['Normal','']},
     eix:{alt:['Desviado','mto'],ok:['Normal','']},
@@ -5987,17 +5994,30 @@ function estruturas(){
       ST.estr.bex='ok';
     }
   } else {
-    // 2o/3o: criterio que varia com a IG
-    var lim=Math.round(g)+12;
-    if(v>lim){
+    /* 2º/3º tri, varia com a IG. R15.27 — Maizels et al., J Urol 2004;172:1995-9 (39 fetos normais): comprimento sagital
+       médio = IG − 5 mm, IC95% ± 7, ou seja, normal até IG + 2; de IG + 2 a IG + 12 = "bexiga dilatada" (o grupo teve válvula
+       de uretra posterior, refluxo e também desfecho normal); acima de IG + 12 = megacistia. A SMFM (Fetal Anomalies #4, 2021)
+       cita a mesma régua de normal. Até a R15.26 o app dizia "Normal" até IG + 12. Como a bexiga enche e esvazia, a faixa do
+       meio pede para confirmar o esvaziamento; "Aspecto normal" marcado pelo médico encerra o achado. */
+    var lim=Math.round(g)+12, limN=Math.round(g)+2, bexNorm=$('eBexUTD').value==='norm';
+    if(cmpMedida(v,lim)>0){
       show(el,'bad',cmT(v),'Megacistia',
-        'No 2º e 3º trimestres o limite é <b>IG em semanas + 12 (em mm)</b> — aqui, '+n2(lim/10)+' cm. '+
+        'No 2º e 3º trimestres, megacistia é acima de <b>IG em semanas + 12 (em mm)</b> — aqui, '+n2(lim/10)+' cm (Maizels 2004). '+
         'Confirme que a bexiga <b>não esvazia</b> ao longo do exame. <b>Checar:</b> parede vesical, '+
         'uretra posterior dilatada (sinal da fechadura), hidronefrose, líquido amniótico e sexo fetal. '+
         'Oligoâmnio está presente em ~45% dos casos e prediz hipoplasia pulmonar.');
       ST.estr.bex='mega'; bx.style.display='';
+    } else if(cmpMedida(v,limN)>0 && !bexNorm){
+      show(el,'wr',cmT(v),'Bexiga aumentada — confirme se esvazia',
+        'Habitual para esta IG: até <b>'+n2(limN/10)+' cm</b>; megacistia acima de '+n2(lim/10)+' cm. '+
+        'Nesta faixa a bexiga pode estar só cheia: <b>reavalie ao longo do exame</b>. Se esvaziar, marque "Aspecto normal" logo abaixo e o achado sai do laudo. '+
+        'Se não esvaziar, marque "Aspecto anormal". <b>Checar:</b> parede vesical, uretra posterior dilatada (sinal da fechadura), hidronefrose, líquido amniótico e sexo fetal.');
+      ST.estr.bex='aum'; bx.style.display='';
+    } else if(cmpMedida(v,limN)>0){
+      show(el,'ok',cmT(v),'Aspecto normal','Medida acima do habitual para esta IG (até '+n2(limN/10)+' cm), com a bexiga marcada por você como de aspecto normal: não entra no laudo como achado.');
+      ST.estr.bex='ok'; bx.style.display='';
     } else {
-      show(el,'ok',cmT(v),'Normal','Limite para esta IG: '+n2(lim/10)+' cm (IG em semanas + 12, convertido).');
+      show(el,'ok',cmT(v),'Normal','Habitual para esta IG: até '+n2(limN/10)+' cm (IG em semanas + 2, em mm; Maizels 2004).');
       ST.estr.bex='ok';
     }
   }
@@ -6009,7 +6029,7 @@ function estruturas(){
   if(v===null) hide(el);
   else if(v>3){
     show(el,'bad',cmT(v),'Parede espessada',
-      'Acima de 0,3 cm. Reforça <b>obstrução baixa</b> (LUTO) — a bexiga hipertrofia contra a resistência.');
+      'Acima de 0,3 cm (SMFM 2021). Reforça <b>obstrução baixa</b> (LUTO) — a bexiga hipertrofia contra a resistência.');
     ST.estr.par='alt';
   } else {
     show(el,'ok',cmT(v),'Normal','Normal até 0,3 cm.');
@@ -6481,6 +6501,7 @@ function laudoEstruturas(){
   if(val('eUre')!==null) L.push('Ureter medindo '+v('eUre')+' cm.');
   if(E.bex==='grave') L.push('Bexiga medindo '+v('eBex')+' cm — megacistia grave.');
   else if(E.bex==='mega') L.push('Bexiga medindo '+v('eBex')+' cm — megacistia.');
+  else if(E.bex==='aum') L.push('Bexiga medindo '+v('eBex')+' cm, aumentada para a idade gestacional.');
   if(E.par==='alt') L.push('Parede vesical espessada ('+v('ePar')+' cm).');
   if(E.ct==='baixo') L.push('Relação circunferência torácica/abdominal reduzida — tórax pequeno para o abdome.');
   // Auditoria Bloco C: 'lim' era o unico estado limitrofe que nao chegava ao laudo
@@ -6718,6 +6739,8 @@ function guia(){
     add('Dilatação urinária UTD A2-3',['rim contralateral','ureteres','bexiga e parede vesical','líquido amniótico','sexo fetal — valva de uretra posterior']);
   if(E.bex==='mega'||E.bex==='grave')
     add('Megacistia',['uretra posterior — sinal da fechadura','parede vesical','hidronefrose','líquido amniótico','ecogenicidade e cistos renais']);
+  if(E.bex==='aum')
+    add('Bexiga aumentada para a idade gestacional',['esvaziamento ao longo do exame','parede vesical','uretra posterior — sinal da fechadura','hidronefrose','líquido amniótico']);
   // R14: gatilho do radar pelo corte numérico de 4/7mm removido junto com o classificador
   // (ver estruturas()); o radar do ureter dilatado permanece disponível via UTD formal
   // (u.cls==='a23' já cobre isso acima, junto com os demais critérios UTD).
@@ -6806,7 +6829,7 @@ function guia(){
     if(E.cer==='baixo') assoc.push('cerebelo pequeno');
     if(E.ct==='baixo') assoc.push('tórax pequeno');
     if(E.eix==='alt') assoc.push('eixo cardíaco desviado');
-    if(E.bex==='mega'||E.bex==='grave') assoc.push('megacistia');
+    if(E.bex==='mega'||E.bex==='grave') assoc.push('megacistia'); else if(E.bex==='aum') assoc.push('bexiga aumentada');
     if(E.par2==='alt') assoc.push('parênquima renal alterado');
     if(U&&U.cls==='a23') assoc.push('dilatação urinária A2-3');
     if($('anom').checked) assoc.push('anomalia congênita marcada');
@@ -9697,8 +9720,8 @@ var AJUDA={
  eBex:{t:'Bexiga (megacistia)',
   o:'Diâmetro longitudinal da bexiga: a megacistia sugere obstrução urinária baixa.',
   m:'Corte sagital mediano: do domo ao colo vesical.',
-  c:'1º trimestre: megabexiga <b>acima de 6 mm</b> (FEBRASGO, US no 1º trimestre, nº 63); grupos de risco de Liao et al. a partir de 7 mm (7 a 15 mm e acima de 15 mm, grave). 2º e 3º trimestres: <b>maior que IG em semanas + 12 mm</b>. Parede espessada acima de 3 mm. <b>Proveniência dos cortes do 2º/3º trimestre e da parede ainda não registrada no app.</b>',
-  a:'A bexiga enche e esvazia durante o exame: confirme que <b>não esvazia</b> antes de concluir. <b>Se aumentada:</b> uretra posterior (sinal da fechadura), parede, hidronefrose, líquido amniótico e sexo fetal.'},
+  c:'1º trimestre: megabexiga <b>acima de 6 mm</b> (FEBRASGO, US no 1º trimestre, nº 63); grupos de risco de Liao et al. a partir de 7 mm (7 a 15 mm e acima de 15 mm, grave). 2º e 3º trimestres (Maizels 2004): <b>normal até IG em semanas + 2 mm</b>; daí até IG + 12 mm, aumentada — confirme se esvazia; <b>megacistia maior que IG em semanas + 12 mm</b>. Não há corte único aceito depois do 1º trimestre (SMFM 2021): o que mais pesa é a bexiga não esvaziar em cerca de 40 minutos (ERKNet 2022). Parede espessada acima de 3 mm (SMFM 2021).',
+  a:'A bexiga enche e esvazia durante o exame: confirme que <b>não esvazia</b> antes de concluir; se esvaziar, marque "Aspecto normal". <b>Se aumentada:</b> uretra posterior (sinal da fechadura), parede, hidronefrose, líquido amniótico e sexo fetal.'},
  eUre:{t:'Ureter',
   o:'Ureter visível atrás da bexiga indica dilatação.',
   m:'Corte transversal ou parassagital da pelve, atrás da bexiga: maior diâmetro.',
@@ -10483,8 +10506,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.26';
-var APP_VERSAO_NOTA='base R15.25 (vídeo de 24/12: campo não vai mais para trás do teclado; IG pela biometria com 1 toque junto dos campos; Word diz o que falta e deixa definir a IG ali)';
+var APP_VERSAO='R15.27';
+var APP_VERSAO_NOTA='base R15.26 (bexiga no 2º/3º tri em 3 faixas: normal até IG+2, aumentada até IG+12, megacistia acima; fonte da parede vesical; janela da corionicidade)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
