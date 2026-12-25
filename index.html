@@ -949,14 +949,19 @@ body .origembox{margin-top:0}
 .lvDica{font-size:12.5px!important;color:var(--ink2);text-align:center;margin:0 0 9px!important}
 .lvPg{background:#fff;color:#14181b;border-radius:6px;padding:18px 13px 22px;box-shadow:0 1px 5px rgba(0,0,0,.28);font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.42}
 #lvPg b{color:inherit}
-.lvP{padding-left:2px;display:flex;align-items:baseline;gap:6px;margin-bottom:3px}.lvP .lvE{flex:0 1 auto;min-width:60px}.lvP .lvE.nome{flex:1}.lvP .lvE.idade{min-width:26px}.lvP.vazia .lvE{min-width:150px}
+.lvId{display:grid;grid-template-columns:1fr 1.25fr;column-gap:10px;row-gap:5px;border-top:2px solid #1d3a4a;border-bottom:1px solid #b9c4ca;padding:9px 0 8px;margin-bottom:4px}
+.lvP{min-width:0}.lvP:first-child,.lvId .lvL{grid-column:1/-1}.lvP>b,.lvId .lvR{display:block;font-weight:400;font-size:12.5px;color:#5b6870!important;padding:0 5px}.lvP>span{padding:3px 5px;display:inline-block}.lvP .lvE.idade{display:inline-block;min-width:26px}.lvP .lvAnos{padding:3px 0}.lvP.vazia .lvE{min-width:125px}
 .lvP.vazia .lvAnos{display:none}
 .lvE{outline:none;border-radius:5px;padding:3px 5px;margin:0 -1px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;cursor:text;-webkit-tap-highlight-color:rgba(0,90,140,.12)}
 .lvE:focus{background:#eaf4fa;box-shadow:0 0 0 1.5px #2b7ea6}
 .lvL{margin:0 0 7px;border-left:3px solid transparent;padding-left:4px;margin-left:-7px}
 .lvL.lvTb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-bottom:1px}.lvL.lvTb .lvN{grid-column:1/-1}.lvR{padding:3px 5px}
 .lvL.lvTb + .lvL:not(.lvTb){margin-top:7px}
-.lvL.s-t{margin:16px 0 12px;padding-left:0}.lvL.s-t .lvE{font-weight:700;text-align:center;font-size:16px;line-height:1.35}
+.lvL.s-t{margin:0 0 9px -7px}.lvL.s-t .lvE{font-weight:700;font-size:20px;line-height:1.25;color:#1d3a4a}.lvId .lvL{margin-bottom:0}
+.lvPg h3.lvH{font-size:16.5px;line-height:1.3;color:#1d3a4a;margin:17px 0 3px;padding:0 1px}.lvPg h3.lvH[hidden]{display:none}.lvL.sis .lvR,.lvL.s-s .lvR{font-weight:700;padding-bottom:0}
+.lvTh,.lvTr{display:grid;grid-template-columns:25fr 46fr 29fr;column-gap:4px}.lvT.lvDp .lvTh,.lvT.lvDp .lvTr{grid-template-columns:20fr 31fr 49fr}.lvTh{font-size:12.5px;color:#5b6870;border-bottom:1.5px solid #b9c4ca;padding:0 0 4px}.lvTh span{padding:0 5px}
+.lvTr{border-bottom:1px solid #e1e6e9;padding:5px 0 3px}.lvTr:last-child{border-bottom:none}.lvTr .lvR{grid-column:1/-1;padding:0 5px;font-size:14.5px;color:#39454c}.lvTr .lvL{margin:0;min-width:0;padding-left:0;border-left:none}.lvTr .lvN{grid-column:1/-1}.lvTr.al,.lvTr.al .lvR{font-weight:700;color:#14181b}.lvTr .lvL.ed .lvE{box-shadow:inset 3px 0 0 #2b7ea6}.lvTr .lvL.vazia .lvE{min-height:1.45em}
+.lvCx{background:#eef2f4;border-left:4px solid #1d3a4a;margin:18px 0 12px;padding:11px 9px 10px 14px}.lvCx .lvCc{margin:0 0 5px;color:#1d3a4a;font-size:16.5px}.lvL.s-s{margin:9px 0 0 -11px}.lvCx .lvL.s-k{margin-left:-7px}.lvL.s-n .lvE{color:#5b6870;line-height:1.38}
 .lvL.s-k{display:grid;grid-template-columns:23px minmax(0,1fr);font-weight:700}.lvL.s-k .lvN{grid-column:2}
 .lvPg{counter-reset:lvk}.lvL.s-k::before{padding-top:3px}.lvL.s-k:not(.vazia)::before{counter-increment:lvk;content:counter(lvk) "."}.lvL.s-k.vazia::before{content:""}
 .lvCc{font-weight:700;margin:15px 0 6px}
@@ -967,7 +972,7 @@ body .origembox{margin-top:0}
 .lvN{font-weight:400;font-size:12.5px;line-height:1.4;color:#4d5a61;padding:0 5px}.lvN:empty{display:none}.lvN .al{color:#8a4b00}
 .lvU{font:inherit;font-weight:700;color:#1d5f80;background:none;border:none;padding:11px 6px;min-height:44px;text-decoration:underline}
 .lvMais{display:block;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#1d5f80;background:none;border:1px dashed #9db9c6;border-radius:8px;padding:9px 12px;min-height:40px;margin:8px 0 2px}
-.lvSig{display:block;width:62%;max-width:300px;margin:22px auto 2px}.lvAss{text-align:center;font-size:14.5px}
+.lvSig{display:block;width:62%;max-width:300px;margin:22px auto 2px}.lvAss{text-align:center;font-size:14.5px}.lvProx.arma{border-color:var(--bd);color:var(--bd)}.wxPvS{font-size:13.5px;line-height:1.45;margin-top:6px}
 .lvPerd{background:var(--card);border:1.5px solid var(--wr);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--ink);margin-bottom:10px;overflow-wrap:anywhere}.lvPerd b{display:block;margin-bottom:2px}
 .lvFoot{flex-shrink:0;width:100%;max-width:540px;margin:0 auto;box-sizing:border-box;padding:9px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 .lvRot{font-size:12px;color:var(--ink2);text-align:center;margin-bottom:6px}
@@ -1103,7 +1108,7 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
   <div class="lvFoot"><button type="button" id="lvAv" class="lvAv" hidden></button><div class="hint" id="lvMsg" role="status" aria-live="polite"></div>
     <div class="lvRot">Salvar em Arquivos, imprimir ou encaminhar em</div>
     <div class="lvBts"><button type="button" class="cpy" id="lvPdf">PDF</button><button type="button" class="cpy" id="lvWord">Word</button></div>
-    <button type="button" id="lvProx" class="lvProx" hidden>Próxima paciente</button></div>
+    <button type="button" id="lvProx" class="lvProx">Começar novo laudo</button></div>
 </div>
 <div class="teo" id="refOv">
   <div class="teo-hd">
@@ -10766,8 +10771,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.31';
-var APP_VERSAO_NOTA='base R15.30 (descolamento sugere controle em 2 a 4 semanas)';
+var APP_VERSAO='R15.32';
+var APP_VERSAO_NOTA='base R15.31 (laudo em seções, com tabelas e conclusão em destaque)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11421,7 +11426,7 @@ var CAMPOS={
   fc:{r:'FC (bpm)',num:1,ph:'opcional',oculto:semVida,se:function(){ return !FC_APP; },info:function(){ return FC_APP+' bpm (do app)'; }},
   rit:{r:'Ritmo cardíaco',o:[['ok','rítmico'],['alt','arritmia','x']],def:'ok',oculto:semVida},
   mov:{r:'Movimentos fetais',o:[['pres','presentes'],['nobs','não observados']],def:'pres',oculto:semVida},
-  sexo:{r:'Sexo fetal',o:[['','não informar'],['feminino','feminino'],['masculino','masculino']],def:''},
+  sexo:{r:'Genitália externa',o:[['','não informar'],['feminino','feminina'],['masculino','masculina']],def:''},
   estrI:{r:'Estruturas fetais',se:function(){ return false; },info:function(){ var n=linhasFetais().length, an=anomMarcada();
          return n?(n+' achado'+(n>1?'s':'')+' marcado'+(n>1?'s':'')+' no app — entra'+(n>1?'m':'')+' no laudo'):an?'anomalia congênita marcada no app — descreva no Word':'sem alterações (nada marcado no app)'; }},
   plLoc:{r:'Placenta',o:[['anterior','anterior'],['posterior','posterior'],['fúndica','fúndica'],['lateral direita','lateral D'],['lateral esquerda','lateral E']],multi:1,max:2,req:1},
@@ -11535,16 +11540,17 @@ function fcLeit(){   // R15.24: a interpretação mora no app (fcfTextos), a mes
   return fcfTextos(g,Math.round(v));
 }
 function fcFrase(ALT){ var L=fcLeit(); if(!L) return ''; if(L.conc&&ALT) ALT.push(L.conc); return '; frequência de '+L.v+' bpm'+L.corpo; }
+function genTx(){ var s=sel('sexo'); return s?' Genitália externa '+s.replace(/o$/,'a')+'.':''; }   // R15.32: termo do CBR (Protocolos 2025), escolhido pelo médico
 function frasesFeto(ALT){
   var P=[], fcT=fcFrase(ALT);
   var dor=sel('dorso');
   P.push('Feto único, em situação '+(sel('sit')||B)+(dor?', apresentação '+(sel('apr')||B)+' e dorso '+dor:' e apresentação '+(sel('apr')||B))+'.');
-  if(obitoFet()){ P.push('Não se identificam batimentos cardíacos nem movimentos fetais.'+(sel('sexo')?' Sexo fetal: '+sel('sexo')+'.':'')); var gO=getGA(), aO=sel('apr');
+  if(obitoFet()){ P.push('Não se identificam batimentos cardíacos nem movimentos fetais.'+genTx()); var gO=getGA(), aO=sel('apr');
     if(gO!==null&&gO>=36&&(aO==='pélvica'||aO==='córmica')) ALT.push('Feto em apresentação '+aO+'.'); return P; }
   var t=sel('rit')==='alt'?('Batimentos cardíacos fetais presentes, com ritmo irregular'+(txt('rit')?': '+txt('rit').replace(/\.$/,''):' ('+B+')')+fcT+'.')
                          :('Batimentos cardíacos fetais presentes e rítmicos'+fcT+'.');
   t+=sel('mov')==='nobs'?' Movimentos fetais não observados durante o exame.':' Movimentos fetais presentes.';
-  if(sel('sexo')) t+=' Sexo fetal: '+sel('sexo')+'.';
+  t+=genTx();
   P.push(t);
   if(sel('rit')==='alt') ALT.push(txt('rit')?'Ritmo cardíaco fetal irregular: '+txt('rit').replace(/\.$/,'')+'.':'Ritmo cardíaco fetal irregular ('+B+').');
   var g=getGA(), ap=sel('apr'); if(g!==null&&g>=36&&(ap==='pélvica'||ap==='córmica')) ALT.push('Feto em apresentação '+ap+'.');
@@ -11677,7 +11683,7 @@ function monta(tipo){
     else if(ST.tri1&&ST.tri1.txt) D.conc.push(ponto(cap(ST.tri1.txt)));
     else D.conc.push(ig?'Gestação intrauterina de '+ig+', '+origemIG()+'.':B);
     ALT.forEach(function(x){ D.conc.push(x); });
-    if(!perda1()){ itensTri1().forEach(function(x){ D.conc.push(x); }); var cI=concApp(); if(cI) D.conc.push(ponto(cI)); }   // R15.23: marcadores e megabexiga do app
+    if(!perda1()){ itensTri1().forEach(function(x){ D.conc.push(x); }); var cI=concApp(); if(cI) D.conc.push(D.app=ponto(cI)); }   // R15.23: marcadores e megabexiga do app
   } else if(tipo==='m1'){
     D.titulo='ULTRASSONOGRAFIA MORFOLÓGICA DO PRIMEIRO TRIMESTRE'+(dop?' COM DOPPLERFLUXOMETRIA':'');
     var ccn1=valmm('rCCN'), b1=sel('bcfE');
@@ -11691,7 +11697,7 @@ function monta(tipo){
     if(S1.ok) D.conc.push(ausenciaMorfo(S1,', nas condições do exame'));
     ALT.forEach(function(x){ D.conc.push(x); });
     itensTri1().forEach(function(x){ D.conc.push(x); });
-    var c1=concApp(); if(c1) D.conc.push(ponto(c1));
+    var c1=concApp(); if(c1) D.conc.push(D.app=ponto(c1));
   } else {
     var m2=(tipo==='m2');
     D.titulo=m2?('ULTRASSONOGRAFIA MORFOLÓGICA DO '+(g!==null&&g>=28?'TERCEIRO':'SEGUNDO')+' TRIMESTRE'+(dop?' COM DOPPLERFLUXOMETRIA':''))
@@ -11711,69 +11717,283 @@ function monta(tipo){
     var usadas=m2?S2.usadas:LF;
     corpoApp(function(x){ return usadas.indexOf(x)>=0; }).forEach(function(x){ D.corpo.push(x); });
     var c2=concApp();
-    if(obitoFet()){ if(c2) D.conc.push(ponto(c2)); if(ig) D.conc.push('Idade gestacional de '+ig+', '+origemIG()+'.'); }
+    if(obitoFet()){ if(c2) D.conc.push(D.app=ponto(c2)); if(ig) D.conc.push('Idade gestacional de '+ig+', '+origemIG()+'.'); }
     else { if(ig) D.conc.push('Gestação de '+ig+', '+origemIG()+'.');
       var ip=itemPFE(); if(ip) D.conc.push(ip);
-      if(c2) D.conc.push(ponto(c2)); }
+      if(c2) D.conc.push(D.app=ponto(c2)); }
     if(m2 && S2.ok) D.conc.push(ausenciaMorfo(S2));   // R15.19: colo e placenta não são morfologia fetal; marcador leve vai pela conclusão do app
     ALT.forEach(function(x){ D.conc.push(x); });
   }
   if(!(tipo==='ini'&&(perda1()||(CTX==='B'&&VIAB_MODE!=='embryo'))) && !obitoFet()){ var dp=dpp(); D.conc.push('Data provável do parto: '+(dp||B)+'.'); }
   var cU=coloUrg();   // R15.20: o mesmo texto do app, sempre o primeiro item da conclusão do Word
-  if(cU){ D.conc=D.conc.map(function(x){ return x.split(cU).join('').trim(); }).filter(Boolean); D.conc.unshift(cU); }
+  if(cU){ D.conc=D.conc.map(function(x){ return x.split(cU).join('').trim(); }).filter(Boolean); if(D.app) D.app=D.app.split(cU).join('').trim(); D.conc.unshift(cU); }
   return D;
 }
+
+/* ---------- R15.32 — laudo estruturado: seções, tabelas e conclusão em destaque no fim (opção A, escolhida pelo médico em 25/12/2026) ----------
+   monta() continua sendo o texto validado do laudo; arruma() só o distribui no desenho novo, sem recalcular nem reclassificar nada. Na conclusão,
+   as frases conhecidas do app são encurtadas: diagnóstico primeiro, a recomendação vai para "Sugestão", critério e fonte vão para a nota do fim, IG e
+   DPP vão para o cabeçalho. Frase que não casa com nenhum padrão conhecido sai como estava: nada se perde (grupo 72 confere número a número). */
+var CAB_BIO=['Medida','Valor','Equivale a','Percentil'], CAB_DOP=['Vaso','IP','Percentil','Leitura'];
+var RE_SUG=/^(Sugere-se |Recomenda-se |Correlacionar |Considerar |Avaliação complementar necessária |O cálculo de risco deve )/;
+var RE_NOR=/^(Ausência de (outras )?alterações|Doppler fetal não avaliado|Doppler fetal medido, porém|Parâmetros (Doppler|classificáveis|dopplervelocimétricos)|Dopplerfluxometria das circulações|Avaliação (inicial )?do crescimento|Avaliação parcial dos marcadores|Marcadores ultrassonográficos avaliados sem|Translucência nucal, osso nasal,|Classificação de tamanho fetal incompleta|Peso fetal estimado|Peso adequado|Peso estimado de)/;
+var ACH_TOK=[['rev',/^fluxo diastólico reverso na umbilical/],['zero',/^ausência de fluxo diastólico na umbilical/],['int',/^fluxo diastólico intermitentemente ausente\/reverso na umbilical/],
+  ['ven',/^comprometimento hemodinâmico venoso/],['res',/^aumento da resistência placentária/],['vas',/^vasodilatação cerebral/],['cpr',/^relação cerebroplacentária abaixo do p5 \(Ciobanu 2019\/FMF\)/],
+  ['ut',/^resistência elevada no compartimento materno/],['ane',/^velocimetria da cerebral média sugestiva de anemia fetal/],['des',/^desaceleração do crescimento fetal/],
+  ['la',/^(maior bolsão em faixa de .+?, discordante do ILA|ILA em faixa de .+?, discordante do maior bolsão|resultados internamente incompatíveis entre maior bolsão e ILA|(oligoâmnio|polidrâmnio)( (?!pelo|e )[a-zç]+)?( pelo ILA)?)/]];
+function tokAch(t){ var L=[], s=String(t||''), i, m; if(!s) return L;   // lista "a, b e c" do app → achados conhecidos; null se houver algo desconhecido
+  while(s){ for(i=0,m=null;i<ACH_TOK.length;i++){ m=ACH_TOK[i][1].exec(s); if(m) break; } if(!m) return null;
+    L.push([ACH_TOK[i][0],m[0]]); s=s.slice(m[0].length); if(!s) break; m=/^(, | e )/.exec(s); if(!m) return null; s=s.slice(m[0].length); }
+  return L; }
+function frasesDe(t){ return String(t).replace(/([A-Za-zÀ-ú0-9)\]_%])\.\s+(?=[A-ZÁÀÂÃÉÊÍÓÔÕÚÇ])/g,'$1.\u0001').split('\u0001').map(function(x){ return x.trim(); }).filter(Boolean); }
+function pctTx(n){   // "33" | "inferior a 1" | "inferior a 3 em relação a 41+0 semanas, fim da tabela de X" → frase, célula e nota
+  var m=/^(inferior|superior) a ([\d,]+)(?: em relação a (\S+) semanas, fim da tabela de (.+))?$/.exec(String(n)); if(!m) return {f:'no percentil '+n,c:String(n)};
+  if(m[1]==='inferior'&&m[2]==='97') return {f:'entre os percentis 90 e 97',c:'entre 90 e 97'}; if(m[1]==='superior'&&m[2]==='3') return {f:'entre os percentis 3 e 10',c:'entre 3 e 10'};   // arredondaria para o próprio corte: "grande, abaixo do 97" soaria contraditório
+  var d=(m[1]==='inferior'?'abaixo do ':'acima do '); return {f:d+'percentil '+m[2]+(m[3]?' de '+m[3]+' semanas':''),c:d+m[2]+(m[3]?' ('+m[3]+')':''),fim:m[3]?'A tabela de '+m[4]+' termina em '+m[3]+' semanas.':null}; }
+function pctCel(p){ var m=/^([<>])?\s*p([\d,]+)$/.exec(String(p)); return m?((m[1]==='<'?'abaixo do ':m[1]==='>'?'acima do ':'')+m[2]):null; }
+function expande(t){ return String(t).replace(/\bPFE\b/g,'peso').replace(/\bCA\b/g,'circunferência abdominal').replace(/\bIP-AU\b/g,'IP da artéria umbilical').replace(/\bIP-ACM\b/g,'IP da artéria cerebral média')
+  .replace(/no percentil inferior a (\d+)/g,'abaixo do percentil $1').replace(/no percentil superior a (\d+)/g,'acima do percentil $1').replace(/ na umbilical\b/g,' na artéria umbilical').replace(/\bPSV-ACM\b/g,'pico sistólico da artéria cerebral média').replace(/\bCPR\b/g,'relação cerebroplacentária').replace(/<\s*p(\d+(?:,\d+)?)/g,'abaixo do percentil $1').replace(/>\s*p(\d+(?:,\d+)?)/g,'acima do percentil $1').replace(/\bp(\d+(?:,\d+)?)\b/g,'percentil $1'); }
+function titTx(t){ return cap(String(t).toLowerCase()).replace('dopplerfluxometria','Doppler'); }
+var ORI_TX={'conforme data da última menstruação':'pela data da última menstruação','conforme ultrassonografia anterior':'por ultrassonografia anterior','conforme comprimento cabeça-nádegas':'pelo comprimento cabeça-nádegas','conforme biometria fetal deste exame':'pela biometria deste exame'};
+function achaL(C,re){ for(var i=0;i<C.length;i++){ if(typeof C[i]==='string'){ var m=re.exec(C[i]); if(m) return m; } } return null; }
+/* tamanho fetal: a frase do app + a linha do peso viram um item só */
+function itemTam(h,pf,semP){
+  var W=pf?(pf.w+' g, '+pctTx(pf.n).f):null, ca=ST.ca?pctTx(rotCA().n):null, m, r={it:null,nt:[],usaPf:false,nor:false}, INC=', com avaliação dopplervelocimétrica incompleta para aplicação dos critérios formais de restrição de crescimento';
+  function pn(n){ var p=pctTx(n); if(p.fim) r.nt.push(p.fim); return p.f; }
+  function peso(v){ if(!W) return null; r.usaPf=true; return v+W; }
+  var SP=semP?'':', sem peso calculado';   // o motivo de não haver peso já sai em item próprio
+  if((m=/^Feto com restrição de crescimento (precoce \(antes de 32 semanas\) )?segundo critérios Delphi\/ISUOG( da forma tardia, aplicados pela idade gestacional deste exame)? \((?:PFE no percentil (.+?)(?: \(acima do p90\))?; )?critérios: ((?:(?!, com circunferência abdominal ).)+)\)(?:, com circunferência abdominal (?:acima do p90|abaixo do p10) \(CA no percentil (.+?); PFE não calculado\))?$/.exec(h))){
+    var P=[], cr=m[4]; if(W) P.push(peso('peso estimado de ')); if(ca && ((/\bCA\b/.test(cr)&&!/\bPFE\b/.test(cr))||m[5])) P.push('circunferência abdominal '+pn(rotCA().n));
+    var so=!/\b(PFE|CA)\b/.test(cr), pq=so?', por '+expande(cr).replace(/, (?=[^,]*$)/,' e '):'';   // fechada só pelo Doppler ou pela queda de percentil: o motivo entra na frase, senão "percentil 30" pareceria contradição
+    r.it='Restrição de crescimento fetal'+(m[1]?', forma precoce':m[2]?', forma tardia':'')+pq+(P.length?': '+P.join(', e '):so?'':': '+expande(cr))+'.';
+    r.nt.push('Restrição de crescimento pelos critérios Delphi/ISUOG'+(m[2]?', forma tardia pela idade gestacional deste exame':m[1]?', forma precoce por ser antes de 32 semanas':'')+': '+expande(cr)+'.'); return r; }
+  if((m=/^Feto pequeno para a idade gestacional(?: \(percentil .+?\)|, pela circunferência abdominal abaixo do percentil 10 \(CA no percentil (.+?); (?:PFE no percentil .+?|PFE não calculado)\))?(, com suspeita de restrição de crescimento pela FEBRASGO \(PFE e\/ou CA abaixo do p10\), sem critérios Delphi\/ISUOG (no momento|entre os parâmetros avaliados))?$/.exec(h))){
+    if(!m[1]&&!W) return null;
+    r.it='Feto pequeno para a idade gestacional: '+(m[1]?'circunferência abdominal '+pn(m[1])+(W?peso(', com peso estimado de '):''):peso('peso estimado de '))+'.'+(m[2]?' Suspeita de restrição de crescimento pela FEBRASGO, sem critérios Delphi/ISUOG '+m[3]+'.':'');
+    if(m[2]) r.nt.push('FEBRASGO: há suspeita de restrição de crescimento com peso ou circunferência abdominal abaixo do percentil 10.'); return r; }
+  if((m=/^Feto com peso abaixo do percentil 10(?: \(percentil .+?\))?(, com avaliação .+)?$/.exec(h))){ if(!W||(m[1]&&m[1]!==INC)) return null;
+    r.it='Feto com peso abaixo do percentil 10: '+peso('')+'.'+(m[1]?' Doppler incompleto para os critérios formais de restrição de crescimento.':''); return r; }
+  if((m=/^Feto com circunferência abdominal abaixo do percentil 10 \(CA no percentil (.+?); (PFE no percentil .+?|PFE não calculado)\)(, com avaliação .+)?$/.exec(h))){ if(m[3]&&m[3]!==INC) return null;
+    r.it='Feto com circunferência abdominal abaixo do percentil 10: '+pn(m[1])+(W?peso(', com peso estimado de '):SP)+'.'+(m[3]?' Doppler incompleto para os critérios formais de restrição de crescimento.':''); return r; }
+  if((m=/^Feto grande para a idade gestacional(?: \(percentil .+?\)| \(PFE no percentil .+?(?: \(acima do p90\))?; circunferência abdominal acima do p90, CA no percentil (.+?)\)|, pela circunferência abdominal acima do p90 \(CA no percentil (.+?); (?:PFE no percentil .+?|PFE não calculado)\))?$/.exec(h))){
+    if(!m[2]&&!W) return null;
+    r.it='Feto grande para a idade gestacional: '+(m[2]?'circunferência abdominal '+pn(m[2])+(W?peso(', com peso estimado de '):SP):peso('peso estimado de ')+(m[1]?', e circunferência abdominal '+pn(m[1]):''))+'.'; return r; }
+  if((m=/^Feto com peso adequado para a idade gestacional(?: \(percentil [^;)]+(?:; (CA [^)]+))?\))?$/.exec(h))){ if(!W) return null;
+    r.nor=true; r.it='Peso adequado para a idade gestacional: '+peso('')+'.'+(m[1]?' '+cap(expande(m[1]))+'.':''); return r; }
+  if((m=/^Classificação de tamanho fetal incompleta: circunferência abdominal no percentil (.+?) entre p10 e p90; PFE não calculado$/.exec(h))){ r.nor=true; r.it='Classificação de tamanho fetal incompleta: circunferência abdominal '+pn(m[1])+SP+'.'; return r; }
+  if((m=/^PFE entre p10 e p90(?: \(percentil .+?\))?; (CA .+?) — classificação de tamanho fetal incompleta$/.exec(h))){ if(!W) return null; r.nor=true; r.it='Peso estimado de '+peso('')+', entre os percentis 10 e 90. Classificação de tamanho incompleta: '+expande(m[1])+'.'; return r; }
+  return null; }
+/* achados de Doppler e líquido, na ordem de gravidade */
+function itensAch(T,corpo,grave,risco){
+  var X={}, O=[], f=[], m, cpr=(achaL(corpo,/^Relação cerebroplacentária: ([\d,]+)/)||[])[1], ps=achaL(corpo,/^PSV da ACM: .*\(([\d,]+) MoM\) — sugestivo de (.+)\.$/), ut=achaL(corpo,/^Artérias uterinas .*IP médio [\d,]+ \(([^)]+)\) — acima do p95/);
+  T.forEach(function(t){ X[t[0]]=t[1]; });
+  if(X.rev) f.push('fluxo diastólico reverso na artéria umbilical'); if(X.zero) f.push('ausência de fluxo diastólico na artéria umbilical'); if(X.int) f.push('fluxo diastólico intermitentemente ausente ou reverso na artéria umbilical');
+  if(X.ven) f.push('comprometimento hemodinâmico venoso'); if(X.res) f.push('resistência placentária aumentada'); if(X.vas&&(risco||!X.cpr)) f.push('vasodilatação cerebral');   // com a relação alterada, "redistribuição hemodinâmica" já diz isso (amostra aprovada)
+  var uP=ut&&pctCel(ut[1]); uP=uP?(/^\d/.test(uP)?'no percentil '+uP:uP.replace(' do ',' do percentil ')):'acima do percentil 95';
+  if(risco){ if(X.cpr) f.push('relação cerebroplacentária abaixo do percentil 5'+(cpr?' ('+cpr+')':'')); if(X.ut) f.push('resistência aumentada nas artérias uterinas ('+uP.replace('no percentil','percentil')+')'); if(X.la) f.push(X.la); if(X.des) f.push('desaceleração do crescimento fetal');
+    O.push('Achados sugestivos de alteração placentária: '+lista(f)+'.'); }
+  else {
+    if(X.cpr) f.push('redistribuição hemodinâmica'); if(f.length) O.push((grave?'Alteração dopplervelocimétrica de gravidade: ':'Doppler com ')+lista(f)+(X.cpr?(grave?' (':': ')+'relação cerebroplacentária '+(cpr?'de '+cpr+', ':'')+'abaixo do percentil 5'+(grave?')':''):'')+'.');
+    else if(grave) O.push('Alteração dopplervelocimétrica de gravidade.'); }
+  if(X.ane) O.push(ps?'Pico sistólico da artéria cerebral média de '+ps[1]+' MoM, sugestivo de '+ps[2]+'.':'Velocimetria da artéria cerebral média sugestiva de anemia fetal.');
+  if(!risco){ if(X.ut) O.push('Resistência aumentada nas artérias uterinas, '+uP+'.'); if(X.la) O.push((/^(maior|ILA|result)/.test(X.la)?'Líquido amniótico: '+X.la:cap(X.la))+'.'); if(X.des) O.push('Desaceleração do crescimento fetal em relação ao exame anterior.'); }
+  return O; }
+function fechaConc(R,tipo,nt){
+  var semP=R.conc.some(function(x){ return /^Peso fetal estimado: não calculado/.test(x); }), A=[], N=[], S=[], V=[], O={ig:null,dpp:null,dop:V}, pf=null, pfPos=false, corpo=R.corpo, tri=tri1Tipo(tipo);
+  R.conc.forEach(function(x){ var m=/^Peso fetal estimado: ([\d.]+) g, percentil (.+?) (pelo padrão INTERGROWTH-21st|pela curva de Hadlock \(1991\))\.$/.exec(x); if(m) pf={w:m[1],n:m[2]}; });
+  function ach(t){   // "com achado(s) morfológico(s): x e achado materno: y"
+    var q=String(t).split(/ e (?=achado materno: )/); q.forEach(function(z){ var m=/^achado materno: (.+)$/.exec(z); A.push(m?cap(m[1])+' (achado materno).':expande(cap(z)).replace(/^([^,]*(?:, .*)?), ([^,]*)$/,function(t,a,b){ return / e /.test(b)?t:a+' e '+b; })+'.'); }); }
+  function trata(f){
+    var m, r, s=f.replace(/\.$/,''), T1, T2, gr=false, rk=false, h;
+    if(RE_SUG.test(f)){ S.push(f); return; }
+    if(/^(Se a restrição de crescimento já havia|O Doppler das uterinas integra|O achado isolado não determina)/.test(f)){ nt.push(f); return; }
+    if((m=/^(Os critérios formais de restrição de crescimento que dependem .+ a partir de 20 semanas .+); recomenda-se reavaliação a partir dessa idade$/.exec(s))){ nt.push(expande(m[1])+'.'); S.push('Recomenda-se reavaliação a partir de 20 semanas.'); return; }
+    if((m=/^(A partir de 32 semanas não constitui .+?) — recomenda-se (.+)$/.exec(s))){ for(h=A.length-1;h>0&&!/achado de gravidade hemodinâmica/.test(A[h]);h--); if(A.length) A[h]+=' '+m[1]+'.'; else A.push(m[1]+'.'); S.push('Recomenda-se '+m[2].replace(/ e correlação clínica$/,'')+'.'); return; }   // fica junto da frase a que se refere
+    if(/^Os critérios Delphi para restrição de origem placentária não se aplicam/.test(f)){ m=/^(.+?), associado a (.+)$/.exec(s); T1=m?tokAch(m[2]):[]; if(T1){ nt.push((m?m[1]:s)+'.'); if(m) itensAch(T1,corpo).forEach(function(x){ A.push(x); }); return; } }
+    if(/sem referência aplicável nesta idade gestacional$/.test(s) && !/^(Doppler|Parâmetros)/.test(s)){ V.push(cap(expande(s))+'.'); return; }
+    if(/^Há parâmetros? Doppler fetal/.test(f)){   // diz qual é, quando dá para nomear todos
+      var li=[], sd1=statusDopplerFetal(); [['au','IP da artéria umbilical'],['acm','IP da artéria cerebral média'],['dvip','IP do ducto venoso']].forEach(function(z){ if(ST[z[0]]&&ST[z[0]].flag==='lim') li.push(z[1]+' '+pctTx(rotVaso(ST[z[0]]).n).f); });
+      if(ST.psv&&ST.psv.flag==='alto'&&sd1.nAtencao===1) return;   // o parâmetro é o próprio pico sistólico, já descrito no item da anemia
+      A.push(li.length&&li.length===sd1.nAtencao?'Doppler limítrofe: '+lista(li)+'.':f); return; }
+    if(/^Achado de alta gravidade hemodinâmica;/.test(f)){ A.push('Achado de alta gravidade hemodinâmica: recomenda-se avaliação obstétrica especializada.'); return; }
+    if((m=/^(.*placent.*); sugere-se (reavaliação por via transvaginal com 32 semanas)$/i.exec(s))){ A.push(m[1]+'.'); S.push('Sugere-se '+m[2]+' (placenta).'); return; }
+    if((m=/^Estudo dopplervelocimétrico alterado, com (.+)$/.exec(s)) && (T1=tokAch(m[1]))){ itensAch(T1,corpo).forEach(function(x){ A.push(x); }); return; }
+    if((m=/^Achados dopplervelocimétricos: (.+)$/.exec(s)) && (T1=tokAch(m[1]))){ itensAch(T1,corpo).forEach(function(x){ A.push(x); }); return; }
+    /* cabeça do tamanho fetal + "com achados sugestivos…: a, b" + "associado a c" */
+    m=/^(.*?)(?:, com achados sugestivos de alteração placentária: (.*?))?(?:, associado a (.*))?$/.exec(s); h=m[1]; T1=tokAch(m[2]||''); T2=tokAch(m[3]||'');
+    if(T1&&T2){ var ex=null, mm;
+      if((mm=/^(Feto com peso adequado para a idade gestacional(?: \([^)]*\))?|PFE entre p10 e p90.*? — classificação de tamanho fetal incompleta), com (.+)$/.exec(h))){ var c=mm[2], q;
+        if((q=/^alteração dopplervelocimétrica de gravidade(?: e (velocimetria da cerebral média sugestiva de anemia fetal))?$/.exec(c))){ gr=true; ex=q[1]?tokAch(q[1]):[]; }
+        else if(/^achados? (morfológicos?|materno): /.test(c)) ex={ach:c}; else ex=tokAch(c);
+        if(ex) h=mm[1]; }
+      r=itemTam(h,pf,semP);
+      if(r){ (r.nor?N:A).push(r.it); if(r.usaPf) pfPos=true; r.nt.forEach(function(x){ nt.push(x); });
+        if(ex&&ex.ach){ ach(ex.ach); ex=null; }
+        if(m[2]!==undefined) itensAch(T1,corpo,false,true).forEach(function(x){ A.push(x); });
+        var TT=(ex||[]).concat(T2); if(TT.length||gr) itensAch(TT,corpo,gr).forEach(function(x){ A.push(x); });
+        return; }
+      if(m[3]&&m[2]===undefined){ (RE_NOR.test(h)?N:A).push(expande(cap(h))+'.'); itensAch(T2,corpo).forEach(function(x){ A.push(x); }); return; } }
+    if(/^((maior bolsão|ILA) em faixa|resultados internamente)/i.test(s)) f='Líquido amniótico: '+(/^ILA/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1))+'.';
+    (RE_NOR.test(f)?N:A).push(expande(f).replace(/^(Marcadores ultrassonográficos alterados) — /,'$1: ')); }
+  var gest=null;
+  R.conc.forEach(function(x){ var m;
+    if((m=/^(?:Gestação|Idade gestacional) de (.+?), (conforme .+)\.$/.exec(x))){ O.ig=m[1]+', '+(ORI_TX[m[2]]||m[2]); if(/^Gest/.test(x)) gest='Gestação única, com vitalidade '+(tri&&concepto()!=='feto'?'embrionária':'fetal')+' presente.'; return; }
+    if((m=/^(Gestação intrauterina)( única, com vitalidade (?:fetal|embrionária) presente,)? de (.+?), (conforme .+)\.$/.exec(x))){ O.ig=m[3]+', '+(ORI_TX[m[4]]||m[4]); A.push(m[2]?m[1]+' única de '+m[3]+', com vitalidade '+(/embrionária/.test(m[2])?'embrionária':'fetal')+' presente.':m[1]+' de '+m[3]+'.'); return; }
+    if((m=/^Data provável do parto: (.+?)\.?$/.exec(x))){ O.dpp=m[1]; return; }
+    if(/^Peso fetal estimado: [\d.]+ g, /.test(x)) return;
+    if(/^Peso fetal estimado: não calculado — /.test(x)){ N.push(expande(x).replace(/\bPIG\b/g,'feto pequeno para a idade gestacional').replace(/\bnesta IG\b/g,'nesta idade').replace(/\bIG depois\b/g,'idade gestacional depois')); return; }
+    if(R.app&&x===R.app){ frasesDe(x).forEach(trata); return; }
+    var fr=frasesDe(x), fica=[]; fr.forEach(function(f){ if(fr.length>1&&/^(Sugere-se|Recomenda-se|Correlacionar) /.test(f)) S.push(f); else fica.push(f); });   // item próprio: só a recomendação sai do texto
+    x=fica.join(' ').replace('(p5 a p95: ','(percentis 5 a 95: '); if(x) (RE_NOR.test(x)?N:A).push(x); });
+  if(pf&&!pfPos){ N.unshift('Peso fetal estimado: '+pf.w+' g, '+pctTx(pf.n).f+'.'); var fm=pctTx(pf.n).fim; if(fm) nt.push(fm); }
+  if(gest&&(tri||!A.length)) N.unshift(gest);
+  if(gest&&!tri&&!A.length&&!linhasFetais().length&&achaL(corpo,/^Líquido amniótico(?: em volume normal|: (?:MBV|ILA) [\d,]+ cm — dentro da faixa de referência\.|: MBV .* normais\.)/)) N.push('Líquido amniótico normal.');
+  O.conc=A.concat(N);
+  var g=[], z=[]; S.forEach(function(x){ x=x.replace(/\.$/,'').replace(/^(?:Sugere-se|Recomenda-se) /,'').replace(/^Avaliação complementar necessária para/,'avaliação complementar para').replace(/^O cálculo de risco deve ser realizado em/,'cálculo de risco em'); x=x.charAt(0).toLowerCase()+x.slice(1); var L=/^correlação clínica e seguimento/.test(x)?z:g; if(L.indexOf(x)<0) L.push(x); });
+  O.sug=g.concat(z).join('; '); if(O.sug) O.sug+='.';
+  return O; }
+/* linha do Doppler do app → linha da tabela */
+function pctFora(pc,alto){ var m=/^(abaixo do |acima do )?([\d,]+)$/.exec(pc), v=m?parseFloat(m[2].replace(',','.')):50; return alto?(v>95||(v===95&&/^acima/.test(pc))):(v<5||(v===5&&/^abaixo/.test(pc))); }   // extremo que não é o alterado naquele vaso: "normal" ao lado de "2" confundiria
+function linhaDop(x){
+  var m, k, t, p, alt=false, L=[], pc='', v='–', fl;
+  if((m=/^Relação cerebroplacentária: ([\d,]+)( — abaixo do p5 \(redistribuição hemodinâmica\))?\.$/.exec(x))) return {lin:['Relação cerebroplacentária',m[1],m[2]?'abaixo do 5':(ST.cpr&&ST.cpr.temRef?'acima do 5':'–'),m[2]?'redistribuição hemodinâmica':(ST.cpr&&ST.cpr.temRef?'':'sem referência nesta idade')],al:m[2]?1:0,ref:'fet'};
+  if((m=/^Artérias uterinas \(via (transabdominal|transvaginal)\): IP médio ([\d,]+) \((.+?)\)( — acima do p95)?\.$/.exec(x))){ p=pctCel(m[3]); return p?{lin:['Artérias uterinas, média',m[2],p,m[4]?'elevado':pctFora(p)?'não elevado':'normal'],al:m[4]?1:0,ref:'ut'}:null; }
+  if(!(m=/^(Artéria umbilical|Artéria cerebral média|Ducto venoso): (.+)\.$/.exec(x))) return null;
+  k={'Artéria umbilical':'au','Artéria cerebral média':'acm','Ducto venoso':'dvip'}[m[1]]; t=m[2]; fl=ST[k]&&ST[k].flag;
+  if((p=/^IP ([\d,]+) \((.+?)\)( — acima do p95| — abaixo do p5)?(?:; (.+))?$/.exec(t))){ v=p[1]; pc=pctCel(p[2]);
+    if(pc===null){ if(!/^não classificável/.test(p[2])) return null; pc='–'; L.push('sem referência nesta idade'); }
+    else if(p[3]){ var up=/acima/.test(p[3]); alt=(k==='acm')?!up:up; L.push(up?(k==='acm'?'acima da referência':'elevado'):(k==='acm'?'reduzido':'abaixo da referência')); }
+    else L.push(fl==='lim'?'limítrofe':k==='acm'?(pctFora(pc,1)?'não reduzido':'normal'):(pctFora(pc)?'não elevado':'normal'));
+    t=p[4]||''; }
+  if(t){ if(!/^(diástole|onda) /.test(t)) return null; if(/ (zero|reversa|ausente|intermitente)/.test(t)){ alt=true; if(/^(normal|não elevado)$/.test(L[0])) L.shift(); } L.push(t); }   // IP na faixa com diástole reversa não é "normal"
+  return {lin:[m[1],v,pc,L.join(', ')],al:alt?1:0,ref:v==='–'?null:(k==='dvip'?'dv':'fet')}; }
+var EQ_BIO={'Diâmetro biparietal':'DBP','Circunferência cefálica':'CC','Circunferência abdominal':'CA','Comprimento do fêmur':'CF'};
+function arruma(R,tipo){
+  tipo=tipo||TIPO; var nt=[], rf=[], ob=obitoFet(), C=fechaConc(R,tipo,nt), D={v:2,titulo:titTx(R.titulo),id:[],corpo:[],conc:C.conc,sug:C.sug,nota:''}, tri=tri1Tipo(tipo), ini=(tipo==='ini');
+  var X={ute:[],emb:[],tro:[],pel:[],feto:[],bio:[],bioT:[],dop:[],dopT:[],ana:[],mar:[],plac:[],colo:[],out:[]}, LF=tri?[]:linhasFetais(), sis=(tipo==='m2'||tipo==='m1')?SIS[tipo]:null;
+  if(C.ig) D.id.push(['Idade gestacional',C.ig]); if(C.dpp) D.id.push(['Data provável do parto',C.dpp]);
+  var TZ=ob?{}:tamanhoFetal();
+  R.corpo.forEach(function(x){ var m, k; if(typeof x==='string') x=x.replace('(p5 a p95: ','(percentis 5 a 95: ');
+    if(typeof x==='object'){ var rot=x.tab[0].replace(/:$/,''), e=EQ_BIO[rot], q=e&&ST.igp?ST.igp.filter(function(y){ return y.n===e; })[0]:null, l=[rot,x.tab[1],(q&&x.tab[1]!==B)?igExt(sd(q.g)):'',''], al=0;
+      if(l[2]&&rf.indexOf('eq')<0) rf.push('eq'); if(e==='CA'&&ST.ca&&!ob&&x.tab[1]!==B){ l[3]=pctTx(rotCA().n).c; al=(TZ.caPeq||TZ.caGra)?1:0; if(/^\D/.test(l[3])&&pctTx(rotCA().n).fim) nt.push(pctTx(rotCA().n).fim); rf.push('ca'); }
+      X.bioT.push({lin:l,al:al}); return; }
+    if(x==='Biometria fetal:') return;
+    if(ini){ if(/^(Útero |Saco gestacional|Cavidade uterina|Colo uterino (aberto|fechado)\.$)/.test(x)){ X.ute.push(x); return; } if(/^(Visualiza-se|Batimentos|Não se identificam|Movimentos|Embrião não)/.test(x)){ X.emb.push(x); return; }
+      if(/^(Vesícula vitelina|Trofoblasto|Área de descolamento|Sem área de descolamento)/.test(x)){ X.tro.push(x); return; } if(/^(Ovários|Pequena quantidade de líquido livre|Líquido livre|Ausência de líquido livre)/.test(x)){ X.pel.push(x); return; } }
+    if(sis){ for(k in sis){ if(x.indexOf(sis[k])===0){ X.ana.push({r:NOME_SIS[k],p:x}); return; } if(x.indexOf(NOME_SIS[k]+': ')===0){ X.ana.push({r:NOME_SIS[k],p:cap(x.slice(NOME_SIS[k].length+2))}); return; } } }
+    if(/^(Identifica-se feto único|Feto único, em|Batimentos cardíacos fetais|Não se identificam batimentos)/.test(x)){ X.feto.push(x.replace(/^Feto único, em/,'Único, em').replace(/^Batimentos cardíacos fetais/,'Batimentos cardíacos').replace(' Movimentos fetais ',' Movimentos ')); return; }
+    if((m=/^Peso fetal estimado: ([\d.]+ g)\.$/.exec(x))){ X.bioT.push({lin:['Peso fetal estimado',m[1],'',''],al:0}); return; }
+    if(/^Circunferência abdominal: .+ — .*(pela CA|sem PFE)\.$/.test(x)&&ST.ca) return;              // o percentil está na tabela e a classificação, na conclusão
+    if(/^Idade gestacional estimada pela biometria deste exame/.test(x)){ if(!C.conc.some(function(c){ return /a idade gestacional foi estimada pela biometria deste exame/.test(c); })) X.bio.push(x); return; }
+    if(/^Comparação com exame anterior/.test(x)){ X.bio.push(expande(x)); return; }
+    if((m=linhaDop(x))){ if(m.ref&&rf.indexOf(m.ref)<0) rf.push(m.ref); X.dopT.push({lin:m.lin,al:m.al}); return; }
+    if((m=/^PSV da ACM: (.+)$/.exec(x))){ if(/MoM\)/.test(x)) rf.push('psv'); X.dop.push('Pico sistólico da artéria cerebral média: '+m[1].replace(' — sugestivo',', sugestivo')); return; }
+    if(/^(Presença de incisura|Artérias uterinas|Artéria umbilical|Artéria cerebral|Relação cerebroplacentária|Ducto venoso:)/.test(x)){ X.dop.push(x); return; }
+    if(tri&&/^(Marcadores de rastreio|Translucência nucal|Osso nasal|Ducto venoso com|Índice de pulsatilidade do ducto|Regurgitação tricúspide|Ausência de regurgitação)/.test(x)){ X.mar.push(x); return; }
+    if(/^(Placenta|Cordão umbilical|Líquido amniótico|Inserção velamentosa|Lobo placentário|Espessura placentária|Sinais ultrassonográficos sugestivos de acretismo|Antecedente de cesárea|Trofoblasto|Área de descolamento|Sem área de descolamento)/.test(x)){ X.plac.push(x); return; }
+    if(/^(Colo uterino|Comprimento cervical)/.test(x)){ X.colo.push(x); return; }
+    if(/^(Estruturas fetais|Marcadores observados|Anomalia congênita)/.test(x)||LF.indexOf(x)>=0||(tri&&/^Bexiga com diâmetro/.test(x))){ X.ana.push(x.indexOf('Estruturas fetais avaliadas: calota')===0?ANAT_OBS:x); return; }
+    X.out.push(x); });
+  var p0=null; R.conc.forEach(function(x){ var m=/^Peso fetal estimado: ([\d.]+) g, percentil (.+?) (pelo padrão|pela curva)/.exec(x); if(m) p0=m; });
+  if(p0){ if(pctTx(p0[2]).fim) nt.push(pctTx(p0[2]).fim); X.bioT.push({lin:['Peso fetal estimado',p0[1]+' g','',pctTx(p0[2]).c],al:(TZ.pfePeq||TZ.pfeGra)?1:0}); rf.push('pfe'); }
+  C.dop.forEach(function(x){ X.dop.push(x); });
+  function sec(t,a){ a=a.filter(Boolean); if(!a.length) return; D.corpo.push({h:t}); a.forEach(function(y){ D.corpo.push(y); }); }
+  function um(a){ return a.length?[a.join(' ')]:[]; }
+  function tab(c,a){ return a.length?[{cab:c}].concat(a):[]; }
+  sec(semSac()?'Útero e cavidade':'Útero e saco gestacional',um(X.ute)); sec(concepto()==='feto'?'Feto':'Embrião',um(X.emb)); sec('Vesícula vitelina e trofoblasto',um(X.tro)); sec('Ovários e pelve',um(X.pel));
+  sec('Feto',um(X.feto)); sec('Biometria',tab(CAB_BIO,X.bioT).concat(X.bio)); sec('Marcadores do primeiro trimestre',X.mar);
+  sec('Doppler',tab(CAB_DOP,X.dopT).concat(X.dop)); sec('Anatomia',X.ana);
+  var pl=X.plac.map(function(x){ return x.replace(/^Placenta de localização /,'Placenta ').replace(/^Placenta: borda inferior a /,'Borda inferior da placenta a ').replace(/^Líquido amniótico em volume normal à avaliação subjetiva\.$/,'Líquido amniótico normal à avaliação subjetiva.')
+      .replace(/^Líquido amniótico: (MBV|ILA) ([\d,]+ cm) — dentro da faixa de referência\.$/,function(_,a,b){ return 'Líquido amniótico normal, '+(a==='MBV'?'maior bolsão':'ILA')+' de '+b+'.'; })
+      .replace(/^Líquido amniótico: MBV ([\d,]+ cm) e ILA ([\d,]+ cm), normais\.$/,'Líquido amniótico normal, maior bolsão de $1 e ILA de $2.').replace(/^Líquido amniótico: .*$/,function(t){ return t.replace(/\bMBV ([\d,]+ cm)/g,'maior bolsão de $1').replace(/\bILA ([\d,]+ cm)/g,'ILA de $1').replace(/ — em faixa/g,', em faixa').replace(/ — dentro/g,', dentro'); }); }),
+    pA=pl.filter(function(x){ return !/^(Cordão|Inserção|Líquido)/.test(x); }), pB=pl.filter(function(x){ return /^(Cordão|Inserção)/.test(x); }), pC=pl.filter(function(x){ return /^Líquido/.test(x); });
+  sec(tri?'Placenta e líquido amniótico':'Placenta, cordão e líquido', pl.length<=3?um(pA.concat(pB,pC)):um(pA).concat(um(pB.concat(pC))));
+  sec('Colo uterino',um(X.colo)); sec('Outros achados',X.out);
+  var U=[], tx={eq:'idade equivalente, Hadlock 1984',pfe:(MODO==='dir'?'peso informado diretamente, percentil de ':'peso, ')+(ST.pfe&&ST.pfe.curva==='ig21'?'INTERGROWTH-21st':'Hadlock 1991'),ca:'circunferência abdominal, INTERGROWTH-21st',fet:'Doppler fetal, Ciobanu 2019 (FMF)',dv:'ducto venoso, Tongprasert 2012',psv:'pico sistólico da cerebral média, Mari 2000',
+    ut:'artérias uterinas, '+(ST.ut&&ST.ut.ref==='cavoretto'?'Cavoretto 2023':'Gómez 2008')+' (via '+(ST.ut&&ST.ut.via==='ta'?'transabdominal':'transvaginal')+')'};
+  ['eq','pfe','ca','fet','dv','psv','ut'].forEach(function(k){ if(rf.indexOf(k)>=0) U.push(tx[k]); });
+  if(U.length) nt.push('Referências: '+U.join('; ')+'.');
+  D.nota=nt.filter(function(x,i){ return nt.indexOf(x)===i; }).join(' ');
+  return D; }
+var ANAT_OBS='Sem alterações evidentes nas estruturas avaliadas: calota craniana e estruturas intracranianas básicas, face nas porções acessíveis, quatro câmaras e eixo cardíaco, estômago, rins, bexiga, parede abdominal, coluna e membros.';
+/* versão corrida do laudo, no formato da R15.31: é o que fica em x.D nos laudos guardados, para a versão de emergência continuar abrindo a lista */
+function plano(D){ if(D.v!==2) return D; var P={titulo:D.titulo,corpo:[],conc:D.conc.slice()}, cb=null; D.id.forEach(function(x){ P.corpo.push(x[0]+': '+ponto(x[1])); });
+  D.corpo.forEach(function(x){ if(typeof x==='string') P.corpo.push(x); else if(x.h) P.corpo.push(x.h+':'); else if(x.cab) cb=x.cab; else if(x.lin) P.corpo.push({tab:[x.lin[0]+':',x.lin.slice(1).map(function(v,i){ return v&&cb&&cb[i+1]==='Percentil'&&v!=='–'?(/^\d/.test(v)?'percentil '+v:v.replace(' do ',' do percentil ')):v; }).filter(function(v){ return v&&v!=='–'; }).join(', ')]}); else if(x.tab) P.corpo.push(x); else P.corpo.push(x.r+': '+x.p); });
+  if(D.sug) P.conc.push('Sugestão: '+D.sug); if(D.nota) P.corpo.push(D.nota); return P; }
 
 /* ---------- OOXML ---------- */
 var NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '+
   'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '+
   'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
-function rr(t,o){ o=o||{}; var rp=(o.b?'<w:b/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>':'');
+var CO={ac:'1D3A4A',mu:'5B6870',f1:'B9C4CA',f2:'E1E6E9',cx:'EEF2F4'};   // R15.32: as mesmas cores no Word, no PDF e na tela; em preto e branco viram tons de cinza legíveis
+function rr(t,o){ o=o||{}; var rp=(o.b?'<w:b/>':'')+(o.c?'<w:color w:val="'+o.c+'"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>':'');
   return '<w:r>'+(rp?'<w:rPr>'+rp+'</w:rPr>':'')+'<w:t xml:space="preserve">'+esc(t)+'</w:t></w:r>'; }
 function par(runs,o){ o=o||{}; var pp='';
   if(o.keep) pp+='<w:keepNext/>';
   if(o.tabs) pp+='<w:tabs>'+o.tabs.map(function(p){return '<w:tab w:val="left" w:pos="'+p+'"/>';}).join('')+'</w:tabs>';
-  pp+='<w:spacing w:before="'+(o.antes||0)+'" w:after="'+(o.depois===undefined?80:o.depois)+'"/>';
+  pp+='<w:spacing w:before="'+(o.antes||0)+'" w:after="'+(o.depois===undefined?80:o.depois)+'"'+(o.lin?' w:line="'+o.lin+'" w:lineRule="auto"':'')+'/>';
   if(o.ind) pp+='<w:ind w:left="'+o.ind[0]+'" w:hanging="'+o.ind[1]+'"/>';
-  pp+='<w:jc w:val="'+(o.jc||'both')+'"/>';
+  pp+='<w:jc w:val="'+(o.jc||'left')+'"/>'+(runs?'':'<w:rPr><w:sz w:val="8"/><w:szCs w:val="8"/></w:rPr>');   // parágrafo vazio (separador de tabela) com a altura mínima
   return '<w:p><w:pPr>'+pp+'</w:pPr>'+runs+'</w:p>'; }
 var TAB='<w:r><w:tab/></w:r>';
+function bd(l,sz,c){ return '<w:'+l+' w:val="single" w:sz="'+sz+'" w:space="0" w:color="'+c+'"/>'; }
+function cel(w,p,o){ o=o||{}; return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.span?'<w:gridSpan w:val="'+o.span+'"/>':'')+(o.bd?'<w:tcBorders>'+o.bd+'</w:tcBorders>':'')+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':'')+
+  (o.mar?'<w:tcMar>'+['top','left','bottom','right'].map(function(k,i){ return '<w:'+k+' w:w="'+o.mar[i]+'" w:type="dxa"/>'; }).join('')+'</w:tcMar>':'')+'</w:tcPr>'+p+'</w:tc>'; }
+function tabela(W,linhas,mar){ var t=W.reduce(function(a,b){ return a+b; },0); return '<w:tbl><w:tblPr><w:tblW w:w="'+t+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="'+mar[0]+'" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="'+mar[1]+'" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>'+
+  '<w:tblGrid>'+W.map(function(w){ return '<w:gridCol w:w="'+w+'"/>'; }).join('')+'</w:tblGrid>'+linhas.map(function(l){ return '<w:tr><w:trPr><w:cantSplit/></w:trPr>'+l+'</w:tr>'; }).join('')+'</w:tbl>'; }
+function largTab(cb,n){ return n===2?[.36,.64]:(cb&&cb[0]==='Vaso')?[.31,.11,.19,.39]:[.35,.15,.28,.22]; }
+function idCampos(D,pac){ return [['Paciente',pac.nome||B],['Idade',pac.idade?pac.idade+' anos':B],['Data do exame',pac.data||B]].concat((D.id||[]).map(function(x){ return [x[0],x[1]]; })); }
 function documento(D,pac,sig){
-  var x=[];
-  x.push(par(rr('NOME: ',{b:1})+rr(pac.nome||B),{depois:40,jc:'left'}));
-  x.push(par(rr('IDADE: ',{b:1})+rr(pac.idade?pac.idade+' anos':B),{depois:40,jc:'left'}));
-  x.push(par(rr('DATA: ',{b:1})+rr(pac.data||B),{depois:40,jc:'left'}));
-  x.push(par(rr(D.titulo,{b:1,sz:24}),{antes:300,depois:200,jc:'center',keep:1}));
-  var naLista=false;
-  D.corpo.forEach(function(c,i){
-    if(typeof c==='object'&&c.tab){ var prox=D.corpo[i+1], ult=!(prox&&typeof prox==='object');
-      x.push(par(rr(c.tab[0])+TAB+rr(c.tab[1]),{tabs:[3402],depois:ult?80:0,jc:'left'})); naLista=true; return; }
-    var lista=(c==='Biometria fetal:');
-    x.push(par(rr(c),{depois:lista?20:80,keep:lista?1:0,jc:lista?'left':'both'})); naLista=false;
-  });
-  x.push(par(rr('CONCLUSÃO',{b:1}),{antes:160,depois:60,jc:'left',keep:1}));
-  D.conc.forEach(function(c,i){ x.push(par(rr((i+1)+'.',{b:1})+TAB+rr(c,{b:1}),{tabs:[340],ind:[340,340],depois:60,jc:'left',keep:i<D.conc.length-1?0:1})); });
+  var x=[], LT=9638, W3=[5638,1840,2160], C=idCampos(D,pac);
+  x.push(par(rr(D.titulo,{b:1,sz:30,c:CO.ac}),{depois:140,keep:1}));
+  function campo(c){ return par(rr(c[0],{sz:16,c:CO.mu}),{depois:0,lin:240,keep:1})+par(rr(c[1]),{depois:40,lin:250}); }
+  var topo=bd('top',10,CO.ac), base=bd('bottom',4,CO.f1), R=[], L=[]; C.slice(3).forEach(function(c,i){ if(i%2===0) R.push([c]); else R[R.length-1].push(c); });
+  L.push(cel(W3[0],campo(C[0]),{bd:topo+(R.length?'':base)})+cel(W3[1],campo(C[1]),{bd:topo+(R.length?'':base)})+cel(W3[2],campo(C[2]),{bd:topo+(R.length?'':base)}));
+  R.forEach(function(r,i){ var b=i===R.length-1?base:''; L.push(cel(W3[0]+W3[1],campo(r[0]),{span:2,bd:b})+cel(W3[2],r[1]?campo(r[1]):par('',{depois:0}),{bd:b})); });
+  x.push(tabela(W3,L,[50,20])); x.push(par('',{depois:20,lin:240}));
+  var cb=null;
+  for(var i=0;i<D.corpo.length;i++){ var c=D.corpo[i];
+    if(typeof c==='string'){ var bf=(c==='Biometria fetal:'); x.push(par(rr(c),{depois:bf?20:60,keep:bf?1:0})); continue; }
+    if(c.h){ x.push(par(rr(c.h,{b:1,sz:23,c:CO.ac}),{antes:120,depois:30,keep:1})); continue; }
+    if(c.p!==undefined){ x.push(par(rr(c.r+': ',{b:1})+rr(c.p),{depois:50})); continue; }
+    var rows=[], n=0; cb=null;
+    for(;i<D.corpo.length;i++){ c=D.corpo[i]; if(typeof c==='string'||c.h||c.p!==undefined) break;
+      if(c.cab){ if(rows.length) break; cb=c.cab; n=4; continue; }
+      rows.push(c.tab?{v:c.tab,al:0}:{v:c.lin,al:c.al}); n=n||(c.tab?2:4); }
+    i--;
+    var LG=largTab(cb,n).map(function(p){ return Math.round(p*LT); }); LG[LG.length-1]+=LT-LG.reduce(function(a,b){ return a+b; },0); var TL=[];
+    if(cb) TL.push(cb.map(function(t,j){ return cel(LG[j],par(rr(t,{sz:16,c:CO.mu}),{depois:0,lin:240,keep:1}),{bd:bd('bottom',5,CO.f1)}); }).join(''));
+    rows.forEach(function(r,k){ var u=k===rows.length-1; TL.push(LG.map(function(w,j){ return cel(w,par(r.v[j]?rr(r.v[j],{b:r.al}):'',{depois:0,lin:245,keep:k===0&&!u?1:0}),{bd:u?'':bd('bottom',3,CO.f2)}); }).join('')); });
+    x.push(tabela(LG,TL,[24,24])); x.push(par('',{depois:0,lin:240})); }
+  /* conclusão: caixa de uma célula — abre igual no Word, no Pages e no Google Docs */
+  var q=par(rr('Conclusão',{b:1,sz:23,c:CO.ac}),{depois:60,keep:1});
+  D.conc.forEach(function(c,k){ q+=par(rr((k+1)+'.',{b:1,sz:23})+TAB+rr(c,{b:1,sz:23}),{tabs:[380],ind:[380,380],depois:50,keep:1}); });
+  if(D.sug) q+=par(rr('Sugestão: ',{b:1})+rr(D.sug),{antes:40,depois:0,keep:1});
+  x.push(par('',{depois:0,lin:240}));
+  x.push(tabela([LT],[cel(LT,q,{bd:'<w:left w:val="single" w:sz="24" w:space="0" w:color="'+CO.ac+'"/>',fill:CO.cx,mar:[150,220,130,200]})],[0,0]));
+  x.push(par(D.nota?rr(D.nota,{sz:16,c:CO.mu}):'',{antes:100,depois:0,lin:250,keep:1}));
   if(sig){
-    var cx=3024000, cy=Math.round(cx*sig.h/sig.w);   // 8,4 cm, altura proporcional (caderno R2 §4.4)
+    var cx=2184400, cy=Math.round(cx*sig.h/sig.w);   // 6,07 cm (R15.32: proporcional ao desenho novo), altura proporcional
     var img='<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:effectExtent l="0" t="0" r="0" b="0"/>'+
       '<wp:docPr id="1" name="Assinatura"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'+
       '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="assinatura.png"/><pic:cNvPicPr/></pic:nvPicPr>'+
       '<pic:blipFill><a:blip r:embed="rIdAss"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm>'+
       '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
-    x.push(par(img,{antes:300,depois:20,jc:'center',keep:1}));
+    x.push(par(img,{antes:120,depois:10,jc:'center',keep:1}));
   } else x.push(par(rr('______________________________________'),{antes:720,depois:20,jc:'center',keep:1}));
   x.push(par(rr('DR. DIOGO S. RIBEIRO',{b:1}),{depois:0,jc:'center',keep:1}));
   x.push(par(rr('CRM 5789/AL'),{depois:0,jc:'center'}));
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document '+NS+'><w:body>'+x.join('')+
-    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1247" w:bottom="1134" w:left="1247" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="794" w:right="1134" w:bottom="794" w:left="1134" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
 }
 var XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 function estilos(){
   return XH+'<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>'+
-    '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="pt-BR" w:eastAsia="en-US" w:bidi="ar-SA"/>'+
-    '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
+    '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="pt-BR" w:eastAsia="en-US" w:bidi="ar-SA"/>'+
+    '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="80" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>';
 }
+function titDoc(t){ return /[a-zà-ú]/.test(t)?t:cap(t.toLowerCase()); }
 function pacote(D,pac,sig){
   var f=[];
   f.push({n:'[Content_Types].xml',d:utf8(XH+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
@@ -11788,7 +12008,7 @@ function pacote(D,pac,sig){
     '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>')});
   var now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
   f.push({n:'docProps/core.xml',d:utf8(XH+'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" '+
-    'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+esc(cap(D.titulo.toLowerCase()))+'</dc:title><dc:creator>Dr. Diogo S. Ribeiro</dc:creator>'+
+    'xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+esc(titDoc(D.titulo))+'</dc:title><dc:creator>Dr. Diogo S. Ribeiro</dc:creator>'+
     '<dcterms:created xsi:type="dcterms:W3CDTF">'+now+'</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">'+now+'</dcterms:modified></cp:coreProperties>')});
   f.push({n:'word/document.xml',d:utf8(documento(D,pac,sig))});
   f.push({n:'word/styles.xml',d:utf8(estilos())});
@@ -11874,9 +12094,9 @@ function previa(){
   if(getGA()===null && !semIGok()){ el.innerHTML='<div class="wxPv0">Informe a idade gestacional no app para ver a conclusão.</div>'; return; }
   var fE=fcEstranha(); if(fE){ el.innerHTML='<div class="wxPvF">Frequência cardíaca de '+esc(nUn(fE.id,fE.v))+': complete ou confira.</div>'; return; }
   if(LAUDO_INDISP){ el.innerHTML='<div class="wxPvF">O app bloqueou o laudo (valor impossível ou erro de cálculo). Corrija no app antes de gerar.</div>'; return; }
-  var D; try{ D=monta(TIPO); }catch(e){ el.textContent='—'; return; }
+  var D; try{ D=arruma(monta(TIPO),TIPO); }catch(e){ el.textContent='—'; return; }
   var falta=POR_TIPO[TIPO].filter(function(k){ var c=CAMPOS[k]; return c&&c.req&&(!c.se||c.se())&&!(c.multi?(WXS[k]||[]).length:WXS[k]); }).map(function(k){ return CAMPOS[k].r.toLowerCase(); });
-  el.innerHTML='<div class="wxPvT">'+esc(D.titulo)+'</div><ol>'+D.conc.map(function(c){ return '<li'+(c.indexOf(B)>=0?' class="lac"':'')+'>'+esc(c)+'</li>'; }).join('')+'</ol>'+
+  el.innerHTML='<div class="wxPvT">'+esc(D.titulo)+'</div><ol>'+D.conc.map(function(c){ return '<li'+(c.indexOf(B)>=0?' class="lac"':'')+'>'+esc(c)+'</li>'; }).join('')+'</ol>'+(D.sug?'<div class="wxPvS"><b>Sugestão:</b> '+esc(D.sug)+'</div>':'')+
     (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo; dá para completar na próxima tela)</div>':'')+
     ((function(){ var L=fcLeit(); return (L&&L.semRef)?'<div class="wxPv0">FC sem referência validada nesta idade gestacional: sai só o valor, sem interpretação.</div>':''; })());
 }
@@ -11954,6 +12174,10 @@ function numMudou(b,v){ var e=nums(v), s=[]; nums(b).forEach(function(x){ var i=
 var LS_K='dop_laudos_v1', LS_KI='dop_laudos_iniciais', LS_MS=7*864e5, LS_ID=null, LS_AB=null, LS_OK=false, LS_T=null, LS_ARMA=null;
 function lsBom(x){ return !!(x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.t==='number'&&x.D&&typeof x.D.titulo==='string'&&Array.isArray(x.D.corpo)&&Array.isArray(x.D.conc)&&x.pac&&typeof x.pac==='object'&&
   x.D.conc.every(function(c){ return typeof c==='string'; })&&x.D.corpo.every(function(c){ return typeof c==='string'||(c&&Array.isArray(c.tab)&&c.tab.length===2); })); }
+function lsMod(x){ return (x.N&&modBom(x.N)&&JSON.stringify(plano(x.N))===JSON.stringify(x.D))?x.N:x.D; }   // desenho novo; se a cópia corrida foi mexida pela versão de emergência, vale ela
+function tx4(a){ return Array.isArray(a)&&a.length===4&&a.every(function(v){ return typeof v==='string'; }); }
+function modBom(N){ return !!(N&&N.v===2&&typeof N.titulo==='string'&&typeof N.sug==='string'&&typeof N.nota==='string'&&Array.isArray(N.id)&&N.id.every(function(p){ return Array.isArray(p)&&p.length===2&&typeof p[0]==='string'&&typeof p[1]==='string'; })&&
+  Array.isArray(N.conc)&&N.conc.every(function(c){ return typeof c==='string'; })&&Array.isArray(N.corpo)&&N.corpo.every(function(c){ return typeof c==='string'||(c&&(typeof c.h==='string'||tx4(c.cab)||tx4(c.lin)||(typeof c.r==='string'&&typeof c.p==='string')||(Array.isArray(c.tab)&&c.tab.length===2))); })); }
 function lsLe(){ var a; try{ a=JSON.parse(localStorage.getItem(LS_K)||'[]'); }catch(_){ return []; } return Array.isArray(a)?a.filter(lsBom):[]; }
 function lsPoe(a){ try{ if(a.length) localStorage.setItem(LS_K,JSON.stringify(a)); else localStorage.removeItem(LS_K); return true; }catch(_){ return false; } }
 function lsPurga(){ var a=lsLe(), ag=Date.now(), v=a.filter(function(x){ return Math.abs(ag-x.t)<LS_MS; }), br=null; try{ br=localStorage.getItem(LS_K); }catch(_){ }
@@ -11965,7 +12189,7 @@ function lsSalva(){   // grava o que está na tela de conferência
   if(!LS_ID) LS_ID=ag.toString(36)+Math.random().toString(36).slice(2,7);
   a.forEach(function(x,j){ if(x.id===LS_ID) i=j; });
   var x=i>=0?a[i]:{id:LS_ID,t:LS_AB?LS_AB.t:ag,m:ag,tipo:NOME_TIPO[TIPO],ent:null,em:0};
-  var novo=JSON.stringify([D,p]), muda=(novo!==JSON.stringify([x.D,x.pac])); if(muda) x.m=ag; x.D=D; x.pac=p;
+  var novo=JSON.stringify([D,p]), muda=(novo!==JSON.stringify([lsMod(x),x.pac])); if(muda) x.m=ag; if(D.v===2){ x.N=D; x.D=plano(D); } else { x.D=D; delete x.N; } x.pac=p;
   if(i<0) a.push(x); LS_OK=lsPoe(a); if(LS_OK) lsConta(a.length); lvDica(); }
 function lsDepois(){ clearTimeout(LS_T); LS_T=setTimeout(function(){ lsSalva(); },500); }
 function lsJa(){ if(LS_T) lsSalva(); }
@@ -11995,55 +12219,77 @@ function lsClique(e){ var it=e.target.closest('.lsIt'); if(!it) return; var id=i
   if(d){ lsArma(d,'Apagar mesmo?',function(){ lsPoe(lsLe().filter(function(x){ return x.id!==id; })); lsPinta(); }); return; }
   if(!e.target.closest('.lsAb')) return; var x=lsLe().filter(function(y){ return y.id===id; })[0]; if(!x){ lsPinta(); return; }
   lvZera(); LS_AB=x; LS_ID=x.id; LS_OK=true; el('wxNome').value=x.pac.nome||''; el('wxIdade').value=x.pac.idade||''; lvAbre(); }
-function lsLinhas(){ var D=LS_AB.D, L=[], n=0; function add(s,b,r){ L.push({s:s,k:'g'+(n++),b:b,r:r||null,v:b}); }
-  add('t',D.titulo); D.corpo.forEach(function(c){ if(typeof c==='object') add('c',String(c.tab[1]),String(c.tab[0])); else add('c',c); }); D.conc.forEach(function(c){ add('k',c); }); LV_PERD=[]; return L; }
 function pacAtual(){
   if(LS_AB) return {nome:F('wxNome'), idade:F('wxIdade'), data:LS_AB.pac.data||''};
   var h=F('dtHoje'), hj=new Date(), loc=hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+String(hj.getDate()).padStart(2,'0');   // data LOCAL (toISOString é UTC: depois das 21 h em Maceió já seria amanhã)
   return {nome:F('wxNome'), idade:F('wxIdade'), data:dBR(h)||dBR(loc)};
 }
 function idadeEstranha(){ var t=F('wxIdade'); if(t==='') return false; var n=Number(t); return !(isFinite(n) && n===Math.floor(n) && n>=10 && n<=60); }   // filtro de digitação, não corte clínico
+/* R15.32 — LVM guarda o desenho do laudo (seções, tabelas, caixa da conclusão); LV, os trechos editáveis, cada um apontando para o seu lugar no desenho */
+var LVM=null, TIT_OUT='Outros achados';
 function lvLinhas(){
-  if(LS_AB) return lsLinhas();
-  var D=monta(TIPO), L=[], n={}, usadas={};
-  function add(s,b,rot){ var k0=s+'|'+(rot||'')+'|'+b, q=n[k0]=(n[k0]||0)+1, k=k0+'|'+q; usadas[k]=1; L.push({s:s,k:k,b:b,r:rot||null,v:(LVE[k]!==undefined?LVE[k]:b)}); }
-  add('t',D.titulo);
-  D.corpo.forEach(function(c){ if(typeof c==='object'&&c.tab) add('c',String(c.tab[1]),String(c.tab[0])); else add('c',String(c)); });
+  var D=LS_AB?lsMod(LS_AB):arruma(monta(TIPO),TIPO), L=[], n={}, usadas={}, cb=null; LVM=D;
+  function add(s,b,rot,o){ var k0=s+'|'+(rot||'')+'|'+b, q=n[k0]=(n[k0]||0)+1, k=k0+'|'+q, l={s:s,k:k,b:b,r:rot||null,v:(!LS_AB&&LVE[k]!==undefined?LVE[k]:b)}; usadas[k]=1; if(o) for(var z in o) l[z]=o[z]; L.push(l); }
+  add('t',D.titulo); (D.id||[]).forEach(function(x,i){ add('g',x[1],x[0],{i:i}); });
+  D.corpo.forEach(function(c,i){ if(typeof c==='string') add('c',c,null,{i:i}); else if(c.p!==undefined) add('c',c.p,c.r,{i:i}); else if(c.tab) add('c',String(c.tab[1]),String(c.tab[0]).replace(/:$/,''),{i:i,j:1,um:1}); else if(c.cab) cb=c.cab;
+    else if(c.lin) c.lin.forEach(function(v,j){ if(j&&v) add('c',v,c.lin[0]+' · '+(cb?cb[j]:''),{i:i,j:j,um:1}); }); });
   LVX.c.forEach(function(x){ L.push({s:'c',x:x,b:'',r:null,v:x.v}); });
-  D.conc.forEach(function(c){ add('k',String(c)); });
+  D.conc.forEach(function(c,i){ add('k',String(c),null,{i:i}); });
   LVX.k.forEach(function(x){ L.push({s:'k',x:x,b:'',r:null,v:x.v}); });
-  LV_PERD=[]; Object.keys(LVE).forEach(function(k){ if(!usadas[k]){ if(LVE[k]) LV_PERD.push(LVE[k]); delete LVE[k]; } });
+  if(D.sug) add('s',D.sug,'Sugestão'); if(D.nota) add('n',D.nota,'Critérios e referências');
+  LV_PERD=[]; if(!LS_AB) Object.keys(LVE).forEach(function(k){ if(!usadas[k]){ if(LVE[k]) LV_PERD.push(LVE[k]); delete LVE[k]; } });
   return L;
 }
 function lvFinal(){   // o que está na tela é o que sai no arquivo
-  var D={titulo:'',corpo:[],conc:[]};
-  LV.forEach(function(l){ var v=(!l.x&&l.v===l.b)?l.b.replace(/ {2,}/g,' ').trim():limpaTx(l.v); if(!v) return;   // linha sem edição sai exatamente como no app
-    if(l.s==='t'){ D.titulo=v.replace(/\n/g,' '); return; }
-    if(l.r){ D.corpo.push({tab:[l.r,v.replace(/\n/g,' ')]}); return; }
-    v.split('\n').forEach(function(x){ (l.s==='c'?D.corpo:D.conc).push(x); }); });
+  var M=LVM, novo=(M.v===2), D=novo?{v:2,titulo:'',id:[],corpo:[],conc:[],sug:'',nota:''}:{titulo:'',corpo:[],conc:[]}, V={}, XC=[], XK=[];
+  LV.forEach(function(l){ var v=(!l.x&&l.v===l.b)?l.b.replace(/ {2,}/g,' ').trim():limpaTx(l.v), u=v.replace(/\n/g,' ');   // linha sem edição sai exatamente como no app
+    if(l.s==='t') D.titulo=u; else if(l.s==='s') D.sug=u; else if(l.s==='n') D.nota=u; else if(l.x){ if(v) (l.s==='c'?XC:XK).push(v); }
+    else V[l.s+l.i+'.'+(l.j||0)]=(l.s==='g'||l.um)?u:v; });
+  (M.id||[]).forEach(function(x,i){ if(V['g'+i+'.0']) D.id.push([x[0],V['g'+i+'.0']]); });
+  M.corpo.forEach(function(c,i){ var v=V['c'+i+'.0'];
+    if(typeof c==='string'){ if(v) v.split('\n').forEach(function(y){ D.corpo.push(y); }); }
+    else if(c.p!==undefined){ if(v) v.split('\n').forEach(function(y,q){ D.corpo.push(q?y:{r:c.r,p:y}); }); }
+    else if(c.tab){ v=V['c'+i+'.1']; if(v) D.corpo.push({tab:[c.tab[0],v]}); }
+    else if(c.lin){ if(V['c'+i+'.1']) D.corpo.push({lin:c.lin.map(function(z,j){ return j?(V['c'+i+'.'+j]||''):z; }),al:c.al}); }   // apagou o valor, a linha inteira da tabela sai
+    else D.corpo.push(c); });
+  if(XC.length){ var h=M.corpo.filter(function(c){ return c&&c.h; }).pop(); if(novo&&!(h&&h.h===TIT_OUT)) D.corpo.push({h:TIT_OUT}); XC.forEach(function(v){ v.split('\n').forEach(function(y){ D.corpo.push(y); }); }); }
+  D.corpo=D.corpo.filter(function(c,i,A){ if(typeof c==='string') return true; var q=A[i+1]; if(c.cab) return !!(q&&q.lin); if(!c.h) return true; if(q&&q.cab){ q=A[i+2]; } return !!(q&&(typeof q==='string'||(!q.h&&!q.cab))); });   // título de seção ou cabeçalho sem nada embaixo não sai
+  M.conc.forEach(function(c,i){ var v=V['k'+i+'.0']; if(v) v.split('\n').forEach(function(y){ D.conc.push(y); }); }); XK.forEach(function(v){ v.split('\n').forEach(function(y){ D.conc.push(y); }); });
   return D;
 }
 var LV_ED=(function(){ var d=document.createElement('div'); try{ d.contentEditable='plaintext-only'; }catch(_){ } return d.contentEditable==='plaintext-only'?'plaintext-only':'true'; })();
 function lvEdit(cls,ph,v,rot,num){ return '<div class="lvE'+(cls?' '+cls:'')+'" contenteditable="'+LV_ED+'" role="textbox" aria-multiline="true" aria-label="'+esc(rot)+'" data-ph="'+esc(ph)+'" spellcheck="'+(num?'false':'true')+'" autocorrect="off" autocapitalize="'+(cls==='nome'?'words':'sentences')+'"'+(num?' inputmode="numeric"':'')+' lang="pt-BR">'+esc(v)+'</div>'; }
 function lvPinta(){
-  var p=pacAtual(), h='';
+  var p=pacAtual(), h='', M=LVM, por={}, i;
   if(LV_PERD.length) h+='<div class="lvPerd"><b>'+(LV_PERD.length>1?'Linhas que você editou foram refeitas':'Uma linha que você editou foi refeita')+'</b>O dado mudou no app, então vale o texto novo. O que você tinha escrito: '+LV_PERD.map(function(x){ return '“'+esc(x.replace(/\n/g,' '))+'”'; }).join(' · ')+'</div>';
-  h+='<div class="lvPg">'+
-    '<div class="lvP" data-p="wxNome"><b>NOME:</b>'+lvEdit('nome','toque para digitar',p.nome,'Nome da paciente')+'</div>'+
-    '<div class="lvP" data-p="wxIdade"><b>IDADE:</b>'+lvEdit('idade','toque para digitar',p.idade,'Idade em anos',1)+'<span class="lvAnos">anos</span></div>'+
-    '<div class="lvP"><b>DATA:</b><span>'+esc(p.data)+'</span></div>';
-  var sec='';
-  LV.forEach(function(l,i){
-    if(l.s==='k'&&sec!=='k'){ h+='<button type="button" class="lvMais" data-s="c">+ linha no texto</button><div class="lvCc">CONCLUSÃO</div>'; }
-    sec=l.s; h+=lvLinha(l,i);
-  });
-  h+='<button type="button" class="lvMais" data-s="k">+ linha na conclusão</button>'+
+  LV.forEach(function(l,q){ l.q=q; if(!l.x) por[l.s+(l.i===undefined?'':l.i)+'.'+(l.j||0)]=l; });
+  function T(k){ return por[k]?lvLinha(por[k],por[k].q):''; }
+  h+='<div class="lvPg">'+T('t.0')+'<div class="lvId">'+
+    '<div class="lvP" data-p="wxNome"><b>Paciente</b>'+lvEdit('nome','toque para digitar',p.nome,'Nome da paciente')+'</div>'+
+    '<div class="lvP" data-p="wxIdade"><b>Idade</b>'+lvEdit('idade','toque para digitar',p.idade,'Idade em anos',1)+'<span class="lvAnos">anos</span></div>'+
+    '<div class="lvP dt"><b>Data do exame</b><span>'+esc(p.data)+'</span></div>';
+  (M.id||[]).forEach(function(x,i){ h+=T('g'+i+'.0'); }); h+='</div>';
+  var cb=null, ult='', ab=false; function fecha(){ if(ab){ h+='</div>'; ab=false; } }
+  M.corpo.forEach(function(c,i){
+    if(typeof c==='string'){ fecha(); h+=T('c'+i+'.0'); return; }
+    if(c.h){ fecha(); ult=c.h; h+='<h3 class="lvH">'+esc(c.h)+'</h3>'; return; }
+    if(c.p!==undefined){ fecha(); h+=T('c'+i+'.0'); return; }
+    if(c.cab){ fecha(); cb=c.cab; ab=true; h+='<div class="lvT'+(cb[0]==='Vaso'?' lvDp':'')+'"><div class="lvTh"><span>'+cb.slice(1).map(esc).join('</span><span>')+'</span></div>'; return; }
+    if(c.tab){ fecha(); h+=T('c'+i+'.1'); return; }
+    h+='<div class="lvTr'+(c.al?' al':'')+'"><div class="lvR">'+esc(c.lin[0])+'</div>'+[1,2,3].map(function(j){ return por['c'+i+'.'+j]?T('c'+i+'.'+j):'<div></div>'; }).join('')+
+      [1,2,3].map(function(j){ return por['c'+i+'.'+j]?'<div class="lvN" data-n="'+por['c'+i+'.'+j].q+'"></div>':''; }).join('')+'</div>'; });
+  fecha();
+  var xc=LV.filter(function(l){ return l.x&&l.s==='c'; }), xk=LV.filter(function(l){ return l.x&&l.s==='k'; });
+  h+='<h3 class="lvH lvHx"'+(xc.length&&ult!==TIT_OUT&&M.v===2?'':' hidden')+'>'+TIT_OUT+'</h3>'+xc.map(function(l){ return lvLinha(l,l.q); }).join('');
+  h+='<button type="button" class="lvMais" data-s="c">+ linha no texto</button><div class="lvCx"><div class="lvCc">Conclusão</div>'+
+    M.conc.map(function(c,i){ return T('k'+i+'.0'); }).join('')+xk.map(function(l){ return lvLinha(l,l.q); }).join('')+'<button type="button" class="lvMais" data-s="k">+ linha na conclusão</button>'+T('s.0')+'</div>'+T('n.0')+
     '<img class="lvSig" alt="Assinatura" src="'+SIG_EMB.d+'"><div class="lvAss"><b>DR. DIOGO S. RIBEIRO</b><br>CRM 5789/AL</div></div>';
   el('lvPg').innerHTML=h;
   LV.forEach(function(l,i){ lvMarca(i); }); lvPac(); lvAvisa();
 }
-function lvLinha(l,i){ return '<div class="lvL s-'+l.s+(l.r?' lvTb':'')+'" data-i="'+i+'">'+(l.r?'<div class="lvR">'+esc(l.r)+'</div>':'')+
-  lvEdit('',l.x?'escreva aqui':'linha apagada: não sai no laudo',l.v,l.r||(l.s==='t'?'Título':l.s==='k'?'Item da conclusão':'Texto do laudo'))+'<div class="lvN"></div></div>'; }
+function lvLinha(l,i){ var cl=l.j&&LVM.corpo[l.i]&&LVM.corpo[l.i].lin, um=l.um||l.s==='t'||l.s==='g', rot=(!cl&&l.r&&l.s!=='n')?'<div class="lvR">'+esc(l.r)+'</div>':'';
+  return '<div class="lvL s-'+l.s+(cl?' cel':l.um?' lvTb':l.s==='c'&&l.r?' sis':'')+(um?' um':'')+'" data-i="'+i+'">'+rot+
+  lvEdit('',l.x?'escreva aqui':cl&&l.j>1?'apagado':'linha apagada: não sai no laudo',l.v,l.r||(l.s==='t'?'Título':l.s==='k'?'Item da conclusão':'Texto do laudo'))+(cl?'':'<div class="lvN"></div>')+'</div>'; }
 function lvMarca(i){   // tarja da linha editada, aviso de número mudado à mão e "desfazer"
   var l=LV[i], d=document.querySelector('#lvPg .lvL[data-i="'+i+'"]'); if(!d) return; var v=limpaTx(l.v), ed=!l.x&&v!==limpaTx(l.b), nt='';
   d.classList.toggle('vazia',!v); d.classList.toggle('ed',ed||!!(l.x&&v)); d.classList.toggle('lac',v.indexOf('__')>=0);
@@ -12054,7 +12300,7 @@ function lvMarca(i){   // tarja da linha editada, aviso de número mudado à mã
       if(rest.length) nt+=' O valor antigo ('+esc(rest.join(', '))+') ainda aparece em outra linha.'; } }
     nt='<span class="'+(nt?'al':'')+'">'+(nt||(v?'Editado.':'Apagado.'))+'</span> <button type="button" class="lvU" data-u="'+i+'">Desfazer</button>';
   }
-  var n=d.querySelector('.lvN'); if(n.innerHTML!==nt) n.innerHTML=nt;
+  var n=d.querySelector('.lvN')||document.querySelector('#lvPg .lvN[data-n="'+i+'"]'); if(n&&n.innerHTML!==nt) n.innerHTML=nt;
 }
 function lvPac(){ ['wxNome','wxIdade'].forEach(function(k){ var d=document.querySelector('#lvPg .lvP[data-p="'+k+'"]'); if(!d) return; var v=F(k); d.classList.toggle('vazia',v===''); d.classList.toggle('lac',v===''||(k==='wxIdade'&&idadeEstranha())); }); }
 function lvPend(){
@@ -12069,16 +12315,17 @@ function lvPend(){
 function lvAvisa(){ var a=el('lvAv'), r=lvPend(); a.hidden=!r.p.length; a.textContent=r.p.length?'Confira: '+r.p.join(' · ')+' ›':''; }
 function lvMsg(t,err){ var m=el('lvMsg'); m.textContent=t||''; m.classList.toggle('err',!!err); }
 function lvDesarma(){ LV_ARMA=null; }
-function lvMexeu(){ lvDesarma(); LV_ENTREGUE=false; el('lvProx').hidden=true; lvMsg(''); lsDepois(); }   // editou depois de salvar: o arquivo salvo já não é o da tela
-function lvTecla(e){ if(e.key!=='Enter'||e.isComposing) return; var t=e.target.closest&&e.target.closest('.lvE'); if(!t) return; var p=t.parentElement; if(p.classList.contains('lvP')||p.classList.contains('lvTb')||p.classList.contains('s-t')){ e.preventDefault(); t.blur(); } }   // nome, idade, título e medida são de uma linha só
+var PROX_T=null; function proxDes(){ clearTimeout(PROX_T); PROX_T=null; var b=el('lvProx'); b.textContent='Começar novo laudo'; b.classList.remove('arma'); }
+function lvMexeu(){ lvDesarma(); LV_ENTREGUE=false; proxDes(); lvMsg(''); lsDepois(); }   // editou depois de salvar: o arquivo salvo já não é o da tela
+function lvTecla(e){ if(e.key!=='Enter'||e.isComposing) return; var t=e.target.closest&&e.target.closest('.lvE'); if(!t) return; var p=t.parentElement; if(p.classList.contains('lvP')||p.classList.contains('um')){ e.preventDefault(); t.blur(); } }   // nome, idade, título e medida são de uma linha só
 function lvAbre(){
-  LV=lvLinhas(); lvDesarma(); lvMsg(''); el('lvProx').hidden=!LV_ENTREGUE||!!LS_AB; el('lvTit').textContent=LS_AB?'Laudo guardado':'Conferir laudo'; lvPinta(); if(LS_AB) lvDica(); else lsSalva();
+  LV=lvLinhas(); lvDesarma(); lvMsg(''); proxDes(); el('lvProx').hidden=!!LS_AB; el('lvTit').textContent=LS_AB?'Laudo guardado':'Conferir laudo'; lvPinta(); if(LS_AB) lvDica(); else lsSalva();
   el('lvOv').className='teo on'; el('lvBd').scrollTop=0;
 }
 function lvFecha(){ var a=document.activeElement; if(a&&a.blur&&el('lvOv').contains(a)) a.blur(); lsJa(); el('lvOv').className='teo'; el('lvPg').innerHTML=''; LV=null; lvMsg(''); lvDesarma();
   if(LS_AB){ LS_AB=null; LS_ID=null; lvZera(); el('wxNome').value=''; el('wxIdade').value=''; WX.ultimo=null; WX.D=null; WX.nome=null; lsPinta(); return; }
   pintaFalta(); previa(); }
-function lvZera(){ clearTimeout(LS_T); LS_T=null; LVE={}; LVX={c:[],k:[]}; LV_PERD=[]; LV_ENTREGUE=false; LV=null; lvDesarma(); el('lvPg').innerHTML=''; lvMsg(''); el('lvProx').hidden=true; el('lvOv').className='teo'; }
+function lvZera(){ clearTimeout(LS_T); LS_T=null; LVE={}; LVX={c:[],k:[]}; LV_PERD=[]; LV_ENTREGUE=false; LV=null; lvDesarma(); el('lvPg').innerHTML=''; lvMsg(''); proxDes(); el('lvOv').className='teo'; }
 function lvTemEd(){ return Object.keys(LVE).length>0 || LVX.c.concat(LVX.k).some(function(x){ return limpaTx(x.v); }); }
 function lvDigita(e){
   var t=e.target.closest?e.target.closest('.lvE'):null; if(!t||!LV) return; var pai=t.parentElement, v=t.innerText; lvMexeu();
@@ -12092,14 +12339,14 @@ function lvClique(e){
   var u=e.target.closest('.lvU'), m=e.target.closest('.lvMais'), c=e.target.closest('.lvE');
   if(u){ var i=+u.getAttribute('data-u'), l=LV[i]; delete LVE[l.k]; l.v=l.b; lvMexeu(); document.querySelector('#lvPg .lvL[data-i="'+i+'"] .lvE').textContent=l.b; LV.forEach(function(x,j){ lvMarca(j); }); lvAvisa(); return; }
   if(m){ var s=m.getAttribute('data-s'), x={v:''}; LVX[s].push(x); LV.push({s:s,x:x,b:'',r:null,v:''});   // a ordem no arquivo é a de lvFinal: texto antes, conclusão depois
-    m.insertAdjacentHTML('beforebegin',lvLinha(LV[LV.length-1],LV.length-1)); lvMarca(LV.length-1); var n=m.previousElementSibling.querySelector('.lvE'); try{ n.focus({preventScroll:true}); }catch(_){ n.focus(); } return; }
+    m.insertAdjacentHTML('beforebegin',lvLinha(LV[LV.length-1],LV.length-1)); lvMarca(LV.length-1); if(s==='c'&&LVM.v===2){ var hs=document.querySelectorAll('#lvPg .lvH:not(.lvHx)'), hx=document.querySelector('#lvPg .lvHx'); if(hx) hx.hidden=!!(hs.length&&hs[hs.length-1].textContent===TIT_OUT); } var n=m.previousElementSibling.querySelector('.lvE'); try{ n.focus({preventScroll:true}); }catch(_){ n.focus(); } return; }
   if(c&&c.textContent.indexOf('__')>=0){   // tocar numa linha com espaço em branco já seleciona o ______: é só digitar por cima
     var sl=window.getSelection(); if(!sl||!sl.isCollapsed||!c.contains(sl.anchorNode)||sl.anchorNode.nodeType!==3) return;
     var tx=sl.anchorNode.nodeValue, o=sl.anchorOffset, re=/_{2,}/g, q, al=null; while((q=re.exec(tx))){ if(!al||Math.abs(q.index-o)<Math.abs(al[0]-o)) al=[q.index,q.index+q[0].length]; }
     if(al && o>=al[0]-1 && o<=al[1]+1) try{ sl.setBaseAndExtent(sl.anchorNode,al[0],sl.anchorNode,al[1]); }catch(_){ } }
 }
 
-/* ---------- PDF feito no próprio aparelho (sem internet): Helvetica padrão do PDF, A4, mesmas margens e ordem do Word ---------- */
+/* ---------- PDF feito no próprio aparelho (sem internet): Helvetica padrão do PDF, A4, mesmo desenho do Word e da tela ---------- */
 var PDFW={n:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
 var PDF_WA={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159,956:181,8209:45,8208:45,8242:39,8243:34};
 var PDF_SY={8805:[179,549],8804:[163,549],8722:[45,549],8594:[174,987],8592:[172,987],8800:[185,549],8776:[187,549],8710:[68,612],916:[68,612],945:[97,631],946:[98,549],947:[103,411],8730:[214,549],8734:[165,713]};
@@ -12132,45 +12379,69 @@ function pdfPng(uri){ var d=b64(uri.split(',')[1]), p=8, v=new DataView(d.buffer
     if(t==='IDAT'){ I.push(d.subarray(p+8,p+8+n)); tot+=n; } p+=12+n; }
   var r=new Uint8Array(tot), q=0; I.forEach(function(x){ r.set(x,q); q+=x.length; }); return {w:W,h:H,d:r}; }
 function pdfHex16(s){ var h='FEFF'; for(var i=0;i<s.length;i++) h+=('000'+s.charCodeAt(i).toString(16)).slice(-4); return '<'+h.toUpperCase()+'>'; }
-function pdfDoc(D,pac,sig){   // Helvetica 10 tem o tamanho aparente do Calibri 11 do Word, mas é mais larga: se passar um pouco de uma folha, tenta 9,7 e 9,4
-  var im=pdfPng(sig.d), r=null, C=[[10,14.5],[9.7,14.05],[9.4,13.6]]; for(var i=0;i<C.length;i++){ var x=pdfMonta(D,pac,im,C[i][0],C[i][1]); if(!r) r=x; if(x.n===1){ r=x; break; } } return r.f(); }
-function pdfMonta(D,pac,IM,T,ENT){
+function pdfDoc(D,pac,sig){   // Helvetica 10; se passar um pouco de uma folha, aperta até 9,2 antes de abrir a segunda
+  var im=pdfPng(sig.d), r=null, C=[[10,14.2,1],[9.8,13.8,.9],[9.5,13.3,.8],[9.2,12.8,.7]]; for(var i=0;i<C.length;i++){ var x=pdfMonta(D,pac,im,C[i][0],C[i][1],C[i][2]); if(!r) r=x; if(x.n===1){ r=x; break; } } return r.f(); }
+/* R15.32 — mesmo desenho da tela e do Word: título, identificação entre dois fios, seções com título, tabelas, conclusão numa caixa e nota pequena no fim */
+function pdfMonta(D,pac,IM,T,ENT,ES){
   PDF_FORA=0;
-  var PW=595.28, PH=841.89, ME=62.35, MT=56.7, LW=PW-2*ME, B0=[];
-  function lin(pal,x,tam,h,o){ o=o||{}; var w=0, n=pal.length-1; pal.forEach(function(p){ w+=pdfW(p,tam); }); var esp=278*tam/1000, tw=0;
-    if(o.just&&n>0){ tw=(o.larg-w)/n-esp; } if(o.centro) x=x+(o.larg-w-n*esp)/2;
-    return {h:h, d:function(y){ return pdfLin(pal,x,y-h+(h-tam)/2+tam*0.22,tam,tw); }}; }
-  function par2(t,o){ o=o||{}; var tam=o.tam||T, neg=!!o.b, rec=o.rec||0, larg=LW-rec, G=pdfTx(t,neg), R0=o.rot?pdfTx(o.rot,true):null, L, rows=[];
-    if(R0&&!o.num){ var wr=pdfW(R0,tam)+278*tam/1000; L=pdfQuebra(G,tam,larg,larg-wr); } else L=pdfQuebra(G,tam,larg);
-    var h=ENT*tam/T; L.forEach(function(p,i){ var x=ME+rec+((R0&&!o.num&&i===0)?wr:0), li=lin(p,x,tam,h,{just:o.just&&i<L.length-1,centro:o.centro,larg:larg});
-      if(i===0&&R0){ var lr=lin([R0],ME,tam,h,{}), a=li.d; li={h:h,d:function(y){ return lr.d(y)+a(y); }}; } rows.push(li); });
-    B0.push({antes:o.antes||0,rows:rows,depois:o.depois===undefined?4:o.depois,keep:!!o.keep}); }
-  function rotulo(r,v){ par2(v||B,{rot:r,depois:2}); }
-  rotulo('NOME:',pac.nome); rotulo('IDADE:',pac.idade?pac.idade+' anos':''); rotulo('DATA:',pac.data);
-  par2(D.titulo,{b:1,tam:11,antes:15,depois:10,centro:1,keep:1});
-  D.corpo.forEach(function(c,i){
-    if(typeof c==='object'&&c.tab){ var px=D.corpo[i+1], ult=!(px&&typeof px==='object'), TAB1=170.1, a=pdfQuebra(pdfTx(c.tab[0],false),T,TAB1-6), b=pdfQuebra(pdfTx(c.tab[1],false),T,LW-TAB1), rows=[];
-      for(var q=0;q<Math.max(a.length,b.length);q++) (function(q){ var l1=a[q]?lin(a[q],ME,T,ENT):null, l2=b[q]?lin(b[q],ME+TAB1,T,ENT):null; rows.push({h:ENT,d:function(y){ return (l1?l1.d(y):'')+(l2?l2.d(y):''); }}); })(q);
-      B0.push({antes:0,rows:rows,depois:ult?4:0,keep:false}); return; }
-    var li=(c==='Biometria fetal:'); par2(c,{just:!li,depois:li?1:4,keep:li}); });
-  par2('CONCLUSÃO',{b:1,antes:8,depois:3,keep:1});
-  D.conc.forEach(function(c,i){ par2(c,{b:1,rot:(i+1)+'.',num:1,rec:17,depois:3,keep:i===D.conc.length-1}); });
-  var iw=238.1, ih=iw*IM.h/IM.w;
-  B0.push({antes:15,rows:[{h:ih,d:function(y){ return 'q '+pdfNum(iw)+' 0 0 '+pdfNum(ih)+' '+pdfNum((PW-iw)/2)+' '+pdfNum(y-ih)+' cm /Im1 Do Q\n'; }}],depois:1,keep:true});
-  par2('DR. DIOGO S. RIBEIRO',{b:1,centro:1,depois:0,keep:1}); par2('CRM 5789/AL',{centro:1,depois:0});
+  var PW=595.28, PH=841.89, ME=56.7, MT=39.7, LW=PW-2*ME, K=T/10, B0=[];
+  function hx(c){ return [0,2,4].map(function(i){ return pdfNum(parseInt(c.substr(i,2),16)/255); }).join(' '); }
+  var AC=hx(CO.ac), MU=hx(CO.mu), TX='0.102 0.122 0.137', F1=hx(CO.f1), F2=hx(CO.f2);
+  function fio(x,y,w,e,c){ return 'q '+c+' RG '+pdfNum(e)+' w '+pdfNum(x)+' '+pdfNum(y)+' m '+pdfNum(x+w)+' '+pdfNum(y)+' l S Q\n'; }
+  function lin(pal,x,tam,h,c){ return function(y){ var s=pdfLin(pal,x,y-h+(h-tam)/2+tam*0.22,tam,0); return s?(c||TX)+' rg '+(c||TX)+' RG\n'+s:''; }; }   // o contorno do negrito em símbolo usa a cor do traço
+  function bloco(rows,o){ o=o||{}; B0.push({antes:o.antes||0,rows:rows,depois:o.depois||0,keep:!!o.keep}); }
+  function texto(t,o){   // parágrafo → linhas; o.rot = começo em negrito na mesma linha; o.num = número pendurado
+    o=o||{}; var tam=o.tam||T, h=o.h||ENT*tam/T, x=o.x||ME, larg=o.larg||LW, R0=o.rot?pdfTx(o.rot,true):null, G=pdfTx(t,!!o.b), wr=R0?pdfW(R0,tam)+278*tam/1000:0;
+    return pdfQuebra(G,tam,larg,(R0&&!o.num)?larg-wr:0).map(function(p,i){ var a=lin(p,x+((R0&&!o.num&&i===0)?wr:0),tam,h,o.c), b=(R0&&i===0)?lin([R0],o.num?x-o.num:x,tam,h,o.c):null;
+      return {h:h,box:!!o.box,d:function(y){ return (b?b(y):'')+a(y); }}; }); }
+  function vazio(h,box,d){ return {h:h,box:!!box,d:d||function(){ return ''; }}; }
+  function celulas(cs,o){   // linha de tabela: cada célula quebra na própria coluna
+    var pt=o.pt, L=cs.map(function(c){ return c.r; }), n=0; L.forEach(function(r){ n=Math.max(n,r.reduce(function(s,y){ return s+y.h; },0)); });
+    return {h:n+2*pt,d:function(y){ var s=''; L.forEach(function(r){ var yy=y-pt; r.forEach(function(q){ s+=q.d(yy); yy-=q.h; }); }); return s+(o.fio?fio(ME,y-n-2*pt,LW,o.fio[0],o.fio[1]):''); }}; }
+  bloco(texto(D.titulo,{b:1,tam:15,h:18,c:AC}),{depois:7*ES,keep:1});
+  /* identificação */
+  var C=idCampos(D,pac), W3=[LW-88-104-24,88,104], X3=[ME,ME+W3[0]+12,ME+W3[0]+W3[1]+24];
+  function campo(c,x,w){ return {r:texto(c[0],{tam:8,h:10.4,x:x,larg:w,c:MU}).concat(texto(c[1],{x:x,larg:w}))}; }
+  bloco([vazio(5*ES,0,function(y){ return fio(ME,y,LW,1.2,AC); })],{keep:1});
+  bloco([celulas([campo(C[0],X3[0],W3[0]),campo(C[1],X3[1],W3[1]),campo(C[2],X3[2],W3[2])],{pt:1})],{keep:1});
+  for(var a=3;a<C.length;a+=2) bloco([celulas([campo(C[a],X3[0],W3[0]+W3[1]+6)].concat(C[a+1]?[campo(C[a+1],X3[2],W3[2])]:[]),{pt:1})],{antes:1.5*ES,keep:1});
+  bloco([vazio(5*ES,0,function(y){ return fio(ME,y-5*ES,LW,.5,F1); })],{depois:9*ES-7.5*ES});
+  /* corpo */
+  var cb=null, i, c;
+  for(i=0;i<D.corpo.length;i++){ c=D.corpo[i]; var px=D.corpo[i+1], tb=function(z){ return z&&typeof z==='object'&&(z.lin||z.tab); };
+    if(typeof c==='string'){ var bf=(c==='Biometria fetal:'); bloco(texto(c),{depois:bf?1:3*ES,keep:bf}); continue; }
+    if(c.h){ cb=null; bloco(texto(c.h,{b:1,tam:10.5*K,c:AC}),{antes:7.5*ES,depois:2*ES,keep:1}); continue; }
+    if(c.p!==undefined){ bloco(texto(c.p,{rot:c.r+':'}),{depois:2.5*ES}); continue; }
+    if(c.cab){ cb=c.cab; }
+    var v=c.cab||c.lin||c.tab, LG=largTab(cb,v.length), xx=ME, cs=v.map(function(t,j){ var w=LG[j]*LW, o=c.cab?{tam:8,h:10.4,c:MU}:{b:c.al}; o.x=xx; o.larg=w-6; xx+=w; return {r:t?texto(t,o):[]}; });
+    bloco([celulas(cs,{pt:c.cab?1:1.5*ES,fio:c.cab?[.6,F1]:(tb(px)?[.35,F2]:null)})],{keep:!!c.cab,depois:(c.cab||tb(px))?0:3*ES}); }
+  /* conclusão: caixa cinza-clara com barra à esquerda; não se separa da assinatura quando cabe numa folha */
+  var ZX=ME+15, ZW=LW-27, bx=[vazio(8*ES,1)].concat(texto('Conclusão',{b:1,tam:10.5*K,x:ZX,larg:ZW,c:AC,box:1}),[vazio(2.5*ES,1)]);
+  D.conc.forEach(function(t,k){ var nw=(D.conc.length>9?22:16.5)*K; bx=bx.concat(texto(t,{b:1,tam:10.5*K,rot:(k+1)+'.',num:nw,x:ZX+nw,larg:ZW-nw,box:1}),[vazio(2.5*ES,1)]); });
+  if(D.sug) bx=bx.concat([vazio(2*ES,1)],texto(D.sug,{rot:'Sugestão:',x:ZX,larg:ZW,box:1}));
+  bx.push(vazio(8*ES,1)); bloco(bx,{antes:8*ES,depois:6*ES,keep:1});
+  if(D.nota) bloco(texto(D.nota,{tam:7.8,h:10.9,c:MU}),{keep:1});
+  var iw=172, ih=iw*IM.h/IM.w;
+  bloco([{h:ih,d:function(y){ return 'q '+pdfNum(iw)+' 0 0 '+pdfNum(ih)+' '+pdfNum((PW-iw)/2)+' '+pdfNum(y-ih)+' cm /Im1 Do Q\n'; }}],{antes:7*ES,depois:1,keep:1});
+  function meio(t,b){ var G=pdfTx(t,b), w=pdfW(G,9.5); return [{h:12.8,d:lin([G],(PW-w)/2,9.5,12.8)}]; }
+  bloco(meio('DR. DIOGO S. RIBEIRO',true),{keep:1}); bloco(meio('CRM 5789/AL',false));
   /* páginas: bloco com "keep" não se separa do seguinte; parágrafo longo quebra deixando ao menos 2 linhas de cada lado */
   var U=[]; B0.forEach(function(b){ var n=b.rows.length; if(b.keep||n<=5){ U.push({antes:b.antes,rows:b.rows,depois:b.depois,keep:b.keep}); return; }
     U.push({antes:b.antes,rows:b.rows.slice(0,2),depois:0}); for(var i=2;i<n-2;i++) U.push({antes:0,rows:[b.rows[i]],depois:0}); U.push({antes:0,rows:b.rows.slice(n-2),depois:b.depois}); });
   var alt=function(u,topo){ return (topo?0:u.antes)+u.rows.reduce(function(s,r){ return s+r.h; },0)+u.depois; };
-  var pg=[''], y=PH-MT, fim=MT, topo=true;
-  for(var i=0;i<U.length;){ var j=i; while(U[j].keep&&j<U.length-1) j++;
+  var pg=[''], cx=[[]], y=PH-MT, fim=MT, topo=true;
+  function nova(){ pg.push(''); cx.push([]); y=PH-MT; topo=true; }
+  for(i=0;i<U.length;){ var j=i; while(U[j].keep&&j<U.length-1) j++;
     var hh=0; for(var k=i;k<=j;k++) hh+=alt(U[k],topo&&k===i); hh-=U[j].depois;
-    if(!topo && y-hh<fim && hh<=PH-2*MT){ pg.push(''); y=PH-MT; topo=true; }
-    for(k=i;k<=j;k++){ if(!topo) y-=U[k].antes; U[k].rows.forEach(function(r){ if(y-r.h<fim-0.01){ pg.push(''); y=PH-MT; } pg[pg.length-1]+=r.d(y); y-=r.h; topo=false; }); y-=U[k].depois; }
+    if(!topo && y-hh<fim && hh<=PH-2*MT) nova();
+    for(k=i;k<=j;k++){ if(!topo) y-=U[k].antes; U[k].rows.forEach(function(r){ if(y-r.h<fim-0.01) nova(); var np=pg.length-1; pg[np]+=r.d(y);
+        if(r.box){ var q=cx[np], u=q[q.length-1]; if(u&&Math.abs(u[1]-y)<0.01) u[1]=y-r.h; else q.push([y,y-r.h]); }   // fundo da caixa: um retângulo só por folha, desenhado antes do texto
+        y-=r.h; topo=false; }); y-=U[k].depois; }
     i=j+1; }
+  pg=pg.map(function(s,i){ return cx[i].map(function(b){ return hx(CO.cx)+' rg '+pdfNum(ME)+' '+pdfNum(b[1])+' '+pdfNum(LW)+' '+pdfNum(b[0]-b[1])+' re f\n'+AC+' rg '+pdfNum(ME)+' '+pdfNum(b[1])+' 3 '+pdfNum(b[0]-b[1])+' re f\n'; }).join('')+s; });
   if(pg.length>1) pg=pg.map(function(s,i){ var t=pdfTx('página '+(i+1)+' de '+pg.length,false), w=pdfW(t,8);   // folha solta continua identificada: nome e data à esquerda, página à direita
-    return s+pdfLin(pdfQuebra(pdfTx((pac.nome?pac.nome+' · ':'')+pac.data,false),8,LW-w-20)[0],ME,30,8,0)+pdfLin(pdfQuebra(t,8,LW)[0],PW-ME-w,30,8,0); });
-  return {n:pg.length, f:function(){ return pdfArq(D,IM,pg,PW,PH); }};
+    return s+MU+' rg\n'+pdfLin(pdfQuebra(pdfTx((pac.nome?pac.nome+' · ':'')+pac.data,false),8,LW-w-20)[0],ME,22,8,0)+pdfLin(pdfQuebra(t,8,LW)[0],PW-ME-w,22,8,0); });
+  return {n:pg.length, sobra:y-fim, f:function(){ return pdfArq(D,IM,pg,PW,PH); }};
 }
 function pdfArq(D,IM,pg,PW,PH){
   var i;
@@ -12181,7 +12452,7 @@ function pdfArq(D,IM,pg,PW,PH){
   obj(2,'<</Type/Pages/Count '+np+'/Kids['+pg.map(function(_,i){ return (8+2*i)+' 0 R'; }).join(' ')+']>>');
   obj(3,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'); obj(4,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'); obj(5,'<</Type/Font/Subtype/Type1/BaseFont/Symbol>>');
   off[6]=tam; put('6 0 obj\n<</Type/XObject/Subtype/Image/Width '+IM.w+'/Height '+IM.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode/DecodeParms<</Predictor 15/Colors 3/BitsPerComponent 8/Columns '+IM.w+'>>/Length '+IM.d.length+'>>\nstream\n'); put(IM.d); put('\nendstream\nendobj\n');
-  obj(7,'<</Title'+pdfHex16(cap(D.titulo.toLowerCase()))+'/Author'+pdfHex16('Dr. Diogo S. Ribeiro')+'/CreationDate'+dt+'/ModDate'+dt+'>>');
+  obj(7,'<</Title'+pdfHex16(titDoc(D.titulo))+'/Author'+pdfHex16('Dr. Diogo S. Ribeiro')+'/CreationDate'+dt+'/ModDate'+dt+'>>');
   pg.forEach(function(s,i){ obj(8+2*i,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R>>/XObject<</Im1 6 0 R>>>>/Contents '+(9+2*i)+' 0 R>>'); obj(9+2*i,'<</Length '+enc.encode(s).length+'>>\nstream\n'+s+'endstream'); });
   var N=8+2*np, x0=tam; put('xref\n0 '+N+'\n0000000000 65535 f \n'); for(i=1;i<N;i++) put(String(off[i]).padStart(10,'0')+' 00000 n \n');
   put('trailer\n<</Size '+N+'/Root 1 0 R/Info 7 0 R>>\nstartxref\n'+x0+'\n%%EOF\n');
@@ -12190,11 +12461,11 @@ function pdfArq(D,IM,pg,PW,PH){
 
 /* ---------- entrega: PDF ou Word pelo compartilhar do iPhone ---------- */
 function entrega(tipo){   // tipo 'pdf' | 'docx'
-  var D=LV?lvFinal():monta(TIPO), pac=pacAtual(), pdf=(tipo==='pdf'), NM=pdf?'PDF':'Word', blob, nome=nomeArq(pac).replace(/\.docx$/,pdf?'.pdf':'.docx'), diz=LV?lvMsg:msg;
+  var D=LV?lvFinal():arruma(monta(TIPO),TIPO), pac=pacAtual(), pdf=(tipo==='pdf'), NM=pdf?'PDF':'Word', blob, nome=nomeArq(pac).replace(/\.docx$/,pdf?'.pdf':'.docx'), diz=LV?lvMsg:msg;
   try{ blob=pdf?pdfDoc(D,pac,SIG_EMB):pacote(D,pac,SIG_EMB); }catch(e){ try{ console.error(e); }catch(_){ } diz('Não consegui montar o '+NM+'. Tente '+(pdf?'o Word':'o PDF')+'.',true); return null; }
   WX.ultimo=blob; WX.nome=nome; WX.D=D; GERADO=true; var idE=LS_ID; lsJa();
   var extra=(pdf&&PDF_FORA)?' Atenção: '+PDF_FORA+' símbolo(s) que o PDF não aceita saíram como “?”.':'';
-  function feito(){ LV_ENTREGUE=true; lsMarca(idE,pdf?'pdf':'docx'); if(LV){ el('lvProx').hidden=!!LS_AB; } diz(NM+' gerado.'+(LV&&LS_OK&&!LS_AB?' O texto fica em Laudos da semana por 7 dias.':'')+extra,!!extra); }
+  function feito(){ LV_ENTREGUE=true; lsMarca(idE,pdf?'pdf':'docx'); proxDes(); diz(NM+' gerado.'+(LV&&LS_OK&&!LS_AB?' O texto fica em Laudos da semana por 7 dias.':'')+extra,!!extra); }
   var file=null; try{ file=new File([blob],nome,{type:pdf?'application/pdf':MIME}); }catch(_){ }
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
     diz(NM+' gerado. Escolha: Salvar em Arquivos, imprimir ou encaminhar.');
@@ -12210,7 +12481,7 @@ function lvSalva(tipo){
   var r=lvPend(); if(r.p.length && LV_ARMA!==tipo){ LV_ARMA=tipo; lvMsg('Ainda '+(r.p.length>1||/espaços/.test(r.p[0])?'há pendências':'há uma pendência')+'. Toque de novo em '+(tipo==='pdf'?'PDF':'Word')+' para salvar assim mesmo.',true); return null; }
   lvDesarma(); return entrega(tipo);
 }
-WX.monta=function(t){ return monta(t||TIPO); }; WX.gera=gera; WX.abre=abre; WX.tipoPadrao=tipoPadrao; WX.troca=trocaTipo; WX.titulo=trocaTitulo; WX.tipo=function(){ return TIPO; };
+WX.monta=function(t){ return monta(t||TIPO); }; WX.arruma=function(D,t){ return arruma(D||monta(t||TIPO),t||TIPO); }; WX.plano=plano; WX.paginas=function(D,p){ var C=[[10,14.2,1],[9.8,13.8,.9],[9.5,13.3,.8],[9.2,12.8,.7]], im=pdfPng(SIG_EMB.d); return C.map(function(c){ var r=pdfMonta(D,p,im,c[0],c[1],c[2]); return [r.n,Math.round(r.sobra)]; }); }; WX.gera=gera; WX.abre=abre; WX.tipoPadrao=tipoPadrao; WX.troca=trocaTipo; WX.titulo=trocaTitulo; WX.tipo=function(){ return TIPO; };
 WX.set=function(k,v,t){ if(POR_TIPO[TIPO].indexOf(k)<0) return; WXS[k]=v; if(t!==undefined) WXS[k+'_t']=t; if(espelhoDe(k)) espelha(k); if(document.getElementById('wxCampos').innerHTML) redesenha(k); previa(); };
 WX.estado=function(){ return JSON.parse(JSON.stringify(WXS)); };
 WX.fc=function(){ return fcLeit(); };
@@ -12231,7 +12502,9 @@ el('lvPg').addEventListener('input',lvDigita); el('lvPg').addEventListener('keyd
 el('lvPg').addEventListener('paste',function(e){ if(LV_ED!=='true'||!e.target.closest('.lvE')) return; e.preventDefault(); var t=(e.clipboardData||window.clipboardData).getData('text/plain'); try{ document.execCommand('insertText',false,t); }catch(_){ } });
 el('lvPg').addEventListener('focusout',function(e){ var t=e.target; if(LV&&t.classList&&t.classList.contains('idade')&&t.textContent!==F('wxIdade')) t.textContent=F('wxIdade'); });
 el('lvAv').addEventListener('click',function(){ var r=lvPend(), d=r.onde&&document.querySelector(r.onde); if(!d) return; var c=el('lvBd'); c.scrollTop=Math.max(0,c.scrollTop+d.getBoundingClientRect().top-c.getBoundingClientRect().top-60); });
-el('lvProx').addEventListener('click',function(){ LV_ENTREGUE=true; lvFecha(); fecha(); $('bRst').click(); window.scrollTo(0,0); });
+el('lvProx').addEventListener('click',function(){   // R15.32 (pedido do médico): guarda o que está na tela e só então limpa o exame; se não conseguiu guardar e nenhum arquivo saiu, pede um segundo toque
+  lsSalva(); if(!LS_OK&&!LV_ENTREGUE&&!PROX_T){ this.textContent='Apagar sem guardar? Toque de novo'; this.classList.add('arma'); lvMsg('Este laudo não ficou guardado e ainda não virou PDF nem Word.',true); PROX_T=setTimeout(proxDes,4000); return; }
+  LV_ENTREGUE=true; lvFecha(); fecha(); $('bRst').click(); window.scrollTo(0,0); });
 WX.ls={le:lsLe,purga:lsPurga,abre:lsAbre,fecha:lsFecha,ini:lsIniciais,ja:lsJa,chave:LS_K,id:function(){ return LS_ID; }};
 WX.confere=confere; WX.final=function(){ return LV?lvFinal():null; }; WX.pdf=function(D,p){ return pdfDoc(D,p,SIG_EMB); }; WX.docx=function(D,p){ return pacote(D,p,SIG_EMB); }; WX.lv=function(){ return {ed:JSON.parse(JSON.stringify(LVE)),x:JSON.parse(JSON.stringify(LVX)),perd:LV_PERD.slice(),n:LV?LV.length:0}; };
 document.addEventListener('click',function(e){   // roda depois do ouvinte do app, que já marcou a via e recalculou
