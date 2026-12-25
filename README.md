@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.27 | `0bc42991c9897abbcfc0585c669047ee05031bd772386432b3c2485e6921ed8e` |
+| `index.html` | R15.28 | `4514b979962ea85ce2748f0eaf1a7ec3da5a4880f91d0f2f8e0e048d4806eb90` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -104,6 +104,10 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_25` (também no branch `back
 até IG + 12, megacistia acima; fonte da parede vesical; corionicidade entre 11 e 14 semanas (FEBRASGO nº 86).
 Para voltar à R15.26: abra https://calculadora-doppler.vercel.app/backup_R15_26/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_26` (também no branch `backup-R15.26` do GitHub).
+**R15.28 (25/12/2026):** "Gerar laudo" abre o laudo inteiro na tela para conferir e editar; depois, salvar ou encaminhar em PDF
+ou Word; FC abaixo de 40 ou acima de 300 bpm pede correção ou confirmação (filtro de digitação).
+Para voltar à R15.27: abra https://calculadora-doppler.vercel.app/backup_R15_27/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_27` (também no branch `backup-R15.27` do GitHub).
 
 ## Arquivos
 
@@ -116,7 +120,7 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_26` (também no branch `back
 | `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
 | `CLAUDE.md` | Aponta para o `AGENTS.md`. |
 | `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.27: 59 grupos de versão + 7 sentinelas (179610 checagens no Chromium, 179610 no WebKit; na R15.26, 179191 checagens no Chromium, 179191 no WebKit; na R15.25, 179149 checagens no Chromium, 179149 no WebKit; na R15.24, 179.140 checagens no Chromium, 179.140 no WebKit; na R15.23, 179.010 checagens no Chromium, 179.010 no WebKit; na R15.22, 178.843 checagens no Chromium, 178.843 no WebKit; na R15.21, 178.734 checagens no Chromium, 178.734 no WebKit; na R15.20, 177.526 checagens no Chromium, 177.526 no WebKit; na R15.19, 176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.28: 60 grupos de versão + 7 sentinelas (179713 checagens no Chromium, 179713 no WebKit; na R15.27, 179610 checagens no Chromium, 179610 no WebKit; na R15.26, 179191 checagens no Chromium, 179191 no WebKit; na R15.25, 179149 checagens no Chromium, 179149 no WebKit; na R15.24, 179.140 checagens no Chromium, 179.140 no WebKit; na R15.23, 179.010 checagens no Chromium, 179.010 no WebKit; na R15.22, 178.843 checagens no Chromium, 178.843 no WebKit; na R15.21, 178.734 checagens no Chromium, 178.734 no WebKit; na R15.20, 177.526 checagens no Chromium, 177.526 no WebKit; na R15.19, 176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)

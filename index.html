@@ -944,6 +944,38 @@ body .origembox{margin-top:0}
 #wxGerar{width:100%;min-height:50px;border-radius:12px;font-size:15px}
 #wxMsg{margin-top:6px;text-align:center}
 .wxDica{font-size:12px;color:var(--ink2);text-align:center;margin-top:7px;line-height:1.4}
+/* R15.28 — folha de conferência: papel branco nos dois temas, como vai sair */
+#lvBd{padding:12px 10px 24px}
+.lvDica{font-size:12.5px!important;color:var(--ink2);text-align:center;margin:0 0 9px!important}
+.lvPg{background:#fff;color:#14181b;border-radius:6px;padding:18px 13px 22px;box-shadow:0 1px 5px rgba(0,0,0,.28);font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.42}
+#lvPg b{color:inherit}
+.lvP{padding-left:2px;display:flex;align-items:baseline;gap:6px;margin-bottom:3px}.lvP .lvE{flex:0 1 auto;min-width:60px}.lvP .lvE.nome{flex:1}.lvP .lvE.idade{min-width:26px}.lvP.vazia .lvE{min-width:150px}
+.lvP.vazia .lvAnos{display:none}
+.lvE{outline:none;border-radius:5px;padding:3px 5px;margin:0 -1px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;cursor:text;-webkit-tap-highlight-color:rgba(0,90,140,.12)}
+.lvE:focus{background:#eaf4fa;box-shadow:0 0 0 1.5px #2b7ea6}
+.lvL{margin:0 0 7px;border-left:3px solid transparent;padding-left:4px;margin-left:-7px}
+.lvL.lvTb{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-bottom:1px}.lvL.lvTb .lvN{grid-column:1/-1}.lvR{padding:3px 5px}
+.lvL.lvTb + .lvL:not(.lvTb){margin-top:7px}
+.lvL.s-t{margin:16px 0 12px;padding-left:0}.lvL.s-t .lvE{font-weight:700;text-align:center;font-size:16px;line-height:1.35}
+.lvL.s-k{display:grid;grid-template-columns:23px minmax(0,1fr);font-weight:700}.lvL.s-k .lvN{grid-column:2}
+.lvPg{counter-reset:lvk}.lvL.s-k::before{padding-top:3px}.lvL.s-k:not(.vazia)::before{counter-increment:lvk;content:counter(lvk) "."}.lvL.s-k.vazia::before{content:""}
+.lvCc{font-weight:700;margin:15px 0 6px}
+.lvL.ed{border-left-color:#2b7ea6}
+.lvL.lac .lvE,.lvP.lac .lvE{background:#fff3d6}.lvL.lac .lvE:focus,.lvP.lac .lvE:focus{background:#fdf0cf}
+.lvL.vazia .lvE,.lvP.vazia .lvE{position:relative;min-height:1.45em}
+.lvL.vazia .lvE::before,.lvP.vazia .lvE::before{content:attr(data-ph);color:#6b767d;font-weight:400;font-size:13.5px;position:absolute;left:5px;pointer-events:none;white-space:nowrap}
+.lvN{font-weight:400;font-size:12.5px;line-height:1.4;color:#4d5a61;padding:0 5px}.lvN:empty{display:none}.lvN .al{color:#8a4b00}
+.lvU{font:inherit;font-weight:700;color:#1d5f80;background:none;border:none;padding:11px 6px;min-height:44px;text-decoration:underline}
+.lvMais{display:block;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#1d5f80;background:none;border:1px dashed #9db9c6;border-radius:8px;padding:9px 12px;min-height:40px;margin:8px 0 2px}
+.lvSig{display:block;width:62%;max-width:300px;margin:22px auto 2px}.lvAss{text-align:center;font-size:14.5px}
+.lvPerd{background:var(--card);border:1.5px solid var(--wr);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45;color:var(--ink);margin-bottom:10px;overflow-wrap:anywhere}.lvPerd b{display:block;margin-bottom:2px}
+.lvFoot{flex-shrink:0;width:100%;max-width:540px;margin:0 auto;box-sizing:border-box;padding:9px 15px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.lvRot{font-size:12px;color:var(--ink2);text-align:center;margin-bottom:6px}
+.lvBts{display:flex;gap:10px}.lvBts .cpy{flex:1;min-height:50px;border-radius:12px;font-size:16px}
+#lvMsg{text-align:center;margin-bottom:6px}#lvMsg:empty{display:none}
+.lvAv{display:block;width:100%;text-align:left;font-family:inherit;font-size:13px;font-weight:600;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--wr);border-radius:10px;padding:9px 12px;min-height:42px;margin-bottom:8px}.lvAv[hidden],.lvProx[hidden]{display:none}
+.lvProx{display:block;width:100%;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:46px;margin-top:9px}
+body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
 </style>
 </head>
 <body>
@@ -1023,18 +1055,30 @@ body .origembox{margin-top:0}
 </div>
 <div class="teo" id="wxOv" role="dialog" aria-modal="true" aria-labelledby="wxTit">
   <div class="teo-hd">
-    <h2 id="wxTit">Laudo em Word (emergência)</h2>
+    <h2 id="wxTit">Completar o laudo</h2>
     <button class="teo-x" id="wxX">Fechar</button>
   </div>
   <div class="teo-bd" id="wxBd">
-    <p class="wxNota">Tudo já vem marcado como <b>normal</b>: toque só no que estiver alterado. O que o app já sabe (IG, medidas, Doppler, achados) entra sozinho. Nada fica salvo.</p>
+    <p class="wxNota">Tudo já vem marcado como <b>normal</b>: toque só no que estiver alterado. O que o app já sabe (IG, medidas, Doppler, achados) entra sozinho.</p>
     <div id="wxFalta"></div>
     <div class="wxG"><label>Nome<input id="wxNome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"></label><label class="wxIdade">Idade<input id="wxIdade" type="number" inputmode="numeric" min="0" max="120"></label></div>
     <div class="wxF" id="wxMod"></div>
     <div id="wxCampos"></div>
     <div class="wxPrev"><h3>Conclusão que vai sair</h3><div id="wxPrev"></div></div>
-    <div class="wxFoot"><div class="hint" id="wxMsg" role="status" aria-live="polite"></div><button type="button" class="cpy" id="wxGerar">Gerar Word</button><div class="wxDica">No compartilhar do iPhone, toque em <b>Salvar em Arquivos</b> e depois abra no Word.</div></div>
+    <div class="wxFoot"><div class="hint" id="wxMsg" role="status" aria-live="polite"></div><button type="button" class="cpy" id="wxGerar">Gerar laudo</button><div class="wxDica">Você confere e edita o texto antes de salvar.</div></div>
   </div>
+</div>
+<!-- R15.28 — laudo inteiro na tela: conferir, editar e só então salvar ou encaminhar -->
+<div class="teo" id="lvOv" role="dialog" aria-modal="true" aria-labelledby="lvTit">
+  <div class="teo-hd">
+    <h2 id="lvTit">Conferir laudo</h2>
+    <button class="teo-x" id="lvX">Voltar</button>
+  </div>
+  <div class="teo-bd" id="lvBd"><p class="lvDica">Toque em qualquer linha para editar.</p><div id="lvPg"></div></div>
+  <div class="lvFoot"><button type="button" id="lvAv" class="lvAv" hidden></button><div class="hint" id="lvMsg" role="status" aria-live="polite"></div>
+    <div class="lvRot">Salvar em Arquivos, imprimir ou encaminhar em</div>
+    <div class="lvBts"><button type="button" class="cpy" id="lvPdf">PDF</button><button type="button" class="cpy" id="lvWord">Word</button></div>
+    <button type="button" id="lvProx" class="lvProx" hidden>Próxima paciente</button></div>
 </div>
 <div class="teo" id="refOv">
   <div class="teo-hd">
@@ -2217,9 +2261,9 @@ body .origembox{margin-top:0}
   <!-- R14.37: cópia sempre à mão, fixa acima das abas -->
   <div class="barCopy"><button class="cpy" id="bCpy">Copiar laudo</button><button class="cpy cpyB" id="bCpyC">Copiar conclusão</button></div>
   <!-- R15.17 — laudo completo em Word, só para emergência -->
-  <div class="card wordCard"><div class="titRow"><span class="titL">Laudo completo em Word</span></div>
-    <div class="hint">Só para emergência: tudo vem normal, você marca o que estiver alterado e sai o .docx assinado. Nada fica salvo.</div>
-    <button type="button" class="cpy" id="bWord">Gerar laudo em Word</button></div>
+  <div class="card wordCard"><div class="titRow"><span class="titL">Laudo completo</span></div>
+    <div class="hint">Tudo vem normal e você marca o alterado. Depois confere e edita o texto na tela e salva ou encaminha em PDF ou Word, já assinado. Nada fica salvo no aplicativo.</div>
+    <button type="button" class="cpy" id="bWord">Montar laudo completo</button></div>
 
   <details class="aux">
     <summary>Tabela rápida e aviso sobre as referências</summary>
@@ -2554,7 +2598,7 @@ function desloca(s,dir){   // move a vírgula uma casa no TEXTO: dir +1 = cm→m
 }
 function unParaCm(i,s){ return (UNIDADE==='mm'&&UN_CAMPO[i])?desloca(s,-1):s; }   // texto da tela → cm
 function cmParaUn(i,s){ return (UNIDADE==='mm'&&UN_CAMPO[i])?desloca(s,+1):s; }   // texto em cm → tela
-function nUn(i,v){ return (UNIDADE==='mm'&&UN_CAMPO[i])?desloca(String(v),+1).replace('.',',')+' mm':n2(v); }
+function nUn(i,v){ if(i==='fcf1'||i==='fcf2') return String(Math.round(v*10)/10).replace('.',',')+' bpm'; return (UNIDADE==='mm'&&UN_CAMPO[i])?desloca(String(v),+1).replace('.',',')+' mm':n2(v); }
 function unDica(i){ return (UNIDADE==='mm'&&UN_CAMPO[i])?' Confira a unidade: a chave do topo está em <b>mm</b>.':''; }
 function unMin(i){
   var m=UN_MIN[i]; if(m===undefined) return null;
@@ -2570,7 +2614,12 @@ function valRaw(i){var e=$(i), raw=e?e.value:'';
      inválido" por um instante (vídeo de 24/12). Só para campos em que zero é inválido; ao sair do campo com zero, o aviso aparece. */
   if(e && e===document.activeElement && /^\s*0(?:[.,]0*)?\s*$/.test(raw) &&
      ((typeof PL!=='undefined'&&PL[i])||(typeof PL_HARD!=='undefined'&&PL_HARD[i]))) return null;
+  if(e && fcParcial(e)) return null;   // R15.28: "1" e "15" são 150 ainda sendo digitado
   var v=parseFloat(unParaCm(i,raw));return isNaN(v)?null:v;}
+function fcParcial(e){ return (e.id==='fcf1'||e.id==='fcf2') && e===document.activeElement && /^\s*\d{1,2}\s*$/.test(e.value) && parseInt(e.value,10)<40; }
+document.addEventListener('click',function(ev){ var a=document.activeElement;   // R15.28: o iPhone não tira o cursor do campo ao tocar num botão — fecha a digitação antes de o botão agir
+  if(a && a!==ev.target && fcParcial(a)){ a.blur(); try{ run(); }catch(_){ } } },true);
+document.addEventListener('focusout',function(ev){ var t=ev.target; if(t && (t.id==='fcf1'||t.id==='fcf2') && /^\s*\d{1,2}\s*$/.test(t.value)) setTimeout(function(){ try{ run(); }catch(_){ } },0); });
 document.addEventListener('focusout',function(ev){ var t=ev.target;   // R15.19: saiu do campo deixando zero → recalcula e mostra o aviso
   if(t && t.tagName==='INPUT' && t.id && /^\s*0(?:[.,]0*)?\s*$/.test(t.value) &&
      ((typeof PL!=='undefined'&&PL[t.id])||(typeof PL_HARD!=='undefined'&&PL_HARD[t.id]))){ setTimeout(function(){ try{ run(); }catch(_){ } },0); } });
@@ -2581,6 +2630,8 @@ function plScope(i,feto){
   var gc=$('gemelar');
   return (gc&&gc.checked)? FETO : 'S';
 }
+function fcFora(i){ return (i==='fcf1' && (CTX==='A' || VIAB_MODE!=='embryo')) || (i==='fcf2' && CTX!=='A'); }   // R15.28: FC que não pertence a este exame
+function fcSugere(v){ var q=[v*10,v/10].filter(function(x){ return x===Math.round(x) && x>=90 && x<=220; }); return q.length?q[0]:null; }   // dígito a menos (15) ou a mais (1500); só sugere valor que um coração fetal teria
 function plEstado(i,v,scope){
   var s=plEstado0(i,v,scope);
   // R14.55: modo mm — abaixo do mínimo de digitação, só entra no cálculo depois de confirmado
@@ -3862,7 +3913,10 @@ function ducto(){
 }
 
 /* ---- coerencia ---- */
+/* R15.28 — fcf1/fcf2: FC abaixo de 40 ou acima de 300 bpm pede confirmação. É filtro de DIGITAÇÃO, não corte clínico: em 25/12/2026 um
+   laudo saiu com "15 bpm, bradicardia fetal" (era 150 com um dígito a menos). Bradicardia e taquicardia reais ficam dentro da faixa. */
 var PL={auip:[0.35,3.20,'IP-AU'],acmip:[0.55,3.80,'IP-ACM'],
+  fcf1:[40,300,'FCF embrionária'],fcf2:[40,300,'FCF'],
   utD:[0.25,4.20,'IP uterina direita'],utE:[0.25,4.20,'IP uterina esquerda'],
   psv:[12,100,'PSV-ACM'],
   bDBP:[1.5,10.5,'DBP'],bCC:[7,38,'CC'],bCA:[6,40,'CA'],bFL:[1,8.5,'Fêmur']};
@@ -3874,7 +3928,7 @@ var PL={auip:[0.35,3.20,'IP-AU'],acmip:[0.55,3.80,'IP-ACM'],
    Sem faixa superior aqui — não inventar cutoff sem fonte; PL_HARD é só checagem de integridade. */
 PL_HARD={
   rCCN:['CCN'],rTN:['TN'],dmsg:['diâmetro médio do saco'],vPeso:['peso do exame anterior'],
-  pDir:['peso estimado (modo direto)'],fcf1:['FCF embrionária'],fcf2:['FCF'],
+  pDir:['peso estimado (modo direto)'],
   eCer:['cerebelo'],eDbo:['distância biocular'],eUme:['úmero'],eRad:['rádio'],eUln:['ulna'],eTib:['tíbia'],eFib:['fíbula'],
   eCis:['cisterna magna'],eAtr:['átrio ventricular'],ePrg:['prega nucal'],eDio:['distância interocular'],
   eON:['osso nasal'],ePFN:['prega frontonasal'],ePel:['pelve renal (APRPD)'],eBex:['bexiga'],ePar:['parede vesical'],
@@ -3921,6 +3975,7 @@ function coer(){
       ' Confirme para usar o valor. <button type="button" class="plc-b" data-plc="'+id+'">Confirmo o valor</button>');
   });
   Object.keys(PL).forEach(function(id){
+    if(fcFora(id)) return;
     var v=valRaw(id);if(v===null)return;var r=PL[id], s=plEstado(id,v);
     if(s==='ok')return;
     if(/^b(DBP|CC|CA|FL)$/.test(id)&&MODO!=='bio'){
@@ -3937,9 +3992,10 @@ function coer(){
     if(s==='imp'){M.push(r[2]+' de <b>'+nUn(id,v)+'</b> é <b>inválido</b> (deve ser maior que zero). '+
       'O valor <b>não foi usado</b> nos cálculos — corrija-o.');return;}
     var t='';
-    if(v>r[1]&&v/10>=r[0]&&v/10<=r[1])t=' Quis digitar <b>'+n2(v/10)+'</b>?';
+    if(/^fcf/.test(id)){ var qF=fcSugere(v); if(qF) t=' Quis digitar <b>'+qF+'</b>?'; }
+    else if(v>r[1]&&v/10>=r[0]&&v/10<=r[1])t=' Quis digitar <b>'+n2(v/10)+'</b>?';
     else if(v<r[0]&&v*10>=r[0]&&v*10<=r[1])t=' Quis digitar <b>'+n2(v*10)+'</b>?';
-    if(UNIDADE==='mm') t=unDica(id);
+    if(UNIDADE==='mm' && !/^fcf/.test(id)) t=unDica(id);
     if(s==='conf'){M.push(r[2]+' de <b>'+nUn(id,v)+'</b> está fora da faixa de plausibilidade usual — '+
       'valor <b>confirmado por você</b> e usado nos cálculos.');return;}
     M.push(r[2]+' de <b>'+nUn(id,v)+'</b> está fora da faixa fisiológica.'+t+
@@ -9208,13 +9264,16 @@ function laudoIndisponivel(linhas,erro){
 function laudoDisponivel(){var b=$('bCpy'); if(b) b.disabled=false; var b2=$('bCpyC'); if(b2) b2.disabled=false; LAUDO_INDISP=false;}
 function plBloqueios(){
   var B=[];
-  if(CTX!=='A') return B;
+  if(CTX!=='A'){   // R15.28: no 1º trimestre, só a FC
+    var v1=fcFora('fcf1')?null:valRaw('fcf1'); if(v1!==null && plEstado('fcf1',v1)==='out') B.push('FCF embrionária de '+nUn('fcf1',v1)+': fora da faixa de plausibilidade — confirme ou corrija o valor.');
+    return B; }
   function lbl(id){return PL[id]?PL[id][2]:((PL_HARD[id]||PL_HARD0[id]||PL_ANG[id]||['?'])[0]);}
   Object.keys(PL).concat(Object.keys(PL_HARD),Object.keys(PL_HARD0),Object.keys(PL_ANG)).forEach(function(id){
     if(/^b(DBP|CC|CA|FL)$/.test(id)&&MODO!=='bio') return;
+    if(fcFora(id)) return;
     var v=valRaw(id); if(v===null) return; var s=plEstado(id,v);
     if(s==='imp') B.push(lbl(id)+' de '+nUn(id,v)+': valor '+(PL_HARD0[id]?'negativo — fisicamente impossível.':PL_ANG[id]?'impossível para um ângulo (fora de −180° a 180°).':'inválido (deve ser maior que zero).'));
-    else if(s==='out') B.push(lbl(id)+' de '+nUn(id,v)+': fora da faixa de plausibilidade — confirme ou corrija o valor.'+(UNIDADE==='mm'?' Confira a unidade (mm).':''));
+    else if(s==='out') B.push(lbl(id)+' de '+nUn(id,v)+': fora da faixa de plausibilidade — confirme ou corrija o valor.'+(UNIDADE==='mm'&&!/^fcf/.test(id)?' Confira a unidade (mm).':''));
   });
   var gc=$('gemelar');
   if(gc&&gc.checked){
@@ -9298,12 +9357,12 @@ document.addEventListener('click',function(ev){
 });
 function plLbl(id){ var l=(typeof PL!=='undefined'&&PL[id])?PL[id][2]:((PL_HARD[id]||PL_HARD0[id]||PL_ANG[id]||[id])[0]); return l.charAt(0).toUpperCase()+l.slice(1); }
 function plInline(){
-  if(CTX!=='A') return;
-  var porCard={};
+  var porCard={}, soFC=(CTX!=='A');   // R15.28: no 1º trimestre, só a FC
   Object.keys(PL).concat(Object.keys(PL_HARD),Object.keys(PL_HARD0),Object.keys(PL_ANG)).forEach(function(id){
+    if((soFC && id!=='fcf1') || fcFora(id)) return;
     if(/^b(DBP|CC|CA|FL)$/.test(id)&&MODO!=='bio') return;
     var v=valRaw(id); if(v===null) return; var s=plEstado(id,v);
-    if(s!=='imp'&&s!=='out') return;
+    if(s!=='imp'&&s!=='out') return; if(soFC && s!=='out') return;
     var cid=(typeof CAMPO_RES!=='undefined'&&CAMPO_RES[id])||(/^b(DBP|CC|FL)$/.test(id)?'pRes':null);
     if(!cid||!$(cid)) return;
     (porCard[cid]=porCard[cid]||[]).push({id:id,s:s,v:v});
@@ -10196,11 +10255,13 @@ function centraCampo(e){
   CENTRA_N++;
   try{ window.scrollTo({top:y1,behavior:'smooth'}); }catch(_){ window.scrollTo(0,y1); }
 }
+function retCursor(e){ try{ var s=window.getSelection(); if(!s||!s.rangeCount||!e.contains(s.focusNode)) return null; var q=document.createRange(); q.setStart(s.focusNode,s.focusOffset); q.collapse(true);
+  var L=q.getClientRects(); return L.length?L[L.length-1]:null; }catch(_){ return null; } }
 function centraNaFolha(e){                                     // folha por cima do app (laudo em Word): quem rola é a folha
   var c=e.parentElement; while(c && !(c.scrollHeight>c.clientHeight+4 && /auto|scroll/.test(getComputedStyle(c).overflowY))) c=c.parentElement;
   if(!c || c===document.body || c===document.documentElement) return;
   var vv=window.visualViewport, H=Math.min(c.clientHeight,(vv?vv.height:window.innerHeight)-c.offsetTop); if(H<60) return;
-  var r=e.getBoundingClientRect(), t=r.top-c.getBoundingClientRect().top, b=t+r.height;
+  var r=e.isContentEditable?(retCursor(e)||e.getBoundingClientRect()):e.getBoundingClientRect(), t=r.top-c.getBoundingClientRect().top, b=t+r.height;
   if(t>=6 && b<=H*0.8) return;
   CENTRA_N++; var y=Math.max(0,c.scrollTop+t-H*0.3);
   try{ c.scrollTo({top:y,behavior:'smooth'}); }catch(_){ c.scrollTop=y; }
@@ -10232,7 +10293,7 @@ function centraTique(){
   CENTRA_T=setTimeout(centraTique,40);
 }
 function centraDepois(e){ if(!e) return; centraPara(); CENTRA_EL=e; CENTRA_INI=Date.now(); CENTRA_T=setTimeout(centraTique,40); }
-function ehCampo(t){ return !!(t && t.tagName && ((t.tagName==='INPUT' && t.type!=='checkbox' && t.type!=='radio' && t.type!=='button') || t.tagName==='SELECT' || t.tagName==='TEXTAREA')); }
+function ehCampo(t){ return !!(t && t.tagName && (t.isContentEditable || (t.tagName==='INPUT' && t.type!=='checkbox' && t.type!=='radio' && t.type!=='button') || t.tagName==='SELECT' || t.tagName==='TEXTAREA')); }
 var CENTRA_DEDO=false;
 document.addEventListener('focusin',function(ev){ if(ehCampo(ev.target)){ CENTRA_DEDO=false; centraDepois(ev.target); } },true);
 document.addEventListener('touchmove',function(){ CENTRA_DEDO=true; centraPara(); },{passive:true});   // o dedo do médico manda
@@ -10506,8 +10567,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.27';
-var APP_VERSAO_NOTA='base R15.26 (bexiga no 2º/3º tri em 3 faixas: normal até IG+2, aumentada até IG+12, megacistia acima; fonte da parede vesical; janela da corionicidade)';
+var APP_VERSAO='R15.28';
+var APP_VERSAO_NOTA='base R15.27 (laudo completo na tela para conferir e editar; PDF e Word; trava de digitação da frequência cardíaca)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11527,20 +11588,33 @@ function nomeArq(pac){
 /* ---------- tela ---------- */
 function msg(t,err){ var m=document.getElementById('wxMsg'); m.textContent=t||''; m.classList.toggle('err',!!err); }
 function bloqueio(){   // R15.26: uma regra só para o aviso do alto, o botão e o Gerar
-  if(document.getElementById('gemelar')&&document.getElementById('gemelar').checked) return {k:'gem',t:'Gemelar ainda não tem modelo de Word no app.'};
+  if(document.getElementById('gemelar')&&document.getElementById('gemelar').checked) return {k:'gem',t:'Gemelar ainda não tem modelo de laudo completo no app.'};
   if(getGA()===null) return {k:'ig',t:'Informe a idade gestacional antes de gerar.'};
-  if(LAUDO_INDISP) return {k:'ind',t:'O app bloqueou o laudo (valor impossível ou erro de cálculo): corrija o campo indicado no Confira antes de gerar o Word.'};
+  var f=fcEstranha(); if(f) return {k:'fc',f:f,t:'Confira a frequência cardíaca de '+nUn(f.id,f.v)+' antes de gerar.'};
+  if(LAUDO_INDISP) return {k:'ind',t:'O app bloqueou o laudo (valor impossível ou erro de cálculo): corrija o campo indicado no Confira antes de gerar.'};
   return null;
 }
+function fcEstranha(){   // R15.28: lê o que está digitado na folha (ou veio do app), com ou sem cursor no campo
+  if(POR_TIPO[TIPO].indexOf('fc')<0) return null; var id=espelhoDe('fc'), v=parseFloat(String(sel('fc')).replace(',','.')); if(isNaN(v)||fcFora(id)) return null;
+  var s=plEstado(id,v); if(s!=='out'&&s!=='imp') return null;
+  return {id:id,v:v,s:s,q:fcSugere(v)}; }
+function fcResolve(v,conf){
+  var id=espelhoDe('fc'), sc=plScope(id); if(conf){ PLC[sc]=PLC[sc]||{}; PLC[sc][id]=PLC[sc][id]||[]; if(PLC[sc][id].indexOf(v)<0) PLC[sc][id].push(v); }
+  else { WXS.fc=String(v); document.getElementById(id).value=String(v); if(FC_APP) FC_APP=String(v); }
+  run(); try{ salvaEstado(); }catch(_){ } msg(''); desenha(); pintaFalta(); }
 function pintaFalta(){
   var b=bloqueio(), el=document.getElementById('wxFalta'), bt=document.getElementById('wxGerar'), h='';
   if(b&&b.k==='ig'){ var u=igSugestao();
-    h='<div class="wxFalta"><b>Falta a idade gestacional</b><p>'+(u&&u.motivo==='baixo'?'A biometria digitada dá '+esc(sdT(u.gb))+'; antes de 14 semanas o app não data por ela. ':'')+'Sem a IG o Word não sai.</p>'+
+    h='<div class="wxFalta"><b>Falta a idade gestacional</b><p>'+(u&&u.motivo==='baixo'?'A biometria digitada dá '+esc(sdT(u.gb))+'; antes de 14 semanas o app não data por ela. ':'')+'Sem a IG o laudo não sai.</p>'+
       (u&&u.src?'<button type="button" class="apply" id="wxUsaIG">Usar '+esc(sdT(u.g))+' ('+u.nome+')</button>':'')+
       '<div class="wxIG"><label>Semanas<input id="wxSem" type="number" inputmode="numeric" min="4" max="42"></label><label>Dias<input id="wxDias" type="number" inputmode="numeric" min="0" max="6"></label><button type="button" class="apply" id="wxOkIG">Definir</button></div></div>'; }
-  else if(b) h='<div class="wxFalta"><b>O Word não vai sair</b><p>'+esc(b.t)+'</p></div>';
+  else if(b&&b.k==='fc') h='<div class="wxFalta"><b>Frequência cardíaca de '+esc(nUn(b.f.id,b.f.v))+'?</b><p>'+(b.f.q?'Parece erro de digitação.':'Fora do esperado para um coração fetal.')+' O laudo só sai depois de corrigir'+(b.f.s==='out'?' ou confirmar':'')+'.</p>'+
+      (b.f.q?'<button type="button" class="apply" id="wxFcOk" data-v="'+b.f.q+'">Corrigir para '+b.f.q+' bpm</button>':'')+
+      '<div class="wxIG"><label>Outro valor (bpm)<input id="wxFcN" type="number" inputmode="numeric" min="1" max="400"></label><button type="button" class="apply" id="wxFcDef">Usar</button></div>'+
+      (b.f.s==='out'?'<button type="button" class="wxC" id="wxFcConf">Está certo: '+esc(nUn(b.f.id,b.f.v))+'</button>':'')+'</div>';
+  else if(b) h='<div class="wxFalta"><b>O laudo não vai sair</b><p>'+esc(b.t)+'</p></div>';
   if(el.innerHTML!==h) el.innerHTML=h;
-  bt.classList.toggle('blq',!!b); bt.textContent=!b?'Gerar Word':(b.k==='ig'?'Falta a idade gestacional':(b.k==='gem'?'Gemelar: sem modelo de Word':'Laudo bloqueado: veja o aviso'));
+  bt.classList.toggle('blq',!!b); bt.textContent=(!b||b.k==='fc')?'Gerar laudo':(b.k==='ig'?'Falta a idade gestacional':(b.k==='gem'?'Gemelar: sem modelo de laudo':'Laudo bloqueado: veja o aviso'));
 }
 function depoisDaIG(){ msg(''); FC_APP=tri1Tipo(tipoPadrao())?F('fcf1'):F('fcf2'); trocaTipo(tipoPadrao()); pintaFalta(); }
 function defineIG(){
@@ -11572,11 +11646,12 @@ function redesenha(k){ var el=document.querySelector('#wxCampos .wxF[data-k="'+k
 function previa(){
   var el=document.getElementById('wxPrev'); if(!el) return;
   if(getGA()===null){ el.innerHTML='<div class="wxPv0">Informe a idade gestacional no app para ver a conclusão.</div>'; return; }
-  if(LAUDO_INDISP){ el.innerHTML='<div class="wxPvF">O app bloqueou o laudo (valor impossível ou erro de cálculo). Corrija no app antes de gerar o Word.</div>'; return; }
+  var fE=fcEstranha(); if(fE){ el.innerHTML='<div class="wxPvF">Frequência cardíaca de '+esc(nUn(fE.id,fE.v))+': complete ou confira.</div>'; return; }
+  if(LAUDO_INDISP){ el.innerHTML='<div class="wxPvF">O app bloqueou o laudo (valor impossível ou erro de cálculo). Corrija no app antes de gerar.</div>'; return; }
   var D; try{ D=monta(TIPO); }catch(e){ el.textContent='—'; return; }
   var falta=POR_TIPO[TIPO].filter(function(k){ var c=CAMPOS[k]; return c&&c.req&&(!c.se||c.se())&&!(c.multi?(WXS[k]||[]).length:WXS[k]); }).map(function(k){ return CAMPOS[k].r.toLowerCase(); });
   el.innerHTML='<div class="wxPvT">'+esc(D.titulo)+'</div><ol>'+D.conc.map(function(c){ return '<li'+(c.indexOf(B)>=0?' class="lac"':'')+'>'+esc(c)+'</li>'; }).join('')+'</ol>'+
-    (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo)</div>':'')+
+    (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo; dá para completar na próxima tela)</div>':'')+
     ((function(){ var L=fcLeit(); return (L&&L.semRef)?'<div class="wxPv0">FC sem referência validada nesta idade gestacional: sai só o valor, sem interpretação.</div>':''; })());
 }
 function clique(e){
@@ -11611,12 +11686,15 @@ function trocaTitulo(t){   // usa o próprio controle "Título do laudo" do app 
   var nt=tipoPadrao(); if(nt!==TIPO) trocaTipo(nt); else pintaModelo();
 }
 function abre(){
-  ESP_ORIG={}; ['semBcf','fcf1','fcf2'].forEach(function(i){ ESP_ORIG[i]=F(i); }); ESP_ORIG.__tit=TITULO_MAN; GERADO=false;
+  lvZera(); ESP_ORIG={}; ['semBcf','fcf1','fcf2'].forEach(function(i){ ESP_ORIG[i]=F(i); }); ESP_ORIG.__tit=TITULO_MAN; GERADO=false;
   document.getElementById('wxNome').value=''; document.getElementById('wxIdade').value=''; msg('');
   TIPO=tipoPadrao(); FC_APP=tri1Tipo(TIPO)?F('fcf1'):F('fcf2'); iniciaValores(); pintaModelo(); desenha(); pintaFalta();
   document.getElementById('wxOv').className='teo on'; document.getElementById('wxBd').scrollTop=0;
 }
-function fecha(){
+function fecha(ev){
+  var bx=document.getElementById('wxX');
+  if(ev && ev.type && lvTemEd() && !LV_ENTREGUE && bx.getAttribute('data-c')!=='1'){ bx.setAttribute('data-c','1'); bx.textContent='Perder a edição?'; setTimeout(function(){ bx.removeAttribute('data-c'); bx.textContent='Fechar'; },3500); return; }
+  bx.removeAttribute('data-c'); bx.textContent='Fechar'; lvZera();
   if(!GERADO && ESP_ORIG){ var mud=false; Object.keys(ESP_ORIG).forEach(function(i){ if(i==='__tit') return; var e=document.getElementById(i); if(e&&e.value!==ESP_ORIG[i]){ e.value=ESP_ORIG[i]; mud=true; } });
     if(TITULO_MAN!==ESP_ORIG.__tit){ TITULO_MAN=ESP_ORIG.__tit; mud=true; }   // fechar sem gerar desfaz também a troca de título
     if(mud){ try{ run(); }catch(_){ } } }
@@ -11626,24 +11704,230 @@ function fecha(){
 }
 function baixa(blob,nome){ var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000); }
-function gera(){
-  var bl=bloqueio(); pintaFalta();
-  if(bl){ msg(bl.t,true); document.getElementById('wxBd').scrollTop=0; if(bl.k==='ig'){ var ws=document.getElementById('wxSem'); if(ws) try{ ws.focus({preventScroll:true}); }catch(_){ } } return null; }
-  var D=monta(TIPO), h=F('dtHoje');
-  var hj=new Date(), loc=hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+String(hj.getDate()).padStart(2,'0');   // data LOCAL (toISOString é UTC: depois das 21 h em Maceió já seria amanhã)
-  var pac={nome:F('wxNome'), idade:F('wxIdade'), data:dBR(h)||dBR(loc)};
-  var blob=pacote(D,pac,SIG_EMB), nome=nomeArq(pac);
+function liberado(){   // uma porta só para a conferência, o PDF e o Word
+  var bl=bloqueio(); pintaFalta(); if(!bl) return true;
+  msg(bl.t,true); document.getElementById('wxBd').scrollTop=0; if(bl.k==='ig'){ var ws=document.getElementById('wxSem'); if(ws) try{ ws.focus({preventScroll:true}); }catch(_){ } } return false;
+}
+function gera(tipo){ return liberado()?entrega(tipo==='pdf'?'pdf':'docx'):null; }
+function confere(){ var a=document.activeElement; if(a&&a.blur) a.blur(); if(liberado()) lvAbre(); }
+/* ================= R15.28 — gerar laudo → conferir e editar na tela → PDF ou Word =================
+   Pedido do médico (25/12/2026): depois de preencher, o laudo inteiro aparece numa tela, ele confere e edita, e só então salva ou
+   encaminha em PDF ou Word. As edições ficam só na memória da página, presas à linha que as recebeu: se ele volta, corrige uma medida
+   e gera de novo, a linha que não mudou mantém a edição; a que mudou volta ao texto novo do app e a edição antiga é mostrada. */
+var LV=null, LVE={}, LVX={c:[],k:[]}, LV_ENTREGUE=false, LV_ARMA=null, LV_PERD=[];
+function el(i){ return document.getElementById(i); }
+function limpaTx(t){ return String(t||'').replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B-\u200D\u2060\uFEFF\uFFFE\uFFFF]/g,' ').replace(/[\u00A0\u2000-\u200A\u202F]/g,' ')
+  .split('\n').map(function(x){ return x.replace(/ {2,}/g,' ').trim(); }).filter(Boolean).join('\n'); }
+function nums(t){ return String(t).match(/\d+(?:[.,\/]\d+)*/g)||[]; }
+function numMudou(b,v){ var e=nums(v), s=[]; nums(b).forEach(function(x){ var i=e.indexOf(x); if(i>=0) e.splice(i,1); else s.push(x); }); return {sai:s,entra:e}; }
+function pacAtual(){
+  var h=F('dtHoje'), hj=new Date(), loc=hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+String(hj.getDate()).padStart(2,'0');   // data LOCAL (toISOString é UTC: depois das 21 h em Maceió já seria amanhã)
+  return {nome:F('wxNome'), idade:F('wxIdade'), data:dBR(h)||dBR(loc)};
+}
+function idadeEstranha(){ var t=F('wxIdade'); if(t==='') return false; var n=Number(t); return !(isFinite(n) && n===Math.floor(n) && n>=10 && n<=60); }   // filtro de digitação, não corte clínico
+function lvLinhas(){
+  var D=monta(TIPO), L=[], n={}, usadas={};
+  function add(s,b,rot){ var k0=s+'|'+(rot||'')+'|'+b, q=n[k0]=(n[k0]||0)+1, k=k0+'|'+q; usadas[k]=1; L.push({s:s,k:k,b:b,r:rot||null,v:(LVE[k]!==undefined?LVE[k]:b)}); }
+  add('t',D.titulo);
+  D.corpo.forEach(function(c){ if(typeof c==='object'&&c.tab) add('c',String(c.tab[1]),String(c.tab[0])); else add('c',String(c)); });
+  LVX.c.forEach(function(x){ L.push({s:'c',x:x,b:'',r:null,v:x.v}); });
+  D.conc.forEach(function(c){ add('k',String(c)); });
+  LVX.k.forEach(function(x){ L.push({s:'k',x:x,b:'',r:null,v:x.v}); });
+  LV_PERD=[]; Object.keys(LVE).forEach(function(k){ if(!usadas[k]){ if(LVE[k]) LV_PERD.push(LVE[k]); delete LVE[k]; } });
+  return L;
+}
+function lvFinal(){   // o que está na tela é o que sai no arquivo
+  var D={titulo:'',corpo:[],conc:[]};
+  LV.forEach(function(l){ var v=(!l.x&&l.v===l.b)?l.b.replace(/ {2,}/g,' ').trim():limpaTx(l.v); if(!v) return;   // linha sem edição sai exatamente como no app
+    if(l.s==='t'){ D.titulo=v.replace(/\n/g,' '); return; }
+    if(l.r){ D.corpo.push({tab:[l.r,v.replace(/\n/g,' ')]}); return; }
+    v.split('\n').forEach(function(x){ (l.s==='c'?D.corpo:D.conc).push(x); }); });
+  return D;
+}
+var LV_ED=(function(){ var d=document.createElement('div'); try{ d.contentEditable='plaintext-only'; }catch(_){ } return d.contentEditable==='plaintext-only'?'plaintext-only':'true'; })();
+function lvEdit(cls,ph,v,rot,num){ return '<div class="lvE'+(cls?' '+cls:'')+'" contenteditable="'+LV_ED+'" role="textbox" aria-multiline="true" aria-label="'+esc(rot)+'" data-ph="'+esc(ph)+'" spellcheck="'+(num?'false':'true')+'" autocorrect="off" autocapitalize="'+(cls==='nome'?'words':'sentences')+'"'+(num?' inputmode="numeric"':'')+' lang="pt-BR">'+esc(v)+'</div>'; }
+function lvPinta(){
+  var p=pacAtual(), h='';
+  if(LV_PERD.length) h+='<div class="lvPerd"><b>'+(LV_PERD.length>1?'Linhas que você editou foram refeitas':'Uma linha que você editou foi refeita')+'</b>O dado mudou no app, então vale o texto novo. O que você tinha escrito: '+LV_PERD.map(function(x){ return '“'+esc(x.replace(/\n/g,' '))+'”'; }).join(' · ')+'</div>';
+  h+='<div class="lvPg">'+
+    '<div class="lvP" data-p="wxNome"><b>NOME:</b>'+lvEdit('nome','toque para digitar',p.nome,'Nome da paciente')+'</div>'+
+    '<div class="lvP" data-p="wxIdade"><b>IDADE:</b>'+lvEdit('idade','toque para digitar',p.idade,'Idade em anos',1)+'<span class="lvAnos">anos</span></div>'+
+    '<div class="lvP"><b>DATA:</b><span>'+esc(p.data)+'</span></div>';
+  var sec='';
+  LV.forEach(function(l,i){
+    if(l.s==='k'&&sec!=='k'){ h+='<button type="button" class="lvMais" data-s="c">+ linha no texto</button><div class="lvCc">CONCLUSÃO</div>'; }
+    sec=l.s; h+=lvLinha(l,i);
+  });
+  h+='<button type="button" class="lvMais" data-s="k">+ linha na conclusão</button>'+
+    '<img class="lvSig" alt="Assinatura" src="'+SIG_EMB.d+'"><div class="lvAss"><b>DR. DIOGO S. RIBEIRO</b><br>CRM 5789/AL</div></div>';
+  el('lvPg').innerHTML=h;
+  LV.forEach(function(l,i){ lvMarca(i); }); lvPac(); lvAvisa();
+}
+function lvLinha(l,i){ return '<div class="lvL s-'+l.s+(l.r?' lvTb':'')+'" data-i="'+i+'">'+(l.r?'<div class="lvR">'+esc(l.r)+'</div>':'')+
+  lvEdit('',l.x?'escreva aqui':'linha apagada: não sai no laudo',l.v,l.r||(l.s==='t'?'Título':l.s==='k'?'Item da conclusão':'Texto do laudo'))+'<div class="lvN"></div></div>'; }
+function lvMarca(i){   // tarja da linha editada, aviso de número mudado à mão e "desfazer"
+  var l=LV[i], d=document.querySelector('#lvPg .lvL[data-i="'+i+'"]'); if(!d) return; var v=limpaTx(l.v), ed=!l.x&&v!==limpaTx(l.b), nt='';
+  d.classList.toggle('vazia',!v); d.classList.toggle('ed',ed||!!(l.x&&v)); d.classList.toggle('lac',v.indexOf('__')>=0);
+  if(ed){
+    if(v){ var m=numMudou(l.b,v); if(m.sai.length){
+      nt='<b>Número mudado à mão'+(m.entra.length===m.sai.length&&m.sai.length===1?' ('+esc(m.sai[0])+' → '+esc(m.entra[0])+')':'')+'.</b> Percentil e conclusão não se recalculam. Se a medida está errada, volte e corrija no app.';
+      var rest=m.sai.filter(function(x){ return x.length>=3 && LV.some(function(o,j){ return j!==i && nums(o.v).indexOf(x)>=0; }); });
+      if(rest.length) nt+=' O valor antigo ('+esc(rest.join(', '))+') ainda aparece em outra linha.'; } }
+    nt='<span class="'+(nt?'al':'')+'">'+(nt||(v?'Editado.':'Apagado.'))+'</span> <button type="button" class="lvU" data-u="'+i+'">Desfazer</button>';
+  }
+  var n=d.querySelector('.lvN'); if(n.innerHTML!==nt) n.innerHTML=nt;
+}
+function lvPac(){ ['wxNome','wxIdade'].forEach(function(k){ var d=document.querySelector('#lvPg .lvP[data-p="'+k+'"]'); if(!d) return; var v=F(k); d.classList.toggle('vazia',v===''); d.classList.toggle('lac',v===''||(k==='wxIdade'&&idadeEstranha())); }); }
+function lvPend(){
+  var P=[], q=0, pr=null;
+  if(F('wxNome')==='') P.push('falta o nome');
+  if(F('wxIdade')==='') P.push('falta a idade'); else if(idadeEstranha()) P.push('idade de '+F('wxIdade')+' anos');
+  if(P.length) pr='#lvPg .lvP.lac';
+  LV.forEach(function(l,i){ var c=(limpaTx(l.v).match(/_{2,}/g)||[]).length; if(c&&!pr) pr='#lvPg .lvL[data-i="'+i+'"]'; q+=c; });
+  if(q) P.push(q===1?'1 espaço ______ para completar':q+' espaços ______ para completar');
+  return {p:P,onde:pr};
+}
+function lvAvisa(){ var a=el('lvAv'), r=lvPend(); a.hidden=!r.p.length; a.textContent=r.p.length?'Confira: '+r.p.join(' · ')+' ›':''; }
+function lvMsg(t,err){ var m=el('lvMsg'); m.textContent=t||''; m.classList.toggle('err',!!err); }
+function lvDesarma(){ LV_ARMA=null; }
+function lvMexeu(){ lvDesarma(); LV_ENTREGUE=false; el('lvProx').hidden=true; lvMsg(''); }   // editou depois de salvar: o arquivo salvo já não é o da tela
+function lvTecla(e){ if(e.key!=='Enter'||e.isComposing) return; var t=e.target.closest&&e.target.closest('.lvE'); if(!t) return; var p=t.parentElement; if(p.classList.contains('lvP')||p.classList.contains('lvTb')||p.classList.contains('s-t')){ e.preventDefault(); t.blur(); } }   // nome, idade, título e medida são de uma linha só
+function lvAbre(){
+  LV=lvLinhas(); lvDesarma(); lvMsg(''); el('lvProx').hidden=!LV_ENTREGUE; lvPinta();
+  el('lvOv').className='teo on'; el('lvBd').scrollTop=0;
+}
+function lvFecha(){ var a=document.activeElement; if(a&&a.blur&&el('lvOv').contains(a)) a.blur(); el('lvOv').className='teo'; el('lvPg').innerHTML=''; LV=null; lvMsg(''); lvDesarma(); pintaFalta(); previa(); }
+function lvZera(){ LVE={}; LVX={c:[],k:[]}; LV_PERD=[]; LV_ENTREGUE=false; LV=null; lvDesarma(); el('lvPg').innerHTML=''; lvMsg(''); el('lvProx').hidden=true; el('lvOv').className='teo'; }
+function lvTemEd(){ return Object.keys(LVE).length>0 || LVX.c.concat(LVX.k).some(function(x){ return limpaTx(x.v); }); }
+function lvDigita(e){
+  var t=e.target.closest?e.target.closest('.lvE'):null; if(!t||!LV) return; var pai=t.parentElement, v=t.innerText; lvMexeu();
+  if(pai.hasAttribute('data-p')){ var k=pai.getAttribute('data-p'); v=limpaTx(v).replace(/\n/g,' '); if(k==='wxIdade') v=v.replace(/\D/g,''); el(k).value=v; lvPac(); lvAvisa(); return; }
+  var i=+pai.getAttribute('data-i'), l=LV[i]; if(!l) return; l.v=v;
+  if(l.x) l.x.v=v; else if(limpaTx(v)===limpaTx(l.b)) delete LVE[l.k]; else LVE[l.k]=v;
+  lvMarca(i); lvAvisa();
+}
+function lvCursor(n){ try{ var r=document.createRange(), s=window.getSelection(); r.selectNodeContents(n); r.collapse(false); s.removeAllRanges(); s.addRange(r); }catch(_){ } }
+function lvClique(e){
+  var u=e.target.closest('.lvU'), m=e.target.closest('.lvMais'), c=e.target.closest('.lvE');
+  if(u){ var i=+u.getAttribute('data-u'), l=LV[i]; delete LVE[l.k]; l.v=l.b; lvMexeu(); document.querySelector('#lvPg .lvL[data-i="'+i+'"] .lvE').textContent=l.b; LV.forEach(function(x,j){ lvMarca(j); }); lvAvisa(); return; }
+  if(m){ var s=m.getAttribute('data-s'), x={v:''}; LVX[s].push(x); LV.push({s:s,x:x,b:'',r:null,v:''});   // a ordem no arquivo é a de lvFinal: texto antes, conclusão depois
+    m.insertAdjacentHTML('beforebegin',lvLinha(LV[LV.length-1],LV.length-1)); lvMarca(LV.length-1); var n=m.previousElementSibling.querySelector('.lvE'); try{ n.focus({preventScroll:true}); }catch(_){ n.focus(); } return; }
+  if(c&&c.textContent.indexOf('__')>=0){   // tocar numa linha com espaço em branco já seleciona o ______: é só digitar por cima
+    var sl=window.getSelection(); if(!sl||!sl.isCollapsed||!c.contains(sl.anchorNode)||sl.anchorNode.nodeType!==3) return;
+    var tx=sl.anchorNode.nodeValue, o=sl.anchorOffset, re=/_{2,}/g, q, al=null; while((q=re.exec(tx))){ if(!al||Math.abs(q.index-o)<Math.abs(al[0]-o)) al=[q.index,q.index+q[0].length]; }
+    if(al && o>=al[0]-1 && o<=al[1]+1) try{ sl.setBaseAndExtent(sl.anchorNode,al[0],sl.anchorNode,al[1]); }catch(_){ } }
+}
+
+/* ---------- PDF feito no próprio aparelho (sem internet): Helvetica padrão do PDF, A4, mesmas margens e ordem do Word ---------- */
+var PDFW={n:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+var PDF_WA={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159,956:181,8209:45,8208:45,8242:39,8243:34};
+var PDF_SY={8805:[179,549],8804:[163,549],8722:[45,549],8594:[174,987],8592:[172,987],8800:[185,549],8776:[187,549],8710:[68,612],916:[68,612],945:[97,631],946:[98,549],947:[103,411],8730:[214,549],8734:[165,713]};
+var PDF_FORA=0;
+function pdfGl(ch,neg){ var c=ch.codePointAt(0), f=neg?'b':'n';
+  if(c===8239||c===8199) c=160; else if(c>=8192&&c<=8202) c=32; if(PDF_WA[c]) c=PDF_WA[c]; else if(PDF_SY[c]) return [{f:neg?'S':'s',c:PDF_SY[c][0],w:PDF_SY[c][1]}];
+  if((c>=32&&c<127)||(c>=128&&c<256&&c!==129&&c!==141&&c!==143&&c!==144&&c!==157)) return [{f:f,c:c,w:PDFW[f][c-32]}];
+  if(c<32||c===127) return [];
+  var d=ch.normalize('NFD').replace(/[\u0300-\u036f]/g,''); if(d&&d!==ch) return Array.from(d).reduce(function(a,x){ return a.concat(pdfGl(x,neg)); },[]);
+  PDF_FORA++; return [{f:f,c:63,w:PDFW[f][31]}]; }
+function pdfTx(t,neg){ return Array.from(String(t).normalize('NFC')).reduce(function(a,x){ return a.concat(pdfGl(x,neg)); },[]); }
+function pdfW(G,tam){ var s=0; G.forEach(function(g){ s+=g.w; }); return s*tam/1000; }
+function pdfQuebra(G,tam,larg,larg1){   // glifos → linhas; palavra maior que a linha é cortada
+  var pal=[], a=[]; G.forEach(function(g){ if(g.c===32&&g.f!=='s'&&g.f!=='S'){ if(a.length) pal.push(a); a=[]; } else a.push(g); }); if(a.length) pal.push(a);
+  var L=[], cur=[], esp=pal.length?PDFW.n[0]*tam/1000:0, cw=0, lim=larg1||larg;
+  pal.forEach(function(p){ var w=pdfW(p,tam);
+    if(cur.length && cw+esp+w>lim+0.01){ L.push(cur); cur=[]; cw=0; lim=larg; }
+    while(w>lim+0.01){ var k=0, s=0; while(k<p.length && s+p[k].w*tam/1000<=lim){ s+=p[k].w*tam/1000; k++; } k=Math.max(1,k); L.push([p.slice(0,k)]); p=p.slice(k); w=pdfW(p,tam); lim=larg; }
+    if(p.length){ cw+=(cur.length?esp:0)+w; cur.push(p); } });
+  if(cur.length||!L.length) L.push(cur); return L; }
+function pdfNum(x){ return String(Math.round(x*1000)/1000); }
+function pdfLin(pal,x,y,tam,tw){   // uma linha de texto: trechos por fonte
+  var G=[]; pal.forEach(function(p,i){ if(i) G.push({f:p[0].f==='b'||p[0].f==='S'?'b':'n',c:32}); G=G.concat(p); }); if(!G.length) return '';
+  var o='BT '+pdfNum(x)+' '+pdfNum(y)+' Td '+(tw?pdfNum(tw)+' Tw ':'0 Tw '), i=0; var NM={n:'/F1',b:'/F2',s:'/F3',S:'/F3'};
+  while(i<G.length){ var j=i, h=''; while(j<G.length&&G[j].f===G[i].f){ h+=('0'+G[j].c.toString(16)).slice(-2); j++; } o+=NM[G[i].f]+' '+tam+' Tf '+(G[i].f==='S'?'2 Tr 0.3 w ':'0 Tr ')+'<'+h+'> Tj '; i=j; }
+  return o+'ET\n'; }
+function pdfPng(uri){ var d=b64(uri.split(',')[1]), p=8, v=new DataView(d.buffer,d.byteOffset,d.length), I=[], tot=0, W=0, H=0;
+  while(p<d.length){ var n=v.getUint32(p), t=String.fromCharCode(d[p+4],d[p+5],d[p+6],d[p+7]);
+    if(t==='IHDR'){ W=v.getUint32(p+8); H=v.getUint32(p+12); if(d[p+16]!==8||d[p+17]!==2||d[p+20]!==0) throw new Error('PNG da assinatura fora do formato'); }
+    if(t==='IDAT'){ I.push(d.subarray(p+8,p+8+n)); tot+=n; } p+=12+n; }
+  var r=new Uint8Array(tot), q=0; I.forEach(function(x){ r.set(x,q); q+=x.length; }); return {w:W,h:H,d:r}; }
+function pdfHex16(s){ var h='FEFF'; for(var i=0;i<s.length;i++) h+=('000'+s.charCodeAt(i).toString(16)).slice(-4); return '<'+h.toUpperCase()+'>'; }
+function pdfDoc(D,pac,sig){   // Helvetica 10 tem o tamanho aparente do Calibri 11 do Word, mas é mais larga: se passar um pouco de uma folha, tenta 9,7 e 9,4
+  var im=pdfPng(sig.d), r=null, C=[[10,14.5],[9.7,14.05],[9.4,13.6]]; for(var i=0;i<C.length;i++){ var x=pdfMonta(D,pac,im,C[i][0],C[i][1]); if(!r) r=x; if(x.n===1){ r=x; break; } } return r.f(); }
+function pdfMonta(D,pac,IM,T,ENT){
+  PDF_FORA=0;
+  var PW=595.28, PH=841.89, ME=62.35, MT=56.7, LW=PW-2*ME, B0=[];
+  function lin(pal,x,tam,h,o){ o=o||{}; var w=0, n=pal.length-1; pal.forEach(function(p){ w+=pdfW(p,tam); }); var esp=278*tam/1000, tw=0;
+    if(o.just&&n>0){ tw=(o.larg-w)/n-esp; } if(o.centro) x=x+(o.larg-w-n*esp)/2;
+    return {h:h, d:function(y){ return pdfLin(pal,x,y-h+(h-tam)/2+tam*0.22,tam,tw); }}; }
+  function par2(t,o){ o=o||{}; var tam=o.tam||T, neg=!!o.b, rec=o.rec||0, larg=LW-rec, G=pdfTx(t,neg), R0=o.rot?pdfTx(o.rot,true):null, L, rows=[];
+    if(R0&&!o.num){ var wr=pdfW(R0,tam)+278*tam/1000; L=pdfQuebra(G,tam,larg,larg-wr); } else L=pdfQuebra(G,tam,larg);
+    var h=ENT*tam/T; L.forEach(function(p,i){ var x=ME+rec+((R0&&!o.num&&i===0)?wr:0), li=lin(p,x,tam,h,{just:o.just&&i<L.length-1,centro:o.centro,larg:larg});
+      if(i===0&&R0){ var lr=lin([R0],ME,tam,h,{}), a=li.d; li={h:h,d:function(y){ return lr.d(y)+a(y); }}; } rows.push(li); });
+    B0.push({antes:o.antes||0,rows:rows,depois:o.depois===undefined?4:o.depois,keep:!!o.keep}); }
+  function rotulo(r,v){ par2(v||B,{rot:r,depois:2}); }
+  rotulo('NOME:',pac.nome); rotulo('IDADE:',pac.idade?pac.idade+' anos':''); rotulo('DATA:',pac.data);
+  par2(D.titulo,{b:1,tam:11,antes:15,depois:10,centro:1,keep:1});
+  D.corpo.forEach(function(c,i){
+    if(typeof c==='object'&&c.tab){ var px=D.corpo[i+1], ult=!(px&&typeof px==='object'), TAB1=170.1, a=pdfQuebra(pdfTx(c.tab[0],false),T,TAB1-6), b=pdfQuebra(pdfTx(c.tab[1],false),T,LW-TAB1), rows=[];
+      for(var q=0;q<Math.max(a.length,b.length);q++) (function(q){ var l1=a[q]?lin(a[q],ME,T,ENT):null, l2=b[q]?lin(b[q],ME+TAB1,T,ENT):null; rows.push({h:ENT,d:function(y){ return (l1?l1.d(y):'')+(l2?l2.d(y):''); }}); })(q);
+      B0.push({antes:0,rows:rows,depois:ult?4:0,keep:false}); return; }
+    var li=(c==='Biometria fetal:'); par2(c,{just:!li,depois:li?1:4,keep:li}); });
+  par2('CONCLUSÃO',{b:1,antes:8,depois:3,keep:1});
+  D.conc.forEach(function(c,i){ par2(c,{b:1,rot:(i+1)+'.',num:1,rec:17,depois:3,keep:i===D.conc.length-1}); });
+  var iw=238.1, ih=iw*IM.h/IM.w;
+  B0.push({antes:15,rows:[{h:ih,d:function(y){ return 'q '+pdfNum(iw)+' 0 0 '+pdfNum(ih)+' '+pdfNum((PW-iw)/2)+' '+pdfNum(y-ih)+' cm /Im1 Do Q\n'; }}],depois:1,keep:true});
+  par2('DR. DIOGO S. RIBEIRO',{b:1,centro:1,depois:0,keep:1}); par2('CRM 5789/AL',{centro:1,depois:0});
+  /* páginas: bloco com "keep" não se separa do seguinte; parágrafo longo quebra deixando ao menos 2 linhas de cada lado */
+  var U=[]; B0.forEach(function(b){ var n=b.rows.length; if(b.keep||n<=5){ U.push({antes:b.antes,rows:b.rows,depois:b.depois,keep:b.keep}); return; }
+    U.push({antes:b.antes,rows:b.rows.slice(0,2),depois:0}); for(var i=2;i<n-2;i++) U.push({antes:0,rows:[b.rows[i]],depois:0}); U.push({antes:0,rows:b.rows.slice(n-2),depois:b.depois}); });
+  var alt=function(u,topo){ return (topo?0:u.antes)+u.rows.reduce(function(s,r){ return s+r.h; },0)+u.depois; };
+  var pg=[''], y=PH-MT, fim=MT, topo=true;
+  for(var i=0;i<U.length;){ var j=i; while(U[j].keep&&j<U.length-1) j++;
+    var hh=0; for(var k=i;k<=j;k++) hh+=alt(U[k],topo&&k===i); hh-=U[j].depois;
+    if(!topo && y-hh<fim && hh<=PH-2*MT){ pg.push(''); y=PH-MT; topo=true; }
+    for(k=i;k<=j;k++){ if(!topo) y-=U[k].antes; U[k].rows.forEach(function(r){ if(y-r.h<fim-0.01){ pg.push(''); y=PH-MT; } pg[pg.length-1]+=r.d(y); y-=r.h; topo=false; }); y-=U[k].depois; }
+    i=j+1; }
+  if(pg.length>1) pg=pg.map(function(s,i){ var t=pdfTx('página '+(i+1)+' de '+pg.length,false), w=pdfW(t,8);   // folha solta continua identificada: nome e data à esquerda, página à direita
+    return s+pdfLin(pdfQuebra(pdfTx((pac.nome?pac.nome+' · ':'')+pac.data,false),8,LW-w-20)[0],ME,30,8,0)+pdfLin(pdfQuebra(t,8,LW)[0],PW-ME-w,30,8,0); });
+  return {n:pg.length, f:function(){ return pdfArq(D,IM,pg,PW,PH); }};
+}
+function pdfArq(D,IM,pg,PW,PH){
+  var i;
+  var enc=new TextEncoder(), P=[], tam=0, off=[]; function put(x){ var u=typeof x==='string'?enc.encode(x):x; P.push(u); tam+=u.length; } function obj(n,s){ off[n]=tam; put(n+' 0 obj\n'+s+'\nendobj\n'); }
+  P.push(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10])); tam=15;
+  var np=pg.length, z=function(n){ return String(n).padStart(2,'0'); }, d=new Date(), of=-d.getTimezoneOffset(), dt="(D:"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())+(of<0?'-':'+')+z(Math.floor(Math.abs(of)/60))+"'"+z(Math.abs(of)%60)+"')";
+  obj(1,'<</Type/Catalog/Pages 2 0 R/Lang(pt-BR)/ViewerPreferences<</DisplayDocTitle true>>>>');
+  obj(2,'<</Type/Pages/Count '+np+'/Kids['+pg.map(function(_,i){ return (8+2*i)+' 0 R'; }).join(' ')+']>>');
+  obj(3,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>'); obj(4,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'); obj(5,'<</Type/Font/Subtype/Type1/BaseFont/Symbol>>');
+  off[6]=tam; put('6 0 obj\n<</Type/XObject/Subtype/Image/Width '+IM.w+'/Height '+IM.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/FlateDecode/DecodeParms<</Predictor 15/Colors 3/BitsPerComponent 8/Columns '+IM.w+'>>/Length '+IM.d.length+'>>\nstream\n'); put(IM.d); put('\nendstream\nendobj\n');
+  obj(7,'<</Title'+pdfHex16(cap(D.titulo.toLowerCase()))+'/Author'+pdfHex16('Dr. Diogo S. Ribeiro')+'/CreationDate'+dt+'/ModDate'+dt+'>>');
+  pg.forEach(function(s,i){ obj(8+2*i,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+PW+' '+PH+']/Resources<</Font<</F1 3 0 R/F2 4 0 R/F3 5 0 R>>/XObject<</Im1 6 0 R>>>>/Contents '+(9+2*i)+' 0 R>>'); obj(9+2*i,'<</Length '+enc.encode(s).length+'>>\nstream\n'+s+'endstream'); });
+  var N=8+2*np, x0=tam; put('xref\n0 '+N+'\n0000000000 65535 f \n'); for(i=1;i<N;i++) put(String(off[i]).padStart(10,'0')+' 00000 n \n');
+  put('trailer\n<</Size '+N+'/Root 1 0 R/Info 7 0 R>>\nstartxref\n'+x0+'\n%%EOF\n');
+  return new Blob(P,{type:'application/pdf'});
+}
+
+/* ---------- entrega: PDF ou Word pelo compartilhar do iPhone ---------- */
+function entrega(tipo){   // tipo 'pdf' | 'docx'
+  var D=LV?lvFinal():monta(TIPO), pac=pacAtual(), pdf=(tipo==='pdf'), NM=pdf?'PDF':'Word', blob, nome=nomeArq(pac).replace(/\.docx$/,pdf?'.pdf':'.docx'), diz=LV?lvMsg:msg;
+  try{ blob=pdf?pdfDoc(D,pac,SIG_EMB):pacote(D,pac,SIG_EMB); }catch(e){ try{ console.error(e); }catch(_){ } diz('Não consegui montar o '+NM+'. Tente '+(pdf?'o Word':'o PDF')+'.',true); return null; }
   WX.ultimo=blob; WX.nome=nome; WX.D=D; GERADO=true;
-  var file=null; try{ file=new File([blob],nome,{type:MIME}); }catch(_){ }
+  var extra=(pdf&&PDF_FORA)?' Atenção: '+PDF_FORA+' símbolo(s) que o PDF não aceita saíram como “?”.':'';
+  function feito(){ LV_ENTREGUE=true; if(LV){ el('lvProx').hidden=false; } diz(NM+' gerado. Nada do paciente fica salvo no aplicativo.'+extra,!!extra); }
+  var file=null; try{ file=new File([blob],nome,{type:pdf?'application/pdf':MIME}); }catch(_){ }
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    msg('Word gerado. Escolha “Salvar em Arquivos”. Nada do paciente fica salvo no aplicativo.');
-    navigator.share({files:[file],title:nome}).catch(function(e){   // R15.26: antes a falha era engolida e a tela dizia "gerado"
-      if(e&&e.name==='AbortError'){ msg('Você fechou o compartilhar e o arquivo não foi salvo. Toque em Gerar Word de novo.',true); return; }
+    diz(NM+' gerado. Escolha: Salvar em Arquivos, imprimir ou encaminhar.');
+    navigator.share({files:[file]}).then(feito,function(e){   // só o arquivo, sem título: com título o iPhone pode salvar também um texto solto
+      if(e&&e.name==='AbortError'){ diz('Você fechou o compartilhar e o arquivo não foi salvo. Toque em '+NM+' de novo.',true); return; }
       if(e&&e.name==='InvalidStateError') return;                   // já há um compartilhar aberto
-      baixa(blob,nome); msg('O iPhone não abriu o compartilhar. O arquivo foi enviado para Downloads; se não aparecer, toque em Gerar Word de novo.',true);
+      baixa(blob,nome); diz('O iPhone não abriu o compartilhar. O arquivo foi enviado para Downloads; se não aparecer, toque em '+NM+' de novo.',true);
     });
-  } else { baixa(blob,nome); msg('Word gerado. Escolha “Salvar em Arquivos”. Nada do paciente fica salvo no aplicativo.'); }
+  } else { baixa(blob,nome); feito(); }
   return blob;
+}
+function lvSalva(tipo){
+  var r=lvPend(); if(r.p.length && LV_ARMA!==tipo){ LV_ARMA=tipo; lvMsg('Ainda '+(r.p.length>1||/espaços/.test(r.p[0])?'há pendências':'há uma pendência')+'. Toque de novo em '+(tipo==='pdf'?'PDF':'Word')+' para salvar assim mesmo.',true); return null; }
+  lvDesarma(); return entrega(tipo);
 }
 WX.monta=function(t){ return monta(t||TIPO); }; WX.gera=gera; WX.abre=abre; WX.tipoPadrao=tipoPadrao; WX.troca=trocaTipo; WX.titulo=trocaTitulo; WX.tipo=function(){ return TIPO; };
 WX.set=function(k,v,t){ if(POR_TIPO[TIPO].indexOf(k)<0) return; WXS[k]=v; if(t!==undefined) WXS[k+'_t']=t; if(espelhoDe(k)) espelha(k); if(document.getElementById('wxCampos').innerHTML) redesenha(k); previa(); };
@@ -11654,8 +11938,17 @@ WX.campos=function(){ return POR_TIPO[TIPO].filter(function(k){ return k.charAt(
 document.getElementById('bWord').addEventListener('click',abre);
 document.getElementById('wxX').addEventListener('click',fecha);
 document.getElementById('wxMod').addEventListener('click',function(e){ var b=e.target.closest('.wxTit'); if(b) trocaTitulo(b.getAttribute('data-t')); });
-document.getElementById('wxGerar').addEventListener('click',gera);
-document.getElementById('wxFalta').addEventListener('click',function(e){ if(e.target.id==='wxUsaIG'){ if(usaIgSug()) depoisDaIG(); } else if(e.target.id==='wxOkIG') defineIG(); });
+document.getElementById('wxGerar').addEventListener('click',confere);
+el('lvX').addEventListener('click',lvFecha); el('lvPdf').addEventListener('click',function(){ lvSalva('pdf'); }); el('lvWord').addEventListener('click',function(){ lvSalva('docx'); });
+el('lvPg').addEventListener('input',lvDigita); el('lvPg').addEventListener('keydown',lvTecla); el('lvPg').addEventListener('click',lvClique);
+el('lvPg').addEventListener('paste',function(e){ if(LV_ED!=='true'||!e.target.closest('.lvE')) return; e.preventDefault(); var t=(e.clipboardData||window.clipboardData).getData('text/plain'); try{ document.execCommand('insertText',false,t); }catch(_){ } });
+el('lvPg').addEventListener('focusout',function(e){ var t=e.target; if(LV&&t.classList&&t.classList.contains('idade')&&t.textContent!==F('wxIdade')) t.textContent=F('wxIdade'); });
+el('lvAv').addEventListener('click',function(){ var r=lvPend(), d=r.onde&&document.querySelector(r.onde); if(!d) return; var c=el('lvBd'); c.scrollTop=Math.max(0,c.scrollTop+d.getBoundingClientRect().top-c.getBoundingClientRect().top-60); });
+el('lvProx').addEventListener('click',function(){ LV_ENTREGUE=true; lvFecha(); fecha(); $('bRst').click(); window.scrollTo(0,0); });
+WX.confere=confere; WX.final=function(){ return LV?lvFinal():null; }; WX.pdf=function(D,p){ return pdfDoc(D,p,SIG_EMB); }; WX.docx=function(D,p){ return pacote(D,p,SIG_EMB); }; WX.lv=function(){ return {ed:JSON.parse(JSON.stringify(LVE)),x:JSON.parse(JSON.stringify(LVX)),perd:LV_PERD.slice(),n:LV?LV.length:0}; };
+document.getElementById('wxFalta').addEventListener('click',function(e){ if(e.target.id==='wxUsaIG'){ if(usaIgSug()) depoisDaIG(); } else if(e.target.id==='wxOkIG') defineIG();
+  else if(e.target.id==='wxFcOk') fcResolve(+e.target.getAttribute('data-v')); else if(e.target.id==='wxFcConf'){ var fx=fcEstranha(); if(fx) fcResolve(fx.v,true); }
+  else if(e.target.id==='wxFcDef'){ var nv=parseFloat(F('wxFcN')); if(nv>0) fcResolve(nv); else msg('Digite a frequência em bpm.',true); } });
 document.getElementById('wxCampos').addEventListener('click',clique);
 document.getElementById('wxCampos').addEventListener('input',digita);
 

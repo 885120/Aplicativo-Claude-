@@ -3815,10 +3815,11 @@ def g_r1518(pg):
         for aba in ('p1','p2','p3','p4'):
             pg.evaluate("(t)=>{ var b=document.querySelector('.tab[data-p=\"'+t+'\"]'); if(b) b.click(); }",aba); pg.wait_for_timeout(120)
             ruins+=pg.evaluate(VARRE,tema)
-        pg.evaluate("()=>WX.abre()"); pg.wait_for_timeout(120); ruins+=pg.evaluate(VARRE,tema); pg.evaluate("()=>$('wxX').click()")
+        pg.evaluate("()=>WX.abre()"); pg.wait_for_timeout(120); ruins+=pg.evaluate(VARRE,tema)
+        pg.evaluate("()=>{WX.confere(); $('lvProx').hidden=false; const e=document.querySelector('#lvPg .lvL.s-k .lvE'); e.textContent+=' x'; e.dispatchEvent(new Event('input',{bubbles:true})); $('lvProx').hidden=false;}"); ruins+=pg.evaluate(VARRE,tema); pg.evaluate("()=>{$('lvX').click();$('wxX').click();$('wxX').click();}")
         ok(not ruins,('botões abaixo de 4,5:1',tema,sorted(set(ruins))[:6]))
     # (B) dica Salvar em Arquivos
-    t=pg.evaluate("()=>{ WX.abre(); var d=document.querySelector('.wxDica'); var v=d&&d.textContent; $('wxX').click(); return v||''; }")
+    t=pg.evaluate("()=>{ WX.abre(); var d=document.querySelector('.lvRot'); var v=d&&d.textContent; $('wxX').click(); return v||''; }")
     ok('Salvar em Arquivos' in t,('dica Salvar em Arquivos',t))
     # (D) tabela dirigida: corpo e conclusão
     U=lambda **k: dict({'tipo':'u','diast':'na','incD':'na','incE':'na','via':None},**k)
@@ -4470,10 +4471,10 @@ def g_r1526(pg):
     q=pg.context.browser.new_page(viewport={'width':390,'height':844}); q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:120])); q.goto(pg.url); q.wait_for_timeout(400)
     q.evaluate("()=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true}); window.__m='ok'; window.__n=0; Object.defineProperty(navigator,'share',{value:()=>{__n++; return __m==='ok'?Promise.resolve():Promise.reject(new DOMException('x',__m));},configurable:true}); window.__d=0; HTMLAnchorElement.prototype.click=function(){__d++;}; setModo('bio'); [['bDBP','5.4'],['bCC','20'],['bCA','17.5'],['bFL','3.9']].forEach(a=>$(a[0]).value=a[1]); run(); $('bWord').click(); $('wxNome').value='Teste';}")
     W="()=>({f:$('wxFalta')?$('wxFalta').innerText:'',b:$('wxGerar').textContent,m:$('wxMsg').textContent,e:$('wxMsg').classList.contains('err'),n:__n,d:__d,nome:$('wxNome').value})"
-    r=q.evaluate(W); ok('Falta a idade gestacional' in r['f'] and r['b']!='Gerar Word',('Word não avisa ao abrir',r)); q.evaluate("()=>$('wxGerar').click()"); r=q.evaluate(W); ok(r['e'] and r['n']==0,('Word: recusa sem alerta',r))
-    q.evaluate("()=>{const b=$('wxUsaIG'); b&&b.click();}"); r=q.evaluate(W); ok(r['f']=='' and r['b']=='Gerar Word' and r['nome']=='Teste',('Word: IG definida ali',r))
+    r=q.evaluate(W); ok('Falta a idade gestacional' in r['f'] and r['b']!='Gerar laudo',('Word não avisa ao abrir',r)); q.evaluate("()=>$('wxGerar').click()"); r=q.evaluate(W); ok(r['e'] and r['n']==0,('Word: recusa sem alerta',r))
+    q.evaluate("()=>{const b=$('wxUsaIG'); b&&b.click();}"); r=q.evaluate(W); ok(r['f']=='' and r['b']=='Gerar laudo' and r['nome']=='Teste',('Word: IG definida ali',r))
     for m,txt,d in (('ok','Word gerado',0),('AbortError','não foi salvo',0),('NotAllowedError','não abriu o compartilhar',1)):
-        q.evaluate("(m)=>{__m=m;$('wxGerar').click();}",m); q.wait_for_timeout(120); r=q.evaluate(W); ok(txt in r['m'] and r['d']==d,('compartilhar',m,r))
+        q.evaluate("(m)=>{__m=m;$('wxGerar').click();$('lvWord').click();$('lvWord').click();}",m); q.wait_for_timeout(120); r=q.evaluate(W); r['m']=q.evaluate("()=>$('lvMsg').textContent"); ok(txt in r['m'] and r['d'] in (d,2*d),('compartilhar',m,r)); q.evaluate("()=>{__d=0;$('lvX').click();}")   # R15.28: conferir → Word (sem a idade, pede o segundo toque)
     q.evaluate("()=>{$('wxX').click(); $('sem').value='';$('dias').value='';run(); $('bWord').click(); const s=$('wxSem'); if(s){s.value='22';$('wxDias').value='9';$('wxOkIG').click();}}"); r=q.evaluate(W); ok(r['e'] and q.evaluate("()=>getGA()===null"),('IG inválida aceita',r))
     q.evaluate("()=>{const s=$('wxSem'); if(s){s.value='22';$('wxDias').value='3';$('wxOkIG').click();} $('wxX').click(); $('gemelar').checked=true; run(); $('bWord').click();}"); r=q.evaluate(W); ok('Gemelar' in r['f'],('gemelar: aviso só depois',r)); q.evaluate("()=>{$('wxX').click();$('gemelar').checked=false;run();}")
     # 6) "?" em seção fechada
@@ -4546,13 +4547,129 @@ def g_r1527(pg):
     pg.evaluate("()=>$('bRst').click()")
     grupo('66 Bexiga no 2º/3º tri em 3 faixas; fontes da parede e da corionicidade (R15.27)',N[0],F)
 
+def pdf_txt(raw):
+    """texto e estrutura do PDF do app só com a biblioteca padrão: confere xref, /Length, imagem da assinatura e margens; devolve
+    [(página, x, y, tamanho, texto)] e o número de páginas"""
+    import zlib
+    assert raw[:8]==b'%PDF-1.4' and raw.rstrip().endswith(b'%%EOF')
+    x0=int(re.search(rb'startxref\n(\d+)\n',raw).group(1)); assert raw[x0:x0+4]==b'xref'
+    n=int(re.match(rb'xref\n0 (\d+)\n',raw[x0:]).group(1)); ent=re.findall(rb'(\d{10}) (\d{5}) ([nf]) \n',raw[x0:]); assert len(ent)==n
+    for i,(o,_,t) in enumerate(ent):
+        if t==b'n': assert raw[int(o):].startswith(b'%d 0 obj\n'%i),('xref',i)
+    for m in re.finditer(rb'/Length (\d+)>>\nstream\n',raw): assert raw[m.end()+int(m.group(1)):].lstrip(b'\n').startswith(b'endstream'),'Length'
+    m=re.search(rb'/Width (\d+)/Height (\d+)/.*?/Length (\d+)>>\nstream\n',raw); im=raw[m.end():m.end()+int(m.group(3))]; d=zlib.decompress(im); assert len(d)==(int(m.group(1))*3+1)*int(m.group(2)),'imagem'
+    SY={179:'≥',163:'≤',45:'−',174:'→',172:'←',185:'≠',187:'≈',68:'Δ',97:'α',98:'β',103:'γ',214:'√',165:'∞'}
+    out=[]; pags=[int(x) for x in re.findall(rb'/Contents (\d+) 0 R',raw)]
+    for k,o in enumerate(pags):
+        i=int(ent[o][0]); a=raw.index(b'stream\n',i)+7; s=raw[a:raw.index(b'endstream',a)].decode('ascii')
+        for bt in re.findall(r'BT (.*?)ET\n',s):
+            x,y=map(float,re.match(r'(-?[\d.]+) (-?[\d.]+) Td',bt).groups()); tx=''; tm=float(re.search(r'/F\d ([\d.]+) Tf',bt).group(1))
+            for f,h in re.findall(r'/(F\d) [\d.]+ Tf .*?<([0-9a-f]*)> Tj',bt):
+                b=bytes.fromhex(h); tx+=b.decode('cp1252') if f!='F3' else ''.join(SY[c] for c in b)
+            out.append((k,x,y,tm,tx))
+        assert ('/Im1 Do' in s)==(k==len(pags)-1) or len(pags)>1,'assinatura'
+    assert raw.count(b'/Im1 Do')==1,'assinatura uma vez'
+    return out,len(pags)
+
+def g_r1528(pg):
+    """Grupo 67 (R15.28): laudo completo na tela para conferir e editar, depois PDF ou Word. O texto da tela, o do Word e o do PDF são o
+    mesmo; edição, linha nova, linha apagada, desfazer e edição preservada ao voltar; número mudado à mão avisa; pendências pedem
+    segundo toque; falha do compartilhar; nada guardado; trava de digitação da FC (15 e 1500 bpm) no app e na folha."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:140])); q.goto(pg.url); q.wait_for_timeout(400)
+    q.evaluate("""()=>{ window.__m='ok'; window.__f=[]; window.__o=[]; window.__d=[]; Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
+      Object.defineProperty(navigator,'share',{value:(o)=>{__o.push(Object.keys(o).join()); if(__m!=='ok') return Promise.reject(new DOMException('x',__m)); __f.push(o.files[0]); return Promise.resolve();},configurable:true});
+      HTMLAnchorElement.prototype.click=function(){__d.push(this.download);};
+      window.__b=async(b)=>{const u=new Uint8Array(await b.arrayBuffer()); let s=''; for(let i=0;i<u.length;i++) s+=String.fromCharCode(u[i]); return btoa(s);};
+      window.__ex=(sem,dias,src,f)=>{ $('bRst').click(); setModo('bio'); $('sem').value=sem; $('dias').value=dias; IGSRC=src; Object.keys(f||{}).forEach(k=>{$(k).value=f[k];}); run(); };
+      window.__E=(i)=>document.querySelector('#lvPg .lvL[data-i="'+i+'"] .lvE'); window.__pos=(re)=>[].findIndex.call(document.querySelectorAll('#lvPg .lvL .lvE'),e=>new RegExp(re).test(e.textContent));
+      window.__ed=(i,t)=>{const e=__E(i); e.textContent=t; e.dispatchEvent(new Event('input',{bubbles:true}));}; }""")
+    BIO={'bDBP':'4.8','bCC':'17.9','bCA':'14.9','bFL':'3.3','mbv':'4.5'}
+    def par(D,pac):   # o mesmo conteúdo em Word e PDF
+        r=q.evaluate("async(a)=>[await __b(WX.docx(a[0],a[1])),await __b(WX.pdf(a[0],a[1]))]",[D,pac]); ps,_=doc_txt(_b64.b64decode(r[0])); P,n=pdf_txt(_b64.b64decode(r[1])); return ps,P,n
+    J=lambda t: re.sub(r'\s+','',t)
+    def confere(nome,D,pac):
+        ps,P,n=par(D,pac); corpo=[x for x in P if not (n>1 and x[3]==8)]; ok(J(''.join(x[4] for x in corpo))==J(''.join(ps)).replace('\u2011','-'),('PDF ≠ Word',nome,J(''.join(x[4] for x in corpo))[:120],J(''.join(ps))[:120]))
+        ok(all(62<=x[1]<=533 and 28<=x[2]<=786 for x in P),('fora da margem',nome,[x for x in P if not(62<=x[1]<=533 and 28<=x[2]<=786)][:2])); return ps,P,n
+    # 1) os quatro modelos: tela = Word = PDF, uma página
+    for nome,a in (('ini',(8,1,'mao',{'rCCN':'1.6','semBcf':'pres','fcf1':'165'})),('m1',(12,3,'mao',{'rCCN':'6.1','rTN':'0.13','fcf1':'158'})),('obs',(30,2,'mao',{'bDBP':'7.6','bCC':'28','bCA':'26','bFL':'5.7','mbv':'4.5','fcf2':'140','auip':'1.0','acmip':'2.0','utD':'0.7','utE':'0.7'})),('m2',(22,0,'mao',dict(BIO,bDBP='5.4',bCC='20',bCA='17.5',bFL='3.9',eCer='2.3',eAtr='0.6'))),('bio',(20,4,'bio',BIO))):
+        q.evaluate("(a)=>{__ex(...a); $('bWord').click(); $('wxNome').value='Ana Conceição'; $('wxIdade').value='31'; WX.confere();}",list(a))
+        r=q.evaluate("()=>({on:$('lvOv').className,D:WX.final(),B:WX.monta(),t:[].map.call(document.querySelectorAll('#lvPg .lvL'),d=>(d.querySelector('.lvR')?d.querySelector('.lvR').textContent+'\\t':'')+d.querySelector('.lvE').textContent),n:$('wxNome').value})")
+        ok(r['on']=='teo on' and r['D']==r['B'],('sem editar, a tela é o laudo do app',nome)); exp=[r['B']['titulo']]+[c if isinstance(c,str) else c['tab'][0]+'\t'+c['tab'][1] for c in r['B']['corpo']]+r['B']['conc']; ok(r['t']==exp,('linhas na tela',nome,r['t'][:3]))
+        ps,P,n=confere(nome,r['D'],{'nome':'Ana Conceição','idade':'31','data':'25/12/2026'}); ok(n==1,('páginas',nome,n)); ok('NOME: Ana Conceição' in ps and any('IDADE:' in x[4] for x in P),('cabeçalho',nome)); q.evaluate("()=>{$('lvX').click();$('wxX').click();}")
+    # 2) edição: entra no arquivo, avisa número, desfaz, apaga, divide e acrescenta
+    q.evaluate("(a)=>{__ex(...a); $('bWord').click(); $('wxNome').value='Ana'; $('wxIdade').value='31'; WX.set('plLoc',['anterior']); $('wxGerar').click();}",[20,4,'bio',BIO])
+    ok(q.evaluate("()=>$('lvOv').className==='teo on' && __o.length===0"),('Gerar laudo abre a conferência, não o compartilhar',)); ok(q.evaluate("()=>$('lvAv').hidden"),('pendência sem haver',q.evaluate("()=>$('lvAv').textContent")))
+    pf=q.evaluate("()=>__pos('^Peso fetal estimado')"); t0=q.evaluate("(i)=>__E(i).textContent",pf); q.evaluate("(a)=>__ed(a[0],a[1])",[pf,t0.replace('percentil 27','percentil 55')]); r=q.evaluate("(i)=>({n:document.querySelector('#lvPg .lvL[data-i=\"'+i+'\"] .lvN').textContent,c:WX.final().conc.join('|'),ed:document.querySelector('#lvPg .lvL[data-i=\"'+i+'\"]').className})",pf)
+    ok('27 → 55' in r['n'] and 'não se recalculam' in r['n'] and 'percentil 55' in r['c'] and ' ed' in r['ed'],('número mudado à mão',r)); q.evaluate("(i)=>document.querySelector('#lvPg .lvU').click()",pf); ok(q.evaluate("(i)=>__E(i).textContent",pf)==t0 and q.evaluate("()=>Object.keys(WX.lv().ed).length")==0,('desfazer',))
+    ca=q.evaluate("()=>__pos('^14,9 cm')"); q.evaluate("(i)=>__ed(i,'15,2 cm')",ca); ok(q.evaluate("()=>WX.final().corpo.some(c=>c.tab&&c.tab[0]==='Circunferência abdominal:'&&c.tab[1]==='15,2 cm')"),('medida editada',)); q.evaluate("(i)=>__ed(i,'')",ca); ok(not q.evaluate("()=>WX.final().corpo.some(c=>c.tab&&/abdominal/.test(c.tab[0]))"),('medida apagada',)); q.evaluate("()=>document.querySelector('#lvPg .lvU').click()")
+    co=q.evaluate("()=>__pos('^Cordão')"); q.evaluate("(i)=>__ed(i,'Cordão com duas artérias.\\nInserção central.')",co); k0=q.evaluate("()=>WX.monta().corpo.length"); ok(q.evaluate("()=>{const c=WX.final().corpo; return c.length===WX.monta().corpo.length+1 && c.includes('Inserção central.')}"),('Enter vira parágrafo',k0))
+    q.evaluate("()=>{document.querySelectorAll('#lvPg .lvMais')[1].click(); const L=document.querySelectorAll('#lvPg .lvL.s-k'), e=L[L.length-1].querySelector('.lvE'); e.textContent='Controle em 4 semanas ≥ 24 sem.'; e.dispatchEvent(new Event('input',{bubbles:true})); document.querySelector('#lvPg .lvMais').click(); const M=document.querySelector('#lvPg .lvMais').previousElementSibling.querySelector('.lvE'); M.textContent='Exame limitado pela posição fetal.'; M.dispatchEvent(new Event('input',{bubbles:true}));}")
+    D=q.evaluate("()=>WX.final()"); ok(D['conc'][-1]=='Controle em 4 semanas ≥ 24 sem.' and D['corpo'][-1]=='Exame limitado pela posição fetal.',('linha nova',D['conc'][-1],D['corpo'][-1])); confere('editado',D,{'nome':'Ana','idade':'31','data':'25/12/2026'})
+    # 3) voltar, mudar uma marcação e gerar de novo: a edição fica; mudou a medida da linha editada: volta ao app e avisa
+    q.evaluate("()=>{$('lvX').click(); WX.set('sexo','feminino'); $('wxGerar').click();}"); D=q.evaluate("()=>WX.final()"); ok('Inserção central.' in D['corpo'] and D['conc'][-1].startswith('Controle em 4') and any('Sexo fetal: feminino' in x for x in D['corpo'] if isinstance(x,str)),('edição perdida ao voltar',)); ok('refeita' not in q.evaluate("()=>$('lvPg').textContent"),('aviso sem motivo',))
+    q.evaluate("(t)=>{__ed(__pos('^Peso fetal estimado'),t); $('lvX').click(); $('bCA').value='15.4'; run(); $('wxGerar').click();}",t0.replace('Peso fetal estimado','PFE')); r=q.evaluate("()=>({t:$('lvPg').textContent,c:WX.final().conc})"); ok('foi refeita' in r['t'] and 'PFE' in r['t'] and any(x.startswith('Peso fetal estimado') and '342' not in x for x in r['c']) and not any(x.startswith('PFE') for x in r['c']),('medida mudou e a edição velha ficou',r['c']))
+    # 4) entrega: só o arquivo, sem título; nome certo; botões e mensagens
+    q.evaluate("()=>{__f.length=0;__o.length=0;$('lvPdf').click();}"); q.wait_for_timeout(120); q.evaluate("()=>$('lvWord').click()"); q.wait_for_timeout(120); r=q.evaluate("()=>({o:__o,n:__f.map(f=>f.name+'|'+f.type),m:$('lvMsg').textContent,p:$('lvProx').hidden})")
+    ok(r['o']==['files','files'] and r['n'][0].endswith('.pdf|application/pdf') and '.docx|application/vnd' in r['n'][1] and 'Laudo Ana ' in r['n'][0],('compartilhar',r)); ok('Word gerado' in r['m'] and not r['p'],('depois de salvar',r))
+    raw=[_b64.b64decode(q.evaluate("(i)=>__b(__f[i])",i)) for i in (0,1)]; P,_=pdf_txt(raw[0]); ps,_=doc_txt(raw[1]); ok(J(''.join(x[4] for x in P))==J(''.join(ps)) and 'Inserçãocentral.' in J(''.join(ps)),('arquivo ≠ tela editada',))
+    for m,txt,d in (('AbortError','não foi salvo',0),('NotAllowedError','não abriu o compartilhar',1)):
+        for b,NM in (('lvPdf','PDF'),('lvWord','Word')):
+            q.evaluate("(a)=>{__m=a[0];__d.length=0;$(a[1]).click();}",[m,b]); q.wait_for_timeout(120); r=q.evaluate("()=>[$('lvMsg').textContent,$('lvMsg').classList.contains('err'),__d.length]"); ok(txt in r[0] and NM in r[0] and r[1] and r[2]==d,('falha do compartilhar',m,b,r))
+    q.evaluate("()=>{__m='ok';$('lvPdf').click();}"); q.wait_for_timeout(120); a=q.evaluate("()=>$('lvProx').hidden"); q.evaluate("()=>{const i=__pos('^Movimentos|Batimentos'); __ed(i,__E(i).textContent+' Mais.');}"); ok(a is False and q.evaluate("()=>$('lvProx').hidden && $('lvMsg').textContent===''"),('editou depois de salvar: "Próxima paciente" continuou',a))
+    for sel,ig in (('.lvE.nome',1),('.lvL.lvTb .lvE',1),('.lvL.s-t .lvE',1),('.lvL.s-c:not(.lvTb) .lvE',0)):
+        q.locator('#lvPg '+sel).first.focus(); q.keyboard.press('Enter'); r=q.evaluate("(s)=>[document.querySelector('#lvPg '+s).innerText.indexOf('\\n')<0,!document.activeElement.isContentEditable]",sel); ok(r==([True,True] if ig else [False,False]),('Enter',sel,r))
+    # 5) pendências pedem segundo toque; nome e idade na própria folha; fechar com edição pede confirmação; nada guardado
+    q.evaluate("(a)=>{__m='ok';__f.length=0; $('lvX').click(); $('wxX').click(); $('wxX').click(); __ex(...a); $('bWord').click(); $('wxIdade').value='250'; $('wxGerar').click();}",[20,4,'bio',BIO]); r=q.evaluate("()=>[$('lvAv').textContent,WX.lv()]"); ok(all(x in r[0] for x in ('falta o nome','250 anos','______')),('pendências',r[0])); ok(not r[1]['ed'] and not r[1]['x']['k'],('edição da paciente anterior',r[1]))
+    for b in ('lvPdf','lvWord'):
+        q.evaluate("(b)=>{__f.length=0;$(b).click();}",b); q.wait_for_timeout(60); a=q.evaluate("()=>[__f.length,$('lvMsg').textContent]"); q.evaluate("(b)=>$(b).click()",b); q.wait_for_timeout(100); ok(a[0]==0 and 'Toque de novo' in a[1] and q.evaluate("()=>__f.length")==1,('segundo toque',b,a))
+    q.evaluate("()=>{const e=document.querySelector('.lvE.nome'); e.textContent='Zulmira Xis'; e.dispatchEvent(new Event('input',{bubbles:true})); const i=document.querySelector('.lvE.idade'); i.textContent='27 a'; i.dispatchEvent(new Event('input',{bubbles:true}));}"); r=q.evaluate("()=>[$('wxNome').value,$('wxIdade').value,$('lvAv').textContent]"); ok(r[0]=='Zulmira Xis' and r[1]=='27' and 'nome' not in r[2] and 'anos' not in r[2],('nome e idade na folha',r))
+    q.evaluate("()=>{const i=__pos('^Placenta'); __ed(i,__E(i).textContent.replace('______','anterior')+' ZULMIRA-SEGREDO');}"); ok(q.evaluate("()=>$('lvAv').hidden"),('lacuna completada',)); q.wait_for_timeout(700); ok(not q.evaluate("()=>/zulmira|segredo/i.test(JSON.stringify(localStorage)+JSON.stringify(sessionStorage))"),('dado da paciente guardado',))
+    q.evaluate("()=>{$('lvX').click();$('wxX').click();}"); a=q.evaluate("()=>[$('wxOv').className,$('wxX').textContent]"); q.evaluate("()=>$('wxX').click()"); r=q.evaluate("()=>[$('wxOv').className,WX.lv().ed,$('lvPg').innerHTML,$('wxNome').value,$('wxX').textContent]"); ok(a==['teo on','Perder a edição?'] and r==['teo',{},'','','Fechar'],('fechar',a,r))
+    # 6) próxima paciente
+    q.evaluate("(a)=>{__ex(...a); $('bWord').click(); $('wxNome').value='B'; $('wxIdade').value='30'; WX.set('plLoc',['anterior']); $('wxGerar').click(); $('lvPdf').click();}",[20,4,'bio',BIO]); q.wait_for_timeout(120); q.evaluate("()=>$('lvProx').click()"); r=q.evaluate("()=>[$('lvOv').className,$('wxOv').className,$('bDBP').value,$('sem').value,$('wxNome').value,WX.lv().n]"); ok(r==['teo','teo','','','',0],('próxima paciente',r))
+    # 7) texto difícil e várias páginas: nada some, assinatura uma vez, folhas identificadas
+    LG='Descrição longa com acentuação, “aspas”, travessão — e reticências… '*9
+    for nm,D in (('símbolos',{'titulo':'TÍTULO','corpo':['PFE ≥ p10 e ≤ p90; Δ −2 → ok; 5 µm; 30° ± 2; Łódź ñ € ™',{'tab':['Rótulo muito comprido que não cabe na primeira coluna:','valor também comprido demais para a segunda coluna do laudo, com quebra']}],'conc':['X'*180,'≤ 3']}),('3 páginas',{'titulo':'TÍTULO LONGO '*9,'corpo':[LG]*17,'conc':[LG[:400]]*6})):
+        r=q.evaluate("async(a)=>[await __b(WX.docx(a[0],a[1])),await __b(WX.pdf(a[0],a[1]))]",[D,{'nome':'Nome '*30,'idade':'30','data':'25/12/2026'}]); P,n=pdf_txt(_b64.b64decode(r[1])); ps,_=doc_txt(_b64.b64decode(r[0])); c=[x for x in P if not(n>1 and x[3]==8)]
+        ok(sorted(J(''.join(x[4] for x in c)))==sorted(J(''.join(ps)).replace('Łódź','?ódz')),('texto difícil',nm,J(''.join(x[4] for x in c))[-150:])); ok(all(62<=x[1]<=533 for x in P) and all(56<=x[2]<=786 for x in c),('margem',nm)); ok(n==1 if nm=='símbolos' else (n>=3 and all(any(x[0]==k and 'página %d de %d'%(k+1,n) in x[4] for x in P) for k in range(n))),('páginas',nm,n))
+        if n>1: u=[x for x in c if x[0]==n-1]; ok(any('DR. DIOGO' in x[4] for x in u) and any(x[4][:2] in ('1.','2.','3.','4.','5.','6.') for x in u),('assinatura sozinha na última folha',[x[4][:30] for x in u]))
+    # 8) trava de digitação da FC no app
+    FC="()=>({s:ST.fcf2?ST.fcf2.v:null,ind:LAUDO_INDISP,chk:$('chk').textContent,ld:$('ldT').textContent})"
+    for v,e in (('150','ok'),('40','ok'),('300','ok'),('39','out'),('15','out'),('301','out'),('1500','out'),('0','imp')):
+        q.evaluate("(a)=>__ex(...a)",[20,4,'mao',dict(BIO,fcf2=v)]); r=q.evaluate(FC); ok((r['s']==int(v) and not r['ind']) if e=='ok' else (r['s'] is None and r['ind'] and v+' bpm' in r['chk']),('FC no app',v,r['s'],r['ind'],r['chk'][:120]))
+        if v in ('15','1500'): ok('Quis digitar 150' in r['chk'],('sugestão da FC',v,r['chk'][:160]))
+        if e=='out': q.evaluate("()=>document.querySelector('[data-plc=fcf2]').click()"); r=q.evaluate(FC); ok(r['s']==int(v) and not r['ind'] and 'confirmado por você' in r['chk'],('FC confirmada',v,r['s']))
+    for v,e in (('165','ok'),('15','out')):
+        q.evaluate("(a)=>__ex(...a)",[8,1,'mao',{'rCCN':'1.6','fcf1':v}]); r=q.evaluate("()=>[ST.fcf1?ST.fcf1.v:null,LAUDO_INDISP,$('chk').textContent]"); ok((r[0]==165 and not r[1]) if e=='ok' else (r[0] is None and r[1] and 'Quis digitar 150' in r[2]),('FC no 1º trimestre',v,r[0],r[1],r[2][:120]))
+    q.evaluate("(a)=>{__ex(...a); $('fcf1').value='15'; run();}",[20,4,'mao',dict(BIO,fcf2='150')]); ok(not q.evaluate("()=>LAUDO_INDISP"),('FC escondida do outro trimestre bloqueou',))
+    # digitando: "1" e "15" não acendem aviso; sair do campo com 15 acende
+    q.evaluate("(a)=>{__ex(...a); document.querySelector('.tab[data-p=\"p1\"]').click(); $('fcf2Box').style.display='';}",[20,4,'mao',BIO]); q.focus('#fcf2'); vis=[]
+    for ch in '15': q.keyboard.type(ch); vis.append(q.evaluate("()=>LAUDO_INDISP"))
+    q.evaluate("()=>$('fcf2').blur()"); q.wait_for_timeout(60); ok(vis==[False,False] and q.evaluate("()=>LAUDO_INDISP"),('aviso piscando ao digitar a FC',vis)); q.evaluate("()=>{$('fcf2').value='';run();}"); q.focus('#fcf2'); q.keyboard.type('15'); ok(q.evaluate("()=>{document.querySelector('.tab[data-p=\"p3\"]').click(); return LAUDO_INDISP;}"),('tocar num botão com 15 no campo',))
+    # 9) FC na folha: corrigir, outro valor, confirmar
+    def folha(v): q.evaluate("(a)=>{__ex(...a[0]); $('bWord').click(); $('wxNome').value='T'; $('wxIdade').value='25'; const e=document.querySelector('.wxN[data-k=fc]'); e.value=a[1]; e.dispatchEvent(new Event('input',{bubbles:true})); $('wxGerar').click();}",[[20,4,'bio',BIO],v]); return q.evaluate("()=>({lv:$('lvOv').className,f:$('wxFalta').textContent,ok:!!$('wxFcOk'),g:WX.gera()})")
+    for v,s in (('15','150'),('1500','150'),('14','140'),('999',''),('29','')):
+        r=folha(v); ok(r['lv']=='teo' and v+' bpm' in r['f'] and r['ok']==bool(s) and r['g'] is None,('FC na folha não travou',v,r))
+        if s: q.evaluate("()=>$('wxFcOk').click()"); r=q.evaluate("()=>[$('wxFalta').innerHTML,WX.fc().v,$('fcf2').value,$('wxNome').value]"); ok(r==['',int(s),s,'T'],('Corrigir para',v,r))
+        else: q.evaluate("()=>{$('wxFcN').value='132';$('wxFcDef').click();}"); ok(q.evaluate("()=>WX.fc().v")==132,('outro valor',))
+        q.evaluate("()=>{$('wxX').click();}")
+    folha('15'); q.evaluate("()=>{$('wxFcConf').click();$('wxGerar').click();}"); ok(q.evaluate("()=>$('lvOv').className==='teo on' && /15 bpm/.test(WX.final().corpo.join())"),('FC confirmada na folha',)); q.evaluate("()=>{$('lvX').click();$('wxX').click();}")
+    # 10) a ressalva do crescimento (IG pela biometria) continua só no corpo: levar para a conclusão depende do aval do médico
+    q.evaluate("(a)=>__ex(...a)",[20,4,'bio',BIO]); r=q.evaluate("()=>({c:$('ldConc').textContent,b:$('ldT').textContent,w:WX.monta('obs')})"); ok('estimada pela biometria deste exame' in r['b'] and 'crescimento' not in r['c'] and not any('crescimento' in x for x in r['w']['conc']),('texto da conclusão mudou sem liberação',r['c'][:200]))
+    ok(not er,('erro de JavaScript',er[:2])); q.close()
+    grupo('67 Laudo completo na tela, edição, PDF e Word; trava da FC (R15.28)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
