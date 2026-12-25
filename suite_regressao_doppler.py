@@ -4795,7 +4795,7 @@ def g_r1530(pg):
     D='Área de descolamento ovular (hematoma subcoriônico)'
     for tit in (None,'morfo'):
         r=ev(sem=12,dias=2,src='ccn',tit=tit,f={'rCCN':'6.0','semBcf':'pres','rTN':'0.15','vDesc':'pres','vDa':'0.8','vDb':'2.1','vDloc':'posterior','vDpro':'p'}); e=D+' medindo 2,1 x 0,8 cm, de localização posterior, com tamanho estimado em menos de 10% do saco gestacional.'
-        ok(r['app'].count(e[1:])==2 and e in r['cop'] and r['D']['corpo'].count(e)==1 and r['D']['conc'].count(e)==1 and 'sem área de descolamento' not in wtx(r),('descolamento medido',tit,r['cop'][-260:],wco(r)[:200]))
+        ok(r['app'].count(e[1:])==2 and e in r['cop'] and r['D']['corpo'].count(e)==1 and r['D']['conc'].count(e+' Sugere-se controle ultrassonográfico em 2 a 4 semanas.')==1 and 'sem área de descolamento' not in wtx(r),('descolamento medido',tit,r['cop'][-260:],wco(r)[:200]))
     r=ev(sem=8,src='ccn',f={'rCCN':'1.7','semBcf':'pres','vDesc':'aus'}); ok('Sem área de descolamento identificável.' in r['app'] and 'descolamento' not in r['cop'] and wtx(r).count('área de descolamento')==1,('descolamento ausente',wtx(r)))
     r=ev(sem=8,src='ccn',f={'rCCN':'1.7','semBcf':'pres'}); ok('descolamento' not in r['app'] and 'sem área de descolamento identificável' in wtx(r),('descolamento não informado',r['app']))
     r=ev(sem=9,via='tv',f={'rCCN':'0.9','semBcf':'aus','vDesc':'pres','vDloc':'oi'}); ok(D+', junto ao orifício interno do colo.' in r['app'] and r['D']['conc'][1]==D+', junto ao orifício interno do colo.',('descolamento com perda',r['D']['conc']))
@@ -4879,13 +4879,44 @@ def g_r1530b(pg0):
     ok(q.evaluate("()=>Object.keys(localStorage).every(k=>/^dop_laudos_/.test(k)) && sessionStorage.length===0"),('outra chave no aparelho',q.evaluate("()=>Object.keys(localStorage)"))); ok(not er,('erro de JavaScript',er[:3])); q.close()
     grupo('70 Laudos da semana: guarda, reabre, prazo, apagar, falhas (R15.30)',N[0],F)
 
+def g_r1531(pg):
+    """Grupo 71 (R15.31): descolamento sugere controle em 2 a 4 semanas, uma única vez e só na conclusão; nunca junto de outro prazo (perda, suspeita,
+    saco sem embrião, FC lenta, saco pequeno). App, "Copiar", cartão e laudo completo dizem o mesmo, com o descolamento medido no app ou escrito na folha."""
+    F=[]; N=[0]; S='Sugere-se controle ultrassonográfico em 2 a 4 semanas.'
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    J=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.sem; $('dias').value=a.dias||0; IGSRC=a.src||'ccn'; run(); if(a.modo) setViabMode(a.modo); if(a.via) document.querySelector('.viaViabBtn[data-viab="'+a.via+'"]').click(); if(a.rel) $('lnkSacoRel').click();
+      Object.keys(a.f).forEach(k=>{const e=$(k); e.value=a.f[k]; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true}));}); run(); if(a.tit) document.querySelector('#segTit button[data-t="'+a.tit+'"]').click();
+      const t=$('ldT').textContent, i=t.indexOf('CONCLUSÃO'), o={app:t,corpo:i<0?t:t.slice(0,i),cop:textoConclusao(),card:$('descRes').textContent}; $('bWord').click(); $('wxNome').value='T'; $('wxIdade').value='30'; if(a.w!==undefined) WX.set('desc','alt',a.w); WX.confere(); o.D=WX.final(); if(o.D) $('lvX').click(); $('wxX').click(); return o; }"""
+    ev=lambda **a: pg.evaluate(J,a); D={'vDesc':'pres','vDa':'2.1','vDb':'0.8'}; V={'rCCN':'1.7','semBcf':'pres'}
+    def bate(nm,r,sim):
+        T=(r['app'],r['cop'],' '.join(r['D']['conc'])); cp=' '.join(x if isinstance(x,str) else ' '.join(x['tab']) for x in r['D']['corpo'])
+        ok(all(x.count(S)==(1 if sim else 0) for x in T) and S not in r['corpo'] and S not in cp,('sugestão do descolamento',nm,sim,[x.count(S) for x in T],T[2][:400]))
+        ok(('com controle em 2 a 4 semanas' in r['card'])==(sim and 'vDesc' in nm),('cartão',nm,r['card'][:120])) if 'vDesc' in nm else None
+        ok(sum(bool(re.search(p,T[2])) for p in ('em 2 a 4 semanas','em 7 a 10 dias','11 a 14 dias|após 1[14] dias'))<=1,('dois prazos no mesmo laudo',nm,T[2][:400]))
+    for tit in (None,'morfo'):
+        for via in (None,'tv','ta'): bate('vDesc vivo %s %s'%(tit,via),ev(sem=8 if not tit else 12,tit=tit,via=via,f=dict(V,**D,**({'rCCN':'6.0','rTN':'0.15'} if tit else {}))),True)
+    r=ev(sem=8,f=dict(V,vDesc='pres')); bate('vDesc sem medida',r,True); r=ev(sem=8,f=dict(V,**dict(D,vDpro='g',vDloc='oi'),fcf1='168')); bate('vDesc grande',r,True)
+    ok('Área de descolamento ovular (hematoma subcoriônico) medindo 2,1 x 0,8 cm, junto ao orifício interno do colo, com tamanho estimado em mais de 50% do saco gestacional. '+S in r['D']['conc'],('frase inteira em um item só',r['D']['conc']))
+    bate('vDesc batimento não avaliado',ev(sem=8,f=dict(D,rCCN='1.7')),True); bate('vDesc ausente',ev(sem=8,f=dict(V,vDesc='aus')),False); bate('sem descolamento',ev(sem=8,f=V),False)
+    for nm,a in (('vDesc perda TV',dict(sem=9,via='tv',f={'rCCN':'0.9','semBcf':'aus'})),('vDesc perda 18 mm',dict(sem=9,f={'rCCN':'1.8','semBcf':'aus'})),('vDesc CCN 5 sem batimento',dict(sem=9,f={'rCCN':'0.5','semBcf':'aus'})),('vDesc CCN 9 abdominal',dict(sem=9,via='ta',f={'rCCN':'0.9','semBcf':'aus'})),
+                 ('vDesc saco 10',dict(sem=6,modo='sac_only',f={'dmsg':'1.0','vVV':'ok'})),('vDesc saco 20 TV',dict(sem=7,modo='sac_only',via='tv',f={'dmsg':'2.0','vVV':'nv'})),('vDesc saco 27 TV',dict(sem=8,modo='sac_only',via='tv',f={'dmsg':'2.7','vVV':'nv'})),
+                 ('vDesc FC 100',dict(sem=7,dias=4,src='mao',f={'rCCN':'1.3','semBcf':'pres','fcf1':'100'})),('vDesc saco pequeno',dict(sem=7,dias=4,rel=1,f={'rCCN':'1.3','semBcf':'pres','dmsg':'1.6'})),('vDesc óbito fetal 12 sem',dict(sem=12,tit='morfo',f={'rCCN':'5.5','semBcf':'aus','rTN':'0.15'}))):
+        a['f']=dict(a['f'],**D); r=ev(**a); bate(nm,r,False); ok('descolamento ovular (hematoma subcoriônico) medindo 2,1 x 0,8 cm' in r['app'],('descolamento some',nm,r['app'][-200:]))
+    # escrito na folha do laudo completo
+    for tx,sim in (('hematoma de 2 cm na borda do saco',True),('',True),('hematoma de 2 cm; controle em 1 semana',False),('Hematoma. Repetir em 15 dias',False)):
+        r=ev(sem=8,f=V,w=tx); c=' '.join(r['D']['conc']); ok(c.count(S)==(1 if sim else 0) and not any(S in x for x in r['D']['corpo'] if isinstance(x,str)),('descolamento escrito na folha',tx,c[:300]))
+    r=ev(sem=9,via='tv',f={'rCCN':'0.9','semBcf':'aus'},w='hematoma de 2 cm'); ok(S not in ' '.join(r['D']['conc']),('folha com perda',r['D']['conc']))
+    pg.evaluate("()=>$('bRst').click()"); grupo('71 Descolamento sugere controle em 2 a 4 semanas (R15.31)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

@@ -1185,7 +1185,7 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
         FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 2, adota os mesmos critérios · léxico multissociedades 2024. A via só muda o diagnóstico com CCN de 7 a 14,9 mm ou saco de 16 mm ou mais sem embrião</td></tr>
       <tr><td>Formas de abortamento e óbito</td><td>FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 1: retido, incompleto, completo, inevitável · óbito embrionário até 10+6 e fetal a partir de 11+0, e gestação de localização desconhecida: léxico SRU 2024</td></tr>
       <tr><td>Saco pequeno para o embrião</td><td>Diferença menor que 5 mm entre o diâmetro médio do saco e o CCN: achado <b>suspeito</b> da Tabela 2 de Doubilet 2013 · Bromley et al., <i>Radiology</i> 1991 · Rowling et al., <i>Radiology</i> 1997</td></tr>
-      <tr><td>Descolamento (hematoma subcoriônico)</td><td>O app só descreve medida, local e proporção. Risco por tamanho no "?" do cartão: Bennett et al., <i>Radiology</i> 1996;200:803-806</td></tr>
+      <tr><td>Descolamento (hematoma subcoriônico)</td><td>O app só descreve medida, local e proporção. Risco por tamanho no "?" do cartão: Bennett et al., <i>Radiology</i> 1996;200:803-806. Controle em 2 a 4 semanas na conclusão: TelessaúdeRS-UFRGS, 13/11/2019</td></tr>
       <tr><td>Megabexiga (1º trimestre)</td><td>FEBRASGO, Ultrassonografia no primeiro trimestre de gestação (Protocolo de Obstetrícia nº 63, 2021): diâmetro longitudinal acima de 6 mm · grupos de risco de Liao AW et al., <i>Ultrasound Obstet Gynecol</i> 2003;21:338-341 (7 a 15 mm; acima de 15 mm)</td></tr>
       <tr><td>Bexiga (2º e 3º trimestres)</td><td>Maizels M et al., <i>J Urol</i> 2004;172:1995-9: média IG − 5 mm (IC95% ± 7), normal até IG + 2; dilatada até IG + 12; megacistia acima · a mesma régua de normal é citada em SMFM, Genitourinary anomalies (Fetal Anomalies Consult Series #4), <i>Am J Obstet Gynecol</i> 2021 · esvaziamento em 40 min: consenso ERKNet, <i>Nat Rev Urol</i> 2022;19:295-303. Fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR; autorizado pelo médico</td></tr>
       <tr><td>Parede vesical</td><td>Acima de 3 mm: SMFM, Fetal Anomalies Consult Series #4, <i>Am J Obstet Gynecol</i> 2021. Fora da hierarquia; autorizado pelo médico</td></tr>
@@ -1446,7 +1446,8 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
       &lt; 110 de 6s3d a 7s), 17% na limítrofe e 9% na normal (Doubilet 2005). FC lenta também não fecha diagnóstico: repetir.<br><br>
       <b>Descolamento (hematoma subcoriônico).</b> Com embrião vivo e sangramento, a perda foi de 8% no pequeno, 9% no moderado e
       19% no grande; maior também com sangramento até 8 semanas e com 35 anos ou mais (Bennett 1996, 516 gestantes). As
-      definições de "grande" variam entre os estudos: o laudo leva a medida e a proporção, sem rótulo de risco.<br><br>
+      definições de "grande" variam entre os estudos: o laudo leva a medida e a proporção, sem rótulo de risco. Conduta expectante e
+      nova ultrassonografia em 2 a 4 semanas; dor em baixo ventre ou sangramento, emergência (TelessaúdeRS-UFRGS 2019).<br><br>
       <b>Formas de abortamento</b> (FEBRASGO 2025). Retido: embrião sem batimento ou gestação anembrionada, colo fechado.
       Incompleto: conteúdo amorfo e heterogêneo, colo pérvio. Completo: cavidade vazia. Útero vazio sem saco visto antes
       é gestação de localização desconhecida: afastar ectópica.
@@ -4526,7 +4527,7 @@ function laudo(){
     if(ST.tri1.txt)txt.push(ST.tri1.txt);
     if(!bloqueiaRastreio){   // R15.23 megabexiga; R15.24 FC embrionária/fetal fora do esperado
       var b1=bex1Linha(); if(b1) txt.push(b1); if(ST.rel&&ST.rel.flag==='peq') txt.push(relTxt()+'.'); if(descLinha()) txt.push(descLinha());
-      var cq=[], fq=fcf1Conc(); if(relConc()) cq.push(relConc()); if(fq) cq.push(fq); if(descTxt()) cq.push(descTxt()); if(bex1Conc()) cq.push(bex1Conc().charAt(0).toUpperCase()+bex1Conc().slice(1));
+      var cq=[], fq=fcf1Conc(); if(relConc()) cq.push(relConc()); if(fq) cq.push(fq); if(descConc()) cq.push(descConc()); if(bex1Conc()) cq.push(bex1Conc().charAt(0).toUpperCase()+bex1Conc().slice(1));
       if(cq.length){ var c0=cq.join(' '); txt.push(''); txt.push('CONCLUSÃO: '+c0.charAt(0).toLowerCase()+c0.slice(1)); }
     }
     /* C0-C1B.1: removida a injeção genérica de "7 a 14 dias". Cada cenário do C1B já
@@ -4626,7 +4627,7 @@ function laudo(){
     }
     var fq1=fcf1Conc();   // R15.24: FC fetal fora da faixa de referência (Pettersen & Faria 2001) — linha própria na conclusão
     if(fq1){ var temC0=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC0 ? fq1 : 'CONCLUSÃO: '+fq1.charAt(0).toLowerCase()+fq1.slice(1)); }
-    [relConc(),descTxt()].forEach(function(x){ if(!x) return;   // R15.30: saco pequeno para o embrião e descolamento, linha própria na conclusão
+    [relConc(),descConc()].forEach(function(x){ if(!x) return;   // R15.30: saco pequeno para o embrião e descolamento, linha própria na conclusão
       var tC=R.some(function(y){return /^CONCLUSÃO/.test(y);}); R.push(tC ? x : 'CONCLUSÃO: '+x.charAt(0).toLowerCase()+x.slice(1)); });
     var b1c=bex1Conc();   // R15.23: megabexiga é achado morfológico, não marcador — linha própria na conclusão
     if(b1c){ var temC=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC ? b1c.charAt(0).toUpperCase()+b1c.slice(1) : 'CONCLUSÃO: '+b1c); }
@@ -8238,6 +8239,12 @@ function descTxt(){ if(descV()!=='pres') return null;
   var a=val('vDa')===null?null:valmm('vDa'), b=val('vDb')===null?null:valmm('vDb'), l=$('vDloc').value, p=$('vDpro').value, m=[a,b].filter(function(x){ return x!==null; }).sort(function(x,y){ return y-x; });
   return 'Área de descolamento ovular (hematoma subcoriônico)'+(m.length?' medindo '+m.map(function(x){ return n1(x/10); }).join(' x ')+' cm':'')+
     (l?(l==='oi'?', junto ao orifício interno do colo':', de localização '+l):'')+(p?', com tamanho estimado em '+(p==='p'?'menos de 10%':p==='m'?'10 a 50%':'mais de 50%')+' do saco gestacional':'')+'.'; }
+/* R15.31 (decisão do médico, 25/12/2026: "sugere controle") — controle em 2 a 4 semanas na conclusão. Fonte autorizada por ele fora da hierarquia: TelessaúdeRS-UFRGS (13/11/2019).
+   Não sai quando o laudo já tem prazo próprio (perda, suspeita, saco sem embrião, FC lenta, saco pequeno): dois prazos se contradiriam. */
+function descSug(jaTem){ var c=ST.tri1&&ST.tri1.cls;
+  if((c && c!=='evolucao' && c!=='na-bcf') || /em 7 a 10 dias/.test((fcf1Conc()||'')+(relConc()||'')) || /controle|reavalia|repetir|nova ultrassonografia|novo ultrassom/i.test(jaTem||'')) return '';
+  return ' Sugere-se controle ultrassonográfico em 2 a 4 semanas.'; }
+function descConc(){ var t=descTxt(); return t ? t+descSug() : null; }
 function descLinha(){ return descV()==='aus' ? 'Sem área de descolamento identificável.' : descTxt(); }
 function coloTri1Linha(){   // colo marcado num quadro que ainda não fechou: entra no corpo, porque o texto do diagnóstico só o cita na perda
   if(CTX!=='B' || $('coloVBox').style.display==='none' || !$('vColo').value || (ST.tri1&&/colo uterino/.test(ST.tri1.txt||''))) return null;
@@ -8245,7 +8252,7 @@ function coloTri1Linha(){   // colo marcado num quadro que ainda não fechou: en
 function pintaDesc(){
   var el=$('descRes'), v=descV(); $('descVBox').style.display=(CTX==='B'&&VIAB_MODE!=='none')?'':'none'; $('vDescMed').style.display=(v==='pres')?'':'none';
   if(v!=='pres'){ hide(el); return; }
-  var a=val('vDa'), b=val('vDb'); show(el,'wr',(a!==null&&b!==null)?n1(Math.max(a,b))+' x '+n1(Math.min(a,b))+' cm':'Descolamento','Vai para o corpo e a conclusão do laudo',
+  var a=val('vDa'), b=val('vDb'); show(el,'wr',(a!==null&&b!==null)?n1(Math.max(a,b))+' x '+n1(Math.min(a,b))+' cm':'Descolamento','Vai para o corpo e a conclusão do laudo'+(descSug()?', com controle em 2 a 4 semanas':''),
     (a===null||b===null?'Meça a área em dois eixos. ':'')+($('vDpro').value==='g'?'Hematoma grande: perda de 19%, contra 8% no pequeno (Bennett 1996). ':'')+'Descreva também o sangramento, se houver.'); }
 function vvTxt(){ var v=$('vVV').value; return v==='ok'?', com vesícula vitelina e sem embrião identificável':v==='nv'?', sem vesícula vitelina nem embrião identificáveis':', sem embrião identificável'; }
 function prazoSaco(){ var v=$('vVV').value; return v==='ok'?'após 11 dias':v==='nv'?'após 14 dias':'em 11 a 14 dias'; }   // FEBRASGO nº 63 e Femina 2025: 11 dias com vesícula, 14 sem
@@ -9427,7 +9434,7 @@ function runNucleo(){
   if(!GEM_SILENT) try{ resumosCartoes(); }catch(_){}
   marcarPendentes();marcarBloqueios();pintaCampos();faixaEstado();proximoPendente();dobraOrigem();try{ r15UI(); }catch(_){}pintaCalc('utCalc','utRes');pintaCalc('rUtCalc','rUtRes');corDiast();igPorCampo();if(!GEM_SILENT){ if(UNDO_SNAP&&exameTemConteudo()) escondeDesfazer(); try{ compPacMostra(); }catch(_){} try{ faixaCampos(); }catch(_){} try{ igSaltoCheca(); }catch(_){} }
   badge();pontosAba();
-  document.body.classList.toggle('obito',obitoFet()); if(obitoFet()) obitoTela();   // R15.30
+  pintaDesc(); document.body.classList.toggle('obito',obitoFet()); if(obitoFet()) obitoTela();   // R15.30
   devolveRolagem(_anc);
 }
 
@@ -10759,8 +10766,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.30';
-var APP_VERSAO_NOTA='base R15.29 (óbito, abortamento e descolamento; Laudos da semana)';
+var APP_VERSAO='R15.31';
+var APP_VERSAO_NOTA='base R15.30 (descolamento sugere controle em 2 a 4 semanas)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11599,7 +11606,7 @@ function ausenciaMorfo(S,extra){   // R15.25: "outras" quando a conclusão do ap
   var t='Ausência de '+(outras?'outras ':'')+'alterações morfológicas evidentes nas estruturas adequadamente avaliadas'+(extra||'');
   return S.nc.length?t+'; '+lista(S.nc)+' não caracterizad'+(S.nc.length>1?'os':'o')+' nas condições do exame.':t+'.';
 }
-function itensTri1(){ return CTX==='B' ? [relConc(),descTxt()].filter(Boolean) : []; }
+function itensTri1(){ return CTX==='B' ? [relConc(),descConc()].filter(Boolean) : []; }
 var A_DOPPLER='Dopplerfluxometria das circulações uteroplacentária e fetoplacentária dentro dos limites da normalidade.';
 function concApp(){
   var c=linhasApp().conc; if(!c) return '';
@@ -11653,7 +11660,7 @@ function monta(tipo){
     var tr=sel('trof'), de=dsA?(dsA==='pres'?'app':'ok'):sel('desc');   // R15.30: descolamento medido no app entra pela linha do próprio app
     if(de==='app') D.corpo.push('Trofoblasto/placenta em formação'+(tr?' de localização '+tr:'')+'.'); else
     D.corpo.push('Trofoblasto/placenta em formação'+(tr?' de localização '+tr:'')+(de==='alt'?'. '+(txt('desc')?ponto(cap(txt('desc'))):'Área de descolamento: '+B+'.'):', sem área de descolamento identificável.'));
-    if(de==='alt') ALT.push(txt('desc')?ponto(cap(txt('desc'))):'Área de descolamento ovular: '+B+'.');
+    if(de==='alt') ALT.push((txt('desc')?ponto(cap(txt('desc'))):'Área de descolamento ovular: '+B+'.')+descSug(txt('desc')));
     if(de==='app' && perda1()) ALT.push(descTxt());
     }
     var cl=sel('cl');
