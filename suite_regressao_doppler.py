@@ -3614,7 +3614,7 @@ _EQUIV={'localização':r'placenta (anterior|posterior|fúndica|lateral|______)'
  'entre':'percentil|circunferência','velocimetria':'pico sistólico','sugestiva':'sugestivo','acima':'elevad|superior|circunferência|acima','abaixo':'reduzid|circunferência|abaixo','pequeno':'circunferência abdominal','grande':'circunferência abdominal','aumento':'resistência (placentária )?aumentada|elevado','médio':'média',
  'necessária':'avaliação complementar','normais':'normal','dopplervelocimétrico':'doppler','dopplervelocimétricos':'doppler','dopplervelocimétrica':'doppler','alterado':'doppler|líquido','estudo':'doppler|líquido','compartimento':'artérias uterinas','elevada':'aumentada','materno':'artérias uterinas','incompleta':'incompleto|incompleta|não calculado','aplicação':'critérios',
  'vasodilatação':'redistribuição hemodinâmica','realizado':'cálculo de risco','tabela':'hadlock|intergrowth','dessa':'20 semanas','achados':'','classificação':'classificação|circunferência','tamanho':'tamanho|circunferência','limítrofe':'limítrofe|pico sistólico','limítrofes':'limítrofe','atenção':'limítrofe|pico sistólico|atenção','descrito':'limítrofe|pico sistólico','descritos':'limítrofe',
- 'parâmetro':'limítrofe|pico sistólico|parâmetro','parâmetros':'limítrofe|parâmetro','correspondente':'','estimado':'','estimada':'','cerebral':'cerebral','biometria':'biometria','semanas':'','datação':'idade gestacional','data':'','avaliação':'','evidente':''}
+ 'parâmetro':'limítrofe|pico sistólico|parâmetro','parâmetros':'limítrofe|parâmetro','correspondente':'','estimado':'','estimada':'','cerebral':'cerebral','biometria':'biometria','semanas':'','datação':'idade gestacional','data':'','avaliação':'','evidente':'','referência':'líquido amniótico normal','aprpd':'diâmetro anteroposterior','urinária':r'dilatação do trato urinário \(utd a'}
 def perdeu(cru,N):
     """todo número e toda palavra (5 letras ou mais) do texto validado tem de estar no laudo novo; exceções só as declaradas acima e os cortes de percentil, que a tabela e a frase já traduzem"""
     t=tudo(N); low=t.lower(); nn=set(re.findall(_NUM,t)); M=[]
@@ -3648,7 +3648,7 @@ def checa(nome,r,raw,tipo,f,sig=True):
     if tipo in('obs','m2'):
         if r['pfe']: ok('Peso fetal estimado: %s g, percentil %s'%(format(r['pfe']['w'],',').replace(',','.'),r['pfe']['n']) in C,(nome,'PFE ≠ tela',r['pfe']))
         for l in r['A']['corpo']:
-            if not l.startswith('PFE') and not l.startswith('FCF:'): ok(l in ps or any(l.rstrip('.') in p for p in ps),(nome,'linha do app faltando no Word',l[:80]))   # R15.19: no morfológico o achado vai dentro do sistema
+            if not l.startswith('PFE') and not l.startswith('FCF:'): ok(l in ps or any(l.rstrip('.') in p or l[0].lower()+l[1:].rstrip('.') in p for p in ps),(nome,'linha do app faltando no Word',l[:80]))   # R15.19: no morfológico o achado vai dentro do sistema
         ac=r['A']['conc']
         if ac:
             for fr in [x.strip() for x in re.split(r'(?<=\.)\s+',ac) if x.strip()]:
@@ -3661,6 +3661,8 @@ def checa(nome,r,raw,tipo,f,sig=True):
         if tipo=='obs': ok(('Não se observam alterações evidentes' in T)==(len(r['lf'])==0 and not r['anom']),(nome,'estruturas incoerente com o app',r['lf'][:2],r['anom']))
         if tipo=='m2':
             estrut=[x for x in r['lf'] if not x.startswith('Marcadores observados')]
+            iso=[x for x in estrut if re.match(r'(Cerebelo com diâmetro transverso de .+, acima|Diâmetro biocular|Relação circunferência torácica/abdominal no limite)',x)]; estrut=[x for x in estrut if x not in iso and not re.match(r'(Pelve renal .+(abaixo da faixa de dilatação do trato urinário| cm)|Ureter medindo .+ cm)\.$',x)]
+            ok(estrut or r['anom'] or all(any(k in C for k in (('cerebelo com diâmetro transverso acima',) if x[0]=='C' else ('diâmetro biocular a',) if x[0]=='D' else ('circunferências torácica e abdominal no limite',))) for x in iso),(nome,'medida isolada fora da conclusão',iso))
             ok(bool(re.search(r'Ausência de (outras )?alterações morfológicas',C))==(not estrut and not r['anom']),(nome,'ausência morfológica incoerente',estrut[:2],r['anom']))
             if re.search(r'Ausência de (outras )?alterações morfológicas',C):   # R15.25: "outras" se e só se a conclusão do app já cita achado morfológico
                 ok(('Ausência de outras alterações morfológicas' in C)==bool(re.search(r'achados? morfológicos?',ac or '',re.I)),(nome,'"outras" incoerente com a conclusão do app',(ac or '')[-120:]))
@@ -3728,7 +3730,7 @@ def g_r1517(pg):
     r,ps=caso('morfo 1 normal',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{})
     ok(any('Ausência de alterações morfológicas' in x for x in ps),('morfo1','ausência ausente'))
     r,ps=caso('morfo 1 com estrutura não caracterizada',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{'nc1':['sFace']})
-    ok(any('Ausência de alterações morfológicas' in x and 'face não caracterizad' in x for x in ps) and any(x=='Face: não caracterizado nas condições do exame.' for x in ps),('morfo1','não caracterizado',[x for x in ps if x[:2] in('1.','2.','3.','4.')]))
+    ok(any('Ausência de alterações morfológicas' in x and 'face não caracterizad' in x for x in ps) and any(x=='Face: não caracterizada nas condições do exame.' for x in ps),('morfo1','não caracterizado',[x for x in ps if x[:2] in('1.','2.','3.','4.')]))
     r,ps=caso('morfo 1 com anomalia marcada no app',U(sem=12,dias=4,rCCN=6.0,rTN=0.15),'m1',{},{'anom':True})
     ok(not any('Ausência de alterações morfológicas' in x for x in ps) and any('Anomalia congênita marcada no exame: ______.' in x for x in ps),('morfo1','anomalia marcada',[x for x in ps if x[:2] in('1.','2.','3.','4.')]))
     r,ps=caso('incisura bilateral com IP normal',U(sem=24,dias=0,bDBP=6.0,bCC=22.0,bCA=19.5,bFL=4.4,mbv=4.5,auip=1.1,acmip=1.8,diast='pres',utD=1.0,utE=1.1,via='ta',incD='pres',incE='pres'),'obs',FULL)
@@ -5051,7 +5053,7 @@ def g_r1532(pg):
         ok(all(x[:60] in r['prev'] for x in conc) and (not sug or sug[:60] in r['prev']),('prévia da folha ≠ laudo',nm))
     # aleatórios
     rnd=random.Random(1532 if _eng(pg)=='chromium' else 2532); T=collections.Counter(); ORD={'Feto':1,'Embrião':1,'Útero e saco gestacional':0,'Útero e cavidade':0,'Vesícula vitelina e trofoblasto':2,'Ovários e pelve':3,'Biometria':4,'Marcadores do primeiro trimestre':5,'Doppler':6,'Anatomia':7,'Placenta, cordão e líquido':8,'Placenta e líquido amniótico':8,'Colo uterino':9,'Outros achados':10}
-    NOR=re.compile(r'^(Gestação única|Peso adequado|Peso estimado de|Peso fetal estimado|Classificação de tamanho fetal incompleta|Doppler fetal (não avaliado|medido)|Parâmetros|Dopplerfluxometria|Ausência de (outras )?alterações|Avaliação |Marcadores ultrassonográficos avaliados|Translucência nucal, osso|Líquido amniótico normal)')
+    NOR=re.compile(r'^(Gestação única|Peso adequado|Peso estimado de|Peso fetal estimado|Classificação de tamanho fetal incompleta|Doppler fetal (não avaliado|medido)|Parâmetros|Dopplerfluxometria|Ausência de (outras )?alterações|Avaliação |Marcadores ultrassonográficos avaliados|Translucência nucal, osso|Líquido amniótico normal|[^.;]+ não caracterizad[oa]s? nas condições do exame\.$)')
     for i in range(260):
         a=_aleat(rnd,i); r=pg.evaluate(_JL,a)
         if r is None: T['bloq']+=1; continue
@@ -5154,13 +5156,133 @@ def g_r1532b(pg0):
               const o=[...new Set(ruim)]; document.documentElement.removeAttribute('data-tema'); return [o,pq,corta]; }""",tema); ok(r==[[],[],[]],('legibilidade',w,tema,r))
     ok(not er,('erro de JavaScript',er[:3])); q.close(); grupo('73 Começar novo laudo, laudos antigos, genitália externa e leitura da folha (R15.32)',N[0],F)
 
+def g_r1533(pg0):
+    """Grupo 74 (R15.33): auditoria do laudo novo. (a) trato urinário: 576 combinações de pelve, cálices, parênquima, ureter e bexiga, com oráculo próprio
+    (Nguyen 2022): nada do que foi marcado some do texto nem da conclusão, medida normal não vira achado, concordância; (b) medida isolada fora da faixa
+    citada na frase da morfologia; (c) estrutura não caracterizada concorda; (d) colo aberto e anomalia não somem quando a IG é corrigida para o 1º trimestre;
+    (e) incisura sozinha = exame com Doppler; (f) "Começar novo laudo" volta para a Datação; celular deitado com folha legível."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300)
+    BIO={15:dict(bDBP='3.0',bCC='11.0',bCA='9.2',bFL='1.8',mbv='4.5'),22:dict(bDBP='5.3',bCC='19.8',bCA='17.3',bFL='3.8',mbv='4.5'),30:dict(bDBP='7.6',bCC='27.9',bCA='25.6',bFL='5.6',mbv='4.5')}
+    RJ=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.sem; $('dias').value=0; IGSRC='usant'; run(); Object.keys(a.b).forEach(k=>$(k).value=a.b[k]); run(); const m=a.tit==='morfo'; document.querySelector('#segTit button[data-t="'+a.tit+'"]').click();
+      $('bWord').click(); $('wxNome').value='Ana'; $('wxIdade').value='30'; WX.set('plLoc',['anterior']); return a.L.map(f=>{ Object.keys(a.z).forEach(k=>$(k).value=''); Object.keys(f).forEach(k=>$(k).value=f[k]); run(); const c=WX.monta(), n=WX.arruma(c);
+        const an=[], S=[]; let s=''; n.corpo.forEach(x=>{ if(x.h) s=x.h; else if(s==='Anatomia') an.push(typeof x==='string'?x:(x.r+': '+x.p)); else if(s==='Outros achados') S.push(typeof x==='string'?x:JSON.stringify(x)); });
+        return {an:an,out:S,conc:n.conc,sug:n.sug,crua:c.conc,cru:c,n:n,app:$('ldConc').textContent,ld:$('ldT').textContent}; }); }"""
+    Z={k:'' for k in ('ePel','eCal','ePar2','eUreUTD','eBexUTD','eUre','eDbo','eCer','eCT','eBex')}
+    # ---- (a) trato urinário
+    import itertools, random, math
+    comb=[dict(zip(('ePel','eCal','ePar2','eUreUTD','eBexUTD'),c)) for c in itertools.product(('','0.3','0.5','0.8'),('','nao','cen','per'),('','norm','fino','eco'),('','norm','dil'),('','norm','alt'))]
+    ANA={'morfo':'Parede abdominal íntegra, com estômago, rins e bexiga identificados, sem alterações evidentes.','obst':'Sem alterações evidentes nas estruturas avaliadas'}
+    for sem,tit,passo in ((22,'morfo',1),(22,'obst',3),(30,'morfo',5),(15,'morfo',5),(15,'obst',7)):
+        L=comb[::passo]; R=q.evaluate(RJ,dict(sem=sem,b=BIO[sem],tit=tit,L=L,z=Z))
+        for f,r in zip(L,R):
+            mm=float(f['ePel'])*10 if f['ePel'] else None; cal=f['eCal'] in('cen','per'); par=f['ePar2'] in('fino','eco'); ure=f['eUreUTD']=='dil'; bex=f['eBexUTD']=='alt'; fx=None
+            if sem>=16 and mm is not None: t1,t2=((4,7) if sem<28 else (7,10)); fx='a23' if mm>=t2 else('a1' if mm>=t1 else 'normal')
+            gate=cal or (mm is not None and mm>=4); a23=sem>=16 and (fx=='a23' or cal or (gate and (par or ure or bex))); alt=a23 or fx=='a1' or cal or par or ure or bex; onde=(sem,tit,{k:v for k,v in f.items() if v})
+            an=' '.join(r['an']); co=' '.join(r['conc']); ab=an.lower()
+            termos=[(cal,'cálices '+('periféricos' if f['eCal']=='per' else 'centrais')),(par,'parênquima renal '+('afilado' if f['ePar2']=='fino' else 'hiperecogênico ou com cistos')),(ure,'ureter dilatado'),(bex,'bexiga ')]
+            for c,t in termos:
+                if c: ok((t in ab if t!='bexiga ' else ('bexiga anormal' in ab or 'bexiga de aspecto anormal' in ab)),('marcado e sumiu do texto',onde,t,an[:260]))
+            if mm is not None: ok(('%.2f'%(mm/10)).replace('.',',')+' cm' in an,('pelve medida sumiu',onde,an[:260]))
+            ok(not r['out'],('caiu em "Outros achados"',onde,r['out']))
+            if alt:
+                ok('chado morfológico: ' in co or 'chados morfológicos: ' in co,('achado renal fora da conclusão',onde,r['conc'])); ok('chado morfológico' in r['app'] or 'chados morfológicos' in r['app'],('achado renal fora da conclusão do app',onde,r['app'][:200]))
+                ok('Ausência de alterações' not in co and ANA[tit] not in an,('normal ao lado do achado',onde,co[:200]))
+                if a23: ok('dilatação do trato urinário (UTD A2-3)' in co and 'dilatação urinária A2-3' in r['app'] and 'UTD A2-3' in an and co.count('UTD')==1 and not re.search('cálices|ureter|parênquima|bexiga',co+r['app']),('A2-3',onde,co[:200]))
+                else:
+                    ok('A2-3' not in co+an+r['app'],('A2-3 sem critério',onde,co[:200],an[:200]))
+                    for c,t in termos[:3]:
+                        if c: ok(t in co.lower() and t in r['app'].lower(),('termo fora da conclusão',onde,t,co[:200]))
+                    if bex: ok('bexiga de aspecto anormal' in co.lower(),('bexiga fora da conclusão',onde,co[:200]))
+                    if fx=='a1': comp=f['eCal']=='nao' and f['ePar2']=='norm' and f['eUreUTD']=='norm' and f['eBexUTD']=='norm'; ok(('dilatação do trato urinário (UTD A1)' in co)==comp and ('pelve renal na faixa UTD A1' in co)==(not comp),('A1',onde,co[:200]))
+                ok(r['sug'].startswith('correlação clínica e seguimento'),('sugestão',onde,r['sug']))
+            else:
+                ok('morfológico' not in co and 'morfológico' not in r['app'] and ANA[tit] in an and 'achados descritos a seguir' not in an,('medida normal virou achado',onde,co[:200],an[:200])); ok('Líquido amniótico normal.' in r['conc'],('líquido normal sumiu',onde,r['conc'])); ok(r['sug']=='',('sugestão sem achado',onde,r['sug']))
+                if tit=='morfo': ok('Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas.' in r['conc'],('frase da anatomia sumiu',onde,r['conc']))
+            m=re.search(r'pendente \((.+?)\)',an)
+            if m:
+                p=m.group(1); k=p.replace(' e ',', ').split(' não ')[0].split(', '); ok(p.endswith('não avaliados' if len(k)>1 or k==['cálices'] else ('não avaliada' if k==['bexiga'] else 'não avaliado')) and (len(k)==1 or ' e '+k[-1] in p),('concordância',onde,p))
+            ok(not re.search(r'; [A-Z][a-zà-ú]',an),('maiúscula depois do ponto e vírgula',onde,an[:200])); pe=perdeu(r['cru'],r['n']); ok(not pe,('desenho perdeu',onde,pe[:2]))
+    for mb,oli,e in (('','','cálices, parênquima, ureter e bexiga não avaliados; maior bolsão de líquido não medido'),('','sim','cálices, parênquima, ureter e bexiga não avaliados; oligoâmnio de origem urinária não confirmado'),('1.0','','cálices, parênquima, ureter e bexiga não avaliados; origem do oligoâmnio não avaliada'),('4.5','','cálices, parênquima, ureter e bexiga não avaliados')):
+        r=q.evaluate(RJ,dict(sem=22,b=dict(BIO[22],mbv=mb,eOligoUrin=oli),tit='obst',L=[dict(ePel='0.5')],z=Z))[0]; ok('pendente ('+e+').' in ' '.join(r['an']) and e in r['ld'],('pendência do líquido',mb,oli,r['an']))
+    # medida do ureter em cm é só registro; origem urinária marcada com oligoâmnio não some
+    r=q.evaluate(RJ,dict(sem=22,b=BIO[22],tit='morfo',L=[dict(eUre='0.5'),dict(ePel='0.3',eUre='0.5')],z=Z)); ok(all('Ureter medindo 0,50 cm.' in ' '.join(x['an']) and 'Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas.' in x['conc'] for x in r),('ureter medido',r[0]['conc']))
+    r=q.evaluate(RJ,dict(sem=22,b=dict(BIO[22],mbv='1.0',eOligoUrin='sim'),tit='obst',L=[{}],z=Z))[0]; ok('Oligoâmnio com suspeita de origem urinária.' in r['an'] and any(x.startswith('Oligoâmnio') for x in r['conc']),('origem urinária',r['an'],r['conc']))
+    r=q.evaluate(RJ,dict(sem=22,b=dict(BIO[22],eBexUTD='norm'),tit='morfo',L=[dict(eBex='4',eBexUTD='norm',ePel='0.3')],z=Z))[0]; ok('requer revisão' not in ' '.join(r['an'])+r['ld'] and 'Classificação UTD indeterminada neste exame' in ' '.join(r['an']) and 'megacistia' in ' '.join(r['conc']),('discordância da bexiga',r['an'],r['conc']))
+    r=q.evaluate(RJ,dict(sem=22,b=dict(BIO[22],mFoco='pres'),tit='obst',L=[dict(eUre='0.8',eCal='cen'),dict(eUre='0.8')],z=Z)); a=r[0]['an']; ok([x.split()[0] for x in a]==['Estruturas','Dilatação','Ureter','Marcadores'],('ordem das linhas',a)); ok(r[1]['an'][-2:]==['Ureter medindo 0,80 cm.','Marcadores observados: foco ecogênico intracardíaco.'],('ordem das linhas',r[1]['an']))
+    for t in ('morfo','obst'):
+        r=q.evaluate(RJ,dict(sem=22,b=dict(BIO[22],bFL='2.9'),tit=t,L=[{}],z=Z))[0]; ok('Osso longo abaixo do percentil 3: fêmur.' in ' '.join(r['an']),('nome do osso',t,r['an']))
+    # ---- (b) medida isolada
+    AU='Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas; '; CE='cerebelo com diâmetro transverso acima do esperado para a idade gestacional'
+    for f,e in ((dict(eDbo='4.5'),'diâmetro biocular acima do percentil 90'),(dict(eDbo='2.6'),'diâmetro biocular abaixo do percentil 10'),(dict(eCer='3.4'),CE),(dict(eCT='14.4'),'relação entre as circunferências torácica e abdominal no limite inferior'),(dict(eDbo='4.5',eCer='3.4'),CE+' e diâmetro biocular acima do percentil 90')):
+        a,b=[q.evaluate(RJ,dict(sem=22,b=BIO[22],tit=t,L=[f],z=Z))[0] for t in ('morfo','obst')]; ok(AU+e+'.' in a['conc'] and 'chado morfológico' not in ' '.join(a['conc']),('medida isolada',f,a['conc'])); ok('achados descritos a seguir' in ' '.join(b['an']) and 'morfológic' not in ' '.join(b['conc']),('medida isolada no obstétrico',f,b['conc']))
+    r=q.evaluate(RJ,dict(sem=22,b=BIO[22],tit='morfo',L=[dict(eDbo='4.5',ePel='0.8')],z=Z))[0]; ok('Ausência' not in ' '.join(r['conc']) and 'A2-3' in ' '.join(r['conc']) and 'Diâmetro biocular de 4,50 cm' in ' '.join(r['an']),('medida isolada com achado',r['conc']))
+    # ---- (c) não caracterizada
+    NC=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.sem; $('dias').value=0; IGSRC=a.sem<14?'ccn':'usant'; run(); Object.keys(a.b).forEach(k=>$(k).value=a.b[k]); run(); document.querySelector('#segTit button[data-t="morfo"]').click(); $('bWord').click(); return a.L.map(l=>{ WX.set(a.c,l); const n=WX.arruma(); return {c:n.conc.filter(x=>/caracterizad/.test(x)),b:n.corpo.filter(x=>x.r&&/^Não caracterizad/.test(x.p)).map(x=>x.r+': '+x.p)}; }); }"""
+    E2={('sFace',):'face não caracterizada',('sCol',):'coluna não caracterizada',('sFace','sCol'):'face e coluna não caracterizadas',('sTor',):'tórax e coração não caracterizados',('sAbd',):'abdome não caracterizado',('sMem',):'membros não caracterizados',('sSNC',):'crânio e sistema nervoso central não caracterizados',('sFace','sTor'):'face, tórax e coração não caracterizados',('sSNC','sFace','sMem'):'crânio, sistema nervoso central, face e membros não caracterizados'}
+    E1={('sFace',):'face não caracterizada',('sColMem',):'coluna e membros não caracterizados',('sAbd1',):'abdome não caracterizado',('sFace','sColMem'):'face, coluna e membros não caracterizados'}
+    B1={'Face':'a','Coluna':'a','Tórax e coração':'os','Abdome':'o','Membros':'os','Crânio e sistema nervoso central':'os','Coluna e membros':'os'}
+    for sem,c,b,E in ((22,'nc2',BIO[22],E2),(12,'nc1',dict(rCCN='6.0',semBcf='pres',rTN='0.15'),E1)):
+        K=list(E); R=q.evaluate(NC,dict(sem=sem,b=b,c=c,L=[list(k) for k in K]))
+        for k,r in zip(K,R): ok(len(r['c'])==1 and r['c'][0].endswith('; '+E[k]+' nas condições do exame.'),('não caracterizada: conclusão',k,r['c'])); ok(len(r['b'])==len(k) and all(x.split(': ')[1]=='Não caracterizad'+B1[x.split(': ')[0]]+' nas condições do exame.' for x in r['b']),('não caracterizada: texto',k,r['b']))
+    # com achado morfológico a frase "Ausência…" não sai: a estrutura não caracterizada continua na conclusão, depois dos achados, como item próprio
+    for sem,c,b,L,e in ((22,'nc2',dict(BIO[22],ePel='0.8'),['sCol'],'Coluna não caracterizada nas condições do exame.'),(22,'nc2',dict(BIO[22],eAtr='1.2'),['sFace','sTor'],'Face, tórax e coração não caracterizados nas condições do exame.'),(12,'nc1',dict(rCCN='6.0',semBcf='pres',eBex='0.9'),['sFace'],'Face não caracterizada nas condições do exame.')):
+        r=q.evaluate(NC.replace("c:n.conc.filter(x=>/caracterizad/.test(x))","c:n.conc"),dict(sem=sem,b=b,c=c,L=[L]))[0]['c']; ok(e in r and any('chado morfológico' in x for x in r[:r.index(e)]) and 'Ausência' not in ' '.join(r),('limitação com achado',L,r))
+    r=q.evaluate(RJ,dict(sem=22,b=BIO[22],tit='morfo',L=[dict(ePel='0.8'),dict(ePel='0.3'),dict(ePel='0.5',eCal='nao',ePar2='norm',eUreUTD='norm',eBexUTD='norm'),dict(eDbo='4.5')],z=Z)); t=[' '.join(x['an']) for x in r]; ok(not re.search(r'APRPD|\bp\d+',' '.join(t)) and 'definida por: diâmetro anteroposterior da pelve renal na faixa A2-3. Diâmetro anteroposterior da pelve renal de 0,80 cm.' in t[0] and 'Pelve renal com diâmetro anteroposterior de 0,30 cm, abaixo' in t[1] and 'UTD A1 (diâmetro anteroposterior da pelve renal de 0,50 cm).' in t[2] and 'acima do percentil 90 para a idade gestacional (Sukonpan 2008)' in t[3],('por extenso',t))
+    # ---- (d) colo aberto, membranas protrusas e anomalia são achados desta paciente: corrigir a IG para o 1º trimestre esconde a aba, mas não apaga o achado do laudo
+    HJ=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=28; $('dias').value=0; IGSRC='mao'; run(); a.m.forEach(i=>{$(i).checked=true;}); run(); $('sem').value=a.sem; run(); $('rCCN').value=a.ccn; $('semBcf').value='pres'; run(); $('bWord').click(); WX.titulo(a.tit); const n=WX.arruma(); $('wxX').click(); return [n.conc,CTX]; }"""
+    for m,e in ((['cAb'],'Colo uterino aberto em toda a extensão — achado que requer avaliação obstétrica imediata.'),(['cProt'],'Membranas protrusas pelo orifício externo do colo uterino — achado que requer avaliação obstétrica imediata.'),(['cAb','cProt'],'Colo uterino aberto em toda a extensão, com membranas protrusas pelo orifício externo — achado que requer avaliação obstétrica imediata.')):
+        for sem,ccn,tit in ((10,'3.2','obst'),(12,'5.8','morfo')):
+            r=q.evaluate(HJ,dict(m=m,sem=sem,ccn=ccn,tit=tit)); ok(r[1]=='B' and r[0][0]==e,('colo aberto some ao corrigir a IG',m,sem,r[0][:2]))
+    r=q.evaluate(HJ,dict(m=['anom'],sem=12,ccn='5.8',tit='morfo')); ok(any('Anomalia congênita marcada' in x for x in r[0]) and 'Ausência de alterações' not in ' '.join(r[0]),('anomalia some ao corrigir a IG',r[0]))
+    # ---- óbito: medida sem percentil e sem "pequeno para a idade"; achado que não depende da idade continua
+    OJ=r"""(f)=>{ $('bRst').click(); setModo('bio'); $('sem').value=33; $('dias').value=0; IGSRC='usant'; run(); $('bCC').value='25'; $('bFL').value='5.2'; Object.keys(f).forEach(k=>$(k).value=f[k]); $('obito').checked=true; run(); $('bWord').click(); const n=WX.arruma(), ld=$('ldT').textContent; $('wxX').click(); return [n.corpo.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' '),n.conc.join(' '),ld]; }"""
+    for f,mede,fica in ((dict(eCer='2.3'),'Cerebelo com diâmetro transverso de 2,30 cm.',None),(dict(eCer='6.0'),'Cerebelo com diâmetro transverso de 6,00 cm.',None),(dict(eDbo='4.0'),'Diâmetro biocular de 4,00 cm.',None),(dict(eDbo='7.0',eDio='3.4'),'Distância interocular de 3,40 cm.',None),(dict(eDio='0.9',eAtr='1.6'),'Distância interocular de 0,90 cm.','ventriculomegalia')):
+        r=q.evaluate(OJ,f); T=' '.join(r); ok(mede in r[0] and mede in r[2] and not re.search(r'percentil|\bp\d+\b|esperado|cerebelo pequeno|interocular (abaixo|acima)',T) and 'bito fetal' in r[1] and (fica is None)==('morfológico' not in r[1]) and (not fica or fica in r[1]) and ((' achados descritos a seguir' in r[0])==bool(fica)),('óbito: tamanho pela idade',f,r[:2]))
+    r=q.evaluate(OJ,dict(bCA='26')); ok(not re.search(r'pequeno para a idade|percentil|\bp\d+\b',' '.join(r)) and '26,0 cm' in r[0],('óbito: CA sem percentil',r))
+    # ---- (e) incisura sozinha
+    r=q.evaluate("()=>{ $('bRst').click(); setModo('bio'); $('sem').value=30; $('dias').value=0; IGSRC='usant'; $('bDBP').value='7.6'; $('incD').value='pres'; $('incE').value='pres'; run(); $('bWord').click(); const o=[WX.arruma().titulo,$('wxMod').innerText,$('ldT').textContent.split('\\n')[0]]; $('wxX').click(); return o; }"); ok(r[0]=='Ultrassonografia obstétrica com Doppler' and 'com Doppler' in r[1] and 'com Doppler' in r[2],('incisura no título',r))
+    # ---- (f) começar novo laudo e celular deitado
+    AB="(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=22; $('dias').value=0; IGSRC='mao'; run(); Object.keys(a).forEach(k=>$(k).value=a[k]); run(); document.querySelector('.tab[data-p=\"p3\"]').click(); $('bWord').click(); $('wxNome').value='Ana'; $('wxIdade').value='30'; WX.set('plLoc',['anterior']); $('wxGerar').click(); }"
+    q.evaluate(AB,BIO[22]); ok(q.evaluate("()=>document.querySelector('.tab.on').dataset.p")=='p3',('estava na aba Laudo',)); q.evaluate("()=>$('lvProx').click()"); q.wait_for_timeout(100); r=q.evaluate("()=>[document.querySelector('.tab.on').dataset.p,document.querySelector('.pane.on').id,$('sem').value,scrollY,$('undoBar').className]"); ok(r==['p0','p0','',0,'undoBar on'],('começa pela Datação',r)); q.evaluate("()=>$('undoBt').click()"); ok(q.evaluate("()=>[$('sem').value,$('bDBP').value]")==['22','5.3'],('desfazer',)); q.evaluate("()=>localStorage.clear()")
+    for w,h in ((956,440),(844,390),(667,375)):
+        q.set_viewport_size({'width':w,'height':h}); q.evaluate(AB,BIO[22]); r=q.evaluate("()=>{ const g=i=>$(i).getBoundingClientRect(), a=[g('lvPdf'),g('lvWord'),g('lvProx')]; return {linha:a.every(x=>Math.abs(x.top-a[0].top)<1),alt:Math.min(...a.map(x=>x.height)),dentro:a.every(x=>x.top>0&&x.bottom<=innerHeight&&x.left>=0&&x.right<=innerWidth),solto:a[1].left-a[0].right>=8&&a[2].left-a[1].right>=8,folha:g('lvBd').height/innerHeight,aviso:$('lvAv').hidden||g('lvAv').width>w0()}; function w0(){ return innerWidth*.9; } }"); ok(r['linha'] and r['alt']>=44 and r['dentro'] and r['solto'] and r['folha']>=.54 and r['aviso'],('celular deitado',w,h,r)); q.evaluate("()=>{$('lvX').click();$('wxX').click();}")
+    q.set_viewport_size({'width':440,'height':956}); q.evaluate(AB,BIO[22]); r=q.evaluate("()=>[$('lvProx').getBoundingClientRect().top>$('lvPdf').getBoundingClientRect().bottom+7,getComputedStyle(document.querySelector('.lvRot')).display]"); ok(r==[True,'block'],('em pé não muda',r))
+    # ---- 1º trimestre: saco na mesma unidade no texto e na conclusão; faixa única de FC, e o valor sempre fora dela
+    r=q.evaluate("()=>{ $('bRst').click(); setModo('bio'); setViabMode('sac_only'); $('sem').value=6; $('dias').value=0; IGSRC='dum'; run(); setViabMode('sac_only'); $('dmsg').value='2.4'; run(); $('bWord').click(); const n=WX.arruma(); $('wxX').click(); return [n.corpo.filter(x=>typeof x==='string').join(' '),n.conc.join(' ')]; }"); ok('Diâmetro médio de 2,40 cm.' in r[0] and '2,40 cm' in r[1] and ' mm' not in r[0]+r[1],('saco em cm',r))
+    SB={6:(96,124),6.5:(105,143),7:(113,157),7.5:(136,168),8:(148,176),8.5:(158,183),9:(164,186),9.5:(155,191),10:(151,179)}   # Silva & Bailão 2000, -2DP e +2DP
+    R=q.evaluate("()=>{ const o=[]; for(let d=50;d<70;d++) for(const v of [100,112,130,147,157,163,177,184,187,192,200]){ $('bRst').click(); setModo('bio'); $('sem').value=Math.floor(d/7); $('dias').value=d%7; IGSRC='ccn'; run(); const t=fcfTextos(getGA(),v); o.push([d,v,t.corpo,t.conc]); } return o; }")
+    for d,v,c,k in R:
+        g=d/7; x,y=SB[math.floor(g*2)/2],SB[min(14,math.floor(g*2+.5)/2)]; lo,hi=min(x[0],y[0]),max(x[1],y[1])
+        if d<=56 and v<110: ok('110 bpm' in c,('FC: limite de 110',d,v,c)); continue
+        fora=(v<x[0] and v<y[0]) or (v>x[1] and v>y[1]); m=re.search(r'\((\d+) a (\d+) bpm\)',c); ok(' ou ' not in c+(k or '') and bool(m)==fora==(k is not None) and (not fora or ((int(m.group(1)),int(m.group(2)))==(lo,hi) and not lo<=v<=hi and ('abaixo' if v<lo else 'acima') in c)),('FC: faixa única',d,v,c,(lo,hi)))
+    # ---- (g) sorteio com os campos que o grupo 72 não sorteava: nada se perde, texto limpo, achado marcado na conclusão
+    q.evaluate("()=>localStorage.clear()"); rnd=random.Random(1533); i=n=0; XX=(('eUreUTD',['norm','dil']),('eBexUTD',['norm','alt']),('ePar2',['norm','fino','eco']),('eCal',['nao','cen','per']),('eOligoUrin',['sim','nao']),('eUre',['0.4','0.8']),('eCT',['12','16','20','25']),('eEix',['45','75']),('eDio',['1.2','2.0','3.1']),('mCpc',['pres']),('plForma',['bilob','acess']),('incD',['pres','aus']),('incE',['pres','aus']))
+    while n<110:
+        i+=1; a=_aleat(rnd,i)
+        if a['sem']<14: continue
+        for k,v in XX:
+            if rnd.random()<.28: a['f'][k]=rnd.choice(v)
+        r=q.evaluate(_JL,a)
+        if not r: continue
+        n+=1; f=a['f']; T=tudo(r['N']); co=' '.join(r['N']['conc']); onde=(i,a['sem'],r['tipo'],{k:f[k] for k,_ in XX if k in f}); pe=perdeu(r['cru'],r['N']); ok(not pe,('sorteio: perdeu',onde,pe[:2]))
+        ok(not re.search(r'undefined|NaN|null|\[object|  |\.\.|;;| ,| \.|\( |\(\)|: \.|não avaliados não|UTD UTD',T),('sorteio: texto sujo',onde,(re.search(r'.{30}(undefined|NaN|null|  |\.\.|;;| ,| \.|\(\)).{0,20}',T) or [''])[0]))
+        a23='UTD A2-3' in co
+        for c,t in ((f.get('eUreUTD')=='dil','ureter dilatado'),(f.get('ePar2')=='fino','parênquima renal afilado'),(f.get('ePar2')=='eco','parênquima renal hiperecogênico'),(f.get('eCal')=='cen','cálices centrais'),(f.get('eCal')=='per','cálices periféricos')):
+            if c: ok(t in T.lower() and (a23 or t in co.lower()),('sorteio: marcado e fora do laudo ou da conclusão',onde,t,co[:300]))
+        ok(r['h']==0 and r['larg']<=0,('sorteio: peça invisível ou folha larga',onde,r['h'],r['larg']))
+    ok(not er,('erro de JavaScript',er[:3])); q.close(); grupo('74 Auditoria do laudo novo: trato urinário, medidas isoladas, concordância, celular deitado (R15.33)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
