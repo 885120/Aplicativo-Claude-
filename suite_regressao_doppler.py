@@ -4401,13 +4401,92 @@ def g_r1525(pg):
     pg.evaluate("()=>{ $('bRst').click(); run(); }")
     grupo('64 Auditoria 3: PIG com as duas leituras; oligoâmnio isolado; AUU na conclusão; embrião/feto pelo CCN; UTD sem repetição; ajuda do Doppler (R15.25)',N[0],F)
 
+
+SIM_IPHONE=r"""
+(()=>{ const KH=584, W=window; W.__sem='C'; W.__kb=false; W.__nat=false; W.__log=[];
+ const realY=()=>document.scrollingElement?document.scrollingElement.scrollTop:0;
+ const L=()=>W.__kb&&W.__sem!=='C'?Math.max(0,realY()-(innerHeight-KH)):(W.__kb?0:realY());
+ const oy=()=>W.__kb?realY()-L():0;
+ const g=Element.prototype.getBoundingClientRect;
+ Element.prototype.getBoundingClientRect=function(){ const r=g.call(this); const d=(W.__sem==='C')?0:oy(); return d?new DOMRect(r.x,r.y+d,r.width,r.height):r; };
+ W.__rect=e=>g.call(e);
+ const py=()=>W.__sem==='B'?L():realY();
+ Object.defineProperty(W,'pageYOffset',{get:py,configurable:true}); Object.defineProperty(W,'scrollY',{get:py,configurable:true});
+ const vv=new EventTarget(); Object.defineProperties(vv,{height:{get:()=>W.__kb?KH:innerHeight},width:{get:()=>innerWidth},offsetTop:{get:oy},pageTop:{get:realY},scale:{get:()=>1},offsetLeft:{get:()=>0}});
+ Object.defineProperty(W,'visualViewport',{get:()=>vv,configurable:true});
+ W.addEventListener('scroll',e=>{ if(W.__nat) e.stopImmediatePropagation(); },true);
+ let tk=0; W.__reveal=(e)=>{ const id=++tk, y0=realY(), r=g.call(e), y1=Math.max(0,y0+r.top+r.height/2-KH*0.5), t0=performance.now(); W.__nat=true; let last=y0;
+   const st=()=>{ if(id!==tk) return; const cur=realY(); if(Math.abs(cur-last)>2){ W.__nat=false; return; }   // outra rolagem assumiu
+     const k=Math.min(1,(performance.now()-t0)/300), q=1-Math.pow(1-k,2.4); document.scrollingElement.scrollTop=y0+(y1-y0)*q; last=realY(); if(k<1) requestAnimationFrame(st); else setTimeout(()=>{W.__nat=false;},30); };
+   requestAnimationFrame(st); };
+ for(const k of ['scrollBy','scrollTo']){ const o=W[k].bind(W); W[k]=(...a)=>{ tk++; W.__nat=false; W.__log.push([k,JSON.stringify(a)]); return o(...a); }; }   // rolagem pedida pelo app interrompe a do iOS
+ const f=HTMLElement.prototype.focus; HTMLElement.prototype.focus=function(o){ const was=document.activeElement===this; f.call(this,{preventScroll:true}); if(!was&&document.activeElement===this&&!(o&&o.preventScroll)&&/INPUT|SELECT|TEXTAREA/.test(this.tagName)) W.__reveal(this); };
+ W.__tap=(e)=>{ f.call(e,{preventScroll:true}); W.__reveal(e); };
+ const kbSet=v=>{ if(W.__kb===v) return; W.__kb=v; document.documentElement.classList.toggle('kbsim',v); setTimeout(()=>vv.dispatchEvent(new Event('resize')),v?250:0); };
+ document.addEventListener('focusin',e=>{ if(e.target.matches&&e.target.matches('input:not([type=checkbox]),textarea,select')) kbSet(true); },true);
+ document.addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches&&a.matches('input,textarea,select'))) kbSet(false); },60),true);
+ document.addEventListener('DOMContentLoaded',()=>{ const s=document.createElement('style'); s.textContent='html.kbsim .topo{position:relative!important;top:0!important} html.kbsim body{padding-bottom:460px!important} body .hd{border-top:39px solid transparent}'; document.head.appendChild(s); });
+})();
+"""
+def g_r1526(pg):
+    """Grupo 65 (R15.26, sentinela): vídeo de 24/12/2026. (1) Com o teclado do iPhone simulado como medido no vídeo (parte visível de
+    584 px; o iPhone rola sozinho sem avisar; retângulos já descontados), nenhum campo termina atrás do teclado, por toque nem por pulo
+    automático, e arrastar com o dedo cancela; (2) a biometria válida oferece a IG junto dos campos e na faixa, sem datar sozinha, e o
+    motivo aparece quando não data; (3) o Word diz ao abrir o que impede o arquivo, deixa definir a IG ali e não engole falha do
+    compartilhar; (4) nenhum "?" abre explicação dentro de seção fechada."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    VIS="(id)=>{const r=__rect(id?$(id):document.activeElement); return [Math.round(r.top),Math.round(r.bottom),r.top>=0&&r.bottom<=584];}"
+    c=pg.context.browser.new_context(viewport={'width':440,'height':956},has_touch=True,is_mobile=True,locale='pt-BR'); p=c.new_page(); er=[]
+    p.on('pageerror',lambda e:er.append(str(e)[:120])); p.on('dialog',lambda d:d.accept()); p.add_init_script(SIM_IPHONE); p.goto(pg.url); p.wait_for_timeout(500)
+    # 1) roteiro do vídeo: toque em cada medida
+    p.evaluate("()=>{$('origBio').click();$('pickBio').click();}"); p.wait_for_timeout(1400); ok(p.evaluate(VIS,'bDBP')[2],('vídeo','bDBP escondido')); p.keyboard.type('2')
+    for f,v in (('bCC','8'),('bCA','7'),('bFL','1')):
+        p.evaluate("(f)=>__tap($(f))",f); p.wait_for_timeout(1300); r=p.evaluate(VIS,f); ok(r[2],('vídeo: campo atrás do teclado',f,r)); p.keyboard.type(v)
+    p.wait_for_timeout(150); r=p.evaluate("()=>({ig:getGA(),s:$('igSug')?$('igSug').innerText:'',l:$('ldT').textContent})")
+    ok(r['ig'] is None and '13s 0d' in r['s'] and 'CCN' in r['s'],('motivo < 14 sem ausente',r)); ok('Falta a idade gestacional' in r['l'],('laudo não diz o que falta',r['l'][:80]))
+    # 2) digitação com pulo automático; tela parada; IG sugerida visível acima do teclado
+    p.evaluate("()=>{document.activeElement.blur();$('bRst').click();}"); p.wait_for_timeout(400); p.evaluate("()=>{$('origBio').click();$('pickBio').click();}"); p.wait_for_timeout(1400)
+    y0=p.evaluate("()=>document.scrollingElement.scrollTop")
+    for v in ('5.40','20.00','17.50','3.90'):
+        for ch in v: p.keyboard.type(ch); p.wait_for_timeout(60)
+        p.wait_for_timeout(600); r=p.evaluate(VIS,None); ok(r[2],('pulo automático: campo escondido',v,r))
+    ok(abs(p.evaluate("()=>document.scrollingElement.scrollTop")-y0)<=12,('pulo automático: a tela andou',)); r=p.evaluate("()=>({ig:getGA(),b:document.querySelector('#igSug [data-ig=usa]')?Math.round(__rect(document.querySelector('#igSug [data-ig=usa]')).bottom):null,t:$('estBar').innerText})")
+    ok(r['ig'] is None,('datou sozinho pela biometria',r)); ok(r['b'] is not None and r['b']<=584,('IG sugerida fora da vista',r)); ok('IG não definida' in r['t'] and 'Usar 22s 4d' in r['t'],('faixa',r['t']))
+    p.evaluate("()=>{const b=document.querySelector('#estUsa [data-ig=usa]'); b&&b.click();}"); r=p.evaluate("()=>[getGA()===null?null:sdT(getGA()),IGSRC,$('igSug')?$('igSug').hidden:null]"); ok(r==['22s 4d','bio',True],('usar IG',r))
+    # 3) campos de todas as abas, por toque
+    for ab in ('p1','p6','p2'):
+        p.evaluate("(a)=>{document.activeElement.blur(); const t=document.querySelector('.tab[data-p=\"'+a+'\"]'); t&&t.click(); document.querySelectorAll('details').forEach(d=>d.open=true);}",ab); p.wait_for_timeout(500)
+        ids=p.evaluate("()=>[].filter.call(document.querySelectorAll('input'),e=>e.offsetParent!==null&&e.id&&!e.disabled&&!/checkbox|radio/.test(e.type)&&!e.closest('.teo')).map(e=>e.id)")
+        for i in ids[::3]:
+            p.evaluate("(f)=>__tap($(f))",i); p.wait_for_timeout(1150); r=p.evaluate(VIS,i); ok(r[2],('campo atrás do teclado',ab,i,r))
+    # 4) dedo arrasta: o app não puxa de volta
+    p.evaluate("()=>{document.activeElement.blur();document.querySelector('.tab[data-p=\"p1\"]').click();}"); p.wait_for_timeout(500)
+    p.evaluate("()=>{$('bDBP').focus({preventScroll:true}); setTimeout(()=>{document.dispatchEvent(new Event('touchmove'));__log.length=0;},100);}"); p.wait_for_timeout(1600); ok(p.evaluate("()=>__log.length")==0,('puxou a tela depois do dedo',)); c.close()
+    # 5) Word: bloqueios à vista, conserto ali e falha do compartilhar
+    q=pg.context.browser.new_page(viewport={'width':390,'height':844}); q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:120])); q.goto(pg.url); q.wait_for_timeout(400)
+    q.evaluate("()=>{Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true}); window.__m='ok'; window.__n=0; Object.defineProperty(navigator,'share',{value:()=>{__n++; return __m==='ok'?Promise.resolve():Promise.reject(new DOMException('x',__m));},configurable:true}); window.__d=0; HTMLAnchorElement.prototype.click=function(){__d++;}; setModo('bio'); [['bDBP','5.4'],['bCC','20'],['bCA','17.5'],['bFL','3.9']].forEach(a=>$(a[0]).value=a[1]); run(); $('bWord').click(); $('wxNome').value='Teste';}")
+    W="()=>({f:$('wxFalta')?$('wxFalta').innerText:'',b:$('wxGerar').textContent,m:$('wxMsg').textContent,e:$('wxMsg').classList.contains('err'),n:__n,d:__d,nome:$('wxNome').value})"
+    r=q.evaluate(W); ok('Falta a idade gestacional' in r['f'] and r['b']!='Gerar Word',('Word não avisa ao abrir',r)); q.evaluate("()=>$('wxGerar').click()"); r=q.evaluate(W); ok(r['e'] and r['n']==0,('Word: recusa sem alerta',r))
+    q.evaluate("()=>{const b=$('wxUsaIG'); b&&b.click();}"); r=q.evaluate(W); ok(r['f']=='' and r['b']=='Gerar Word' and r['nome']=='Teste',('Word: IG definida ali',r))
+    for m,txt,d in (('ok','Word gerado',0),('AbortError','não foi salvo',0),('NotAllowedError','não abriu o compartilhar',1)):
+        q.evaluate("(m)=>{__m=m;$('wxGerar').click();}",m); q.wait_for_timeout(120); r=q.evaluate(W); ok(txt in r['m'] and r['d']==d,('compartilhar',m,r))
+    q.evaluate("()=>{$('wxX').click(); $('sem').value='';$('dias').value='';run(); $('bWord').click(); const s=$('wxSem'); if(s){s.value='22';$('wxDias').value='9';$('wxOkIG').click();}}"); r=q.evaluate(W); ok(r['e'] and q.evaluate("()=>getGA()===null"),('IG inválida aceita',r))
+    q.evaluate("()=>{const s=$('wxSem'); if(s){s.value='22';$('wxDias').value='3';$('wxOkIG').click();} $('wxX').click(); $('gemelar').checked=true; run(); $('bWord').click();}"); r=q.evaluate(W); ok('Gemelar' in r['f'],('gemelar: aviso só depois',r)); q.evaluate("()=>{$('wxX').click();$('gemelar').checked=false;run();}")
+    # 6) "?" em seção fechada
+    r=q.evaluate("()=>{var o=[]; document.querySelectorAll('.tab').forEach(t=>{ if(t.offsetParent===null) return; t.click(); document.querySelectorAll('summary [data-dica]').forEach(b=>{ if(b.offsetParent===null) return; b.closest('details').open=false; b.click(); o.push([b.dataset.dica,$(b.dataset.dica).offsetParent!==null]); b.click(); }); }); return o;}")
+    ok(len(r)>0 and all(x[1] for x in r),('ajuda invisível',r)); ok(not er,('erro de JavaScript',er[:3])); q.close()
+    grupo('65 Vídeo de 24/12: campo nunca atrás do teclado; IG pela biometria com 1 toque; Word diz o que falta; "?" sempre visível (R15.26)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

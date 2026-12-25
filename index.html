@@ -222,6 +222,15 @@ details.aux{margin-top:14px}
   border-left-width:4px; border-top-color:transparent; border-right-color:transparent; border-bottom-color:transparent;
 }
 :root[data-tema="escuro"] .res .d{border-top-color:rgba(255,255,255,.08)}
+.igSug{margin:12px 0 2px}.igSug .apply{margin-top:0}.igSug p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}.igSug p+div{margin-top:9px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.igSug p+div .apply{padding-left:6px;padding-right:6px}
+.igSug small{display:block;font-size:12.5px;line-height:1.4;color:var(--ink2);margin-top:6px}
+#estUsa[hidden]{display:none}#estUsa .igUsa{display:inline-block;background:#f2c86b;color:#3a2c0d;border-radius:9px;padding:5px 10px;font-weight:800;margin:-4px 0;cursor:pointer;white-space:nowrap}
+.wxFalta{margin:0 0 14px;padding:12px;border:1.5px solid var(--wr);border-radius:12px;background:var(--card)}
+.wxFalta b{display:block;font-size:15px;color:var(--ink);margin-bottom:4px}.wxFalta p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--ink2)}
+.wxIG{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:10px}.wxIG label{margin:0;font-size:12px;font-weight:600;color:var(--ink2)}
+.wxIG input{display:block;width:100%;box-sizing:border-box;margin-top:4px;font-size:16px}.wxIG .apply{margin:0;width:auto;min-height:44px;padding:0 16px}
+#wxMsg.err{margin:0 0 9px;font-size:14px;font-weight:700;line-height:1.4;color:var(--wr);text-align:center}
+#wxGerar.blq{background:transparent;color:var(--wr);border:1.5px solid var(--wr)}
 .hint{font-size:11.5px;color:var(--ink3);margin-top:10px;line-height:1.45}
 .hint b{color:var(--ink2)}
 
@@ -982,7 +991,7 @@ body .origembox{margin-top:0}
 <!-- R15.0/R15.1 — faixa de estado + abas, presas ao rolar (título e quadro da IG, acima, rolam e somem) -->
 <div class="topo" id="topo">
 <div class="est" id="estBar" hidden>
-  <span id="estIG"></span><span id="estPfe"></span><span id="estPend"></span>
+  <span id="estIG"></span><span id="estUsa" hidden></span><span id="estPfe"></span><span id="estPend"></span>
 </div>
   <div class="tabs">
     <button class="tab on" data-p="p0" data-c="AB">Datação<u></u></button>
@@ -1019,11 +1028,12 @@ body .origembox{margin-top:0}
   </div>
   <div class="teo-bd" id="wxBd">
     <p class="wxNota">Tudo já vem marcado como <b>normal</b>: toque só no que estiver alterado. O que o app já sabe (IG, medidas, Doppler, achados) entra sozinho. Nada fica salvo.</p>
+    <div id="wxFalta"></div>
     <div class="wxG"><label>Nome<input id="wxNome" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"></label><label class="wxIdade">Idade<input id="wxIdade" type="number" inputmode="numeric" min="0" max="120"></label></div>
     <div class="wxF" id="wxMod"></div>
     <div id="wxCampos"></div>
     <div class="wxPrev"><h3>Conclusão que vai sair</h3><div id="wxPrev"></div></div>
-    <div class="wxFoot"><button type="button" class="cpy" id="wxGerar">Gerar Word</button><div class="wxDica">No compartilhar do iPhone, toque em <b>Salvar em Arquivos</b> e depois abra no Word.</div><div class="hint" id="wxMsg"></div></div>
+    <div class="wxFoot"><div class="hint" id="wxMsg" role="status" aria-live="polite"></div><button type="button" class="cpy" id="wxGerar">Gerar Word</button><div class="wxDica">No compartilhar do iPhone, toque em <b>Salvar em Arquivos</b> e depois abra no Word.</div></div>
   </div>
 </div>
 <div class="teo" id="refOv">
@@ -1481,6 +1491,8 @@ body .origembox{margin-top:0}
     </div>
 
 
+
+    <div class="igSug" id="igSug" hidden></div>
 
     <div id="boxDir" style="display:none">
       <label class="fl">Peso estimado</label>
@@ -4476,7 +4488,11 @@ function laudo(){
       ? 'CCN de '+cmT(ccnF)+' fora da faixa de cálculo da referência (0,2 a 12,0 cm) — confira o valor; o campo está em '+(UNIDADE==='mm'?'milímetros':'centímetros')+'.'
       : 'Preencha os campos das abas anteriores.';
     return;}
-  if(g===null&&!ST.au&&!ST.acm&&!ST.pfe){el.textContent='Preencha os campos das abas anteriores.';return;}
+  if(g===null&&!ST.au&&!ST.acm&&!ST.pfe){
+    var temMed=['bDBP','bCC','bCA','bFL','pDir','mbv','ila','auip','acmip'].some(function(i){return $(i)&&$(i).value!=='';}), uL=igSugestao();   // R15.26: com medida digitada, o que falta é a IG
+    el.textContent=!temMed?'Preencha os campos das abas anteriores.':('Falta a idade gestacional para montar o laudo.'+
+      (uL&&uL.src?' Toque em "Usar '+sdT(uL.g)+'" na faixa do topo.':(uL&&uL.motivo==='baixo'?' Esta biometria dá menos de 14 semanas: date pelo CCN ou digite a IG.':' Defina-a na aba Datação.')));
+    return;}
   if(g!==null){
     var o=sd(g), ref='';
     if(IGSRC==='ccn') ref=', datada pelo comprimento cabeça-nádegas';
@@ -10124,72 +10140,81 @@ function voltaDatacao(){
    • UM movimento só por campo, feito quando a tela para de se mexer (teclado abrindo, rolagem do iPhone): 160 ms sem
      movimento, no máximo ~0,9 s depois do foco; depois disso nada mais corrige;
    • os pulos automáticos de campo pedem ao navegador para não rolar sozinho (focaSemRolar). */
-var CENTRA_EL=null, CENTRA_T=null, CENTRA_LIM=0, CENTRA_N=0;
-var CENTRA_FX=[0.20,0.65];                                     // faixa do meio em que o campo fica parado
+/* R15.26 — refeita depois do vídeo do iPhone de 24/12. Com o teclado aberto o iPhone devolve getBoundingClientRect() e
+   pageYOffset já contando o deslocamento da parte visível (WebKit 306779), e a conta antiga somava visualViewport.offsetTop
+   de novo: 160 ms depois do toque o app mandava a página para o topo e o campo ia para trás do teclado (3 de 3 trocas no
+   vídeo; paradas em 0, 42 e 42 px, as mesmas que a conta antiga dá). Agora:
+   • posição do campo medida contra o próprio documento (a origem usada pelo iPhone se cancela) e rolagem ABSOLUTA;
+   • toque do médico: o iPhone já traz o campo para a vista — o app espera a tela parar e só age se ele ficou escondido;
+   • campo inteiro à vista não mexe a tela: DBP → CC → CA → fêmur ficam no lugar;
+   • um movimento por campo (e uma conferência, se o iPhone o cortar no meio); arrastar a tela com o dedo cancela. */
+var CENTRA_EL=null, CENTRA_T=null, CENTRA_INI=0, CENTRA_N=0, CENTRA_POS=null, CENTRA_Q=0, CENTRA_MOV=0;
+var CENTRA_ALVO=0.36, CENTRA_FX=[0.20,0.76], CENTRA_FOLGA=34;  // onde o campo para; faixa em que fica como está (o rótulo dele tem de aparecer); espaço para o resultado embaixo dele
 function focaSemRolar(p){ if(!p) return; try{ p.focus({preventScroll:true}); }catch(_){ p.focus(); } }
-function areaVisivel(){
-  var vv=window.visualViewport, H=vv?vv.height:window.innerHeight, oy=vv?vv.offsetTop:0;
-  var teclado=!!(vv && (window.innerHeight-vv.height>120));
-  var topo=$('topo'), tb=topo?topo.getBoundingClientRect().bottom:0;
-  var B=oy+H;
-  if(!teclado){
-    var tbs=document.querySelector('.tabs');
-    if(tbs && getComputedStyle(tbs).position==='fixed'){ var rt=tbs.getBoundingClientRect(); if(rt.height>0 && rt.top>tb+80) B=Math.min(B, rt.top); }
-  }
-  return {oy:oy, H:H, cima:Math.max(oy,tb), baixo:B, teclado:teclado};
+function areaVisivel(){                                        // em px a partir do alto da tela
+  var vv=window.visualViewport, H=vv?vv.height:window.innerHeight, topo=$('topo');
+  var S=topo?((parseFloat(getComputedStyle(topo).top)||0)+topo.offsetHeight):0;
+  return {cima:S, baixo:H, teclado:!!(vv && (window.innerHeight-vv.height>120))};
 }
+function posNaPagina(e){ var o=document.documentElement.getBoundingClientRect().top, r=e.getBoundingClientRect(); return {t:r.top-o, b:r.bottom-o}; }
 function campoNaFaixa(e,a){
-  var r=e.getBoundingClientRect(), A=a.baixo-a.cima; if(A<60) return true;
-  var m=r.top+r.height/2;
-  return r.top>=a.cima+6 && r.bottom<=a.baixo-6 && m>=a.cima+A*CENTRA_FX[0] && m<=a.cima+A*CENTRA_FX[1];
+  var p=posNaPagina(e), y=window.pageYOffset||0, A=a.baixo-a.cima; if(A<60) return true;
+  var t=p.t-y, b=p.b-y;
+  return t>=a.cima+6 && b<=a.baixo-CENTRA_FOLGA && (t+b)/2>=a.cima+A*CENTRA_FX[0] && (t+b)/2<=a.cima+A*CENTRA_FX[1];
 }
 function centraCampo(e){
   if(!e || !e.getBoundingClientRect || e.offsetParent===null) return;
+  var ov=e.closest && e.closest('.teo'); if(ov){ centraNaFolha(e); return; }
   var a=areaVisivel(); if(a.baixo-a.cima<60 || campoNaFaixa(e,a)) return;
-  var y=window.pageYOffset||0, topo=$('topo'), hd=document.querySelector('.hd');
-  var h=topo?topo.offsetHeight:0, st=topo?(parseFloat(getComputedStyle(topo).top)||0):0;
-  var S=st+h;                                                  // fim do cabeçalho quando grudado no alto
-  var N=hd?(hd.getBoundingClientRect().bottom+y+h):S;          // fim do cabeçalho na página, antes de grudar
-  var r=e.getBoundingClientRect(), Mp=r.top+r.height/2+y, B=a.baixo, oy=a.oy;
-  var y1=Mp-(Math.max(oy,S)+B)/2;                              // cabeçalho já grudado
-  if(y1 < N-S){                                                // ainda solto: sobe junto com a página
-    y1=2*Mp-N-B;
-    if(N-y1 < oy) y1=Mp-(oy+B)/2;                              // ...mas fora da parte visível
-  }
-  if(y1<0) y1=0;
-  var d=y1-y; if(Math.abs(d)<12) return;
+  var p=posNaPagina(e), y1=Math.max(0,Math.round((p.t+p.b)/2-(a.cima+(a.baixo-a.cima)*CENTRA_ALVO)));
+  if(Math.abs(y1-(window.pageYOffset||0))<12) return;
   var maxY=document.documentElement.scrollHeight-window.innerHeight;
   if(y1>maxY) espacoFim(y1-maxY+8);                            // último campo da página: abre espaço embaixo
   CENTRA_N++;
-  try{ window.scrollBy({top:d,behavior:'smooth'}); }catch(_){ window.scrollBy(0,d); }
+  try{ window.scrollTo({top:y1,behavior:'smooth'}); }catch(_){ window.scrollTo(0,y1); }
+}
+function centraNaFolha(e){                                     // folha por cima do app (laudo em Word): quem rola é a folha
+  var c=e.parentElement; while(c && !(c.scrollHeight>c.clientHeight+4 && /auto|scroll/.test(getComputedStyle(c).overflowY))) c=c.parentElement;
+  if(!c || c===document.body || c===document.documentElement) return;
+  var vv=window.visualViewport, H=Math.min(c.clientHeight,(vv?vv.height:window.innerHeight)-c.offsetTop); if(H<60) return;
+  var r=e.getBoundingClientRect(), t=r.top-c.getBoundingClientRect().top, b=t+r.height;
+  if(t>=6 && b<=H*0.8) return;
+  CENTRA_N++; var y=Math.max(0,c.scrollTop+t-H*0.3);
+  try{ c.scrollTo({top:y,behavior:'smooth'}); }catch(_){ c.scrollTop=y; }
 }
 function espacoFim(px){
   var s=$('fimEspaco');
   if(!s){ s=document.createElement('div'); s.id='fimEspaco'; s.setAttribute('aria-hidden','true'); s.style.height='0px'; document.body.appendChild(s); }
-  var atual=parseFloat(s.style.height)||0; if(px>atual) s.style.height=Math.ceil(px)+'px';
+  var atual=parseFloat(s.style.height)||0; s.style.height=Math.ceil(atual+px)+'px';
 }
 document.addEventListener('focusout',function(){
   setTimeout(function(){ var a=document.activeElement, s=$('fimEspaco');
     if(s && !(a && (a.tagName==='INPUT'||a.tagName==='SELECT'||a.tagName==='TEXTAREA'))) s.style.height='0px'; },350);
 },true);
-function agendaCentra(ms){
-  clearTimeout(CENTRA_T);
-  CENTRA_T=setTimeout(function(){ CENTRA_T=null; var e=CENTRA_EL; CENTRA_EL=null;
-    if(e && document.activeElement===e) centraCampo(e); },ms);
+function centraPara(){ clearTimeout(CENTRA_T); CENTRA_T=null; CENTRA_EL=null; CENTRA_POS=null; CENTRA_Q=0; CENTRA_MOV=0; }
+/* olha a tela a cada 40 ms e só decide quando ela ficou parada 160 ms. Não depende de aviso do iPhone: durante a rolagem dele
+   os eventos de scroll não chegam. No celular, com o teclado ainda fechado, espera ele abrir (até 0,9 s). */
+function centraTique(){
+  var e=CENTRA_EL; if(!e || document.activeElement!==e){ centraPara(); return; }
+  var t=Date.now()-CENTRA_INI, vv=window.visualViewport, p=e.getBoundingClientRect().top+'|'+(window.pageYOffset||0)+'|'+(vv?vv.height+'|'+vv.offsetTop:0);
+  CENTRA_Q=(p===CENTRA_POS)?CENTRA_Q+1:0; CENTRA_POS=p;
+  var tocavel=!!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches), semTecl=tocavel && !areaVisivel().teclado && t<900;
+  if((CENTRA_Q>=4 && t>=240 && !semTecl) || t>2200){
+    var n0=CENTRA_N; centraCampo(e); CENTRA_Q=0;
+    if(CENTRA_N!==n0) CENTRA_MOV++;
+    /* acaba quando: já conferiu o próprio movimento (o iPhone pode tê-lo cortado no meio; o destino é absoluto, então repetir não
+       cria vaivém), fez 2, ou passou o tempo de o iPhone ainda se mexer. */
+    if(CENTRA_MOV>=2 || t>2200 || (CENTRA_N===n0 && (CENTRA_MOV>0 || t>900))){ centraPara(); return; }
+  }
+  CENTRA_T=setTimeout(centraTique,40);
 }
-function centraDepois(e){
-  if(!e) return; CENTRA_EL=e; CENTRA_LIM=Date.now()+700; agendaCentra(160);
-}
-function centraMexeu(){ if(CENTRA_EL && CENTRA_T && Date.now()<CENTRA_LIM) agendaCentra(160); }   // a tela ainda se mexe: espera parar
-document.addEventListener('focusin',function(ev){
-  var t=ev.target; if(!t || !t.tagName) return;
-  if((t.tagName==='INPUT' && t.type!=='checkbox' && t.type!=='radio' && t.type!=='button') || t.tagName==='SELECT' || t.tagName==='TEXTAREA') centraDepois(t);
-},true);
-window.addEventListener('scroll',centraMexeu,{passive:true});
-if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',centraMexeu);
-  window.visualViewport.addEventListener('scroll',centraMexeu);
-}
+function centraDepois(e){ if(!e) return; centraPara(); CENTRA_EL=e; CENTRA_INI=Date.now(); CENTRA_T=setTimeout(centraTique,40); }
+function ehCampo(t){ return !!(t && t.tagName && ((t.tagName==='INPUT' && t.type!=='checkbox' && t.type!=='radio' && t.type!=='button') || t.tagName==='SELECT' || t.tagName==='TEXTAREA')); }
+var CENTRA_DEDO=false;
+document.addEventListener('focusin',function(ev){ if(ehCampo(ev.target)){ CENTRA_DEDO=false; centraDepois(ev.target); } },true);
+document.addEventListener('touchmove',function(){ CENTRA_DEDO=true; centraPara(); },{passive:true});   // o dedo do médico manda
+if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){   // teclado abriu depois, ou mudou de tamanho
+  if(!CENTRA_EL && !CENTRA_DEDO && areaVisivel().teclado && ehCampo(document.activeElement)) centraDepois(document.activeElement); });
 /* C3b — foco no MESMO toque. O iOS só abre o teclado se focus() acontecer dentro do
    gesto do usuário; os setTimeout de 130 ms anteriores perdiam o gesto, e o médico
    precisava tocar no campo. Rolagem suave vem depois, sem roubar o foco. */
@@ -10256,8 +10281,10 @@ $('lnkFcf1').addEventListener('click',function(){
 $('lnkSacoRel').addEventListener('click',function(){
   setSacRelEnabled(true); $('dmsg').focus();});
 document.querySelectorAll('[data-dica]').forEach(function(b){
-  b.addEventListener('click',function(){
-    var d=$(this.dataset.dica);
+  b.addEventListener('click',function(e){
+    var d=$(this.dataset.dica), sm=this.closest('summary'), dt=sm&&sm.parentElement;
+    if(sm) e.preventDefault();
+    if(dt && !dt.open){ dt.open=true; d.className='dica on'; return; }   // R15.26
     d.className = d.className.indexOf('on')>=0 ? 'dica' : 'dica on';});
 });
 enterAvanca();
@@ -10456,8 +10483,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.25';
-var APP_VERSAO_NOTA='base R15.24 (auditoria 3: PIG com as duas leituras; oligoâmnio isolado sem presumir causa; AUU na conclusão; embrião/feto pelo CCN; UTD sem repetição; ajuda do Doppler)';
+var APP_VERSAO='R15.26';
+var APP_VERSAO_NOTA='base R15.25 (vídeo de 24/12: campo não vai mais para trás do teclado; IG pela biometria com 1 toque junto dos campos; Word diz o que falta e deixa definir a IG ali)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -10765,6 +10792,36 @@ document.querySelectorAll('.curvaUtBtn').forEach(function(btn){
 });
 renderCurvaUt();
 
+/* ===== R15.26 — IG pela biometria sem caçar o botão =====
+   Vídeo de 24/12/2026: origem "Biometria", 4 medidas digitadas e a IG seguiu "não definida" — o único botão que data ficava
+   uns 800 px abaixo e, com menos de 14 semanas, o motivo também. A confirmação continua sendo do médico (1 toque): datar
+   sozinho pela biometria faria todo feto sair no percentil 50 e esconderia a restrição. Regras de datação iguais às de antes. */
+function igSugestao(){
+  if(getGA()!==null) return null;
+  if(CTX==='B') return (ST.rccn && VIAB_MODE==='embryo') ? {g:ST.rccn.g, src:'ccn', nome:'CCN'} : null;
+  if(MODO!=='bio') return null;
+  if(ST.podeDatar) return {g:ST.podeDatar, src:'bio', nome:'biometria'};
+  var gb=igBioHCFL(valmm('bCC'),valmm('bFL')); if(gb===null) return null;
+  return gb<14 ? {motivo:'baixo', gb:gb} : (gb>40 ? {motivo:'alto', gb:gb} : null);
+}
+function usaIgSug(){
+  var u=igSugestao(); if(!u || !u.src) return false;
+  var o=sd(u.g); $('sem').value=o.s; $('dias').value=o.d; IGSRC=u.src; run();
+  toast('IG definida pel'+(u.src==='ccn'?'o CCN':'a biometria')+': '+o.s+'s '+o.d+'d'); return true;
+}
+function pintaIgSug(){
+  var b=$('igSug'); if(!b) return; var u=(CTX==='A')?igSugestao():null, h='';
+  if(u && u.src){ var o=sd(u.g);
+    h='<button type="button" class="apply" data-ig="usa">Usar IG de '+o.s+'s '+o.d+'d (biometria)</button>'+
+      (u.g>=22?'<small>Datação tardia (margem '+limiarRedata(u.g).marg+'): use só sem DUM confiável nem exame anterior.</small>':''); }
+  else if(u && u.motivo==='baixo') h='<p><b>IG ainda não definida.</b> Esta biometria dá '+sdT(u.gb)+'; antes de 14 semanas o app não data por ela.</p>'+
+      '<div><button type="button" class="apply" data-ig="ccn">Datar pelo CCN</button><button type="button" class="apply" data-ig="mao">Digitar a IG</button></div>';
+  else if(u) h='<p><b>IG ainda não definida.</b> Acima de 40 semanas o app não data pela biometria.</p><div><button type="button" class="apply" data-ig="mao">Digitar a IG</button></div>';
+  if(b.innerHTML!==h) b.innerHTML=h; b.hidden=!h;
+}
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('[data-ig]'); if(!b) return;
+  var k=b.getAttribute('data-ig'); if(k==='usa') usaIgSug(); else if(k==='ccn') $('pickCCN').click(); else if(k==='mao'){ voltaDatacao(); $('origDireto').click(); } });
+
 /* ===== FAIXA DE ESTADO =====
    IG, peso com percentil e pendências ficam visíveis mesmo com o teclado numérico
    aberto cobrindo metade da tela — que é quando o resultado some do campo de visão. */
@@ -10772,6 +10829,8 @@ function faixaEstado(){
   var bar=$('estBar'); if(!bar) return;
   var g=getGA(), partes=0;
   var eIG=$('estIG'), ePfe=$('estPfe'), ePend=$('estPend');
+  (function(){ var u=igSugestao(), e=$('estUsa'); if(!e) return; e.hidden=!(u&&u.src);
+    e.innerHTML=(u&&u.src)?'<span class="igUsa" role="button" tabindex="0" data-ig="usa">Usar '+sdT(u.g)+' ('+u.nome+')</span>':''; })();
   // R15.0: a faixa vive presa às abas e sempre diz a IG — de onde veio e o trimestre; sem IG, avisa
   if(g===null){ eIG.textContent='IG não definida'; eIG.className='semIG'; }
   else { eIG.innerHTML='IG '+sdT(g)+'<span class="estX"> · '+srcCurto(IGSRC)+' · '+(CTX==='B'?'1º tri':'2º/3º tri')+'</span>'; eIG.className=''; }
@@ -10808,6 +10867,7 @@ function faixaEstado(){
   var vis=[eIG,ePfe,ePend].filter(function(x){return x.textContent!=='';});
   [eIG,ePfe,ePend].forEach(function(x){ x.classList.toggle('sep', vis.indexOf(x)>0); });
   bar.hidden = false;   // R15.0: sempre visível (presa às abas)
+  try{ pintaIgSug(); }catch(_){}
 }
 function srcCurto(k){ return {ccn:'CCN', usant:'US anterior', dum:'DUM', bio:'biometria', mao:'informada'}[k]||'informada'; }
 
@@ -11442,7 +11502,30 @@ function nomeArq(pac){
 }
 
 /* ---------- tela ---------- */
-function msg(t){ document.getElementById('wxMsg').textContent=t||''; }
+function msg(t,err){ var m=document.getElementById('wxMsg'); m.textContent=t||''; m.classList.toggle('err',!!err); }
+function bloqueio(){   // R15.26: uma regra só para o aviso do alto, o botão e o Gerar
+  if(document.getElementById('gemelar')&&document.getElementById('gemelar').checked) return {k:'gem',t:'Gemelar ainda não tem modelo de Word no app.'};
+  if(getGA()===null) return {k:'ig',t:'Informe a idade gestacional antes de gerar.'};
+  if(LAUDO_INDISP) return {k:'ind',t:'O app bloqueou o laudo (valor impossível ou erro de cálculo): corrija o campo indicado no Confira antes de gerar o Word.'};
+  return null;
+}
+function pintaFalta(){
+  var b=bloqueio(), el=document.getElementById('wxFalta'), bt=document.getElementById('wxGerar'), h='';
+  if(b&&b.k==='ig'){ var u=igSugestao();
+    h='<div class="wxFalta"><b>Falta a idade gestacional</b><p>'+(u&&u.motivo==='baixo'?'A biometria digitada dá '+esc(sdT(u.gb))+'; antes de 14 semanas o app não data por ela. ':'')+'Sem a IG o Word não sai.</p>'+
+      (u&&u.src?'<button type="button" class="apply" id="wxUsaIG">Usar '+esc(sdT(u.g))+' ('+u.nome+')</button>':'')+
+      '<div class="wxIG"><label>Semanas<input id="wxSem" type="number" inputmode="numeric" min="4" max="42"></label><label>Dias<input id="wxDias" type="number" inputmode="numeric" min="0" max="6"></label><button type="button" class="apply" id="wxOkIG">Definir</button></div></div>'; }
+  else if(b) h='<div class="wxFalta"><b>O Word não vai sair</b><p>'+esc(b.t)+'</p></div>';
+  if(el.innerHTML!==h) el.innerHTML=h;
+  bt.classList.toggle('blq',!!b); bt.textContent=!b?'Gerar Word':(b.k==='ig'?'Falta a idade gestacional':(b.k==='gem'?'Gemelar: sem modelo de Word':'Laudo bloqueado: veja o aviso'));
+}
+function depoisDaIG(){ msg(''); FC_APP=tri1Tipo(tipoPadrao())?F('fcf1'):F('fcf2'); trocaTipo(tipoPadrao()); pintaFalta(); }
+function defineIG(){
+  var a=parseInt(F('wxSem'),10), d=F('wxDias')===''?0:parseInt(F('wxDias'),10);
+  if(isNaN(a)||a<4||a>42||isNaN(d)||d<0||d>6){ msg('Confira a IG: 4 a 42 semanas e 0 a 6 dias.',true); return; }
+  $('sem').value=a; $('dias').value=d; IGSRC='mao'; AUTO_BIO=false; run(); if(getGA()===null){ msg('O app não aceitou essa IG. Confira semanas e dias.',true); return; }
+  depoisDaIG();
+}
 function campoHTML(k){
   var c=CAMPOS[k]; if(!c) return '';
   if(c.oculto && c.oculto()) return '';
@@ -11507,7 +11590,7 @@ function trocaTitulo(t){   // usa o próprio controle "Título do laudo" do app 
 function abre(){
   ESP_ORIG={}; ['semBcf','fcf1','fcf2'].forEach(function(i){ ESP_ORIG[i]=F(i); }); ESP_ORIG.__tit=TITULO_MAN; GERADO=false;
   document.getElementById('wxNome').value=''; document.getElementById('wxIdade').value=''; msg('');
-  TIPO=tipoPadrao(); FC_APP=tri1Tipo(TIPO)?F('fcf1'):F('fcf2'); iniciaValores(); pintaModelo(); desenha();
+  TIPO=tipoPadrao(); FC_APP=tri1Tipo(TIPO)?F('fcf1'):F('fcf2'); iniciaValores(); pintaModelo(); desenha(); pintaFalta();
   document.getElementById('wxOv').className='teo on'; document.getElementById('wxBd').scrollTop=0;
 }
 function fecha(){
@@ -11518,10 +11601,11 @@ function fecha(){
   document.getElementById('wxNome').value=''; document.getElementById('wxIdade').value=''; document.getElementById('wxCampos').innerHTML=''; document.getElementById('wxPrev').innerHTML=''; msg('');
   document.getElementById('wxOv').className='teo';
 }
+function baixa(blob,nome){ var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000); }
 function gera(){
-  if(document.getElementById('gemelar')&&document.getElementById('gemelar').checked){ msg('Gemelar ainda não tem modelo de Word no app.'); return null; }
-  if(getGA()===null){ msg('Informe a idade gestacional antes de gerar.'); return null; }
-  if(LAUDO_INDISP){ msg('O app bloqueou o laudo (valor impossível ou erro de cálculo): corrija o campo indicado no Confira antes de gerar o Word.'); return null; }
+  var bl=bloqueio(); pintaFalta();
+  if(bl){ msg(bl.t,true); document.getElementById('wxBd').scrollTop=0; if(bl.k==='ig'){ var ws=document.getElementById('wxSem'); if(ws) try{ ws.focus({preventScroll:true}); }catch(_){ } } return null; }
   var D=monta(TIPO), h=F('dtHoje');
   var hj=new Date(), loc=hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+String(hj.getDate()).padStart(2,'0');   // data LOCAL (toISOString é UTC: depois das 21 h em Maceió já seria amanhã)
   var pac={nome:F('wxNome'), idade:F('wxIdade'), data:dBR(h)||dBR(loc)};
@@ -11529,12 +11613,13 @@ function gera(){
   WX.ultimo=blob; WX.nome=nome; WX.D=D; GERADO=true;
   var file=null; try{ file=new File([blob],nome,{type:MIME}); }catch(_){ }
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:nome}).catch(function(){});
-  } else {
-    var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },4000);
-  }
-  msg('Word gerado. Escolha “Salvar em Arquivos”. Nada do paciente fica salvo no aplicativo.');
+    msg('Word gerado. Escolha “Salvar em Arquivos”. Nada do paciente fica salvo no aplicativo.');
+    navigator.share({files:[file],title:nome}).catch(function(e){   // R15.26: antes a falha era engolida e a tela dizia "gerado"
+      if(e&&e.name==='AbortError'){ msg('Você fechou o compartilhar e o arquivo não foi salvo. Toque em Gerar Word de novo.',true); return; }
+      if(e&&e.name==='InvalidStateError') return;                   // já há um compartilhar aberto
+      baixa(blob,nome); msg('O iPhone não abriu o compartilhar. O arquivo foi enviado para Downloads; se não aparecer, toque em Gerar Word de novo.',true);
+    });
+  } else { baixa(blob,nome); msg('Word gerado. Escolha “Salvar em Arquivos”. Nada do paciente fica salvo no aplicativo.'); }
   return blob;
 }
 WX.monta=function(t){ return monta(t||TIPO); }; WX.gera=gera; WX.abre=abre; WX.tipoPadrao=tipoPadrao; WX.troca=trocaTipo; WX.titulo=trocaTitulo; WX.tipo=function(){ return TIPO; };
@@ -11547,6 +11632,7 @@ document.getElementById('bWord').addEventListener('click',abre);
 document.getElementById('wxX').addEventListener('click',fecha);
 document.getElementById('wxMod').addEventListener('click',function(e){ var b=e.target.closest('.wxTit'); if(b) trocaTitulo(b.getAttribute('data-t')); });
 document.getElementById('wxGerar').addEventListener('click',gera);
+document.getElementById('wxFalta').addEventListener('click',function(e){ if(e.target.id==='wxUsaIG'){ if(usaIgSug()) depoisDaIG(); } else if(e.target.id==='wxOkIG') defineIG(); });
 document.getElementById('wxCampos').addEventListener('click',clique);
 document.getElementById('wxCampos').addEventListener('input',digita);
 
