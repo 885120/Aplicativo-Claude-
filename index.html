@@ -430,8 +430,8 @@ details[open] summary::after{transform:rotate(45deg)}
 .teo-hd{background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;
   display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .teo-hd h2{color:#fff;font-size:15px;font-weight:600}
-.teo-x{background:rgba(255,255,255,.15);border:none;color:#d3e5ee;font-size:13px;
-  font-weight:600;padding:8px 16px;border-radius:var(--rPill);font-family:inherit}
+.teo-x{background:rgba(255,255,255,.18);border:none;color:#fff;font-size:15px;min-height:44px;min-width:88px;flex-shrink:0;margin:-5px 0;
+  font-weight:600;padding:8px 18px;border-radius:var(--rPill);font-family:inherit}
 .teo-bd{flex:1;overflow-y:auto;padding:16px 15px 40px;max-width:540px;margin:0 auto;width:100%;
   -webkit-overflow-scrolling:touch}
 .teo-bd h3{font-size:15px;color:var(--ink);margin:20px 0 7px;font-weight:700}
@@ -975,6 +975,18 @@ body .origembox{margin-top:0}
 #lvMsg{text-align:center;margin-bottom:6px}#lvMsg:empty{display:none}
 .lvAv{display:block;width:100%;text-align:left;font-family:inherit;font-size:13px;font-weight:600;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--wr);border-radius:10px;padding:9px 12px;min-height:42px;margin-bottom:8px}.lvAv[hidden],.lvProx[hidden]{display:none}
 .lvProx{display:block;width:100%;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:46px;margin-top:9px}
+body.obito #pBar{display:none}.chk-l:has(input:checked) .ab2{color:var(--ink2)}.viaQ{display:grid;grid-template-columns:1fr 1fr;gap:8px}.viaQ .apply{min-height:44px;padding-left:6px;padding-right:6px}
+.lsBt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-family:inherit;font-size:14.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:46px;margin-top:9px}
+.lsBt b{min-width:22px;padding:2px 7px;border-radius:999px;background:var(--brand);color:var(--onAcc);font-size:12.5px;line-height:1.4}.lsBt b[hidden]{display:none}
+.lsTopo{display:flex;gap:8px;margin:0 0 10px}.lsTopo input{flex:1;min-width:0;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--fld);color:var(--ink);box-sizing:border-box}
+.lsTopo button{flex-shrink:0;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}.lsTopo.so button{width:100%}
+.lsDia{font-size:12.5px;font-weight:700;color:var(--ink2);margin:14px 2px 6px}
+.lsIt{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.lsAb{flex:1;min-width:0;text-align:left;font-family:inherit;background:none;border:none;color:var(--ink);padding:11px 6px 11px 13px;min-height:62px}
+.lsAb b{display:block;font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}.lsAb span{display:block;font-size:12.5px;line-height:1.45;color:var(--ink2);margin-top:2px}.lsAb .pend{color:var(--wr);font-weight:600}
+.lsDel{flex-shrink:0;font-family:inherit;font-size:13px;font-weight:600;color:var(--bad);background:none;border:none;border-left:1px solid var(--line);min-width:74px;padding:6px 8px}.lsDel.arma{background:var(--bad);color:var(--onAcc)}
+.lsTudo{display:block;width:100%;font-family:inherit;font-size:14px;font-weight:600;color:var(--bad);background:none;border:1px solid var(--badln);border-radius:12px;min-height:46px;margin-top:16px}.lsTudo.arma{background:var(--bad);color:var(--onAcc)}
+.lsVz{text-align:center;color:var(--ink2);font-size:14px;padding:26px 10px}
 body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
 </style>
 </head>
@@ -1068,13 +1080,26 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
     <div class="wxFoot"><div class="hint" id="wxMsg" role="status" aria-live="polite"></div><button type="button" class="cpy" id="wxGerar">Gerar laudo</button><div class="wxDica">Você confere e edita o texto antes de salvar.</div></div>
   </div>
 </div>
+<!-- R15.30 — laudos gerados nos últimos 7 dias, só neste aparelho -->
+<div class="teo" id="lsOv" role="dialog" aria-modal="true" aria-labelledby="lsTit">
+  <div class="teo-hd">
+    <h2 id="lsTit">Laudos da semana</h2>
+    <button class="teo-x" id="lsX">Voltar</button>
+  </div>
+  <div class="teo-bd" id="lsBd">
+    <p>Cada laudo some 7 dias depois de criado. Ficam só neste iPhone, sem cópia: se você remover o app da tela de início, somem junto.</p>
+    <div class="lsTopo" id="lsTopo"><input id="lsBusca" type="text" placeholder="Buscar nome" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Buscar pelo nome"><button type="button" id="lsIni"></button></div>
+    <div id="lsLista"></div>
+    <button type="button" class="lsTudo" id="lsTudo">Apagar tudo</button>
+  </div>
+</div>
 <!-- R15.28 — laudo inteiro na tela: conferir, editar e só então salvar ou encaminhar -->
 <div class="teo" id="lvOv" role="dialog" aria-modal="true" aria-labelledby="lvTit">
   <div class="teo-hd">
     <h2 id="lvTit">Conferir laudo</h2>
     <button class="teo-x" id="lvX">Voltar</button>
   </div>
-  <div class="teo-bd" id="lvBd"><p class="lvDica">Toque em qualquer linha para editar.</p><div id="lvPg"></div></div>
+  <div class="teo-bd" id="lvBd"><p class="lvDica" id="lvDica">Toque em qualquer linha para editar.</p><div id="lvPg"></div></div>
   <div class="lvFoot"><button type="button" id="lvAv" class="lvAv" hidden></button><div class="hint" id="lvMsg" role="status" aria-live="polite"></div>
     <div class="lvRot">Salvar em Arquivos, imprimir ou encaminhar em</div>
     <div class="lvBts"><button type="button" class="cpy" id="lvPdf">PDF</button><button type="button" class="cpy" id="lvWord">Word</button></div>
@@ -1157,14 +1182,17 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
     <h3>Primeiro trimestre</h3>
     <table><tbody>
       <tr><td>Perda gestacional precoce</td><td>Doubilet PM et al., painel SRU, <i>N Engl J Med</i> 2013 (transvaginal: CCN ≥ 7 mm sem atividade cardíaca; transabdominal isolada: CCN ≥ 15 mm, nota da Tabela 1) ·
-        FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 2, adota os mesmos critérios · léxico multissociedades 2024</td></tr>
+        FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 2, adota os mesmos critérios · léxico multissociedades 2024. A via só muda o diagnóstico com CCN de 7 a 14,9 mm ou saco de 16 mm ou mais sem embrião</td></tr>
+      <tr><td>Formas de abortamento e óbito</td><td>FEBRASGO, Abortamento espontâneo (<i>Femina</i> 2025;53(1):47-52), Quadro 1: retido, incompleto, completo, inevitável · óbito embrionário até 10+6 e fetal a partir de 11+0, e gestação de localização desconhecida: léxico SRU 2024</td></tr>
+      <tr><td>Saco pequeno para o embrião</td><td>Diferença menor que 5 mm entre o diâmetro médio do saco e o CCN: achado <b>suspeito</b> da Tabela 2 de Doubilet 2013 · Bromley et al., <i>Radiology</i> 1991 · Rowling et al., <i>Radiology</i> 1997</td></tr>
+      <tr><td>Descolamento (hematoma subcoriônico)</td><td>O app só descreve medida, local e proporção. Risco por tamanho no "?" do cartão: Bennett et al., <i>Radiology</i> 1996;200:803-806</td></tr>
       <tr><td>Megabexiga (1º trimestre)</td><td>FEBRASGO, Ultrassonografia no primeiro trimestre de gestação (Protocolo de Obstetrícia nº 63, 2021): diâmetro longitudinal acima de 6 mm · grupos de risco de Liao AW et al., <i>Ultrasound Obstet Gynecol</i> 2003;21:338-341 (7 a 15 mm; acima de 15 mm)</td></tr>
       <tr><td>Bexiga (2º e 3º trimestres)</td><td>Maizels M et al., <i>J Urol</i> 2004;172:1995-9: média IG − 5 mm (IC95% ± 7), normal até IG + 2; dilatada até IG + 12; megacistia acima · a mesma régua de normal é citada em SMFM, Genitourinary anomalies (Fetal Anomalies Consult Series #4), <i>Am J Obstet Gynecol</i> 2021 · esvaziamento em 40 min: consenso ERKNet, <i>Nat Rev Urol</i> 2022;19:295-303. Fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR; autorizado pelo médico</td></tr>
       <tr><td>Parede vesical</td><td>Acima de 3 mm: SMFM, Fetal Anomalies Consult Series #4, <i>Am J Obstet Gynecol</i> 2021. Fora da hierarquia; autorizado pelo médico</td></tr>
       <tr><td>Corionicidade</td><td>FEBRASGO, Gestações múltiplas: diagnóstico, avaliação e conduta nas gestações não complicadas (Protocolo de Obstetrícia nº 86), <i>Femina</i> 2026;54(7):572-80</td></tr>
       <tr><td>Datação pelo CCN</td><td>Hadlock 1992 · Robinson &amp; Fleming permanece como comparação histórica</td></tr>
        <tr><td>Tamanho do bebê (só para a paciente)</td><td>Vintzileos AM et al., <i>Obstet Gynecol</i> 1984;64:779-82 — comprimento ≈ 6,18 + 0,59 × fêmur (mm), fêmur 30–90 mm; erro ~±6% (Milner 1994). Fora da hierarquia FEBRASGO/ISUOG/Rumack/CBR (nenhuma traz fórmula); autorizado pelo médico. Não entra no laudo.</td></tr>
-      <tr><td>FCF — prognóstico precoce</td><td>Doubilet &amp; Benson, <i>JUM</i> 1995 (limite inferior 100/120 bpm) e resumo autoral de Doubilet (faixa "poor")</td></tr>
+      <tr><td>FCF — prognóstico precoce</td><td>Doubilet &amp; Benson, <i>JUM</i> 1995 (limite inferior 100/120 bpm; abaixo de 110 bpm de 7+1 a 8+0) e resumo autoral de Doubilet (faixa "poor") · perda por faixa: Doubilet &amp; Benson, <i>Radiology</i> 2005</td></tr>
       <tr><td>FCF — FC rápida</td><td>Doubilet, Benson &amp; Chow, <i>AJR</i> 2000 (≥135/≥155 bpm; bom prognóstico)</td></tr>
       <tr><td>FCF — fisiologia 6–9+6 sem</td><td>Silva &amp; Bailão, <i>RBGO</i> 2000, Tab. 2 (−2DP/M/+2DP por meia semana)</td></tr>
       <tr><td>FCF — fisiologia 10–13+6 sem</td><td>Pettersen &amp; Faria, <i>RBGO</i> 2001 (p5/p95 por semana completa)</td></tr>
@@ -1405,10 +1433,26 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
       fonte é embrião com <b>CCN ≥ 1,5 cm</b> sem atividade cardíaca — os cortes de 0,7 cm e
       2,5 cm não são transportáveis para a via transabdominal. Foram escolhidos para
       especificidade de 100% — na dúvida, o certo é repetir, nunca antecipar. Documente a
-      ausência de atividade cardíaca por <b>modo M</b>.
+      ausência de atividade cardíaca por <b>modo M</b>.<br><br>
+      <b>Quando a via importa.</b> CCN abaixo de 0,7 cm: repetir, em qualquer via. CCN de 1,5 cm ou mais: fecha, em
+      qualquer via. Entre os dois, e no saco de 1,6 cm ou mais sem embrião, o app pergunta a via.<br><br>
+      <b>Idade gestacional não fecha diagnóstico.</b> Os critérios da FEBRASGO (2025) usam tamanho e intervalo entre exames.
+      Mesmo com a data exata da transferência (FIV), embriões que evoluíram bem mediam de 1 a 17 mm com 49 dias
+      (Murugesu 2025): a ovulação tardia confunde a DUM.<br><br>
+      <b>Saco × embrião.</b> Diferença menor que 0,5 cm entre o diâmetro médio do saco e o CCN, com batimento presente:
+      15 de 16 evoluíram para perda (Bromley 1991); em série não selecionada, ao menos 6 de 17 seguiram normais (Rowling 1997).
+      É achado <b>suspeito</b>, não diagnóstico.<br><br>
+      <b>Frequência cardíaca.</b> Entre 6 e 7 semanas, a perda no 1º trimestre foi de 61% com FC lenta (&lt; 90 bpm até 6s2d;
+      &lt; 110 de 6s3d a 7s), 17% na limítrofe e 9% na normal (Doubilet 2005). FC lenta também não fecha diagnóstico: repetir.<br><br>
+      <b>Descolamento (hematoma subcoriônico).</b> Com embrião vivo e sangramento, a perda foi de 8% no pequeno, 9% no moderado e
+      19% no grande; maior também com sangramento até 8 semanas e com 35 anos ou mais (Bennett 1996, 516 gestantes). As
+      definições de "grande" variam entre os estudos: o laudo leva a medida e a proporção, sem rótulo de risco.<br><br>
+      <b>Formas de abortamento</b> (FEBRASGO 2025). Retido: embrião sem batimento ou gestação anembrionada, colo fechado.
+      Incompleto: conteúdo amorfo e heterogêneo, colo pérvio. Completo: cavidade vazia. Útero vazio sem saco visto antes
+      é gestação de localização desconhecida: afastar ectópica.
     </div>
 
-    <div class="fl" style="margin-bottom:4px">Via do exame</div>
+    <div class="fl" style="margin-bottom:4px">Via do exame <span style="font-size:12px;color:var(--ink3)">· só muda o diagnóstico em medidas limítrofes</span></div>
     <div class="seg viabViaSeg">
       <button class="viaViabBtn" data-viab="tv">Transvaginal</button>
       <button class="viaViabBtn" data-viab="ta">Transabdominal</button>
@@ -1418,6 +1462,7 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
     <div class="seg" id="segVer">
       <button id="vEmb" class="on">Embrião</button>
       <button id="vSac">Só o saco</button>
+      <button id="vNada">Sem saco</button>
     </div>
 
     <div id="ccnBloco" style="margin-top:13px">
@@ -1433,14 +1478,50 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
       <button class="lnk" id="lnkSacoRel">medir o saco gestacional</button>
     </div>
 
+    <!-- R15.30 — sem saco: abortamento incompleto, completo ou gestação de localização desconhecida -->
+    <div id="nadaBloco" style="display:none;margin-top:13px">
+      <label class="fl">Cavidade uterina</label>
+      <select class="sel" id="vCav"><option value="">selecione</option><option value="het">Conteúdo heterogêneo</option><option value="vaz">Vazia</option></select>
+      <div id="vHetBox" style="display:none">
+        <label class="fl" style="margin-top:10px">Espessura do conteúdo <span style="text-transform:none;font-weight:500">· opcional</span></label>
+        <div class="unit"><input class="num" type="number" id="vEsp" step="0.01" inputmode="decimal" placeholder="0,00">
+          <span class="u">cm</span></div>
+        <label class="fl" style="margin-top:10px">Fluxo ao Doppler no conteúdo</label>
+        <select class="sel" id="vFlu"><option value="">não avaliado</option><option value="sim">Presente</option><option value="nao">Ausente</option></select>
+      </div>
+      <label class="fl" style="margin-top:10px">Saco já visto no útero em exame anterior?</label>
+      <select class="sel" id="vPrev"><option value="">não informado</option><option value="sim">Sim</option><option value="nao">Não</option></select>
+    </div>
+
     <div id="sacBloco" style="display:none;margin-top:13px">
       <label class="fl">Diâmetro médio do saco</label>
       <div class="unit"><input class="num" type="number" id="dmsg" step="0.01" inputmode="decimal" placeholder="0,00">
         <span class="u">cm</span></div>
+      <div id="vVVBox" style="display:none"><label class="fl" style="margin-top:10px">Vesícula vitelina</label>
+      <select class="sel" id="vVV"><option value="">não informado</option><option value="ok">Presente</option><option value="nv">Ausente</option></select></div>
     </div>
 
+    <div id="coloVBox" style="display:none;margin-top:10px">
+      <label class="fl">Colo do útero</label>
+      <select class="sel" id="vColo"><option value="">não informado</option><option value="fec">Fechado</option><option value="abe">Aberto</option></select>
+    </div>
+    <div id="descVBox" style="display:none;margin-top:10px">
+      <label class="fl">Descolamento / hematoma</label>
+      <select class="sel" id="vDesc"><option value="">não informar</option><option value="aus">Ausente</option><option value="pres">Presente</option></select>
+      <div id="vDescMed" style="display:none">
+        <div class="duo" style="margin-top:10px">
+          <div><label class="fl">Maior medida</label><div class="unit"><input class="num" type="number" id="vDa" step="0.01" inputmode="decimal" placeholder="0,00"><span class="u">cm</span></div></div>
+          <div><label class="fl">Outra medida</label><div class="unit"><input class="num" type="number" id="vDb" step="0.01" inputmode="decimal" placeholder="0,00"><span class="u">cm</span></div></div>
+        </div>
+        <label class="fl" style="margin-top:10px">Localização</label>
+        <select class="sel" id="vDloc"><option value="">não informar</option><option value="anterior">Anterior</option><option value="posterior">Posterior</option><option value="fúndica">Fúndica</option><option value="lateral direita">Lateral direita</option><option value="lateral esquerda">Lateral esquerda</option><option value="oi">Junto ao orifício interno</option></select>
+        <label class="fl" style="margin-top:10px">Tamanho em relação ao saco</label>
+        <select class="sel" id="vDpro"><option value="">não informar</option><option value="p">Menos de 10%</option><option value="m">De 10 a 50%</option><option value="g">Mais de 50%</option></select>
+      </div>
+    </div>
     <div class="res" id="viabRes"></div>
     <div class="res" id="relRes"></div>
+    <div class="res" id="descRes"></div>
     <div class="res" id="q1Term"></div>
     <button class="apply" id="bCCNApply" style="display:none">Usar esta IG</button>
   </div>
@@ -1548,12 +1629,17 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
         <span class="u">g</span></div>
     </div>
 
-      <button class="lnk" id="lnkFcf2">registrar frequência cardíaca</button>
+      <button class="lnk" id="lnkFcf2">registrar frequência cardíaca ou ausência de batimento</button>
       <div id="fcf2Box" style="display:none">
         <label class="fl">Frequência cardíaca</label>
         <div class="unit"><input class="num" type="number" id="fcf2" inputmode="numeric" placeholder="0">
           <span class="u">bpm</span></div>
         <div class="res" id="fcf2Res"></div>
+        <label class="chk-l" for="obito" style="margin-top:10px">
+          <input type="checkbox" id="obito">
+          <span><span class="ab1">Sem batimento cardíaco</span>
+            <span class="ab2">Óbito fetal: o laudo sai sem percentis e sem Doppler fetal</span></span>
+        </label>
       </div>
     <div class="gemCmp gemOnly" id="gemCmp"></div>
     <div class="calc" id="pCalc"><span class="l">Peso</span><span class="v" id="pV">—</span><div class="tam" id="pTam" hidden></div></div>
@@ -2262,8 +2348,9 @@ body.tecl .lvFoot{display:none}body.tecl #lvBd{padding-bottom:52vh}
   <div class="barCopy"><button class="cpy" id="bCpy">Copiar laudo</button><button class="cpy cpyB" id="bCpyC">Copiar conclusão</button></div>
   <!-- R15.17 — laudo completo em Word, só para emergência -->
   <div class="card wordCard"><div class="titRow"><span class="titL">Laudo completo</span></div>
-    <div class="hint">Tudo vem normal e você marca o alterado. Depois confere e edita o texto na tela e salva ou encaminha em PDF ou Word, já assinado. Nada fica salvo no aplicativo.</div>
-    <button type="button" class="cpy" id="bWord">Montar laudo completo</button></div>
+    <div class="hint">Tudo vem normal e você marca o alterado. Depois confere e edita o texto na tela e salva ou encaminha em PDF ou Word, já assinado. Fica guardado por 7 dias, só neste aparelho.</div>
+    <button type="button" class="cpy" id="bWord">Montar laudo completo</button>
+    <button type="button" class="lsBt" id="bLaudos">Laudos da semana <b id="lsN" hidden></b></button></div>
 
   <details class="aux">
     <summary>Tabela rápida e aviso sobre as referências</summary>
@@ -2580,7 +2667,7 @@ var GEM_ULT=null, GEM_PEND=false;   // R15.2: último cálculo do outro feto; pe
 var UNIDADE='cm';
 var UN_CAMPO={};
 ['rCCN','dmsg','bDBP','bCC','bCA','bFL','mbv','ila','plOI','ePla','eColo','eCer','eDbo','eUme','eRad','eUln','eTib','eFib',
- 'eCis','eAtr','ePrg','eDio','eON','ePFN','ePel','eBex','ePar','eUre','eCT','rTN'].forEach(function(i){UN_CAMPO[i]=1;});
+ 'eCis','eAtr','ePrg','eDio','eON','ePFN','ePel','eBex','ePar','eUre','eCT','rTN','vEsp','vDa','vDb'].forEach(function(i){UN_CAMPO[i]=1;});
 /* Trava do modo mm (valores em cm): nos campos em que MAIOR é alterado, digitar por hábito o valor em cm deixa a medida
    10× menor e com cara de normal. Abaixo destes mínimos de digitação o valor pede confirmação. Não são cortes clínicos:
    cada um fica abaixo do menor valor real esperado e acima de um décimo dos valores alterados que se quer proteger
@@ -3934,7 +4021,8 @@ PL_HARD={
   eON:['osso nasal'],ePFN:['prega frontonasal'],ePel:['pelve renal (APRPD)'],eBex:['bexiga'],ePar:['parede vesical'],
   eUre:['ureter'],eCT:['circunferência torácica'],ePla:['espessura da placenta'],
   dvip:['IP do ducto venoso'],rDVIP:['IP do ducto venoso (1º tri)'],rTR:['pico de velocidade da regurgitação tricúspide'],
-  rUtD:['IP uterina direita (1º tri)'],rUtE:['IP uterina esquerda (1º tri)']
+  rUtD:['IP uterina direita (1º tri)'],rUtE:['IP uterina esquerda (1º tri)'],
+  vEsp:['espessura do conteúdo uterino'],vDa:['descolamento (maior medida)'],vDb:['descolamento (outra medida)']
 };
 /* Categoria B — pode ser legitimamente ZERO (achado clínico real, não erro): MBV/ILA=0 é anidrâmnio; colo=0 é o
    mesmo tipo de medida no limite. Hard block só se NEGATIVO (fisicamente impossível). Decisão editorial explícita:
@@ -4253,9 +4341,11 @@ function coer(){
   if(ST.tri1 && ST.tri1.cls==='na-bcf')
     { M.push('<b>Atividade cardíaca</b> não registrada — o laudo descreve só o CCN. Marque presente ou ausente para constar.');
  }
-  if(ST.tri1 && ST.tri1.cls==='suspeito' && ST.tri1.via===null)
-    M.push('Sem atividade cardíaca e sem a <b>via do exame</b> — o critério de perda gestacional depende da via '+
-      '(transvaginal: CCN ≥ 7 mm; transabdominal: ≥ 15 mm). O laudo só descreve o achado.');
+  if(ST.tri1 && ST.tri1.precisaVia)
+    M.push('Falta a <b>via do exame</b>: nesta medida ela muda o diagnóstico'+(ST.tri1.ccn?' (sem batimento, CCN ≥ 7 mm fecha por via transvaginal; por via abdominal, só ≥ 15 mm)':' (os cortes do saco sem embrião são transvaginais)')+
+      '. Até marcar, o laudo só descreve o achado.');
+  if(obitoFet()) M.push('<b>Óbito fetal</b> marcado: documente a ausência de batimento por modo M ou Doppler. Percentis, crescimento e Doppler fetal ficam fora do laudo.');
+  if($('obito').checked && $('gemelar').checked && CTX==='A') M.push('<b>Sem batimento</b> marcado em gestação gemelar: o app compara dois fetos vivos e ainda não redige esse caso. Descreva o óbito à mão.');
   if(ST.rccn && g!==null && IGSRC!=='ccn' && CTX==='B'){
     var dC=Math.round((ST.rccn.g-g)*7), lC=limiarRedata(g);
     if(passaRedata(dC,lC)){
@@ -4263,7 +4353,10 @@ function coer(){
       /* R15.12 (B) — IG vinda de ultrassom anterior: a FEBRASGO fixa a IG pelo exame mais precoce e não a
          recalcula em exames seguintes (US do 3º trimestre, Femina 2025;53(6):831-5, DOI ...536202507). Não sugere
          redatar; só se o exame anterior não tinha CCN (saco gestacional apenas) o CCN de hoje passa a datar. */
-      if(IGSRC==='usant')
+      if($('semBcf').value==='aus')   // R15.30: sem batimento, o CCN diz quando o crescimento parou; não redata (e o botão "Usar esta IG" nem aparece)
+        M.push('O CCN corresponde a <b>'+sdT(ST.rccn.g)+'</b>, '+dTxt+' que a IG do exame ('+sdT(g)+'). '+
+          'Sem batimento, ele não redata a gestação: a diferença pode ser parada do desenvolvimento ou ovulação tardia. O laudo segue a IG do exame.');
+      else if(IGSRC==='usant')
         M.push('O CCN corresponde a <b>'+sdT(ST.rccn.g)+'</b>, '+dTxt+' que a datação do <b>exame anterior</b> ('+sdT(g)+'). '+
           'A FEBRASGO fixa a IG pelo exame mais precoce e não a recalcula em exames seguintes (US do 3º trimestre, 2025): '+
           'mantenha a datação anterior e confira a medida. Só se o exame anterior não tinha CCN (apenas saco gestacional), '+
@@ -4287,6 +4380,8 @@ function coer(){
   if(ST.gemelar && ST.sfgr && ST.sfgr.falta && ST.sfgr.falta.length &&
      (ST.sfgr.cls==='parcial'||ST.sfgr.cls==='incompleto'||ST.sfgr.cls==='sfgr-solitario-pendente'))
     M.push('Restrição seletiva — falta avaliar: '+ST.sfgr.falta.join('; ')+'.');
+  if(obitoFet()){ M=M.filter(function(m){ var x=(m&&typeof m==='object')?m.r:String(m); return /Óbito fetal/.test(x) || !/Doppler|percentil|\bp10\b|p5\b|p95|crescimento|restri|cerebral|umbilical|uterina|diástole|ducto/i.test(x); });   // R15.30
+    if(ST.au||ST.acm||ST.psv||ST.dvip||$('dv').value!=='na'||diastValor()!=='na') M.unshift('Há <b>Doppler fetal</b> preenchido e “sem batimento” marcado: confira qual dos dois está certo. Com o óbito marcado, o Doppler não entra no laudo.'); }
   if(!M.length){box.className='chk';box.innerHTML='';return;}
   var h='<div class="chk-i"><div class="chk-t">Confira antes de laudar</div>';
   M.forEach(function(m){h+=chkLn(m);});
@@ -4430,14 +4525,16 @@ function laudo(){
     if(g!==null){var oo=sd(g);txt.push('Ultrassonografia obstétrica — '+igExt(oo)+'.');txt.push('');}
     if(ST.tri1.txt)txt.push(ST.tri1.txt);
     if(!bloqueiaRastreio){   // R15.23 megabexiga; R15.24 FC embrionária/fetal fora do esperado
-      var b1=bex1Linha(); if(b1) txt.push(b1);
-      var cq=[], fq=fcf1Conc(); if(fq) cq.push(fq); if(bex1Conc()) cq.push(bex1Conc().charAt(0).toUpperCase()+bex1Conc().slice(1));
+      var b1=bex1Linha(); if(b1) txt.push(b1); if(ST.rel&&ST.rel.flag==='peq') txt.push(relTxt()+'.'); if(descLinha()) txt.push(descLinha());
+      var cq=[], fq=fcf1Conc(); if(relConc()) cq.push(relConc()); if(fq) cq.push(fq); if(descTxt()) cq.push(descTxt()); if(bex1Conc()) cq.push(bex1Conc().charAt(0).toUpperCase()+bex1Conc().slice(1));
       if(cq.length){ var c0=cq.join(' '); txt.push(''); txt.push('CONCLUSÃO: '+c0.charAt(0).toLowerCase()+c0.slice(1)); }
     }
     /* C0-C1B.1: removida a injeção genérica de "7 a 14 dias". Cada cenário do C1B já
        carrega seu próprio texto em ST.tri1.txt — 7 a 10 dias nos suspeitos transvaginais
        (janela da própria Table 2), e orientação de limitação técnica / necessidade de
        avaliação transvaginal nos casos TA ou sem via, sem intervalo inventado. */
+    if(bloqueiaRastreio && descLinha()) txt.push(descLinha());   // R15.30
+    if(coloTri1Linha()) txt.push(coloTri1Linha());
     // marcadores de rastreio nao se sobrepoem a diagnostico de perda
     if(ST.tri1.cls==='perda' && (ST.tn||ST.on||ST.rdv||ST.tr))
       txt.push('\nMarcadores de rastreio de aneuploidia não se aplicam diante de perda '+
@@ -4474,9 +4571,7 @@ function laudo(){
       else if(ST.tn.flag==='alto') tt+=' — acima do percentil 95 para o comprimento cabeça-nádegas';
       R.push(tt+'.');
     }
-    if(ST.rel&&ST.rel.flag==='peq')
-      R.push('Saco gestacional pequeno em relação ao '+concepto(0)+' (diferença de '+n1(ST.rel.dif)+
-        ' mm entre o diâmetro médio do saco e o comprimento cabeça-nádegas).');
+    if(ST.rel&&ST.rel.flag==='peq') R.push(relTxt()+'.');
     if(ST.on) R.push('Osso nasal '+(ST.on.flag==='ok'?'presente':'ausente/hipoplásico')+'.');
     if(ST.rdv){
       if(ST.rdv.flag==='ok') R.push('Ducto venoso com onda A positiva.');
@@ -4497,6 +4592,7 @@ function laudo(){
       ' ('+(ST.rut.ref==='cavoretto'?'Cavoretto et al., 2023':'Gómez 2008')+').');
 
     var b1r=bex1Linha(); if(b1r) R.push(b1r);   // R15.23: megabexiga do 1º trimestre no laudo
+    if(descLinha()) R.push(descLinha());
     var alt1=[];
     if(ST.tn&&(ST.tn.flag==='alto'||ST.tn.flag==='alto35')) alt1.push('translucência nucal aumentada');
     if(ST.on&&ST.on.flag==='alt') alt1.push('osso nasal ausente/hipoplásico');
@@ -4530,6 +4626,8 @@ function laudo(){
     }
     var fq1=fcf1Conc();   // R15.24: FC fetal fora da faixa de referência (Pettersen & Faria 2001) — linha própria na conclusão
     if(fq1){ var temC0=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC0 ? fq1 : 'CONCLUSÃO: '+fq1.charAt(0).toLowerCase()+fq1.slice(1)); }
+    [relConc(),descTxt()].forEach(function(x){ if(!x) return;   // R15.30: saco pequeno para o embrião e descolamento, linha própria na conclusão
+      var tC=R.some(function(y){return /^CONCLUSÃO/.test(y);}); R.push(tC ? x : 'CONCLUSÃO: '+x.charAt(0).toLowerCase()+x.slice(1)); });
     var b1c=bex1Conc();   // R15.23: megabexiga é achado morfológico, não marcador — linha própria na conclusão
     if(b1c){ var temC=R.some(function(x){return /^CONCLUSÃO/.test(x);}); R.push(temC ? b1c.charAt(0).toUpperCase()+b1c.slice(1) : 'CONCLUSÃO: '+b1c); }
     /* C0-C1E-04 (C1-P0-09): o IP das uterinas é COMPONENTE do rastreio combinado de
@@ -4992,6 +5090,7 @@ function laudo(){
     T.splice(iConc,0,'CONCLUSÃO: '+cUr); }
   /* C0-C1E-09 (C1-GOV-01): o plano de seguimento NÃO é mais serializado no texto assinado.
      (R14.12: a frase de alta gravidade hemodinâmica passou a ser emitida logo acima, junto da conclusão.) */
+  if(obitoFet()){ var oB=laudoObito(T,iConc); T=oB.T; iConc=oB.i; }   // R15.30
   /* Realce só visual: a conclusão é o que a referência lê primeiro. Como os
      <span> não acrescentam texto, textContent (e portanto o Copiar) fica idêntico. */
   // R14.19 — gemelar: corpo com os DOIS fetos (bloco A, depois B), igual com qualquer feto aberto.
@@ -7001,6 +7100,7 @@ function tamanhoFetal(){
 function sintese(){
   var el=$('sintRes');
   ST.sint=null;
+  if(obitoFet()){ ST.sint={cls:'obito'}; show(el,'bad','Óbito fetal','Sem atividade cardíaca detectável','Crescimento e Doppler fetal não se aplicam. O laudo traz a biometria, sem percentil, e a idade correspondente a ela.'); return; }
   var g=getGA(), di=diastValor(), dvv=$('dv').value;
   var precoce0=(g!==null&&g<32), aedf0=(di==='zero'||di==='rev');
 
@@ -7726,9 +7826,13 @@ function fcfLeitura(g,v){
       if(v<poor) R.prog={flag:'grave',txt:'abaixo de '+poor+' bpm — faixa "poor/dismal" da tabela prognóstica de Doubilet'};
       else if(v<lo) R.prog={flag:'baixo',txt:'abaixo do limite prognóstico de '+lo+' bpm (Doubilet & Benson 1995)'};
       else R.prog={flag:'ok',txt:'acima do limite prognóstico de '+lo+' bpm (Doubilet & Benson 1995)'};
+      if(R.prog.flag!=='ok') R.prog.txt+=(v<poor)?'; perda no 1º trimestre em 61% dos casos (Doubilet & Benson 2005)':(v>=poor?'; perda no 1º trimestre em 17% dos casos, contra 9% com FC normal (Doubilet & Benson 2005)':'');
       if(v>=rap) R.rap={txt:'≥ '+rap+' bpm — FC embrionária rápida (Doubilet et al. 2000); no estudo, o achado isolado teve bom prognóstico'};
     }
   }
+  /* R15.30 — 7+1 a 8+0: Doubilet & Benson 1995 não fixaram o limite inferior (poucos óbitos), mas TODOS os embriões abaixo de 110 bpm evoluíram
+     para perda. "7,1–8,0" cobre os mesmos dias nas duas leituras (semana decimal ou semana+dia). Só o limiar de mau prognóstico; nunca diagnóstico. */
+  if(d>=50 && d<=56 && v<110) R.prog={flag:'grave',tardia:true,txt:'abaixo de 110 bpm entre 7s1d e 8s0d — no estudo de Doubilet & Benson 1995, todos os embriões nessa faixa evoluíram para perda (grupo pequeno)'};
   if(g>=6 && g<10){
     var kf=Math.floor(g*2)/2, kc=Math.min(14,Math.round(g*2)/2), a=FCF_SB[kf], b=FCF_SB[kc];
     var noDoub=(d>=42&&d<=49&&d!==44);
@@ -7779,6 +7883,11 @@ function fcfLeitura(g,v){
 function fcfTextos(g,v){
   if(!(v>0)||g===null) return null;
   var R=fcfLeitura(g,v), nome=(concepto()==='feto')?'fetal':'embrionária', o={v:v,corpo:'',conc:null,semRef:false};   // R15.25: mesmo léxico do laudo
+  if(R.prog && R.prog.tardia){   // R15.30
+    o.corpo=', abaixo de 110 bpm, faixa associada a pior prognóstico nesta idade gestacional';
+    o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, abaixo de 110 bpm, faixa associada a pior prognóstico nesta idade gestacional, porém não diagnóstica de perda gestacional. Sugere-se controle ultrassonográfico em 7 a 10 dias.';
+    return o;
+  }
   if(R.prog && R.prog.flag!=='ok'){
     var d=Math.round(g*7), lo=(d<=43)?100:120, poor=(d<=43)?90:110;     // mesmos limites de fcfLeitura (Doubilet & Benson)
     o.corpo=', abaixo do esperado para a idade gestacional (limite de '+lo+' bpm)';
@@ -8101,6 +8210,84 @@ function rastreio(){
 }
 
 /* ================= 1º TRIMESTRE ================= */
+/* R15.30 — PERDA GESTACIONAL (pedido do médico, 25/12/2026: "quero que ele faça o diagnóstico para repetir a ultrassom, ou então já diga
+   óbito embrionário, abortamento retido ou incompleto, independente da via"). A via só é pedida onde ela muda o diagnóstico:
+     CCN < 7 mm ................ repetir em 7 a 10 dias, em qualquer via
+     CCN 7 a 14,9 mm ........... transvaginal fecha; abdominal pede complementação transvaginal
+     CCN >= 15 mm .............. fecha em qualquer via (Doubilet 2013, nota da Tabela 1)
+     saco < 16 mm sem embrião .. gestação inicial, repetir em 11 a 14 dias (prazos da FEBRASGO nº 63 e 2025: 11 com vesícula, 14 sem)
+     saco >= 16 mm ............. transvaginal: 16–24 repetir, >= 25 anembrionada; abdominal pede complementação
+   A IDADE GESTACIONAL NÃO FECHA diagnóstico (FEBRASGO 2025 usa tamanho e intervalo). Nomes: óbito embrionário até 10+6 e fetal a partir de
+   11+0 (SRU 2024); retido, incompleto, completo e inevitável pela FEBRASGO 2025 (Femina 53(1):47-52, Quadro 1). */
+function viaPede(){ return '<div class="viaQ"><button type="button" class="apply" data-viaq="tv">Foi transvaginal</button><button type="button" class="apply" data-viaq="ta">Foi abdominal</button></div>'; }
+function formaPerda(){ var c=$('vColo').value;
+  return c==='abe' ? 'com colo uterino aberto, compatível com abortamento inevitável (em curso)' : 'compatível com abortamento retido'+(c==='fec'?', com colo uterino fechado':''); }
+function fcEsperada(g){   // faixa de referência da FC já usada pelo app, em texto curto
+  if(g===null) return '';
+  if(g>=6&&g<10){ var a=FCF_SB[Math.floor(g*2)/2]; return a?a[0]+' a '+a[2]+' bpm':''; }
+  if(g>=10+3/7-1e-9&&g<14){ var r=FCF_PF01[Math.floor(g)]; return r?r[0]+' a '+r[2]+' bpm':''; }
+  return ''; }
+function relTxt(){ return 'Saco gestacional pequeno em relação ao '+concepto(0)+' (diferença de '+n1(ST.rel.dif)+
+  ' mm entre o diâmetro médio do saco e o comprimento cabeça-nádegas)'; }
+function relConc(){ return (ST.rel && ST.rel.flag==='peq' && ST.tri1 && ST.tri1.cls==='evolucao') ? relTxt()+', achado associado a maior risco de perda gestacional, sem critério diagnóstico'+
+  (/em 7 a 10 dias/.test(fcf1Conc()||'')?'':'. Sugere-se nova ultrassonografia em 7 a 10 dias'+(VIA_VIAB==='ta'?', por via transvaginal':''))+'.' : null; }
+/* R15.30 (pedido do médico, 25/12/2026) — descolamento ovular / hematoma subcoriônico no próprio 1º trimestre: medida, local e proporção do saco.
+   Só descreve: as definições de pequeno e grande variam entre os estudos (Bennett 1996 usa a circunferência; outros, área ou diâmetro). */
+function descV(){ return (CTX==='B' && VIAB_MODE!=='none') ? $('vDesc').value : ''; }
+function descTxt(){ if(descV()!=='pres') return null;
+  var a=val('vDa')===null?null:valmm('vDa'), b=val('vDb')===null?null:valmm('vDb'), l=$('vDloc').value, p=$('vDpro').value, m=[a,b].filter(function(x){ return x!==null; }).sort(function(x,y){ return y-x; });
+  return 'Área de descolamento ovular (hematoma subcoriônico)'+(m.length?' medindo '+m.map(function(x){ return n1(x/10); }).join(' x ')+' cm':'')+
+    (l?(l==='oi'?', junto ao orifício interno do colo':', de localização '+l):'')+(p?', com tamanho estimado em '+(p==='p'?'menos de 10%':p==='m'?'10 a 50%':'mais de 50%')+' do saco gestacional':'')+'.'; }
+function descLinha(){ return descV()==='aus' ? 'Sem área de descolamento identificável.' : descTxt(); }
+function coloTri1Linha(){   // colo marcado num quadro que ainda não fechou: entra no corpo, porque o texto do diagnóstico só o cita na perda
+  if(CTX!=='B' || $('coloVBox').style.display==='none' || !$('vColo').value || (ST.tri1&&/colo uterino/.test(ST.tri1.txt||''))) return null;
+  return 'Colo uterino '+($('vColo').value==='abe'?'aberto':'fechado')+'.'; }
+function pintaDesc(){
+  var el=$('descRes'), v=descV(); $('descVBox').style.display=(CTX==='B'&&VIAB_MODE!=='none')?'':'none'; $('vDescMed').style.display=(v==='pres')?'':'none';
+  if(v!=='pres'){ hide(el); return; }
+  var a=val('vDa'), b=val('vDb'); show(el,'wr',(a!==null&&b!==null)?n1(Math.max(a,b))+' x '+n1(Math.min(a,b))+' cm':'Descolamento','Vai para o corpo e a conclusão do laudo',
+    (a===null||b===null?'Meça a área em dois eixos. ':'')+($('vDpro').value==='g'?'Hematoma grande: perda de 19%, contra 8% no pequeno (Bennett 1996). ':'')+'Descreva também o sangramento, se houver.'); }
+function vvTxt(){ var v=$('vVV').value; return v==='ok'?', com vesícula vitelina e sem embrião identificável':v==='nv'?', sem vesícula vitelina nem embrião identificáveis':', sem embrião identificável'; }
+function prazoSaco(){ var v=$('vVV').value; return v==='ok'?'após 11 dias':v==='nv'?'após 14 dias':'em 11 a 14 dias'; }   // FEBRASGO nº 63 e Femina 2025: 11 dias com vesícula, 14 sem
+function semSaco(){   // cavidade sem saco gestacional
+  var el=$('viabRes'), tl=$('q1Term'), cav=$('vCav').value, prev=$('vPrev').value, flu=$('vFlu').value, esp=val('vEsp')===null?null:valmm('vEsp'), colo=$('vColo').value, t;
+  $('vHetBox').style.display=(cav==='het')?'':'none';
+  if(cav===''){ hide(el); hide(tl); return; }
+  if(cav==='het'){
+    t='Cavidade uterina com conteúdo heterogêneo'+(esp!==null?', com espessura de '+mmTL(esp):'')+(flu==='sim'?', com fluxo ao Doppler':flu==='nao'?', sem fluxo ao Doppler':'')+', sem saco gestacional identificável'+
+      (colo==='abe'?', com colo uterino aberto':colo==='fec'?', com colo uterino fechado':'')+' — achado sugestivo de abortamento incompleto. '+
+      (prev==='sim'?'Correlacionar com o quadro clínico.':'Correlacionar com o quadro clínico e com o beta-hCG: sem gestação intrauterina documentada previamente, não se exclui gestação ectópica.');
+    ST.tri1={cls:prev==='sim'?'perda':'suspeito',semSaco:'het',via:VIA_VIAB,txt:t};
+    show(el,prev==='sim'?'bad':'wr','Sugestivo de abortamento incompleto','Conteúdo heterogêneo, sem saco',
+      (prev==='sim'?'':'Gestação intrauterina não documentada antes: afastar ectópica. ')+'A espessura isolada não define restos ovulares (não há corte validado) e a ausência de fluxo não os exclui.');
+  } else if(prev==='sim'){
+    t='Cavidade uterina vazia, sem saco gestacional identificável, em gestação intrauterina documentada em exame anterior'+(colo==='abe'?', com colo uterino aberto':colo==='fec'?', com colo uterino fechado':'')+' — achado compatível com abortamento completo.';
+    ST.tri1={cls:'perda',semSaco:'vaz',via:VIA_VIAB,txt:t};
+    show(el,'bad','Compatível com abortamento completo','Cavidade vazia, com saco visto antes','');
+  } else {
+    t='Cavidade uterina vazia, sem saco gestacional identificável. Com beta-hCG positivo, caracteriza gestação de localização desconhecida: considerar gestação inicial ainda não visível, gestação ectópica ou abortamento completo. '+
+      'Correlacionar com beta-hCG seriado e controle ultrassonográfico.';
+    ST.tri1={cls:'indeterminado',semSaco:'pld',via:VIA_VIAB,txt:t};
+    show(el,'wr','Localização desconhecida','Útero vazio, sem saco visto antes','Não chame de abortamento completo sem um saco intrauterino documentado antes: afaste gestação ectópica.');
+  }
+  show(tl,'nt','Para o laudo','',t);
+}
+/* óbito fetal no 2º/3º trimestre (só gestação única; no gemelar o app compara dois fetos vivos) */
+function obitoFet(){ var o=$('obito'); return CTX==='A' && !!(o&&o.checked) && !$('gemelar').checked; }
+var OB_FORA=/^(PFE\b|FCF:|Artéria|Artérias|PSV|Relação cerebroplacentária|Ducto venoso|Incisura|Comparação com exame anterior|Idade gestacional estimada pela biometria|Osso longo|Restrição|Discordância)/;
+function laudoObito(T,iConc){   // reescreve o laudo: sem percentil, sem Doppler, sem síntese de crescimento
+  var g=getGA(), corpo=T.slice(1,iConc).filter(function(l){ return l.trim()!=='' && !OB_FORA.test(l); }), velho=T.slice(iConc).map(function(l){ return l.trim(); });
+  var N=[String(T[0]).replace(/ com Dopplervelocimetria/,''),'','Feto único, sem atividade cardíaca detectável.']; if(ST.pfe) N.push('PFE: '+Math.round(ST.pfe.w)+' g.');
+  corpo.forEach(function(l){ N.push(l); }); N.push(''); var i=N.length;
+  var gb=igBioHCFL(valmm('bCC'),valmm('bFL')), ach=estruturaisFetais().filter(function(x){ return !/osso longo/.test(x); });
+  N.push('CONCLUSÃO: óbito fetal (sem atividade cardíaca detectável)'+(g!==null&&g<20?', compatível com abortamento retido':'')+'.'+
+    (gb!==null?' Biometria correspondente a '+igExt(sd(gb))+'.':'')+(ach.length?' '+(ach.length>1?'Achados morfológicos: ':'Achado morfológico: ')+listaPt(ach)+'.':''));
+  velho.forEach(function(l){ l=l.replace(/^CONCLUSÃO:\s*/,''); if(/^(Placenta prévia|Suspeita de placenta prévia|Placenta)/.test(l)) N.push(l.replace(/;? *sugere-se reavaliação[^.]*(?=\.)/i,'')); else if(/\(achado materno\)\.$/.test(l)) N.push(l); });
+  var cU=coloUrg(); if(cU) N.push(cU);
+  return {T:N,i:i}; }
+function obitoTela(){   // no óbito, percentil, leitura do Doppler, territórios e roteiro de investigação só valeriam para feto vivo
+  ['dopBox','seqBox','guiaBox'].forEach(function(i){ var b=$(i); if(b){ b.className=b.className.replace(/ ?\bon\b/,''); b.innerHTML=''; } }); hide($('pRes')); hide($('vRes'));
+  var e=$('estPfe'); if(e){ e.textContent=(ST.pfe?Math.round(ST.pfe.w)+' g · ':'')+'óbito fetal'; e.className='alt'; } }
 function viabilidade(){
   var el=$('viabRes'), tl=$('q1Term'), rel=$('relRes');
   var ccn=valmm('rCCN'), d=valmm('dmsg'), bcf=$('semBcf').value, semB=(bcf==='aus'), g=getGA();
@@ -8108,7 +8295,9 @@ function viabilidade(){
   ST.tri1=null; ST.saco=null; ST.rccn=null; ST.rel=null;
   $('viabCard').style.display=(CTX==='B')?'':'none';
   $('segAntBox').style.display=(CTX==='B')?'':'none';
+  $('coloVBox').style.display='none'; pintaDesc();
   if(CTX!=='B'){hide(el);hide(tl);hide(rel);return;}
+  if(VIAB_MODE==='none'){ hide(rel); $('coloVBox').style.display=''; $('segAntBox').style.display='none'; semSaco(); return; }
   // R14.48 — FCF embrionária digitada = atividade cardíaca vista: com o campo em branco, marca "Presente"
   // (visível no seletor; o médico pode trocar). Com "Ausente" marcado, a contradição vai ao Confira.
   if(bcf==='' && VIAB_MODE==='embryo' && val('fcf1')!==null){ $('semBcf').value='pres'; bcf='pres'; }
@@ -8125,7 +8314,7 @@ function viabilidade(){
     hide(rel);
     if(ccn===null){
       /* R15.4 (N21): a atividade cardíaca vista e a FCF não dependem do CCN para entrar no laudo. */
-      hide(tl);
+      hide(tl); if(semB) $('coloVBox').style.display='';
       if(bcf==='pres'){
         var fcf0=val('fcf1');
         ST.tri1={cls:'evolucao',ccn:null,txt:concepto(1)+' com atividade cardíaca presente'+
@@ -8162,47 +8351,43 @@ function viabilidade(){
     if(ccn<45) dp+=' · rastreio de aneuploidias só a partir de 4,5 cm';
 
     if(semB){
-      /* C0-C1B-02 — limiar dimensional por via.
-         TV: CCN >= 7,0 mm fecha (Table 2, transvaginal).
-         TA: só a exceção explícita da fonte, CCN >= 15,0 mm.
-         via null: nada fecha pelo tamanho — a via não é inferida. */
-      var fecha = (via==='tv' && ccn>=7) || (via==='ta' && ccn>=15);
-      if(via===null){
-        var txtSemVia=concepto(1)+' com CCN de '+mmTL(ccn)+', sem atividade cardíaca detectável.';   // R14.47: a via que falta vai ao Confira
-        ST.tri1={cls:'suspeito',ccn:ccn,via:null,txt:txtSemVia};
-        show(el,'nt',sdT(gp),'Informe a via de aquisição',
-          'Informe a via de aquisição para aplicar o critério diagnóstico. Os limiares da '+
-          'SRU/Doubilet são <b>transvaginais</b> (CCN ≥ 0,7 cm); por via transabdominal a '+
-          'única exceção descrita é CCN ≥ 1,5 cm. A medida segue válida para datação.');
-        show(tl,'nt','Para o laudo','',txtSemVia);
-      } else if(fecha){
-        var txtPerda='Por via '+viaTxt+', '+concepto(0)+' com CCN de '+mmTL(ccn)+', sem atividade '+
-          'cardíaca detectável — achado diagnóstico de perda gestacional precoce.';
+      /* C0-C1B-02 e R15.30 — limiar dimensional: >= 15 mm fecha em qualquer via; de 7 a 14,9 mm depende da via; < 7 mm repete. */
+      var fecha = ccn>=15 || (via==='tv' && ccn>=7), pre=viaTxt?('Por via '+viaTxt+', '+concepto(0)):concepto(1), feE=fcEsperada(gp);
+      $('coloVBox').style.display='';
+      feE=feE?' Nesta idade, a FC esperada é de '+feE+'.':'';
+      if(fecha){
+        var obN=(concepto(0)==='feto')?'óbito fetal':'óbito embrionário';
+        var txtPerda=pre+' com CCN de '+mmTL(ccn)+', sem atividade '+
+          'cardíaca detectável — achado diagnóstico de perda gestacional precoce ('+obN+'), '+formaPerda()+'.';
         ST.tri1={cls:'perda',ccn:ccn,via:via,txt:txtPerda};
-        show(el,'bad',sdT(gp),'Perda gestacional precoce',
-          'CCN de '+cmTL(ccn)+' sem atividade cardíaca por via '+viaTxt+'. Preenche critério '+
-          'diagnóstico da SRU/Doubilet '+(via==='tv'?'(≥ 0,7 cm por via transvaginal).'
-            :'(exceção transabdominal: embrião ≥ 1,5 cm).'));
+        show(el,'bad',sdT(gp),obN.charAt(0).toUpperCase()+obN.slice(1),
+          'CCN de '+cmTL(ccn)+' sem atividade cardíaca'+(viaTxt?' por via '+viaTxt:'')+'. Preenche critério '+
+          'diagnóstico da SRU/Doubilet, adotado pela FEBRASGO '+(ccn>=15?'(≥ 1,5 cm vale em qualquer via).':'(≥ 0,7 cm por via transvaginal).')+feE);
         show(tl,'nt','Para o laudo','',txtPerda);
-      } else if(via==='ta'){
+      } else if(ccn<7){
+        var txtSusp=pre+' com CCN de '+mmTL(ccn)+', sem atividade '+
+          'cardíaca detectável. Achado suspeito, sem critério diagnóstico de perda gestacional. '+
+          'Sugere-se nova ultrassonografia em 7 a 10 dias'+(via==='ta'?', por via transvaginal':'')+'.';
+        ST.tri1={cls:'suspeito',ccn:ccn,via:via,txt:txtSusp};
+        show(el,'wr',sdT(gp),'Repetir em 7 a 10 dias',
+          'CCN abaixo de 0,7 cm sem atividade cardíaca não fecha diagnóstico, em nenhuma via e em nenhuma idade gestacional: pode ser ovulação tardia.'+feE);
+        show(tl,'nt','Para o laudo','',txtSusp);
+      } else if(via===null){
+        var txtSemVia=concepto(1)+' com CCN de '+mmTL(ccn)+', sem atividade cardíaca detectável.';   // R14.47: a via que falta vai ao Confira
+        ST.tri1={cls:'suspeito',ccn:ccn,via:null,precisaVia:true,txt:txtSemVia};
+        show(el,'wr',sdT(gp),'O diagnóstico depende da via',
+          'Entre 0,7 e 1,4 cm, a via muda a conclusão: transvaginal fecha óbito; abdominal pede complementação.'+feE+viaPede());
+        show(tl,'nt','Para o laudo','',txtSemVia);
+      } else {
         var txtTA='Exame transabdominal sem demonstração de atividade cardíaca; '+concepto(0)+' com '+
           'CCN de '+mmTL(ccn)+', abaixo do critério transabdominal (15 mm), '+
-          'não permitindo diagnóstico definitivo por este achado isolado.';
+          'não permitindo diagnóstico definitivo por este achado isolado. Sugere-se complementação por via transvaginal.';
         ST.tri1={cls:'suspeito',ccn:ccn,via:via,txt:txtTA};
         show(el,'wr',sdT(gp),'Suspeito — avaliação transvaginal necessária',
           'Por via transabdominal isolada, a SRU/Doubilet só admite diagnóstico com embrião '+
           '≥ 1,5 cm. O corte de 0,7 cm é <b>transvaginal</b> e não é transportável. '+
-          'A avaliação transvaginal é necessária para aplicar os critérios formais.');
+          'A avaliação transvaginal é necessária para aplicar os critérios formais.'+feE);
         show(tl,'nt','Para o laudo','',txtTA);
-      } else {
-        var txtSusp='Por via transvaginal, '+concepto(0)+' com CCN de '+mmTL(ccn)+', sem atividade '+
-          'cardíaca detectável. Achado suspeito, sem critério diagnóstico de perda gestacional. '+
-          'Sugere-se reavaliação em 7 a 10 dias.';
-        ST.tri1={cls:'suspeito',ccn:ccn,via:via,txt:txtSusp};
-        show(el,'wr',sdT(gp),'Suspeito — não diagnóstico',
-          'CCN abaixo de 0,7 cm sem atividade cardíaca não fecha diagnóstico por via '+
-          'transvaginal. Reavaliação em 7 a 10 dias.');
-        show(tl,'nt','Para o laudo','',txtSusp);
       }
     } else if(bcf==='pres'){
       // R14.48 — FCF no laudo (modelo CBR-FEBRASGO 2026: "atividade cardíaca presente, com frequência de X bpm")
@@ -8238,27 +8423,13 @@ function viabilidade(){
       var dif=d-ccn, base='Saco '+cmTL(d)+' − CCN '+cmTL(ccn)+' = <b>'+n2(dif/10)+' cm</b>';
       if(dif<0){show(rel,'bad','Medida impossível','Saco menor que o embrião',
         base+'. Reconfira as duas medidas.');ST.rel={flag:'erro',dif:dif};}
-      /* C0-C1B.2: "small gestational sac in relation to the size of the embryo"
-         (<5 mm entre DMSG e CCN) é item da Table 2 da SRU/Doubilet, que é
-         transvaginal. Por TA isolada ou sem via registrada, a medida continua
-         descrita mas não vira achado suspeito formal, e nenhum intervalo de
-         reavaliação é sugerido. A janela da própria tabela é 7 a 10 dias. */
-      else if(cmpMedida(dif,5)<0 && via==='tv'){
-        show(rel,'wr','Saco gestacional pequeno para o embrião','Diferença menor que 0,5 cm',
-          base+'. Achado suspeito pelos critérios transvaginais da SRU/Doubilet — '+
-          'reavaliação em 7 a 10 dias.');
-        ST.rel={flag:'peq',dif:dif,via:'tv'};}
-      else if(cmpMedida(dif,5)<0 && via==='ta'){
-        show(rel,'nt','Diferença menor que 0,5 cm','Critério transvaginal não aplicado',
-          base+'. O critério de saco pequeno em relação ao embrião pertence à tabela '+
-          '<b>transvaginal</b> da SRU/Doubilet e não é aplicado formalmente à via '+
-          'transabdominal isolada.');
-        ST.rel={flag:'indeterminado',dif:dif,via:'ta'};}
+      /* C0-C1B.2 e R15.30: diferença < 5 mm (Bromley 1991; Table 2 da SRU/Doubilet) é achado SUSPEITO. Só pede repetição, nunca fecha
+         diagnóstico; por isso vale em qualquer via, e na abdominal a repetição é por via transvaginal. */
       else if(cmpMedida(dif,5)<0){
-        show(rel,'nt','Diferença menor que 0,5 cm','Informe a via de aquisição',
-          base+'. O critério de saco pequeno em relação ao embrião é <b>transvaginal</b> '+
-          '(SRU/Doubilet) — informe a via de aquisição para aplicá-lo.');
-        ST.rel={flag:'indeterminado',dif:dif,via:null};}
+        show(rel,'wr','Saco gestacional pequeno para o embrião','Diferença menor que 0,5 cm',
+          base+'. Achado suspeito (SRU/Doubilet), não diagnóstico: com batimento presente, 15 de 16 evoluíram para perda em Bromley 1991; em série não selecionada, '+
+          'ao menos 6 de 17 seguiram normais (Rowling 1997). Repetir em 7 a 10 dias'+(via==='ta'?', por via transvaginal':'')+'.');
+        ST.rel={flag:'peq',dif:dif,via:via};}
       else{show(rel,'ok','Relação adequada','Diferença de 0,5 cm ou mais',base+'.');
         ST.rel={flag:'ok',dif:dif};}
     } else hide(rel);
@@ -8272,21 +8443,24 @@ function viabilidade(){
   var viaV=VIA_VIAB;
   /* C0-C1B-03 — os cortes de DMSG da Table 2 são TRANSVAGINAIS. Sem via, ou por via
      transabdominal isolada, nenhum deles fecha diagnóstico nem suspeita formal. */
+  var txtIni='Saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+', compatível com gestação inicial. Sugere-se nova ultrassonografia '+prazoSaco()+'.', notaVV=$('vVV').value?'':' Marque a vesícula: com ela o prazo é de 11 dias; sem ela, de 14.';
+  if(d<16 && viaV!=='tv'){   // R15.30: abaixo de 16 mm a via não muda nada
+    ST.tri1={cls:'inicial',via:viaV,txt:txtIni};
+    show(el,'nt',cmTL(d),'Repetir '+prazoSaco(),'Pode ser gestação inicial normal.'+notaVV+' '+igSacoTxt(gs));
+    show(tl,'nt','Para o laudo','',txtIni);
+    return;
+  }
   if(viaV===null){
-    var txtDsv='Saco gestacional com diâmetro médio de '+cmTL(d)+', sem embrião identificável. '+
-      'Via de aquisição não registrada — critério diagnóstico não aplicado.';
-    ST.tri1={cls:'indeterminado',via:null,txt:txtDsv};
-    show(el,'nt',cmTL(d),'Informe a via de aquisição',
-      'Informe a via de aquisição para aplicar o critério diagnóstico. Os cortes de DMSG '+
-      'implementados (1,6 e 2,5 cm) são os critérios <b>transvaginais</b> da SRU/Doubilet. '+
-      igSacoTxt(gs));
+    var txtDsv='Saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+'.';
+    ST.tri1={cls:'indeterminado',via:null,precisaVia:true,txt:txtDsv};
+    show(el,'wr',cmTL(d),'O diagnóstico depende da via',
+      'Os cortes de 1,6 e 2,5 cm são <b>transvaginais</b> (SRU/Doubilet, FEBRASGO). '+igSacoTxt(gs)+viaPede());
     show(tl,'nt','Para o laudo','',txtDsv);
     return;
   }
   if(viaV==='ta'){
-    var txtDta='Exame transabdominal: saco gestacional com diâmetro médio de '+cmTL(d)+', sem '+
-      'embrião identificável. Os critérios de DMSG implementados são transvaginais, não '+
-      'permitindo diagnóstico formal por esta via isolada.';
+    var txtDta='Exame transabdominal: saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+', não '+
+      'permitindo diagnóstico definitivo por esta via isolada. Sugere-se complementação por via transvaginal.';
     ST.tri1={cls:'indeterminado',via:'ta',txt:txtDta};
     show(el,'wr',cmTL(d),'Avaliação transvaginal necessária',
       'Os critérios implementados de DMSG são os critérios <b>transvaginais</b> da SRU/Doubilet; '+
@@ -8296,29 +8470,29 @@ function viabilidade(){
     return;
   }
   if(d>=25){
-    var txtPerdaSaco='Por via transvaginal, saco gestacional com diâmetro médio de '+cmTL(d)+
-      ', sem embrião identificável — achado diagnóstico de perda gestacional precoce.';
+    var txtPerdaSaco='Por via transvaginal, saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+
+      ' — achado diagnóstico de perda gestacional precoce (gestação anembrionada), '+formaPerda()+'.';
+    $('coloVBox').style.display='';
     ST.tri1={cls:'perda',via:'tv',txt:txtPerdaSaco};
-    show(el,'bad',cmTL(d),'Perda gestacional precoce',
+    show(el,'bad',cmTL(d),'Gestação anembrionada',
       'DMSG ≥ 2,5 cm sem embrião por via transvaginal preenche critério diagnóstico da '+
       'SRU/Doubilet.');
     show(tl,'nt','Para o laudo','',txtPerdaSaco);
     return;
   }
   var vt,vc,vd=igSacoTxt(gs);
-  if(d>=16){ vc='wr'; vt='Suspeito — não diagnóstico';
+  if(d>=16){ vc='wr'; vt='Repetir em 7 a 10 dias';
     var txtSuspSaco='Por via transvaginal, saco gestacional com diâmetro médio de '+cmTL(d)+
-      ', sem embrião identificável. Achado suspeito, sem critério diagnóstico. '+
-      'Sugere-se reavaliação em 7 a 10 dias.';
+      vvTxt()+'. Achado suspeito, sem critério diagnóstico. '+
+      'Sugere-se nova ultrassonografia em 7 a 10 dias.';
     ST.tri1={cls:'suspeito',via:'tv',txt:txtSuspSaco};
     vd='Entre 1,6 e 2,4 cm sem embrião não fecha diagnóstico por via transvaginal '+
       '(SRU/Doubilet) — reavaliação em 7 a 10 dias. '+vd;
     show(tl,'nt','Para o laudo','',txtSuspSaco);
-  } else { vc='nt'; vt='Abaixo do limiar diagnóstico';
-    var txtInicial='Saco gestacional com diâmetro médio de '+cmTL(d)+
-      ', sem embrião identificável, compatível com gestação inicial.';
+  } else { vc='nt'; vt='Repetir '+prazoSaco();
+    var txtInicial=txtIni;
     ST.tri1={cls:'inicial',via:'tv',txt:txtInicial};
-    vd='Pode ser gestação inicial normal. '+vd;
+    vd='Pode ser gestação inicial normal.'+notaVV+' '+vd;
     show(tl,'nt','Para o laudo','',txtInicial);
   }
   show(el,vc,cmTL(d),vt,vd);
@@ -8353,8 +8527,8 @@ function segAnterior(){
      presente" e "não avaliada" eram puladas e o prazo do exame anterior escrevia perda gestacional. */
   var embVisto = (VIAB_MODE==='embryo');
   var temEmb = embVisto && valmm('rCCN')!==null;
-  if(!t||dias===null||!ant){hide(el);return;}
-  if(ant==='sim' && semB && embVisto){
+  if(VIAB_MODE==='none'||!t||dias===null||!ant){hide(el);return;}
+  if(ant==='sim' && semB && embVisto){ var obA=(concepto(0)==='feto')?' (óbito fetal), ':' (óbito embrionário), ';
     /* C0-C1B-05: cessação de atividade cardíaca previamente documentada continua sendo
        diagnóstico imediato, sem limiar temporal artificial — mas a AUSÊNCIA no exame
        atual precisa ter qualidade técnica suficiente para ser afirmada. */
@@ -8365,17 +8539,17 @@ function segAnterior(){
       ST.tri1={cls:'perda', reason:'previous_cardiac_activity', via:'tv',
         txt:'Por via transvaginal, ausência de atividade cardíaca embrionária no exame atual '+
           'após atividade cardíaca previamente documentada — achado diagnóstico de perda '+
-          'gestacional precoce.'};
+          'gestacional precoce'+obA+formaPerda()+'.'};
       viabMarcaPerdaAnterior();
       return;
     }
-    if(viaAt==='ta' && ccnAt!==null && ccnAt>=15){
+    if(viaAt!=='tv' && ccnAt!==null && ccnAt>=15){
       show(el,'bad','Perda gestacional precoce','Cessação de atividade cardíaca previamente documentada',
-        'Exame transabdominal com embrião ≥ 1,5 cm — dentro da exceção transabdominal descrita pela SRU.');
-      ST.tri1={cls:'perda', reason:'previous_cardiac_activity', via:'ta',
-        txt:'Por via transabdominal, embrião com CCN de '+mmT(ccnAt)+' sem atividade cardíaca '+
+        (viaAt==='ta'?'Exame transabdominal com embrião':'Embrião')+' ≥ 1,5 cm — o critério vale em qualquer via (SRU).');
+      ST.tri1={cls:'perda', reason:'previous_cardiac_activity', via:viaAt,
+        txt:(viaAt==='ta'?'Por via transabdominal, '+concepto(0):concepto(1))+' com CCN de '+mmT(ccnAt)+' sem atividade cardíaca '+
           'no exame atual, após atividade cardíaca previamente documentada — achado '+
-          'diagnóstico de perda gestacional precoce.'};
+          'diagnóstico de perda gestacional precoce'+obA+formaPerda()+'.'};
       viabMarcaPerdaAnterior();
       return;
     }
@@ -8427,7 +8601,8 @@ function segAnterior(){
       txt:'Por via transvaginal, ausência de embrião com atividade cardíaca após '+dias+
         ' dias de exame transvaginal que demonstrava saco gestacional '+
         (t==='sacsem'?'sem':'com')+' vesícula vitelina, preenchendo critério temporal para '+
-        'perda gestacional precoce.'};
+        'perda gestacional precoce, '+formaPerda()+'.'};
+    $('coloVBox').style.display='';
     viabMarcaPerdaAnterior();
   } else {
     show(el,'wr','Ainda dentro do prazo','Faltam '+(lim-dias)+' dia(s) para o limiar de '+lim,
@@ -9252,6 +9427,7 @@ function runNucleo(){
   if(!GEM_SILENT) try{ resumosCartoes(); }catch(_){}
   marcarPendentes();marcarBloqueios();pintaCampos();faixaEstado();proximoPendente();dobraOrigem();try{ r15UI(); }catch(_){}pintaCalc('utCalc','utRes');pintaCalc('rUtCalc','rUtRes');corDiast();igPorCampo();if(!GEM_SILENT){ if(UNDO_SNAP&&exameTemConteudo()) escondeDesfazer(); try{ compPacMostra(); }catch(_){} try{ faixaCampos(); }catch(_){} try{ igSaltoCheca(); }catch(_){} }
   badge();pontosAba();
+  document.body.classList.toggle('obito',obitoFet()); if(obitoFet()) obitoTela();   // R15.30
   devolveRolagem(_anc);
 }
 
@@ -10119,19 +10295,22 @@ $('semBcf').addEventListener('change',run);
 // Não limpa campo, não muda estado clínico, não chama run(), não persiste.
 function renderViabUI(){
   var emb = VIAB_MODE==='embryo';
+  var nada = VIAB_MODE==='none';   // R15.30
   $('vEmb').className = emb?'on':'';
-  $('vSac').className = emb?'':'on';
+  $('vSac').className = (emb||nada)?'':'on';
+  $('vNada').className = nada?'on':'';
   $('ccnBloco').style.display = emb?'':'none';
-  var mostraSaco = !emb || SAC_REL_ENABLED;
+  $('nadaBloco').style.display = nada?'':'none'; $('vVVBox').style.display = (!emb&&!nada)?'':'none';
+  var mostraSaco = !nada && (!emb || SAC_REL_ENABLED);
   $('sacBloco').style.display = mostraSaco?'':'none';
   $('lnkSacoRel').style.display = (emb && !SAC_REL_ENABLED) ? '' : 'none';
 }
 function setViabMode(m){
-  // MICROFIX B3 (item 2): só aceita os dois valores válidos — estado anterior
+  // MICROFIX B3 (item 2): só aceita os valores válidos — estado anterior
   // preservado se vier algo fora do domínio.
-  if(m!=='embryo' && m!=='sac_only') return;
+  if(m!=='embryo' && m!=='sac_only' && m!=='none') return;
   VIAB_MODE=m;
-  if(m==='sac_only') SAC_REL_ENABLED=false;
+  if(m!=='embryo') SAC_REL_ENABLED=false;
   renderViabUI();
   salvaEstado();
   run();
@@ -10361,6 +10540,12 @@ $('pickBio').addEventListener('click',function(){
 });
 $('vEmb').addEventListener('click',function(){setViabMode('embryo');});
 $('vSac').addEventListener('click',function(){setViabMode('sac_only');});
+$('vNada').addEventListener('click',function(){setViabMode('none');});
+['vCav','vFlu','vPrev','vColo','vVV','vDesc','vDloc','vDpro','vEsp','vDa','vDb'].forEach(function(i){ $(i).addEventListener('input',run); $(i).addEventListener('change',run); });
+document.addEventListener('click',function(e){   // R15.30: a pergunta da via, no próprio resultado
+  var b=e.target&&e.target.closest?e.target.closest('[data-viaq]'):null; if(!b) return; VIA_VIAB=b.getAttribute('data-viaq'); renderViaViab(); salvaEstado(); run(); });
+$('obito').addEventListener('change',function(){ if(this.checked) $('fcf2').value=''; run(); });
+$('fcf2').addEventListener('input',function(){ if(this.value!=='' && $('obito').checked){ $('obito').checked=false; run(); } });
 $('lnkPsv').addEventListener('click',function(){
   $('psvBox').style.display=''; this.style.display='none'; $('psv').focus();});
 $('lnkFcf2').addEventListener('click',function(){
@@ -10451,11 +10636,11 @@ function novaPacienteLimpa(){
   ['sem','dias','auip','acmip','psv','utD','utE','bDBP','bCC','bCA','bFL','pDir',
    'dtDataD','dtDataM','dtDataY','dtSem','dtDias','dtDumD','dtDumM','dtDumY',
    'vPeso','vD','vM','vY','mbv','ila','eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','eColo','ePar','ePel','eUre','eBex','eCal','ePar2','eCT','eEix','ePla','eUme','eRad','eUln','eTib','eFib','dmsg','segDias','fcf1','fcf2',
-   'rCCN','rTN','rDVIP','rTR','rUtD','rUtE','dvip','plOI'].forEach(function(i){$(i).value='';});
+   'rCCN','rTN','rDVIP','rTR','rUtD','rUtE','dvip','plOI','vEsp','vDa','vDb'].forEach(function(i){$(i).value='';});
   $('igpCard').style.display='none'; $('taxasCard').style.display='none';
   $('datasCard').style.display='none';
   ['diast','dv','dtModo','segTipo','segBcfAnt','segViaAnt','rON','rDV','rTRdur','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin','corion',
-   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','cFunF']
+   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','cFunF','vCav','vFlu','vPrev','vColo','vVV','vDesc','vDloc','vDpro']
     .forEach(function(i){$(i).selectedIndex=0;});
   PLC={}; UN_CONF={};
   ST={};IGSRC=null;VEL_TOCADA=false;
@@ -10466,7 +10651,7 @@ function novaPacienteLimpa(){
   var pk=$('origPick'); if(pk) pk.hidden=true;
   VIA_UT='ta'; VIA_UT_PADRAO=true; renderViaUt(); // R14.36: exame novo começa em transabdominal (nunca herda a via da paciente anterior)
   VIA_VIAB=null; renderViaViab(); // C0-C1B: idem para a via da viabilidade
-  ['anom','gemelar','plRec','plCes','plAcr','plVel','cFun','cSlu','cGla','cDin','cAb','cProt'].forEach(function(i){var e=$(i); if(e) e.checked=false;});
+  ['anom','gemelar','obito','plRec','plCes','plAcr','plVel','cFun','cSlu','cGla','cDin','cAb','cProt'].forEach(function(i){var e=$(i); if(e) e.checked=false;});
   VIAB_MODE='embryo'; SAC_REL_ENABLED=false; renderViabUI();
   iniciaDataExame();   // STATE-P1-05 (B6): novo exame de verdade começa com hoje, não com a data antiga
   FETO='A'; DADOS={A:null,B:null};
@@ -10574,12 +10759,12 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.29';
-var APP_VERSAO_NOTA='base R15.28 (ressalva do crescimento também na conclusão quando a IG vem da biometria)';
+var APP_VERSAO='R15.30';
+var APP_VERSAO_NOTA='base R15.29 (óbito, abortamento e descolamento; Laudos da semana)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
-var VIAB_MODE='embryo';           // 'embryo' | 'sac_only'
+var VIAB_MODE='embryo';           // 'embryo' | 'sac_only' | 'none' (R15.30: sem saco)
 var SAC_REL_ENABLED=false;        // saco como medida relativa ao CCN, dentro do modo embryo
 
 // containers opcionais cuja visibilidade não é derivável dos campos
@@ -10704,7 +10889,7 @@ function ofereceRecuperacao(){
   var VIAUT_OK=['ta','tv',null];   // C0-B2e: null é estado válido (via ainda não informada
   // naquele exame) — mas o CAMPO precisa existir no payload (typeof check abaixo), senão
   // é um payload v8 antigo que nunca teve esse conceito, não um exame v9 legitimamente sem via.
-  var VIAB_OK=['embryo','sac_only'];
+  var VIAB_OK=['embryo','sac_only','none'];
   // C0-C1B: null é estado válido (via ainda não informada naquele exame), mas o CAMPO
   // precisa existir no payload — ausência significa payload v9, que nunca teve o conceito.
   var VIAVIAB_OK=['tv','ta',null];
@@ -11032,13 +11217,14 @@ document.addEventListener('visibilitychange',function(){
 /* ===== R15.0 — interface que deriva do estado (roda no fim de cada ciclo; não decide nada clínico) ===== */
 var DT_IDS=['dtDataD','dtDataM','dtDataY','dtSem','dtDias','dtDumD','dtDumM','dtDumY'];
 /* dados do outro trimestre: ficam guardados (nunca somem em silêncio), não entram no laudo, e o médico vê e apaga */
-var TRI_A=[['biometria',['bDBP','bCC','bCA','bFL','pDir']],['frequência cardíaca',['fcf2']],['líquido',['mbv','ila']],
+var TRI_A=[['biometria',['bDBP','bCC','bCA','bFL','pDir']],['frequência cardíaca',['fcf2','obito']],['líquido',['mbv','ila']],
   ['placenta e colo',['plOI','ePla','eColo']],['velocidade de crescimento',['vPeso']],
   ['morfologia',['eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','ePel','eUre','eBex','ePar','eCT','eEix','eUme','eRad','eUln','eTib','eFib',
                  'mFoco','mInt','mCpc','mAu','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin']],
   ['Doppler',['auip','acmip','psv','utD','utE','dvip','diast','dv','incD','incE']],['gestação múltipla',['gemelar']]];
 var TRI_B=[['CCN e saco',['rCCN','dmsg']],['frequência cardíaca',['fcf1']],['TN',['rTN']],['osso nasal',['rON']],
-  ['ducto venoso',['rDV','rDVIP']],['tricúspide',['rTR','rTRdur']],['uterinas',['rUtD','rUtE']]];
+  ['ducto venoso',['rDV','rDVIP']],['tricúspide',['rTR','rTRdur']],['uterinas',['rUtD','rUtE']],
+  ['descolamento',['vDesc','vDa','vDb','vDloc','vDpro']],['cavidade sem saco',['vCav','vEsp','vFlu','vPrev']],['colo no 1º trimestre',['vColo']],['vesícula vitelina',['vVV']]];
 function preenchidoR15(id){ var e=$(id); if(!e) return false;
   if(e.type==='checkbox') return e.checked;
   if(e.tagName==='SELECT') return e.selectedIndex>0;
@@ -11171,7 +11357,7 @@ if('serviceWorker' in navigator){
    Gera um .docx no próprio aparelho, sem biblioteca e sem rede, a partir do que já está
    preenchido + campos extras do modelo (MODELOS APROVADOS / caderno R2 de 22/12, modelos
    10, 11, 12, 30 e 31, com os deltas da seção 5.1: placenta-OI só se informada; Doppler só IP).
-   Nada do paciente é gravado: nome e idade vivem só no formulário e somem ao fechar.
+   Até a R15.29 nada do paciente era gravado. Desde a R15.30, a pedido do médico, o laudo gerado fica 7 dias neste aparelho (Laudos da semana).
    Decisões do médico (23/12/2026): (1) tudo começa NORMAL até ele marcar a alteração; achados do próprio app
    (PIG, Doppler, ventriculomegalia, placenta prévia, perda no 1º tri…) sempre prevalecem sobre o normal;
    dado factual sem "normal" (localização da placenta) não é inventado; (2) a assinatura vai embutida no app,
@@ -11225,9 +11411,9 @@ var CAMPOS={
   sit:{r:'Situação',o:[['longitudinal','longitudinal'],['transversa','transversa'],['oblíqua','oblíqua']],def:'longitudinal'},
   apr:{r:'Apresentação',o:[['cefálica','cefálica'],['pélvica','pélvica'],['córmica','córmica']],def:'cefálica'},
   dorso:{r:'Dorso',o:[['à direita','à direita'],['à esquerda','à esquerda'],['anterior','anterior'],['posterior','posterior']],opc:1},
-  fc:{r:'FC (bpm)',num:1,ph:'opcional',se:function(){ return !FC_APP; },info:function(){ return FC_APP+' bpm (do app)'; }},
-  rit:{r:'Ritmo cardíaco',o:[['ok','rítmico'],['alt','arritmia','x']],def:'ok'},
-  mov:{r:'Movimentos fetais',o:[['pres','presentes'],['nobs','não observados']],def:'pres'},
+  fc:{r:'FC (bpm)',num:1,ph:'opcional',oculto:semVida,se:function(){ return !FC_APP; },info:function(){ return FC_APP+' bpm (do app)'; }},
+  rit:{r:'Ritmo cardíaco',o:[['ok','rítmico'],['alt','arritmia','x']],def:'ok',oculto:semVida},
+  mov:{r:'Movimentos fetais',o:[['pres','presentes'],['nobs','não observados']],def:'pres',oculto:semVida},
   sexo:{r:'Sexo fetal',o:[['','não informar'],['feminino','feminino'],['masculino','masculino']],def:''},
   estrI:{r:'Estruturas fetais',se:function(){ return false; },info:function(){ var n=linhasFetais().length, an=anomMarcada();
          return n?(n+' achado'+(n>1?'s':'')+' marcado'+(n>1?'s':'')+' no app — entra'+(n>1?'m':'')+' no laudo'):an?'anomalia congênita marcada no app — descreva no Word':'sem alterações (nada marcado no app)'; }},
@@ -11238,15 +11424,15 @@ var CAMPOS={
   cordI:{r:'Cordão umbilical',se:function(){ return false; },info:function(){ return auuMarcada()?'dois vasos — artéria umbilical única marcada no app':'três vasos'; }},
   laI:{r:'Líquido amniótico',se:function(){ return false; },info:function(){ var m=val('mbv'),i=val('ila');
        return (m===null&&i===null)?'normal à avaliação subjetiva (nada medido no app)':'medido no app ('+(m!==null?'MBV '+n1(m)+' cm':'')+(m!==null&&i!==null?' · ':'')+(i!==null?'ILA '+n1(i)+' cm':'')+')'; }},
-  via:{r:'Via',o:[['ev','endovaginal'],['ab','abdominal']],def:'ev',se:function(){ return !VIA_VIAB; },info:function(){ return (VIA_VIAB==='tv'?'endovaginal':'abdominal')+' (do app)'; }},
+  via:{r:'Via',o:[['ev','endovaginal'],['ab','abdominal']],def:function(){ return (ST.tri1&&ST.tri1.precisaVia)?'':'ev'; },se:function(){ return !VIA_APP; },info:function(){ return (VIA_VIAB==='tv'?'endovaginal':'abdominal')+' (do app)'; }},
   ute:{r:'Útero',o:[['anteversão','anteversão'],['retroversão','retroversão'],['medioversão','medioversão']],def:'anteversão'},
-  imp:{r:'Implantação do saco',o:[['corporal','corporal'],['fúndica','fúndica'],['baixa','baixa','x']],def:'corporal'},
+  imp:{r:'Implantação do saco',o:[['corporal','corporal'],['fúndica','fúndica'],['baixa','baixa','x']],def:'corporal',oculto:semSac},
   bcfE:{r:'Batimentos cardíacos',def:'pres',espelho:'semBcf',se:function(){ return false; },oculto:function(){ return valmm('rCCN')===null; },
         info:function(){ return (F('semBcf')==='aus'?'ausentes':'presentes')+(ESP_ORIG&&ESP_ORIG.semBcf?' (do app)':' (normal; para mudar, use o campo do 1º trimestre no app)'); }},
-  movE:{r:'Movimentos embrionários',o:[['pres','presentes'],['na','não aplicáveis à IG']],def:function(){ var c=valmm('rCCN'); return (c!==null&&c<10)?'na':'pres'; },se:function(){ return valmm('rCCN')!==null; }},
-  vv:{r:'Vesícula vitelina',o:[['ok','habitual'],['alt','alterada','x'],['nv','não visualizada']],def:'ok'},
-  desc:{r:'Descolamento / hematoma',o:[['ok','ausente'],['alt','presente','x']],def:'ok'},
-  trof:{r:'Trofoblasto',o:[['anterior','anterior'],['posterior','posterior'],['fúndico','fúndico'],['lateral direito','lateral D'],['lateral esquerdo','lateral E']],opc:1},
+  movE:{r:'Movimentos embrionários',o:[['pres','presentes'],['na','não aplicáveis à IG']],def:function(){ var c=valmm('rCCN'); return (c!==null&&c<10)?'na':'pres'; },se:function(){ return valmm('rCCN')!==null; },oculto:semVida},
+  vv:{r:'Vesícula vitelina',o:[['ok','habitual'],['alt','alterada','x'],['nv','não visualizada']],req:1,oculto:semSac,def:function(){ return VIAB_MODE==='embryo'?'ok':F('vVV'); }},   // R15.30: sem embrião o "habitual" não é presumido
+  desc:{r:'Descolamento / hematoma',o:[['ok','ausente'],['alt','presente','x']],def:'ok',oculto:semSac,se:function(){ return !descV(); },info:function(){ return (descV()==='pres'?'presente':'ausente')+' (do app)'; }},
+  trof:{r:'Trofoblasto',oculto:semSac,o:[['anterior','anterior'],['posterior','posterior'],['fúndico','fúndico'],['lateral direito','lateral D'],['lateral esquerdo','lateral E']],opc:1},
   cl:{r:'Corpo lúteo',o:[['direito','ovário D'],['esquerdo','ovário E']],opc:1},
   anx:{r:'Ovários e anexos',o:[['ok','normais'],['alt','alterado','x']],def:'ok'},
   ll:{r:'Líquido livre',o:[['ok','ausente'],['peq','pequena quantidade'],['mod','moderada/grande']],def:'ok'},
@@ -11254,6 +11440,9 @@ var CAMPOS={
   nc2:{r:'Não caracterizado neste exame (toque só se não viu)',o:[['sSNC','crânio/SNC'],['sFace','face'],['sCol','coluna'],['sTor','tórax/coração'],['sAbd','abdome'],['sMem','membros']],multi:1},
   nc1:{r:'Não caracterizado neste exame (toque só se não viu)',o:[['sSNC','crânio/SNC'],['sFace','face/perfil'],['sTor','tórax/coração'],['sAbd1','abdome'],['sColMem','coluna/membros']],multi:1}
 };
+function semSac(){ return CTX==='B' && VIAB_MODE==='none'; }                                       // R15.30: cavidade sem saco gestacional
+function semVida(){ return obitoFet() || (CTX==='B' && (VIAB_MODE!=='embryo' || F('semBcf')==='aus')); }   // não se pergunta FC, ritmo nem movimento
+var VIA_APP=null;   // via marcada no app antes de abrir a folha; a escolhida na folha é espelhada no app
 var POR_TIPO={
   ini:['#Útero e saco','via','ute','imp','desc','#Embrião','bcfE','fc','movE','vv','#Anexos','trof','cl','anx','ll'],
   obs:['#Feto','sit','apr','dorso','fc','rit','mov','sexo','estrI','#Placenta, cordão e líquido','plLoc','plGrau','plAsp','plOI','cordI','laI'],
@@ -11278,8 +11467,11 @@ var WXS={}, TIPO='obs', ESP_ORIG=null, GERADO=false, FC_APP='';
 function tri1Tipo(t){ return t==='ini'||t==='m1'; }
 function espelhoDe(k){ if(k==='fc') return tri1Tipo(TIPO)?'fcf1':'fcf2'; return CAMPOS[k]&&CAMPOS[k].espelho; }
 function ehMorfo(){ var b=document.querySelector('#segTit button.on'); return !!(b&&b.getAttribute('data-t')==='morfo'); }
+function semIGok(){ return CTX==='B' && VIAB_MODE!=='embryo' && !!ST.tri1; }   // R15.30: sem embrião (só o saco, ou sem saco) o laudo sai mesmo sem datação
 function tipoPadrao(){   // modelo = trimestre pela IG do app + título do laudo (Obstétrica/Morfológica) da própria aba Laudo
   var g=getGA();
+  if(semIGok() && (g===null || g<14)) return 'ini';
+  if(obitoFet()) return 'obs';
   if(g!==null && g<14){ if(TITULO_MAN==='obst') return 'ini'; if(TITULO_MAN==='morfo') return 'm1'; return (ehMorfo()||ST.tn||ST.on||ST.rdv||ST.tr)?'m1':'ini'; }
   return ehMorfo()?'m2':'obs';
 }
@@ -11340,6 +11532,8 @@ function frasesFeto(ALT){
   var P=[], fcT=fcFrase(ALT);
   var dor=sel('dorso');
   P.push('Feto único, em situação '+(sel('sit')||B)+(dor?', apresentação '+(sel('apr')||B)+' e dorso '+dor:' e apresentação '+(sel('apr')||B))+'.');
+  if(obitoFet()){ P.push('Não se identificam batimentos cardíacos nem movimentos fetais.'+(sel('sexo')?' Sexo fetal: '+sel('sexo')+'.':'')); var gO=getGA(), aO=sel('apr');
+    if(gO!==null&&gO>=36&&(aO==='pélvica'||aO==='córmica')) ALT.push('Feto em apresentação '+aO+'.'); return P; }
   var t=sel('rit')==='alt'?('Batimentos cardíacos fetais presentes, com ritmo irregular'+(txt('rit')?': '+txt('rit').replace(/\.$/,''):' ('+B+')')+fcT+'.')
                          :('Batimentos cardíacos fetais presentes e rítmicos'+fcT+'.');
   t+=sel('mov')==='nobs'?' Movimentos fetais não observados durante o exame.':' Movimentos fetais presentes.';
@@ -11364,7 +11558,7 @@ function placentaFrases(ALT){
 }
 /* linhas já validadas do app (líquido medido, Doppler, colo, achados, placenta prévia…); o PFE vai para a conclusão e a FCF para a frase dos batimentos */
 function corpoApp(excluir){
-  return linhasApp().corpo.filter(function(x){ return !/^PFE\b/.test(x) && !/^FCF:/.test(x) && !(excluir&&excluir(x)); });
+  return linhasApp().corpo.filter(function(x){ return !/^PFE\b/.test(x) && !/^FCF:/.test(x) && !/^Feto único, sem atividade cardíaca/.test(x) && !(excluir&&excluir(x)); });
 }
 var SIS={
   m1:{sSNC:'Calota craniana, foice cerebral e plexos coroides com aspecto preservado nas estruturas caracterizadas.',
@@ -11405,11 +11599,13 @@ function ausenciaMorfo(S,extra){   // R15.25: "outras" quando a conclusão do ap
   var t='Ausência de '+(outras?'outras ':'')+'alterações morfológicas evidentes nas estruturas adequadamente avaliadas'+(extra||'');
   return S.nc.length?t+'; '+lista(S.nc)+' não caracterizad'+(S.nc.length>1?'os':'o')+' nas condições do exame.':t+'.';
 }
+function itensTri1(){ return CTX==='B' ? [relConc(),descTxt()].filter(Boolean) : []; }
 var A_DOPPLER='Dopplerfluxometria das circulações uteroplacentária e fetoplacentária dentro dos limites da normalidade.';
 function concApp(){
   var c=linhasApp().conc; if(!c) return '';
   var Lf=fcLeit();   // R15.24: a FC fora da faixa já sai como item próprio no Word
   if(Lf&&Lf.conc){ var t0=Lf.conc, t1=t0.charAt(0).toLowerCase()+t0.slice(1); c=c.split(t0).join('').split(t1).join('').replace(/\s{2,}/g,' ').trim(); }
+  itensTri1().forEach(function(x){ c=c.split(x).join('').split(x.charAt(0).toLowerCase()+x.slice(1)).join('').replace(/\s{2,}/g,' ').trim(); });   // R15.30: saco pequeno e descolamento também saem como item próprio
   if(!c) return '';
   c=cap(c);
   if(ST.pfe && rotPfe().n) c=c.replace(' (percentil '+rotPfe().n+')','');                // não repete o percentil do item do PFE
@@ -11432,8 +11628,13 @@ function monta(tipo){
   var fora1=function(x){ return (ST.tri1&&x===ST.tri1.txt) || /^Feto com CCN/.test(x); };
   if(tipo==='ini'){
     var via=VIA_VIAB?(VIA_VIAB==='tv'?'ev':'ab'):sel('via'); D.titulo='ULTRASSONOGRAFIA OBSTÉTRICA INICIAL'+(via==='ab'?' (VIA ABDOMINAL)':' (ENDOVAGINAL)');
-    D.corpo.push('Útero gravídico em '+(sel('ute')||B)+', com morfologia preservada.');
-    var dm=valmm('dmsg'), ccn=valmm('rCCN'), im=sel('imp');
+    var SS=semSac(), SO=(CTX==='B'&&VIAB_MODE==='sac_only'), dsA=descV();
+    D.corpo.push((SS?'Útero em ':'Útero gravídico em ')+(sel('ute')||B)+', com morfologia preservada.');
+    var dm=(SO||SAC_REL_ENABLED)?valmm('dmsg'):null, ccn=(SS||SO)?null:valmm('rCCN'), im=sel('imp');
+    if(SS){ var tS=ST.tri1||{}, hS=F('vCav')==='het', eS=val('vEsp')===null?null:valmm('vEsp');
+      D.corpo.push(tS.semSaco?(hS?'Cavidade uterina com conteúdo heterogêneo'+(eS!==null?', com espessura de '+n1(eS)+' mm':'')+(F('vFlu')==='sim'?', com fluxo ao Doppler':F('vFlu')==='nao'?', sem fluxo ao Doppler':'')+'.':'Cavidade uterina vazia.'):'Cavidade uterina: '+B+'.');
+      D.corpo.push('Saco gestacional não identificado.'); if(F('vColo')) D.corpo.push('Colo uterino '+(F('vColo')==='abe'?'aberto':'fechado')+'.'); }
+    else {
     D.corpo.push('Saco gestacional intrauterino, de implantação '+(im==='baixa'?'baixa'+(txt('imp')?' ('+txt('imp').replace(/\.$/,'')+')':''):(im||B))+', com contornos regulares.'+(dm!==null&&ccn===null?' Diâmetro médio de '+n1(dm)+' mm.':''));
     if(im==='baixa') ALT.push('Implantação baixa do saco gestacional'+(txt('imp')?': '+txt('imp').replace(/\.$/,''):' ('+B+')')+'.');
     if(ccn!==null){
@@ -11444,13 +11645,17 @@ function monta(tipo){
       if(b!=='aus') D.corpo.push(sel('movE')==='na'?'Movimentos '+adjI+' não aplicáveis à idade gestacional.':'Movimentos '+adjI+' presentes.');
     }
     var vv=sel('vv');
-    D.corpo.push(vv==='alt'?'Vesícula vitelina: '+(txt('vv')?txt('vv').replace(/\.$/,''):B)+'. Membrana e cavidade amnióticas identificadas.':
+    if(SO){ D.corpo.push('Embrião não identificado.'); D.corpo.push('Vesícula vitelina '+(vv==='ok'?'com aspecto habitual':vv==='nv'?'não visualizada':vv==='alt'?(txt('vv')?'com '+txt('vv').replace(/\.$/,''):'alterada ('+B+')'):B)+'.'); }
+    else D.corpo.push(vv==='alt'?'Vesícula vitelina: '+(txt('vv')?txt('vv').replace(/\.$/,''):B)+'. Membrana e cavidade amnióticas identificadas.':
                  vv==='nv'?'Vesícula vitelina não visualizada. Membrana e cavidade amnióticas identificadas.':
-                 'Vesícula vitelina com aspecto habitual. Membrana e cavidade amnióticas identificadas conforme a idade gestacional.');
+                 'Vesícula vitelina com aspecto habitual. Membrana e cavidade amnióticas identificadas'+(perda1()?'.':' conforme a idade gestacional.'));
     if(vv==='alt') ALT.push('Vesícula vitelina '+(txt('vv')?'com '+txt('vv').replace(/\.$/,''):'alterada ('+B+')')+'.');
-    var tr=sel('trof'), de=sel('desc');
+    var tr=sel('trof'), de=dsA?(dsA==='pres'?'app':'ok'):sel('desc');   // R15.30: descolamento medido no app entra pela linha do próprio app
+    if(de==='app') D.corpo.push('Trofoblasto/placenta em formação'+(tr?' de localização '+tr:'')+'.'); else
     D.corpo.push('Trofoblasto/placenta em formação'+(tr?' de localização '+tr:'')+(de==='alt'?'. '+(txt('desc')?ponto(cap(txt('desc'))):'Área de descolamento: '+B+'.'):', sem área de descolamento identificável.'));
     if(de==='alt') ALT.push(txt('desc')?ponto(cap(txt('desc'))):'Área de descolamento ovular: '+B+'.');
+    if(de==='app' && perda1()) ALT.push(descTxt());
+    }
     var cl=sel('cl');
     D.corpo.push(sel('anx')==='alt'?'Ovários e regiões anexiais: '+(txt('anx')?txt('anx').replace(/\.$/,''):B)+'.':
                  'Ovários com morfologia preservada.'+(cl?' Corpo lúteo no ovário '+cl+'.':'')+' Regiões anexiais sem massas.');
@@ -11458,51 +11663,55 @@ function monta(tipo){
     var ll=sel('ll');
     D.corpo.push(ll==='peq'?'Pequena quantidade de líquido livre no fundo de saco posterior.':ll==='mod'?'Líquido livre em moderada/grande quantidade na pelve.':'Ausência de líquido livre significativo no fundo de saco posterior.');
     if(ll==='mod') ALT.push('Líquido livre em moderada/grande quantidade na pelve.');
-    corpoApp(fora1).forEach(function(x){ D.corpo.push(x); });
+    corpoApp(function(x){ return fora1(x)||/^Sem área de descolamento/.test(x); }).forEach(function(x){ D.corpo.push(x); });
     var evo=ST.tri1&&ST.tri1.cls==='evolucao';
-    if(perda1()) D.conc.push(ponto(cap(ST.tri1.txt)));
+    if(perda1()||((SS||SO)&&ST.tri1)) D.conc.push(ponto(cap(ST.tri1.txt)));
     else if(evo&&ig) D.conc.push('Gestação intrauterina única, com vitalidade '+(concepto()==='feto'?'fetal':'embrionária')+' presente, de '+ig+', '+origemIG()+'.');
     else if(ST.tri1&&ST.tri1.txt) D.conc.push(ponto(cap(ST.tri1.txt)));
     else D.conc.push(ig?'Gestação intrauterina de '+ig+', '+origemIG()+'.':B);
     ALT.forEach(function(x){ D.conc.push(x); });
-    if(!perda1()){ var cI=concApp(); if(cI) D.conc.push(ponto(cI)); }   // R15.23: marcadores e megabexiga do app
+    if(!perda1()){ itensTri1().forEach(function(x){ D.conc.push(x); }); var cI=concApp(); if(cI) D.conc.push(ponto(cI)); }   // R15.23: marcadores e megabexiga do app
   } else if(tipo==='m1'){
     D.titulo='ULTRASSONOGRAFIA MORFOLÓGICA DO PRIMEIRO TRIMESTRE'+(dop?' COM DOPPLERFLUXOMETRIA':'');
     var ccn1=valmm('rCCN'), b1=sel('bcfE');
     D.corpo.push('Identifica-se feto único'+(b1==='aus'?', sem atividade cardíaca identificável nas condições do exame':', com atividade cardíaca presente e rítmica'+fcFrase(ALT)+(sel('mov')==='nobs'?'':'; movimentos observados'))+
       '. Comprimento cabeça-nádegas: '+(ccn1!==null?n1(ccn1)+' mm':B)+'.');
-    var S1=sistemas('m1',ALT); S1.txt.forEach(function(x){ D.corpo.push(x); });
+    var S1=perda1()?{txt:[],ok:false,nc:[],usadas:[]}:sistemas('m1',ALT); S1.txt.forEach(function(x){ D.corpo.push(x); });   // R15.30: sem anatomia "normal" no óbito
     var p1=sel('plac1'); D.corpo.push((p1?'Placenta de localização '+p1+', de aspecto habitual. ':'Placenta de aspecto habitual. ')+'Líquido amniótico em volume habitual, conforme avaliação.');
     corpoApp(function(x){ return fora1(x) || S1.usadas.indexOf(x)>=0; }).forEach(function(x){ D.corpo.push(x); });
-    if(perda1()){ D.conc.push(ponto(cap(ST.tri1.txt))); return D; }
+    if(perda1()){ D.conc.push(ponto(cap(ST.tri1.txt))); if(descTxt()) D.conc.push(descTxt()); return D; }
     if(ig) D.conc.push('Gestação de '+ig+', '+origemIG()+'.');
     if(S1.ok) D.conc.push(ausenciaMorfo(S1,', nas condições do exame'));
     ALT.forEach(function(x){ D.conc.push(x); });
+    itensTri1().forEach(function(x){ D.conc.push(x); });
     var c1=concApp(); if(c1) D.conc.push(ponto(c1));
   } else {
     var m2=(tipo==='m2');
     D.titulo=m2?('ULTRASSONOGRAFIA MORFOLÓGICA DO '+(g!==null&&g>=28?'TERCEIRO':'SEGUNDO')+' TRIMESTRE'+(dop?' COM DOPPLERFLUXOMETRIA':''))
                :('ULTRASSONOGRAFIA OBSTÉTRICA'+(dop?' COM DOPPLERFLUXOMETRIA':''));
     frasesFeto(ALT).forEach(function(x){ D.corpo.push(x); });
-    D.corpo.push('Biometria fetal:'); bioLista(m2).forEach(function(x){ D.corpo.push(x); });
+    D.corpo.push('Biometria fetal:'); bioLista(m2).forEach(function(x){ D.corpo.push(x); }); if(obitoFet()&&ST.pfe) D.corpo.push('Peso fetal estimado: '+mil(ST.pfe.w)+' g.');
     var S2=null;
     if(m2){ S2=sistemas('m2',ALT); S2.txt.forEach(function(x){ D.corpo.push(x); }); }
     var LF=m2?[]:linhasFetais();
     if(m2){}
     else if(LF.length){ D.corpo.push('Estruturas fetais avaliadas, com os achados descritos a seguir.'); LF.forEach(function(x){ D.corpo.push(x); });
       if(anomMarcada() && LF.every(function(x){ return /^Marcadores observados/.test(x); })){ D.corpo.push('Anomalia congênita marcada no exame: '+B+'.'); ALT.push('Anomalia congênita marcada no exame: '+B+'.'); } }
+    else if(obitoFet()){ if(anomMarcada()){ D.corpo.push('Estruturas fetais: anomalia congênita marcada no exame — '+B+'.'); ALT.push('Anomalia congênita marcada no exame: '+B+'.'); } }   // R15.30: não se afirma anatomia normal no óbito
     else if(anomMarcada()){ D.corpo.push('Estruturas fetais: anomalia congênita marcada no exame — '+B+'.'); ALT.push('Anomalia congênita marcada no exame: '+B+'.'); }
     else D.corpo.push('Estruturas fetais avaliadas: calota craniana e estruturas intracranianas básicas; face nas porções acessíveis; quatro câmaras cardíacas e eixo cardíaco; estômago, rins e bexiga; parede abdominal; coluna e membros. Não se observam alterações evidentes nas estruturas adequadamente visualizadas.');
     placentaFrases(ALT).forEach(function(x){ D.corpo.push(x); });
     var usadas=m2?S2.usadas:LF;
     corpoApp(function(x){ return usadas.indexOf(x)>=0; }).forEach(function(x){ D.corpo.push(x); });
-    if(ig) D.conc.push('Gestação de '+ig+', '+origemIG()+'.');
-    var ip=itemPFE(); if(ip) D.conc.push(ip);
-    var c2=concApp(); if(c2) D.conc.push(ponto(c2));
+    var c2=concApp();
+    if(obitoFet()){ if(c2) D.conc.push(ponto(c2)); if(ig) D.conc.push('Idade gestacional de '+ig+', '+origemIG()+'.'); }
+    else { if(ig) D.conc.push('Gestação de '+ig+', '+origemIG()+'.');
+      var ip=itemPFE(); if(ip) D.conc.push(ip);
+      if(c2) D.conc.push(ponto(c2)); }
     if(m2 && S2.ok) D.conc.push(ausenciaMorfo(S2));   // R15.19: colo e placenta não são morfologia fetal; marcador leve vai pela conclusão do app
     ALT.forEach(function(x){ D.conc.push(x); });
   }
-  if(!(tipo==='ini'&&perda1())){ var dp=dpp(); D.conc.push('Data provável do parto: '+(dp||B)+'.'); }
+  if(!(tipo==='ini'&&(perda1()||(CTX==='B'&&VIAB_MODE!=='embryo'))) && !obitoFet()){ var dp=dpp(); D.conc.push('Data provável do parto: '+(dp||B)+'.'); }
   var cU=coloUrg();   // R15.20: o mesmo texto do app, sempre o primeiro item da conclusão do Word
   if(cU){ D.conc=D.conc.map(function(x){ return x.split(cU).join('').trim(); }).filter(Boolean); D.conc.unshift(cU); }
   return D;
@@ -11596,7 +11805,9 @@ function nomeArq(pac){
 function msg(t,err){ var m=document.getElementById('wxMsg'); m.textContent=t||''; m.classList.toggle('err',!!err); }
 function bloqueio(){   // R15.26: uma regra só para o aviso do alto, o botão e o Gerar
   if(document.getElementById('gemelar')&&document.getElementById('gemelar').checked) return {k:'gem',t:'Gemelar ainda não tem modelo de laudo completo no app.'};
-  if(getGA()===null) return {k:'ig',t:'Informe a idade gestacional antes de gerar.'};
+  if(getGA()===null && !semIGok()) return {k:'ig',t:'Informe a idade gestacional antes de gerar.'};
+  if(tri1Tipo(TIPO) && ST.tri1 && ST.tri1.precisaVia) return {k:'via',t:'Marque a via do exame: nesta medida ela muda o diagnóstico.'};
+  if(semSac() && !ST.tri1) return {k:'cav',t:'Marque a cavidade uterina no cartão do 1º trimestre do app.'};
   var f=fcEstranha(); if(f) return {k:'fc',f:f,t:'Confira a frequência cardíaca de '+nUn(f.id,f.v)+' antes de gerar.'};
   if(LAUDO_INDISP) return {k:'ind',t:'O app bloqueou o laudo (valor impossível ou erro de cálculo): corrija o campo indicado no Confira antes de gerar.'};
   return null;
@@ -11619,9 +11830,10 @@ function pintaFalta(){
       (b.f.q?'<button type="button" class="apply" id="wxFcOk" data-v="'+b.f.q+'">Corrigir para '+b.f.q+' bpm</button>':'')+
       '<div class="wxIG"><label>Outro valor (bpm)<input id="wxFcN" type="number" inputmode="numeric" min="1" max="400"></label><button type="button" class="apply" id="wxFcDef">Usar</button></div>'+
       (b.f.s==='out'?'<button type="button" class="wxC" id="wxFcConf">Está certo: '+esc(nUn(b.f.id,b.f.v))+'</button>':'')+'</div>';
+  else if(b&&b.k==='via') h='<div class="wxFalta"><b>Qual foi a via do exame?</b><p>'+(ST.tri1.ccn?'Sem batimento e com CCN de '+esc(cmTL(ST.tri1.ccn))+', a via muda o diagnóstico: transvaginal fecha óbito, abdominal pede complementação.':'Neste tamanho de saco sem embrião, a via muda o diagnóstico.')+'</p>'+viaPede()+'</div>';
   else if(b) h='<div class="wxFalta"><b>O laudo não vai sair</b><p>'+esc(b.t)+'</p></div>';
   if(el.innerHTML!==h) el.innerHTML=h;
-  bt.classList.toggle('blq',!!b); bt.textContent=(!b||b.k==='fc')?'Gerar laudo':(b.k==='ig'?'Falta a idade gestacional':(b.k==='gem'?'Gemelar: sem modelo de laudo':'Laudo bloqueado: veja o aviso'));
+  bt.classList.toggle('blq',!!b); bt.textContent=(!b||b.k==='fc')?'Gerar laudo':(b.k==='ig'?'Falta a idade gestacional':(b.k==='via'?'Falta a via do exame':b.k==='gem'?'Gemelar: sem modelo de laudo':'Laudo bloqueado: veja o aviso'));
 }
 function depoisDaIG(){ msg(''); FC_APP=tri1Tipo(tipoPadrao())?F('fcf1'):F('fcf2'); trocaTipo(tipoPadrao()); pintaFalta(); }
 function defineIG(){
@@ -11652,7 +11864,7 @@ function redesenha(k){ var el=document.querySelector('#wxCampos .wxF[data-k="'+k
   var t=n.querySelector('.wxT'); if(t && !t.value) t.focus({preventScroll:true}); }
 function previa(){
   var el=document.getElementById('wxPrev'); if(!el) return;
-  if(getGA()===null){ el.innerHTML='<div class="wxPv0">Informe a idade gestacional no app para ver a conclusão.</div>'; return; }
+  if(getGA()===null && !semIGok()){ el.innerHTML='<div class="wxPv0">Informe a idade gestacional no app para ver a conclusão.</div>'; return; }
   var fE=fcEstranha(); if(fE){ el.innerHTML='<div class="wxPvF">Frequência cardíaca de '+esc(nUn(fE.id,fE.v))+': complete ou confira.</div>'; return; }
   if(LAUDO_INDISP){ el.innerHTML='<div class="wxPvF">O app bloqueou o laudo (valor impossível ou erro de cálculo). Corrija no app antes de gerar.</div>'; return; }
   var D; try{ D=monta(TIPO); }catch(e){ el.textContent='—'; return; }
@@ -11673,6 +11885,7 @@ function clique(e){
   if(k==='apr'&&v==='córmica'&&WXS.sit==='longitudinal'){ WXS.sit='transversa'; redesenha('sit'); }
   if(k==='apr'&&v!=='córmica'&&WXS.sit==='transversa'){ WXS.sit='longitudinal'; redesenha('sit'); }
   if(espelhoDe(k)) espelha(k);
+  if(k==='via'){ VIA_VIAB=(WXS.via==='ab')?'ta':'tv'; renderViaViab(); try{ run(); }catch(_){ } pintaFalta(); }   // R15.30: a via da folha vale também para o texto do app
   redesenha(k); previa();
 }
 function digita(e){
@@ -11693,19 +11906,20 @@ function trocaTitulo(t){   // usa o próprio controle "Título do laudo" do app 
   var nt=tipoPadrao(); if(nt!==TIPO) trocaTipo(nt); else pintaModelo();
 }
 function abre(){
-  lvZera(); ESP_ORIG={}; ['semBcf','fcf1','fcf2'].forEach(function(i){ ESP_ORIG[i]=F(i); }); ESP_ORIG.__tit=TITULO_MAN; GERADO=false;
+  lvZera(); LS_ID=null; LS_AB=null; LS_OK=false; ESP_ORIG={}; ['semBcf','fcf1','fcf2'].forEach(function(i){ ESP_ORIG[i]=F(i); }); ESP_ORIG.__tit=TITULO_MAN; VIA_APP=VIA_VIAB; GERADO=false;
   document.getElementById('wxNome').value=''; document.getElementById('wxIdade').value=''; msg('');
   TIPO=tipoPadrao(); FC_APP=tri1Tipo(TIPO)?F('fcf1'):F('fcf2'); iniciaValores(); pintaModelo(); desenha(); pintaFalta();
   document.getElementById('wxOv').className='teo on'; document.getElementById('wxBd').scrollTop=0;
 }
 function fecha(ev){
   var bx=document.getElementById('wxX');
-  if(ev && ev.type && lvTemEd() && !LV_ENTREGUE && bx.getAttribute('data-c')!=='1'){ bx.setAttribute('data-c','1'); bx.textContent='Perder a edição?'; setTimeout(function(){ bx.removeAttribute('data-c'); bx.textContent='Fechar'; },3500); return; }
+  if(ev && ev.type && lvTemEd() && !LV_ENTREGUE && !LS_OK && bx.getAttribute('data-c')!=='1'){ bx.setAttribute('data-c','1'); bx.textContent='Perder a edição?'; setTimeout(function(){ bx.removeAttribute('data-c'); bx.textContent='Fechar'; },3500); return; }
   bx.removeAttribute('data-c'); bx.textContent='Fechar'; lvZera();
   if(!GERADO && ESP_ORIG){ var mud=false; Object.keys(ESP_ORIG).forEach(function(i){ if(i==='__tit') return; var e=document.getElementById(i); if(e&&e.value!==ESP_ORIG[i]){ e.value=ESP_ORIG[i]; mud=true; } });
+    if(VIA_VIAB!==VIA_APP){ VIA_VIAB=VIA_APP; renderViaViab(); mud=true; }
     if(TITULO_MAN!==ESP_ORIG.__tit){ TITULO_MAN=ESP_ORIG.__tit; mud=true; }   // fechar sem gerar desfaz também a troca de título
     if(mud){ try{ run(); }catch(_){ } } }
-  ESP_ORIG=null; WXS={}; WX.ultimo=null; WX.D=null; WX.nome=null;   // nada do paciente fica nem na memória da página
+  ESP_ORIG=null; WXS={}; WX.ultimo=null; WX.D=null; WX.nome=null;   // fora de Laudos da semana, nada do paciente fica na página
   document.getElementById('wxNome').value=''; document.getElementById('wxIdade').value=''; document.getElementById('wxCampos').innerHTML=''; document.getElementById('wxPrev').innerHTML=''; msg('');
   document.getElementById('wxOv').className='teo';
 }
@@ -11719,7 +11933,7 @@ function gera(tipo){ return liberado()?entrega(tipo==='pdf'?'pdf':'docx'):null; 
 function confere(){ var a=document.activeElement; if(a&&a.blur) a.blur(); if(liberado()) lvAbre(); }
 /* ================= R15.28 — gerar laudo → conferir e editar na tela → PDF ou Word =================
    Pedido do médico (25/12/2026): depois de preencher, o laudo inteiro aparece numa tela, ele confere e edita, e só então salva ou
-   encaminha em PDF ou Word. As edições ficam só na memória da página, presas à linha que as recebeu: se ele volta, corrige uma medida
+   encaminha em PDF ou Word. As edições ficam na memória da página (e, desde a R15.30, em Laudos da semana), presas à linha que as recebeu: se ele volta, corrige uma medida
    e gera de novo, a linha que não mudou mantém a edição; a que mudou volta ao texto novo do app e a edição antiga é mostrada. */
 var LV=null, LVE={}, LVX={c:[],k:[]}, LV_ENTREGUE=false, LV_ARMA=null, LV_PERD=[];
 function el(i){ return document.getElementById(i); }
@@ -11727,12 +11941,63 @@ function limpaTx(t){ return String(t||'').replace(/\r\n?/g,'\n').replace(/[\u000
   .split('\n').map(function(x){ return x.replace(/ {2,}/g,' ').trim(); }).filter(Boolean).join('\n'); }
 function nums(t){ return String(t).match(/\d+(?:[.,\/]\d+)*/g)||[]; }
 function numMudou(b,v){ var e=nums(v), s=[]; nums(b).forEach(function(x){ var i=e.indexOf(x); if(i>=0) e.splice(i,1); else s.push(x); }); return {sai:s,entra:e}; }
+/* ---------- R15.30 — Laudos da semana: o texto conferido fica guardado neste aparelho por 7 dias ----------
+   Pedido do médico (25/12/2026). Só o laudo pronto (texto, nome, idade, data), nunca o exame em andamento: abrir um laudo guardado não
+   preenche a calculadora. Nada sai do aparelho. A limpeza roda ao abrir o app, ao voltar para ele e ao abrir a lista. */
+var LS_K='dop_laudos_v1', LS_KI='dop_laudos_iniciais', LS_MS=7*864e5, LS_ID=null, LS_AB=null, LS_OK=false, LS_T=null, LS_ARMA=null;
+function lsBom(x){ return !!(x&&typeof x==='object'&&typeof x.id==='string'&&typeof x.t==='number'&&x.D&&typeof x.D.titulo==='string'&&Array.isArray(x.D.corpo)&&Array.isArray(x.D.conc)&&x.pac&&typeof x.pac==='object'&&
+  x.D.conc.every(function(c){ return typeof c==='string'; })&&x.D.corpo.every(function(c){ return typeof c==='string'||(c&&Array.isArray(c.tab)&&c.tab.length===2); })); }
+function lsLe(){ var a; try{ a=JSON.parse(localStorage.getItem(LS_K)||'[]'); }catch(_){ return []; } return Array.isArray(a)?a.filter(lsBom):[]; }
+function lsPoe(a){ try{ if(a.length) localStorage.setItem(LS_K,JSON.stringify(a)); else localStorage.removeItem(LS_K); return true; }catch(_){ return false; } }
+function lsPurga(){ var a=lsLe(), ag=Date.now(), v=a.filter(function(x){ return Math.abs(ag-x.t)<LS_MS; }), br=null; try{ br=localStorage.getItem(LS_K); }catch(_){ }
+  if(v.length!==a.length || (br&&!a.length)) lsPoe(v); lsConta(v.length); return v; }
+function lsConta(n){ var b=el('lsN'); b.hidden=!n; b.textContent=n||''; }
+function lsMarca(id,ent){ var a=lsLe(), ok=false; a.forEach(function(x){ if(x.id===id){ x.ent=ent; x.em=Date.now(); ok=true; } }); if(ok) lsPoe(a); }   // o arquivo saiu (o compartilhar pode terminar depois de fechar a tela)
+function lsSalva(){   // grava o que está na tela de conferência
+  clearTimeout(LS_T); LS_T=null; if(!LV) return; var ag=Date.now(), a=lsPurga(), D=lvFinal(), p=pacAtual(), i=-1;
+  if(!LS_ID) LS_ID=ag.toString(36)+Math.random().toString(36).slice(2,7);
+  a.forEach(function(x,j){ if(x.id===LS_ID) i=j; });
+  var x=i>=0?a[i]:{id:LS_ID,t:LS_AB?LS_AB.t:ag,m:ag,tipo:NOME_TIPO[TIPO],ent:null,em:0};
+  var novo=JSON.stringify([D,p]), muda=(novo!==JSON.stringify([x.D,x.pac])); if(muda) x.m=ag; x.D=D; x.pac=p;
+  if(i<0) a.push(x); LS_OK=lsPoe(a); if(LS_OK) lsConta(a.length); lvDica(); }
+function lsDepois(){ clearTimeout(LS_T); LS_T=setTimeout(function(){ lsSalva(); },500); }
+function lsJa(){ if(LS_T) lsSalva(); }
+function lvDica(){ el('lvDica').textContent=LS_AB?'Laudo guardado '+lsQuando(LS_AB.t)+'. Editar aqui não muda a calculadora e nada se recalcula.':
+  'Toque em qualquer linha para editar.'+(LS_OK?' Fica guardado em Laudos da semana.':' Não consegui guardar no aparelho: salve o PDF ou o Word antes de sair.'); }
+function lsHora(t){ var d=new Date(t); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function lsDiaN(t){ var d=new Date(t); return Math.round((new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); }
+function lsDia(t){ var d=new Date(t), n=lsDiaN(t), s=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'); return n===0?'Hoje':n===1?'Ontem':s; }
+function lsQuando(t){ var q=lsDia(t); return (q==='Hoje'?'hoje':q==='Ontem'?'ontem':'em '+q)+' às '+lsHora(t); }
+function lsIniciais(n){ var a=String(n||'').trim().split(/\s+/).filter(function(x){ return x&&!/^(da|de|do|das|dos|e)$/i.test(x); }); return a.map(function(x){ return Array.from(x)[0].toUpperCase()+'.'; }).join(' '); }
+function lsSoIni(){ try{ return localStorage.getItem(LS_KI)==='1'; }catch(_){ return false; } }
+function lsFalta(t){ var n=Math.ceil((t+LS_MS-Date.now())/864e5); return n<=1?'some hoje ou amanhã':'some em '+n+' dias'; }
+function lsPinta(){
+  var a=lsPurga().sort(function(x,y){ return y.t-x.t; }), ini=lsSoIni(), q=ini?'':F('lsBusca').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(), h='', dia='', nf=0; LS_ARMA=null;
+  el('lsTopo').style.display=a.length?'':'none'; el('lsTopo').className='lsTopo'+(ini||a.length<6?' so':''); el('lsBusca').style.display=(ini||a.length<6)?'none':''; el('lsIni').textContent=ini?'Mostrar nomes':'Mostrar só iniciais';
+  el('lsTudo').style.display=a.length?'':'none'; el('lsTudo').className='lsTudo'; el('lsTudo').textContent='Apagar tudo';
+  a.forEach(function(x){ var n=String(x.pac.nome||''); if(q && a.length>=6 && n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().indexOf(q)<0) return; nf++;
+    var d=lsDia(x.t); if(d!==dia){ dia=d; h+='<div class="lsDia">'+d+'</div>'; }
+    var st=!x.ent?'<span class="pend">Ainda sem PDF ou Word</span>':(x.m>x.em?'<span class="pend">Editado depois do último '+(x.ent==='pdf'?'PDF':'Word')+'</span>':'<span>'+(x.ent==='pdf'?'PDF':'Word')+' gerado</span>');
+    h+='<div class="lsIt" data-id="'+esc(x.id)+'"><button type="button" class="lsAb"><b>'+esc((ini?lsIniciais(n):n)||'Sem nome')+'</b><span>'+esc((x.pac.idade&&!ini?x.pac.idade+' anos · ':'')+(x.tipo||'')+' · '+lsHora(x.t))+' · '+lsFalta(x.t)+'</span>'+st+'</button><button type="button" class="lsDel" aria-label="Apagar este laudo">Apagar</button></div>'; });
+  el('lsLista').innerHTML=h||'<div class="lsVz">'+(a.length?'Nenhum nome com essa busca.':'Nenhum laudo guardado. Eles aparecem aqui quando você toca em <b>Gerar laudo</b>.')+'</div>'; return nf; }
+function lsAbre(){ el('lsBusca').value=''; lsPinta(); el('lsOv').className='teo on'; el('lsBd').scrollTop=0; }
+function lsFecha(){ var a=document.activeElement; if(a&&a.blur&&el('lsOv').contains(a)) a.blur(); el('lsOv').className='teo'; el('lsLista').innerHTML=''; el('lsBusca').value=''; }   // nenhum nome fica na página com a lista fechada
+function lsArma(b,tx,faz){ if(LS_ARMA===b){ LS_ARMA=null; faz(); return; } if(LS_ARMA&&LS_ARMA.isConnected){ LS_ARMA.classList.remove('arma'); LS_ARMA.textContent=LS_ARMA.getAttribute('data-t'); }
+  LS_ARMA=b; b.setAttribute('data-t',b.textContent); b.classList.add('arma'); b.textContent=tx; setTimeout(function(){ if(LS_ARMA===b){ LS_ARMA=null; b.classList.remove('arma'); b.textContent=b.getAttribute('data-t'); } },3500); }
+function lsClique(e){ var it=e.target.closest('.lsIt'); if(!it) return; var id=it.getAttribute('data-id'), d=e.target.closest('.lsDel');
+  if(d){ lsArma(d,'Apagar mesmo?',function(){ lsPoe(lsLe().filter(function(x){ return x.id!==id; })); lsPinta(); }); return; }
+  if(!e.target.closest('.lsAb')) return; var x=lsLe().filter(function(y){ return y.id===id; })[0]; if(!x){ lsPinta(); return; }
+  lvZera(); LS_AB=x; LS_ID=x.id; LS_OK=true; el('wxNome').value=x.pac.nome||''; el('wxIdade').value=x.pac.idade||''; lvAbre(); }
+function lsLinhas(){ var D=LS_AB.D, L=[], n=0; function add(s,b,r){ L.push({s:s,k:'g'+(n++),b:b,r:r||null,v:b}); }
+  add('t',D.titulo); D.corpo.forEach(function(c){ if(typeof c==='object') add('c',String(c.tab[1]),String(c.tab[0])); else add('c',c); }); D.conc.forEach(function(c){ add('k',c); }); LV_PERD=[]; return L; }
 function pacAtual(){
+  if(LS_AB) return {nome:F('wxNome'), idade:F('wxIdade'), data:LS_AB.pac.data||''};
   var h=F('dtHoje'), hj=new Date(), loc=hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0')+'-'+String(hj.getDate()).padStart(2,'0');   // data LOCAL (toISOString é UTC: depois das 21 h em Maceió já seria amanhã)
   return {nome:F('wxNome'), idade:F('wxIdade'), data:dBR(h)||dBR(loc)};
 }
 function idadeEstranha(){ var t=F('wxIdade'); if(t==='') return false; var n=Number(t); return !(isFinite(n) && n===Math.floor(n) && n>=10 && n<=60); }   // filtro de digitação, não corte clínico
 function lvLinhas(){
+  if(LS_AB) return lsLinhas();
   var D=monta(TIPO), L=[], n={}, usadas={};
   function add(s,b,rot){ var k0=s+'|'+(rot||'')+'|'+b, q=n[k0]=(n[k0]||0)+1, k=k0+'|'+q; usadas[k]=1; L.push({s:s,k:k,b:b,r:rot||null,v:(LVE[k]!==undefined?LVE[k]:b)}); }
   add('t',D.titulo);
@@ -11777,7 +12042,7 @@ function lvMarca(i){   // tarja da linha editada, aviso de número mudado à mã
   d.classList.toggle('vazia',!v); d.classList.toggle('ed',ed||!!(l.x&&v)); d.classList.toggle('lac',v.indexOf('__')>=0);
   if(ed){
     if(v){ var m=numMudou(l.b,v); if(m.sai.length){
-      nt='<b>Número mudado à mão'+(m.entra.length===m.sai.length&&m.sai.length===1?' ('+esc(m.sai[0])+' → '+esc(m.entra[0])+')':'')+'.</b> Percentil e conclusão não se recalculam. Se a medida está errada, volte e corrija no app.';
+      nt='<b>Número mudado à mão'+(m.entra.length===m.sai.length&&m.sai.length===1?' ('+esc(m.sai[0])+' → '+esc(m.entra[0])+')':'')+'.</b> Percentil e conclusão não se recalculam.'+(LS_AB?'':' Se a medida está errada, volte e corrija no app.');
       var rest=m.sai.filter(function(x){ return x.length>=3 && LV.some(function(o,j){ return j!==i && nums(o.v).indexOf(x)>=0; }); });
       if(rest.length) nt+=' O valor antigo ('+esc(rest.join(', '))+') ainda aparece em outra linha.'; } }
     nt='<span class="'+(nt?'al':'')+'">'+(nt||(v?'Editado.':'Apagado.'))+'</span> <button type="button" class="lvU" data-u="'+i+'">Desfazer</button>';
@@ -11797,14 +12062,16 @@ function lvPend(){
 function lvAvisa(){ var a=el('lvAv'), r=lvPend(); a.hidden=!r.p.length; a.textContent=r.p.length?'Confira: '+r.p.join(' · ')+' ›':''; }
 function lvMsg(t,err){ var m=el('lvMsg'); m.textContent=t||''; m.classList.toggle('err',!!err); }
 function lvDesarma(){ LV_ARMA=null; }
-function lvMexeu(){ lvDesarma(); LV_ENTREGUE=false; el('lvProx').hidden=true; lvMsg(''); }   // editou depois de salvar: o arquivo salvo já não é o da tela
+function lvMexeu(){ lvDesarma(); LV_ENTREGUE=false; el('lvProx').hidden=true; lvMsg(''); lsDepois(); }   // editou depois de salvar: o arquivo salvo já não é o da tela
 function lvTecla(e){ if(e.key!=='Enter'||e.isComposing) return; var t=e.target.closest&&e.target.closest('.lvE'); if(!t) return; var p=t.parentElement; if(p.classList.contains('lvP')||p.classList.contains('lvTb')||p.classList.contains('s-t')){ e.preventDefault(); t.blur(); } }   // nome, idade, título e medida são de uma linha só
 function lvAbre(){
-  LV=lvLinhas(); lvDesarma(); lvMsg(''); el('lvProx').hidden=!LV_ENTREGUE; lvPinta();
+  LV=lvLinhas(); lvDesarma(); lvMsg(''); el('lvProx').hidden=!LV_ENTREGUE||!!LS_AB; el('lvTit').textContent=LS_AB?'Laudo guardado':'Conferir laudo'; lvPinta(); if(LS_AB) lvDica(); else lsSalva();
   el('lvOv').className='teo on'; el('lvBd').scrollTop=0;
 }
-function lvFecha(){ var a=document.activeElement; if(a&&a.blur&&el('lvOv').contains(a)) a.blur(); el('lvOv').className='teo'; el('lvPg').innerHTML=''; LV=null; lvMsg(''); lvDesarma(); pintaFalta(); previa(); }
-function lvZera(){ LVE={}; LVX={c:[],k:[]}; LV_PERD=[]; LV_ENTREGUE=false; LV=null; lvDesarma(); el('lvPg').innerHTML=''; lvMsg(''); el('lvProx').hidden=true; el('lvOv').className='teo'; }
+function lvFecha(){ var a=document.activeElement; if(a&&a.blur&&el('lvOv').contains(a)) a.blur(); lsJa(); el('lvOv').className='teo'; el('lvPg').innerHTML=''; LV=null; lvMsg(''); lvDesarma();
+  if(LS_AB){ LS_AB=null; LS_ID=null; lvZera(); el('wxNome').value=''; el('wxIdade').value=''; WX.ultimo=null; WX.D=null; WX.nome=null; lsPinta(); return; }
+  pintaFalta(); previa(); }
+function lvZera(){ clearTimeout(LS_T); LS_T=null; LVE={}; LVX={c:[],k:[]}; LV_PERD=[]; LV_ENTREGUE=false; LV=null; lvDesarma(); el('lvPg').innerHTML=''; lvMsg(''); el('lvProx').hidden=true; el('lvOv').className='teo'; }
 function lvTemEd(){ return Object.keys(LVE).length>0 || LVX.c.concat(LVX.k).some(function(x){ return limpaTx(x.v); }); }
 function lvDigita(e){
   var t=e.target.closest?e.target.closest('.lvE'):null; if(!t||!LV) return; var pai=t.parentElement, v=t.innerText; lvMexeu();
@@ -11918,9 +12185,9 @@ function pdfArq(D,IM,pg,PW,PH){
 function entrega(tipo){   // tipo 'pdf' | 'docx'
   var D=LV?lvFinal():monta(TIPO), pac=pacAtual(), pdf=(tipo==='pdf'), NM=pdf?'PDF':'Word', blob, nome=nomeArq(pac).replace(/\.docx$/,pdf?'.pdf':'.docx'), diz=LV?lvMsg:msg;
   try{ blob=pdf?pdfDoc(D,pac,SIG_EMB):pacote(D,pac,SIG_EMB); }catch(e){ try{ console.error(e); }catch(_){ } diz('Não consegui montar o '+NM+'. Tente '+(pdf?'o Word':'o PDF')+'.',true); return null; }
-  WX.ultimo=blob; WX.nome=nome; WX.D=D; GERADO=true;
+  WX.ultimo=blob; WX.nome=nome; WX.D=D; GERADO=true; var idE=LS_ID; lsJa();
   var extra=(pdf&&PDF_FORA)?' Atenção: '+PDF_FORA+' símbolo(s) que o PDF não aceita saíram como “?”.':'';
-  function feito(){ LV_ENTREGUE=true; if(LV){ el('lvProx').hidden=false; } diz(NM+' gerado. Nada do paciente fica salvo no aplicativo.'+extra,!!extra); }
+  function feito(){ LV_ENTREGUE=true; lsMarca(idE,pdf?'pdf':'docx'); if(LV){ el('lvProx').hidden=!!LS_AB; } diz(NM+' gerado.'+(LV&&LS_OK&&!LS_AB?' O texto fica em Laudos da semana por 7 dias.':'')+extra,!!extra); }
   var file=null; try{ file=new File([blob],nome,{type:pdf?'application/pdf':MIME}); }catch(_){ }
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
     diz(NM+' gerado. Escolha: Salvar em Arquivos, imprimir ou encaminhar.');
@@ -11943,6 +12210,12 @@ WX.fc=function(){ return fcLeit(); };
 WX.lf=function(){ return linhasFetais(); };
 WX.campos=function(){ return POR_TIPO[TIPO].filter(function(k){ return k.charAt(0)!=='#'; }); };
 document.getElementById('bWord').addEventListener('click',abre);
+el('bLaudos').addEventListener('click',lsAbre); el('lsX').addEventListener('click',lsFecha); el('lsLista').addEventListener('click',lsClique); el('lsBusca').addEventListener('input',lsPinta);
+el('lsIni').addEventListener('click',function(){ try{ localStorage.setItem(LS_KI,lsSoIni()?'0':'1'); }catch(_){ } lsPinta(); });
+el('lsTudo').addEventListener('click',function(){ lsArma(this,'Apagar todos os laudos?',function(){ lsPoe([]); lsPinta(); }); });
+window.addEventListener('pagehide',lsJa); window.addEventListener('pageshow',function(){ lsPurga(); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') lsJa(); else { lsPurga(); if(el('lsOv').className==='teo on'&&!LV) lsPinta(); } });
+lsPurga();
 document.getElementById('wxX').addEventListener('click',fecha);
 document.getElementById('wxMod').addEventListener('click',function(e){ var b=e.target.closest('.wxTit'); if(b) trocaTitulo(b.getAttribute('data-t')); });
 document.getElementById('wxGerar').addEventListener('click',confere);
@@ -11952,7 +12225,10 @@ el('lvPg').addEventListener('paste',function(e){ if(LV_ED!=='true'||!e.target.cl
 el('lvPg').addEventListener('focusout',function(e){ var t=e.target; if(LV&&t.classList&&t.classList.contains('idade')&&t.textContent!==F('wxIdade')) t.textContent=F('wxIdade'); });
 el('lvAv').addEventListener('click',function(){ var r=lvPend(), d=r.onde&&document.querySelector(r.onde); if(!d) return; var c=el('lvBd'); c.scrollTop=Math.max(0,c.scrollTop+d.getBoundingClientRect().top-c.getBoundingClientRect().top-60); });
 el('lvProx').addEventListener('click',function(){ LV_ENTREGUE=true; lvFecha(); fecha(); $('bRst').click(); window.scrollTo(0,0); });
+WX.ls={le:lsLe,purga:lsPurga,abre:lsAbre,fecha:lsFecha,ini:lsIniciais,ja:lsJa,chave:LS_K,id:function(){ return LS_ID; }};
 WX.confere=confere; WX.final=function(){ return LV?lvFinal():null; }; WX.pdf=function(D,p){ return pdfDoc(D,p,SIG_EMB); }; WX.docx=function(D,p){ return pacote(D,p,SIG_EMB); }; WX.lv=function(){ return {ed:JSON.parse(JSON.stringify(LVE)),x:JSON.parse(JSON.stringify(LVX)),perd:LV_PERD.slice(),n:LV?LV.length:0}; };
+document.addEventListener('click',function(e){   // roda depois do ouvinte do app, que já marcou a via e recalculou
+  if(!e.target.closest||!e.target.closest('#wxFalta [data-viaq]')) return; WXS.via=(VIA_VIAB==='ta')?'ab':'ev'; msg(''); desenha(); pintaFalta(); });
 document.getElementById('wxFalta').addEventListener('click',function(e){ if(e.target.id==='wxUsaIG'){ if(usaIgSug()) depoisDaIG(); } else if(e.target.id==='wxOkIG') defineIG();
   else if(e.target.id==='wxFcOk') fcResolve(+e.target.getAttribute('data-v')); else if(e.target.id==='wxFcConf'){ var fx=fcEstranha(); if(fx) fcResolve(fx.v,true); }
   else if(e.target.id==='wxFcDef'){ var nv=parseFloat(F('wxFcN')); if(nv>0) fcResolve(nv); else msg('Digite a frequência em bpm.',true); } });

@@ -1430,7 +1430,7 @@ def g_r48(pg):
     ok(r['c']=='suspeito' and 'abaixo do critério transabdominal (15 mm), não permitindo diagnóstico definitivo' in r['ld'],('viabilidade transabdominal',r))
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=7;$('dias').value=0;IGSRC='mao';run();VIA_VIAB='tv';$('rCCN').value='1.0';$('semBcf').value='pres';
       setSacRelEnabled(true);$('dmsg').value='1.3';run();return {f:ST.rel&&ST.rel.flag, t:$('relRes').innerText};}""")
-    ok(r['f']=='peq' and 'reavaliação em 7 a 10 dias' in r['t'],('saco pequeno',r))
+    ok(r['f']=='peq' and 'Repetir em 7 a 10 dias' in r['t'],('saco pequeno',r))
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=6;$('dias').value=2;IGSRC='mao';run();$('rCCN').value='0.5';$('semBcf').value='pres';$('fcf1').value='105';run();
       return {p:ST.fcf1&&ST.fcf1.prog, t:$('fcf1Res').innerText, ld:$('ldT').textContent};}""")
     ok(r['p'] is None and '6s2d: zona temporal indeterminada' in r['t'] and 'frequência de 105 bpm' in r['ld'],('FCF em 6s2d',r))
@@ -1798,7 +1798,7 @@ def g_r55(pg):
     r=pg.evaluate("""()=>({u:UNIDADE, on:$('unCm').classList.contains('on')&&!$('unMm').classList.contains('on'),
       us:Object.keys(UN_CAMPO).filter(function(i){var e=$(i);return !e||!e.parentNode.querySelector('.u')||e.parentNode.querySelector('.u').textContent!=='cm'}),
       n:Object.keys(UN_CAMPO).length})""")
-    ok(r['u']=='cm' and r['on'] and r['n']==30 and not r['us'],('abre em cm',r))
+    ok(r['u']=='cm' and r['on'] and r['n']==33 and not r['us'],('abre em cm',r))
     # 1) deslocamento da vírgula: o mm digitado vira exatamente o mesmo número do cm digitado
     r=pg.evaluate("""()=>{var bad=[],n=0;
       for(var k=1;k<=60000;k++){ var cm=(k/100).toFixed(2), mm=(k/10).toFixed(1); n++;   // 0,01 a 600 cm: uma checagem por valor
@@ -4627,8 +4627,8 @@ def g_r1528(pg):
     for b in ('lvPdf','lvWord'):
         q.evaluate("(b)=>{__f.length=0;$(b).click();}",b); q.wait_for_timeout(60); a=q.evaluate("()=>[__f.length,$('lvMsg').textContent]"); q.evaluate("(b)=>$(b).click()",b); q.wait_for_timeout(100); ok(a[0]==0 and 'Toque de novo' in a[1] and q.evaluate("()=>__f.length")==1,('segundo toque',b,a))
     q.evaluate("()=>{const e=document.querySelector('.lvE.nome'); e.textContent='Zulmira Xis'; e.dispatchEvent(new Event('input',{bubbles:true})); const i=document.querySelector('.lvE.idade'); i.textContent='27 a'; i.dispatchEvent(new Event('input',{bubbles:true}));}"); r=q.evaluate("()=>[$('wxNome').value,$('wxIdade').value,$('lvAv').textContent]"); ok(r[0]=='Zulmira Xis' and r[1]=='27' and 'nome' not in r[2] and 'anos' not in r[2],('nome e idade na folha',r))
-    q.evaluate("()=>{const i=__pos('^Placenta'); __ed(i,__E(i).textContent.replace('______','anterior')+' ZULMIRA-SEGREDO');}"); ok(q.evaluate("()=>$('lvAv').hidden"),('lacuna completada',)); q.wait_for_timeout(700); ok(not q.evaluate("()=>/zulmira|segredo/i.test(JSON.stringify(localStorage)+JSON.stringify(sessionStorage))"),('dado da paciente guardado',))
-    q.evaluate("()=>{$('lvX').click();$('wxX').click();}"); a=q.evaluate("()=>[$('wxOv').className,$('wxX').textContent]"); q.evaluate("()=>$('wxX').click()"); r=q.evaluate("()=>[$('wxOv').className,WX.lv().ed,$('lvPg').innerHTML,$('wxNome').value,$('wxX').textContent]"); ok(a==['teo on','Perder a edição?'] and r==['teo',{},'','','Fechar'],('fechar',a,r))
+    q.evaluate("()=>{const i=__pos('^Placenta'); __ed(i,__E(i).textContent.replace('______','anterior')+' ZULMIRA-SEGREDO');}"); ok(q.evaluate("()=>$('lvAv').hidden"),('lacuna completada',)); q.wait_for_timeout(700); ok(q.evaluate("()=>{const L=Object.keys(localStorage).filter(k=>/zulmira|segredo/i.test(k+localStorage.getItem(k))); return L.join()==='dop_laudos_v1' && !/zulmira|segredo/i.test(JSON.stringify(sessionStorage));}"),('dado da paciente fora de Laudos da semana',))
+    q.evaluate("()=>{$('lvX').click();$('wxX').click();}"); a=q.evaluate("()=>[$('wxOv').className,$('wxX').textContent]"); q.evaluate("()=>$('wxX').click()"); r=q.evaluate("()=>[$('wxOv').className,WX.lv().ed,$('lvPg').innerHTML,$('wxNome').value,$('wxX').textContent]"); ok(a==['teo','Fechar'] and r==['teo',{},'','','Fechar'],('fechar',a,r))
     # 6) próxima paciente
     q.evaluate("(a)=>{__ex(...a); $('bWord').click(); $('wxNome').value='B'; $('wxIdade').value='30'; WX.set('plLoc',['anterior']); $('wxGerar').click(); $('lvPdf').click();}",[20,4,'bio',BIO]); q.wait_for_timeout(120); q.evaluate("()=>$('lvProx').click()"); r=q.evaluate("()=>[$('lvOv').className,$('wxOv').className,$('bDBP').value,$('sem').value,$('wxNome').value,WX.lv().n]"); ok(r==['teo','teo','','','',0],('próxima paciente',r))
     # 7) texto difícil e várias páginas: nada some, assinatura uma vez, folhas identificadas
@@ -4696,13 +4696,196 @@ def g_r1529(pg):
         r=pg.evaluate(J,{'sem':28,'dias':3,'src':'mao','gem':gem,'A':B,'B':B,'ab':'A'}); ok(RS not in r['conc'],('gemelar com IG de outra origem',gem))
     pg.evaluate("()=>$('bRst').click()"); grupo('68 Ressalva do crescimento na conclusão quando a IG vem da biometria (R15.29)',N[0],F)
 
+def g_r1530(pg):
+    """Grupo 69 (R15.30): perda gestacional. Oráculo próprio em Python para todas as combinações de CCN × via × batimento × colo, saco × via ×
+    vesícula, cavidade sem saco, óbito fetal, descolamento, saco pequeno para o embrião e FC de 7+1 a 8+0; o app, o "Copiar" e o laudo completo
+    têm de dizer a mesma coisa. Nunca se fala em perda com batimento presente ou não avaliado."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    J=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.sem===undefined?'':a.sem; $('dias').value=a.sem===undefined?'':(a.dias||0); IGSRC=a.sem===undefined?null:(a.src||'dum'); if(a.sem===undefined) escolheCtx('B'); run();
+      if(a.modo) setViabMode(a.modo); if(a.via) document.querySelector('.viaViabBtn[data-viab="'+a.via+'"]').click(); if(a.rel) $('lnkSacoRel').click();
+      Object.keys(a.f||{}).forEach(k=>{const e=$(k); if(e.type==='checkbox'){ if(e.checked!==!!a.f[k]) e.click(); } else { e.value=a.f[k]; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); }}); run();
+      if(a.tit){ const b=document.querySelector('#segTit button[data-t="'+a.tit+'"]'); b&&b.click(); }
+      const o={cls:ST.tri1&&ST.tri1.cls,app:$('ldT').textContent,cop:textoConclusao(),card:$('viabRes').textContent,bad:$('viabRes').classList.contains('bad'),q:document.querySelectorAll('#viabRes [data-viaq]').length,chk:$('chk').textContent,sint:$('sintRes').textContent,strip:$('estPfe').textContent,rel:$('relRes').textContent,fc:$('fcf1Res').textContent,colo:$('coloVBox').style.display!=='none',usa:$('bCCNApply').style.display!=='none'};
+      if(a.w!==0){ $('bWord').click(); $('wxNome').value='T'; $('wxIdade').value='30'; o.av=$('wxFalta').textContent; if(a.viaq) document.querySelector('#wxFalta [data-viaq="'+a.viaq+'"]').click(); WX.confere(); o.D=WX.final(); o.campos=WX.campos().filter(k=>document.querySelector('#wxCampos .wxF[data-k="'+k+'"]')); if(o.D) $('lvX').click(); $('wxX').click(); o.viaFim=VIA_VIAB; } return o; }"""
+    ev=lambda **a: pg.evaluate(J,a)
+    wtx=lambda r:' '.join(x if isinstance(x,str) else ' '.join(x['tab']) for x in r['D']['corpo']); wco=lambda r:' '.join(r['D']['conc'])
+    PROIB=('perda gestacional','óbito','abortamento','anembrionada')
+    # 1) embrião
+    for ccn in ('0.30','0.69','0.70','1.00','1.49','1.50','2.50','4.00','4.09','4.20','6.00','8.40'):
+        mm=round(float(ccn)*10,1)
+        for via in (None,'tv','ta'):
+            for bcf in ('aus','pres',''):
+                for colo in (('','fec','abe') if bcf=='aus' else ('',)):
+                    r=ev(sem=9,via=via,f={'rCCN':ccn,'semBcf':bcf,**({'vColo':colo} if colo else {})}); k=(ccn,via,bcf,colo)
+                    if bcf!='aus':
+                        ok(not any(w in r['app'].lower() for w in PROIB) and not r['bad'] and not any(w in (wtx(r)+wco(r)).lower() for w in PROIB),('falou em perda sem ausência de batimento',k,r['app'][-160:])); ok(not r['colo'],('colo só com perda possível',k)); continue
+                    esp='rep' if mm<7 else 'fecha' if (mm>=15 or via=='tv') else 'via' if via is None else 'tvcompl'
+                    tx=r['app']; nm='óbito fetal' if mm>=41 else 'óbito embrionário'; forma='abortamento inevitável (em curso)' if colo=='abe' else 'abortamento retido'
+                    if esp=='fecha':
+                        ok(r['cls']=='perda' and r['bad'] and 'achado diagnóstico de perda gestacional precoce ('+nm+')' in tx and 'compatível com '+forma in tx and r['card'].count(nm[1:])>=1,('fecha',k,tx[-220:]))
+                        ok(('colo uterino aberto' in tx)==(colo=='abe') and ('colo uterino fechado' in tx)==(colo=='fec'),('colo no texto',k)); ok('7 a 10 dias' not in tx,('perda fechada não pede repetição',k))
+                    else:
+                        ok(r['cls']=='suspeito' and not r['bad'] and 'achado diagnóstico' not in tx and 'óbito' not in tx and 'retido' not in tx,('não fecha',esp,k,tx[-220:]))
+                        if colo: ok('Colo uterino '+('aberto' if colo=='abe' else 'fechado')+'.' in tx,('colo marcado some do laudo',k,tx))
+                    if esp=='rep': ok('Sugere-se nova ultrassonografia em 7 a 10 dias'+(', por via transvaginal' if via=='ta' else '')+'.' in tx and 'Repetir em 7 a 10 dias' in r['card'] and r['q']==0,('repetir',k,tx[-160:]))
+                    if esp=='tvcompl': ok('Sugere-se complementação por via transvaginal' in tx,('abdominal 7–14,9',k,tx[-160:]))
+                    if esp=='via':
+                        ok(r['q']==2 and 'via do exame' in r['chk'] and r['D'] is None and 'Qual foi a via do exame' in r['av'],('pergunta da via',k,r['av'][:80]))
+                    else: ok(r['q']==0 and 'Falta a via' not in r['chk'] and r['D'] is not None,('via pedida sem precisar',k,r['av'][:80]))
+                    if r['D']:
+                        c=wco(r); alvo=[l for l in tx.split('\n') if 'CCN de' in l][0]; ok(c.startswith(alvo) and 'Data provável' not in c,('laudo completo ≠ app',k,c[:200])); b=wtx(r)
+                        ok('Batimentos cardíacos '+('fetais' if mm>=41 else 'embrionários')+' presentes' not in b and 'Movimentos' not in b and 'movimentos observados' not in b and 'fc' not in r['campos'],('laudo de óbito com vida',k,b[:300]))
+                    ok(not r['usa'] and 'redata-se' not in r['chk'],('sem batimento não redata',k))
+    for q,via,esp in (('tv','tv','óbito embrionário'),('ta','ta','complementação por via transvaginal')):
+        r=ev(sem=9,viaq=q,f={'rCCN':'0.9','semBcf':'aus'}); ok(r['D'] is not None and esp in wco(r) and ('ENDOVAGINAL' in r['D']['titulo'])==(q=='tv') and r['viaFim'] is None,('via pela folha',q,r['D'] and wco(r)))
+    r=pg.evaluate(r"""()=>{ $('bRst').click(); $('sem').value=9;$('dias').value=0;IGSRC='dum';run(); $('rCCN').value='0.9';$('semBcf').value='aus';run(); document.querySelector('#viabRes [data-viaq=tv]').click(); const a=[VIA_VIAB,ST.tri1.cls,document.querySelector('.viaViabBtn[data-viab=tv]').className];
+       VIA_VIAB=null; renderViaViab(); run(); $('bWord').click(); document.querySelector('#wxFalta [data-viaq=ta]').click(); const m=VIA_VIAB; $('wxX').click(); return a.concat([m,VIA_VIAB,ST.tri1.precisaVia||false]); }""")
+    ok(r[0]=='tv' and r[1]=='perda' and 'on' in r[2] and r[3]=='ta' and r[4] is None and r[5] is True,('via tocada no resultado; e desfeita ao fechar a folha sem gerar',r))
+    # 2) só o saco
+    for d in ('0.50','1.00','1.59','1.60','2.00','2.49','2.50','3.50'):
+        mm=round(float(d)*10,1)
+        for via in (None,'tv','ta'):
+            for vv in ('','ok','nv'):
+                for sem in (7,None):
+                    a=dict(modo='sac_only',via=via,f={'dmsg':d,'vVV':vv});
+                    if sem: a['sem']=sem
+                    r=ev(**a); k=(d,via,vv,sem); tx=r['app']; prazo={'':'em 11 a 14 dias','ok':'após 11 dias','nv':'após 14 dias'}[vv]
+                    esp='ini' if mm<16 else 'via' if via is None else 'tvcompl' if via=='ta' else 'anemb' if mm>=25 else 'susp'
+                    ok(('anembrionada' in tx)==(esp=='anemb') and ('achado diagnóstico' in tx)==(esp=='anemb') and r['bad']==(esp=='anemb'),('saco',esp,k,tx[-200:]))
+                    if esp=='ini': ok('compatível com gestação inicial' in tx and 'Sugere-se nova ultrassonografia '+prazo+'.' in tx,('prazo do saco',k,tx[-160:]))
+                    if esp=='susp': ok('Sugere-se nova ultrassonografia em 7 a 10 dias.' in tx,('saco 16–24',k,tx[-160:]))
+                    if esp=='tvcompl': ok('complementação por via transvaginal' in tx,('saco abdominal',k,tx[-160:]))
+                    ok((r['D'] is None)==(esp=='via'),('laudo do saco',esp,k,r['av'][:90]))
+                    if r['D']:
+                        b=wtx(r); ok('Embrião não identificado.' in b and 'CCN' not in b and 'Batimentos' not in b and 'cavidade amnióticas' not in b and 'Data provável' not in wco(r) and '______' not in wco(r),('corpo do saco',k,b[:260]))
+                        ok({'':'Vesícula vitelina ______.','ok':'Vesícula vitelina com aspecto habitual.','nv':'Vesícula vitelina não visualizada.'}[vv] in b,('vesícula no laudo',k,b[:300]))
+    # 3) sem saco
+    for cav in ('het','vaz'):
+        for prev in ('','sim','nao'):
+            for colo in ('','fec','abe'):
+                for sem in (8,None):
+                    a=dict(modo='none',f={'vCav':cav,'vPrev':prev,'vColo':colo,**({'vEsp':'1.5','vFlu':'nao'} if cav=='het' else {})})
+                    if sem: a['sem']=sem
+                    r=ev(**a); k=(cav,prev,colo,sem); tx=r['app']
+                    if cav=='het': ok('sugestivo de abortamento incompleto' in tx and 'espessura de 15,0 mm' in tx and 'sem fluxo ao Doppler' in tx and ('ectópica' in tx)==(prev!='sim') and 'completo.' not in tx.replace('incompleto.',''),('heterogêneo',k,tx[-260:]))
+                    elif prev=='sim': ok('compatível com abortamento completo' in tx and 'ectópica' not in tx,('completo',k,tx[-200:]))
+                    else: ok('gestação de localização desconhecida' in tx and 'ectópica' in tx and 'compatível com abortamento' not in tx and not r['bad'],('útero vazio sem documentação',k,tx[-260:]))
+                    ok((('colo uterino' in tx.lower()) if colo else ('colo uterino' not in tx.lower())),('colo sem saco',k,tx[-200:]))
+                    ok(r['D'] is not None and 'Saco gestacional não identificado.' in wtx(r) and 'gravídico' not in wtx(r) and 'Trofoblasto' not in wtx(r) and 'Vesícula' not in wtx(r) and 'Data provável' not in wco(r) and len(r['D']['conc'])==1,('laudo sem saco',k,r['D'] and wtx(r)[:300]))
+    r=ev(sem=8,modo='none',f={}); ok(r['D'] is None and 'cavidade' in r['av'],('sem saco sem marcar a cavidade',r['av'])); r=ev(sem=8,modo='none',f={'vCav':'vaz','segTipo':'sacsem','segDias':'20','segViaAnt':'tv','segBcfAnt':'nao'},via='tv'); ok('critério temporal' not in r['app'],('prazo do exame anterior não se aplica sem saco',r['app'][-200:]))
+    # 4) exame anterior: mesma forma e, com 15 mm ou mais, qualquer via
+    B=dict(segTipo='sacsem',segDias='6',segViaAnt='tv',segBcfAnt='sim',semBcf='aus')
+    r=ev(sem=9,via='tv',f=dict(B,rCCN='0.5',vColo='abe')); ok('previamente documentada' in r['app'] and '(óbito embrionário), com colo uterino aberto, compatível com abortamento inevitável' in r['app'],('exame anterior TV',r['app'][-260:]))
+    r=ev(sem=9,f=dict(B,rCCN='1.8')); ok('previamente documentada' in r['app'] and 'abortamento retido' in r['app'] and 'Por via' not in r['app'] and r['bad'],('exame anterior, 18 mm, sem via',r['app'][-260:]))
+    r=ev(sem=9,f=dict(B,rCCN='0.5')); ok(r['cls']=='suspeito',('exame anterior, 5 mm, sem via',r['cls']))
+    r=ev(sem=7,modo='sac_only',via='tv',f=dict(segTipo='sacsem',segDias='14',segViaAnt='tv',segBcfAnt='nao',dmsg='1.2')); ok('critério temporal para perda gestacional precoce, compatível com abortamento retido' in r['app'],('prazo de 14 dias',r['app'][-200:]))
+    # 5) saco pequeno para o embrião e FC de 7+1 a 8+0
+    for sac,ccn,peq in (('1.7','1.3',1),('1.79','1.3',1),('1.80','1.3',0),('2.6','1.3',0)):
+        for via in (None,'tv','ta'):
+            r=ev(sem=7,dias=4,src='ccn',rel=1,via=via,f={'rCCN':ccn,'semBcf':'pres','dmsg':sac}); q='Saco gestacional pequeno em relação ao embrião'; ok((q in r['app'])==bool(peq) and (q[1:] in r['cop'])==bool(peq) and ('perda' in r['cop'])==bool(peq) and (sum(q in x for x in r['D']['conc'])==peq) and 'Data provável' in wco(r),('saco pequeno',sac,via,r['cop'][:200]))
+            if peq: ok('sem critério diagnóstico. Sugere-se nova ultrassonografia em 7 a 10 dias'+(', por via transvaginal' if via=='ta' else '')+'.' in r['cop'] and not r['bad'],('saco pequeno pede repetição',sac,via,r['cop']))
+    for s_,d_,v,grave in ((7,0,'109',None),(7,1,'109',1),(7,1,'110',0),(8,0,'109',1),(8,1,'109',0),(7,4,'80',1)):
+        r=ev(sem=s_,dias=d_,src='mao',f={'rCCN':'1.3','semBcf':'pres','fcf1':v}); t='abaixo de 110 bpm, faixa associada a pior prognóstico nesta idade gestacional'
+        if grave is not None: ok((t in r['cop'])==bool(grave) and ('Doubilet & Benson 1995, todos os embriões' in r['fc'])==bool(grave) and (t in wco(r))==bool(grave),('FC 7+1 a 8+0',s_,d_,v,r['cop'][:200]))
+        ok('achado diagnóstico' not in r['app'] and r['cls']=='evolucao',('FC lenta não fecha perda',s_,d_,v))
+    # 6) descolamento
+    D='Área de descolamento ovular (hematoma subcoriônico)'
+    for tit in (None,'morfo'):
+        r=ev(sem=12,dias=2,src='ccn',tit=tit,f={'rCCN':'6.0','semBcf':'pres','rTN':'0.15','vDesc':'pres','vDa':'0.8','vDb':'2.1','vDloc':'posterior','vDpro':'p'}); e=D+' medindo 2,1 x 0,8 cm, de localização posterior, com tamanho estimado em menos de 10% do saco gestacional.'
+        ok(r['app'].count(e[1:])==2 and e in r['cop'] and r['D']['corpo'].count(e)==1 and r['D']['conc'].count(e)==1 and 'sem área de descolamento' not in wtx(r),('descolamento medido',tit,r['cop'][-260:],wco(r)[:200]))
+    r=ev(sem=8,src='ccn',f={'rCCN':'1.7','semBcf':'pres','vDesc':'aus'}); ok('Sem área de descolamento identificável.' in r['app'] and 'descolamento' not in r['cop'] and wtx(r).count('área de descolamento')==1,('descolamento ausente',wtx(r)))
+    r=ev(sem=8,src='ccn',f={'rCCN':'1.7','semBcf':'pres'}); ok('descolamento' not in r['app'] and 'sem área de descolamento identificável' in wtx(r),('descolamento não informado',r['app']))
+    r=ev(sem=9,via='tv',f={'rCCN':'0.9','semBcf':'aus','vDesc':'pres','vDloc':'oi'}); ok(D+', junto ao orifício interno do colo.' in r['app'] and r['D']['conc'][1]==D+', junto ao orifício interno do colo.',('descolamento com perda',r['D']['conc']))
+    ok(pg.evaluate("()=>{ $('bUnMm')&&0; $('bRst').click(); return ['vDesc','vDloc','vDpro','vCav','vFlu','vPrev','vColo','vVV','vDa','vDb','vEsp'].every(i=>$(i).value==='') && !$('obito').checked && VIAB_MODE==='embryo'; }"),('Nova paciente limpa os campos novos',))
+    # 7) óbito fetal
+    BIO={'bDBP':'5.9','bCC':'22','bCA':'19','bFL':'4.3','mbv':'5'}
+    for sem,x in ((16,{}),(19,{}),(20,{}),(24,{'auip':'1.9','diast':'rev','acmip':'1.0','utD':'1.8','utE':'1.7'}),(24,{'eAtr':'1.3','plOI':'0'}),(37,{'cAb':True})):
+        for tit in (None,'morfo'):
+            r=ev(sem=sem,dias=3,tit=tit,f=dict(BIO,obito=True,**x)); k=(sem,tuple(x),tit); tx=r['app']; c=r['cop']
+            ok('óbito fetal (sem atividade cardíaca detectável)' in c.lower() and ('abortamento retido' in c)==(sem<20) and 'Biometria correspondente a' in c,('óbito fetal',k,c[:200]))
+            ok(not re.search(r'percentil|< ?p\d|\bp\d+\b|Doppler|Artéria|restrição|crescimento|cerebroplacent',tx),('óbito com leitura de feto vivo',k,tx[-420:])); ok('Óbito fetal' in r['sint'] and 'óbito fetal' in r['strip'],('cartões do óbito',k,r['sint'][:80],r['strip']))
+            b=wtx(r)+' '+wco(r); ok(r['D']['titulo']=='ULTRASSONOGRAFIA OBSTÉTRICA' and 'Não se identificam batimentos cardíacos nem movimentos fetais.' in b and not re.search(r'percentil|DOPPLER|Batimentos cardíacos fetais presentes|Movimentos fetais presentes|Data provável|sem alterações|Não se observam alterações',b) and not {'fc','rit','mov'}&set(r['campos']),('laudo completo do óbito',k,b[:500]))
+            ok(('Doppler fetal' in r['chk'])==('auip' in x) or 'Doppler fetal ficam fora' in r['chk'],('contradição com Doppler',k,r['chk'][:200]))
+            if 'plOI' in x: ok('lacenta prévia' in c and 'ventriculomegalia' in c,('achados mantidos no óbito',c))
+            if 'cAb' in x: ok(r['D']['conc'][0].startswith('Colo uterino aberto'),('colo aberto primeiro',r['D']['conc'][:2]))
+    r=pg.evaluate(r"""()=>{ $('bRst').click(); setModo('bio'); $('sem').value=24;$('dias').value=0;IGSRC='dum';run(); $('lnkFcf2').click(); $('obito').click(); const a=obitoFet(); $('fcf2').value='140'; $('fcf2').dispatchEvent(new Event('input',{bubbles:true})); const b=[obitoFet(),$('obito').checked]; $('obito').click(); const c=[obitoFet(),$('fcf2').value]; $('gemelar').click(); const d=[obitoFet(),/gemelar/.test($('chk').textContent)]; $('bRst').click(); return [a,b,c,d,$('obito').checked,document.body.classList.contains('obito')]; }""")
+    ok(r==[True,[False,False],[True,''],[False,True],False,False],('FC e óbito se excluem; gemelar avisa; Nova paciente limpa',r))
+    # 8) chave em mm: o mesmo texto; 9) nenhuma função do app declarada duas vezes (na montagem da R15.30 um nome repetido apagou as frases do colo)
+    e=ev(sem=8,src='ccn',f={'rCCN':'1.7','semBcf':'pres','vDesc':'pres','vDa':'2.1','vDb':'0.8'},w=0)['app']; pg.evaluate("()=>setUnidade('mm')"); m=ev(sem=8,src='ccn',f={'rCCN':'17','semBcf':'pres','vDesc':'pres','vDa':'21','vDb':'8'},w=0)['app']; m2=ev(sem=8,modo='none',f={'vCav':'het','vEsp':'15'},w=0)['app']; pg.evaluate("()=>setUnidade('cm')"); ok(e==m and '2,1 x 0,8 cm' in e and 'espessura de 15,0 mm' in m2,('chave em mm',e[-140:],m[-140:],m2[-200:]))
+    for x in ('0','-1'):
+        r=ev(sem=8,src='ccn',f={'rCCN':'1.7','semBcf':'pres','vDesc':'pres','vDa':x,'vDb':'0.8'},w=0); ok('medindo 0,8 cm' in r['app'] and 'Descolamento' in r['chk'],('medida impossível do descolamento',x,r['app'][-120:],r['chk'][:80]))
+    r=pg.evaluate(r"""()=>{ const o=[]; [...document.scripts].forEach(s=>{ const c={}; (s.textContent.match(/^function \w+(?=\()/gm)||[]).forEach(f=>{c[f]=(c[f]||0)+1; if(c[f]===2) o.push(f);}); }); return o; }"""); ok(r==[],('função declarada duas vezes',r))
+    pg.evaluate("()=>$('bRst').click()"); grupo('69 Perda gestacional, óbito, sem saco, descolamento e saco × embrião (R15.30)',N[0],F)
+
+def g_r1530b(pg0):
+    """Grupo 70 (R15.30): Laudos da semana. O texto conferido fica 7 dias neste aparelho: grava sozinho, reabre igual, edita, gera arquivo com a data
+    original, some no prazo, apaga com dois toques; armazenamento corrompido ou cheio não derruba o app; abrir um laudo não mexe na calculadora."""
+    F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300)
+    q.evaluate(r"""()=>{ window.__le=()=>JSON.parse(localStorage.getItem('dop_laudos_v1')||'[]'); window.__abre=(sem,f,nome,idade)=>{ $('bRst').click(); setModo('bio'); $('sem').value=sem; $('dias').value=0; IGSRC='mao'; run(); Object.keys(f).forEach(k=>$(k).value=f[k]); run(); $('bWord').click(); $('wxNome').value=nome; $('wxIdade').value=idade; WX.set&&WX.campos().indexOf('plLoc')>=0&&WX.set('plLoc',['anterior']); $('wxGerar').click(); };
+       window.__edita=(i,t)=>{ const e=document.querySelectorAll('#lvPg .lvL .lvE')[i]; e.focus(); e.textContent=t; e.dispatchEvent(new Event('input',{bubbles:true})); }; }""")
+    BIO={'bDBP':'5.9','bCC':'22','bCA':'19','bFL':'4.3','mbv':'5'}; ab=lambda sem,f,n,i: q.evaluate("(a)=>__abre(...a)",[sem,f,n,i]); le=lambda: q.evaluate("()=>__le()")
+    ok(q.evaluate("()=>localStorage.length")==0 and q.evaluate("()=>$('lsN').hidden"),('começa vazio',))
+    q.evaluate("()=>$('bLaudos').click()"); ok('Nenhum laudo guardado' in q.inner_text('#lsLista') and not q.is_visible('#lsTudo') and not q.is_visible('#lsTopo'),('lista vazia',)); q.evaluate("()=>$('lsX').click()")
+    # 1) grava ao gerar, igual à tela
+    ab(24,BIO,'Maria da Silva','28'); a=le(); fin=q.evaluate("()=>WX.final()")
+    ok(len(a)==1 and a[0]['D']==fin and a[0]['pac']['nome']=='Maria da Silva' and a[0]['pac']['idade']=='28' and re.match(r'\d\d/\d\d/\d{4}$',a[0]['pac']['data']) and a[0]['ent'] is None and 'Laudos da semana' in q.inner_text('#lvDica'),('gravou ao gerar',a and a[0]['pac']))
+    id0,t0=a[0]['id'],a[0]['t']; q.evaluate("()=>__edita(1,'Texto que eu mesmo escrevi.')"); ok('escrevi' not in json.dumps(le()),('grava com pausa, não a cada tecla',)); q.wait_for_timeout(750); a=le(); ok(a[0]['D']['corpo'][0]=='Texto que eu mesmo escrevi.' and a[0]['t']==t0 and a[0]['m']>=t0,('edição guardada sozinha',a[0]['D']['corpo'][:1]))
+    q.evaluate("()=>{__edita(1,'Outra versão.'); $('lvX').click();}"); ok(le()[0]['D']['corpo'][0]=='Outra versão.',('Voltar guarda na hora',)); q.evaluate("()=>$('wxGerar').click()"); ok(len(le())==1 and le()[0]['id']==id0,('gerar de novo na mesma folha não duplica',len(le())))
+    q.evaluate("()=>{__edita(1,'Antes de sair do app.'); window.dispatchEvent(new Event('pagehide'));}"); ok(le()[0]['D']['corpo'][0]=='Antes de sair do app.',('sair do app guarda na hora',))
+    q.evaluate("()=>$('lvPdf').click()"); q.wait_for_timeout(250); q.evaluate("()=>{ if(!/gerado/.test($('lvMsg').textContent)) $('lvPdf').click(); }"); q.wait_for_timeout(250); a=le(); ok(a[0]['ent']=='pdf' and a[0]['em']>=a[0]['m'] and 'Laudos da semana por 7 dias' in q.inner_text('#lvMsg'),('PDF marcado no laudo',a[0]['ent'],q.inner_text('#lvMsg')))
+    # fechar: a edição está guardada, não pergunta "Perder a edição?"
+    q.evaluate("()=>{__edita(1,'Editado depois do PDF.'); $('lvX').click(); $('wxX').click();}"); ok(q.evaluate("()=>$('wxOv').className")=='teo' and le()[0]['D']['corpo'][0]=='Editado depois do PDF.',('fechar com edição guardada',q.evaluate("()=>$('wxX').textContent")))
+    q.wait_for_timeout(4200)   # o link do arquivo baixado sai da página depois de 4 s
+    ok(q.evaluate("()=>document.documentElement.innerHTML.indexOf('Maria da Silva')<0 && $('wxNome').value===''"),('nome não fica na página com tudo fechado',))
+    ab(24,BIO,'Maria da Silva','28'); ok(len(le())==2,('abrir a folha de novo cria outro laudo, não apaga o editado',len(le()))); q.evaluate("()=>{$('lvX').click();$('wxX').click();}")
+    ab(8,{'rCCN':'1.7','semBcf':'pres','fcf1':'168'},'<b>Ana</b> <img src=x onerror=window.__x=1>','31'); q.evaluate("()=>{$('lvX').click();$('wxX').click();$('bRst').click();}"); ok(len(le())==3 and q.inner_text('#lsN')=='3',('Nova paciente mantém os laudos; contador',q.inner_text('#lsN')))
+    # 2) lista
+    q.evaluate("()=>$('bLaudos').click()"); t=q.inner_text('#lsLista'); ok(t.count('Maria da Silva')==2 and '<b>Ana</b>' in t and q.evaluate("()=>!window.__x && !document.querySelector('#lsLista img')") and '28 anos' in t and 'Hoje' in t and 'some em 7 dias' in t and 'Editado depois do último PDF' in t and 'Ainda sem PDF ou Word' in t and 'Obstétrica inicial' in t,('lista',t[:400]))
+    q.evaluate("()=>$('lsIni').click()"); t=q.inner_text('#lsLista'); ok('Maria' not in t and 'M. S.' in t and '28 anos' not in t and q.inner_text('#lsIni')=='Mostrar nomes',('só iniciais',t[:200])); q.evaluate("()=>{$('lsX').click();$('bLaudos').click();}"); ok('M. S.' in q.inner_text('#lsLista'),('iniciais lembradas',)); q.evaluate("()=>$('lsIni').click()"); ok('Maria da Silva' in q.inner_text('#lsLista'),('volta ao nome',))
+    ok(q.evaluate("()=>[['Maria da Silva','M. S.'],['  joão  DOS santos e Souza ','J. S. S.'],['',''],['Élida','É.']].every(x=>WX.ls.ini(x[0])===x[1])"),('iniciais',))
+    # 3) reabre igual, sem mexer na calculadora
+    q.evaluate("()=>{ $('lsX').click(); $('sem').value=30; $('dias').value=2; IGSRC='mao'; run(); $('bDBP').value='7.5'; run(); $('dtHoje').value='2030-01-01'; }"); antes=q.evaluate("()=>JSON.stringify([$('ldT').textContent,$('sem').value,$('bDBP').value,CTX,IGSRC])")
+    rec=[x for x in le() if x['id']==id0][0]; q.evaluate("(id)=>{ $('bLaudos').click(); document.querySelector('.lsIt[data-id=\"'+id+'\"] .lsAb').click(); }",id0)
+    ok(q.evaluate("()=>WX.final()")==rec['D'] and q.inner_text('#lvTit')=='Laudo guardado' and q.evaluate("()=>document.querySelector('#lvPg .lvP .nome').textContent")=='Maria da Silva' and rec['pac']['data'] in q.inner_text('#lvPg') and '2030' not in q.inner_text('#lvPg'),('reabre igual e com a data original',q.inner_text('#lvPg')[:120]))
+    d1=q.evaluate("()=>{const b=WX.docx(WX.final(),{nome:'Maria da Silva',idade:'28',data:'x'}); return b.size;}"); ok(d1>5000,('Word do guardado',d1))
+    q.evaluate("()=>{ __edita(2,'Linha nova no guardado 99,9 cm.'); $('lvWord').click(); }"); q.wait_for_timeout(250); q.evaluate("()=>{ if(!/gerado/.test($('lvMsg').textContent)) $('lvWord').click(); }"); q.wait_for_timeout(250)
+    x=[y for y in le() if y['id']==id0][0]; ok(x['t']==t0 and x['D']['corpo'][1]=='Linha nova no guardado 99,9 cm.' and x['ent']=='docx' and x['pac']==rec['pac'] and not q.is_visible('#lvProx') and len(le())==3,('edita e gera do guardado',x['ent'],x['pac'],len(le())))
+    q.evaluate("()=>$('lvX').click()"); ok(q.evaluate("()=>$('lsOv').className==='teo on' && $('lvOv').className==='teo' && $('wxNome').value==='' && $('wxIdade').value===''"),('Voltar cai na lista',)); q.evaluate("()=>$('lsX').click()"); ok(q.evaluate("()=>JSON.stringify([$('ldT').textContent,$('sem').value,$('bDBP').value,CTX,IGSRC])")==antes,('a calculadora mudou ao abrir um guardado',))
+    ok(q.evaluate("()=>{ $('bWord').click(); const r=WX.ls.id()===null && $('wxNome').value===''; $('wxX').click(); return r; }"),('folha nova não herda o guardado',))
+    # 4) prazo
+    H=3600000; q.evaluate("(H)=>{ const a=__le(), n=Date.now(); a[0].t=n-7*24*H+60000; a[1].t=n-7*24*H-1000; a[2].t=n-6*24*H; localStorage.setItem('dop_laudos_v1',JSON.stringify(a)); }",H); ids=[x['id'] for x in le()]; q.reload(); q.wait_for_timeout(300)
+    b=[x['id'] for x in json.loads(q.evaluate("()=>localStorage.getItem('dop_laudos_v1')||'[]'"))]; ok(b==[ids[0],ids[2]] and q.inner_text('#lsN')=='2',('some com 7 dias ao abrir o app; os outros ficam depois de recarregar',b,ids))
+    q.evaluate("()=>$('bLaudos').click()"); ok('some hoje ou amanhã' in q.inner_text('#lsLista'),('prazo na lista',q.inner_text('#lsLista')[:200])); q.evaluate("(H)=>{ const a=JSON.parse(localStorage.getItem('dop_laudos_v1')); a[0].t-=H; localStorage.setItem('dop_laudos_v1',JSON.stringify(a)); $('lsX').click(); $('bLaudos').click(); }",H); ok(q.locator('.lsIt').count()==1,('some ao abrir a lista',))
+    # 5) apagar: um toque não apaga
+    q.click('.lsDel'); ok(q.locator('.lsIt').count()==1 and q.inner_text('.lsDel')=='Apagar mesmo?',('um toque só avisa',)); q.click('.lsDel'); ok(q.locator('.lsIt').count()==0 and q.evaluate("()=>localStorage.getItem('dop_laudos_v1')")is None and q.evaluate("()=>$('lsN').hidden"),('dois toques apagam',))
+    q.evaluate(r"""()=>{ const n=Date.now(); localStorage.setItem('dop_laudos_v1',JSON.stringify(Array.from({length:40},(_,i)=>({id:'k'+i,t:n-i*36e5,m:n-i*36e5,tipo:'Obstétrica 2º/3º trimestre',ent:null,em:0,D:{titulo:'T',corpo:['c',{tab:['CC:','20 cm']}],conc:['k']},pac:{nome:'Paciente '+i,idade:'30',data:'25/12/2026'}})))); $('lsX').click(); $('bLaudos').click(); }""")
+    ok(q.locator('.lsIt').count()==40 and q.is_visible('#lsBusca'),('40 laudos',q.locator('.lsIt').count())); q.fill('#lsBusca','ente 3'); ok(q.locator('.lsIt').count()==11,('busca',q.locator('.lsIt').count())); q.fill('#lsBusca','zzz'); ok('Nenhum nome' in q.inner_text('#lsLista'),('busca sem resultado',)); q.fill('#lsBusca','')
+    q.click('#lsTudo'); ok(q.locator('.lsIt').count()==40,('Apagar tudo com um toque',)); q.wait_for_timeout(3700); ok(q.inner_text('#lsTudo')=='Apagar tudo',('desarma sozinho',)); q.click('#lsTudo'); q.click('#lsTudo'); ok(q.locator('.lsIt').count()==0,('Apagar tudo',)); q.evaluate("()=>$('lsX').click()")
+    # 6) corrompido ou cheio
+    for lixo in ('{','null','5','[1,null,{"id":"a"}]','[{"id":"a","t":1e15,"D":{"titulo":"x","corpo":[3],"conc":[]},"pac":{}}]','[{"id":"a","t":"x"}]'):
+        q.evaluate("(x)=>{ localStorage.setItem('dop_laudos_v1',x); $('bLaudos').click(); }",lixo); ok('Nenhum laudo' in q.inner_text('#lsLista'),('armazenamento corrompido',lixo)); q.evaluate("()=>$('lsX').click()")
+    q.evaluate(r"""()=>{ localStorage.clear(); window.__le=()=>JSON.parse(localStorage.getItem('dop_laudos_v1')||'[]'); window.__set=Storage.prototype.setItem; Storage.prototype.setItem=function(){ throw new DOMException('cheio','QuotaExceededError'); };
+       $('bRst').click(); setModo('bio'); $('sem').value=24; $('dias').value=0; IGSRC='mao'; run(); $('mbv').value='5'; run(); $('bWord').click(); $('wxNome').value='Joana'; $('wxIdade').value='30'; $('wxGerar').click(); const e=document.querySelectorAll('#lvPg .lvL .lvE')[1]; e.textContent='Editei'; e.dispatchEvent(new Event('input',{bubbles:true})); }"""); q.wait_for_timeout(650)
+    ok('Não consegui guardar' in q.inner_text('#lvDica') and q.evaluate("()=>$('lvOv').className")=='teo on',('memória cheia avisa',q.inner_text('#lvDica'))); q.evaluate("()=>{$('lvX').click();$('wxX').click();}"); ok(q.inner_text('#wxX')=='Perder a edição?' and q.evaluate("()=>$('wxOv').className")=='teo on',('sem guardar, fechar pergunta',q.inner_text('#wxX'))); q.evaluate("()=>{$('wxX').click(); Storage.prototype.setItem=window.__set;}"); ok(q.evaluate("()=>$('wxOv').className")=='teo',('segundo toque fecha',))
+    # 7) botões do topo com 44 px
+    ok(q.evaluate(r"""()=>['wxOv','lvOv','lsOv','refOv'].every(i=>{ const o=$(i), c=o.className; o.className='teo on'; const r=o.querySelector('.teo-x').getBoundingClientRect(); o.className=c; return r.height>=44 && r.width>=80 && r.right<=440; })"""),('Voltar/Fechar com área de toque',))
+    ok(q.evaluate("()=>Object.keys(localStorage).every(k=>/^dop_laudos_/.test(k)) && sessionStorage.length===0"),('outra chave no aparelho',q.evaluate("()=>Object.keys(localStorage)"))); ok(not er,('erro de JavaScript',er[:3])); q.close()
+    grupo('70 Laudos da semana: guarda, reabre, prazo, apagar, falhas (R15.30)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
