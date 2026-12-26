@@ -3524,6 +3524,17 @@ _JS_CMP=r"""(c)=>{ $('bRst').click(); var set=function(i,v){var e=$(i); if(e&&v!
   return {ld:$('ldT').textContent, conc:$('ldConc').textContent, chk:chk, st:st, est:$('estBar')?$('estBar').innerText:''};}"""
 def _regraOnda(f):
     t=open(f,encoding='utf-8').read(); return 'sempre' if 'function ondaAviso' in t else 'trava' if 'function ondaPend' in t else ''
+_SUG37=(('; sugere-se complementação por via transvaginal e avaliação obstétrica.','.'),('; sugere-se avaliação obstétrica.','.'),
+  ('; sugere-se complementação por via transvaginal e encaminhamento precoce a serviço de referência em gestação de alto risco.','.'),
+  ('; sugere-se encaminhamento precoce a serviço de referência em gestação de alto risco.','.'),(' e encaminhamento precoce a serviço de referência em gestação de alto risco.','.'),
+  (' Sugere-se avaliação obstétrica e investigação da causa.',''),('. Sugere-se avaliação obstétrica.','.'))
+def _so_sug37(velho,novo):   # o novo é o velho mais UMA ou mais sugestões declaradas?
+    f=[novo]
+    for _ in range(3):
+        g=[x.replace(a,b,1) for x in f for a,b in _SUG37 if a in x]
+        if velho in g: return True
+        f=g
+    return False
 def compara(alvo,ref,webkit,N):
     """Diferencial de publicação: os mesmos N exames aleatórios na versão NO AR (ref) e na NOVA (alvo); compara laudo,
     conclusão, avisos do Confira, faixa do topo e estado interno (ST). Diferença não é necessariamente erro — mas
@@ -3541,11 +3552,12 @@ def compara(alvo,ref,webkit,N):
             b.close()
         srv.shutdown(); R.append(out); ER.append(er)
     nv=lambda t:' '.join(str(t).replace('›','').split())
-    G={}
+    G={}; decl=set(); declara='function plSug' in open(alvo,encoding='utf-8').read() and 'function plSug' not in open(ref,encoding='utf-8').read()
     for i,(a,z) in enumerate(zip(*R)):
         if a['ld']!=z['ld'] and a['ld'].split('\n',1)[1:]==z['ld'].split('\n',1)[1:]:   # só a 1ª linha (título e IG)
             G.setdefault('laudo: só o título (1ª linha)',[]).append((i,casos[i]['tipo'],a['ld'].split('\n')[0][:90],z['ld'].split('\n')[0][:90])); a=dict(a,ld=z['ld'])
         for k,nome in (('ld','laudo (além do título)'),('conc','conclusão'),('chk','avisos do Confira'),('est','faixa do topo')):
+            if nv(a[k])!=nv(z[k]) and declara and k in ('ld','conc') and _so_sug37(nv(a[k]),nv(z[k])): decl.add(i); continue
             if nv(a[k])!=nv(z[k]):
                 la,lz=nv(a[k]),nv(z[k]); j=next((x for x in range(min(len(la),len(lz))) if la[x]!=lz[x]),min(len(la),len(lz)))
                 G.setdefault(nome,[]).append((i,casos[i]['tipo'],la[max(0,j-40):j+70],lz[max(0,j-40):j+70]))
@@ -3554,7 +3566,7 @@ def compara(alvo,ref,webkit,N):
     if ER[1]: G['erros de JavaScript na versão nova']=[tuple(ER[1][:3])]
     nd=sum(len(v) for v in G.values())
     print('\nComparação com a versão no ar (%s) [%s]: %d exames (%d gemelares) → %s'%(os.path.basename(ref),'WebKit' if webkit else 'Chromium',N,
-          sum(1 for c in casos if c['tipo']=='g'),'IGUAIS' if not nd else '%d diferença(s)'%nd))
+          sum(1 for c in casos if c['tipo']=='g'),'IGUAIS' if not nd else '%d diferença(s)'%nd)+(' (fora a sugestão nova da R15.37, em %d exames)'%len(decl) if decl else ''))
     for nome,v in G.items():
         print('  ≠ %-36s %d exame(s)'%(nome,len(v)))
         for x in v[:2]: print('       ex.:',json.dumps(x,ensure_ascii=False)[:260])
@@ -3623,6 +3635,7 @@ def perdeu(cru,N):
     """todo número e toda palavra (5 letras ou mais) do texto validado tem de estar no laudo novo; exceções só as declaradas acima e os cortes de percentil, que a tabela e a frase já traduzem"""
     t=tudo(N); low=t.lower(); nn=set(re.findall(_NUM,t)); M=[]
     for x in [c if isinstance(c,str) else ' '.join(c['tab']) for c in cru['corpo']]+cru['conc']:
+        if 'avaliação obstétrica imediata' in t: x=re.sub(r'; sugere-se (?:complementação por via transvaginal e )?avaliação obstétrica(?=\.)','',x)
         if 'Óbito fetal' in t and x.startswith('Circunferência abdominal: '): continue   # no óbito não se lê percentil (R15.30); essa linha escapava quando faltava medida para o peso
         for n in set(re.findall(_NUM,x)):
             if n not in nn and not (n in ('3','5','10','90','95') and re.search(r'\bp'+n+r'\b|percentil '+n+r'\b',x)): M.append(('número',n,x[:140]))
@@ -5023,9 +5036,9 @@ def g_r1532(pg):
      ('só líquido, métodos discordantes',dict(sem=30,dias=2,f=dict(mbv='1.5',ila='9')),['Líquido amniótico: maior bolsão em faixa de oligoâmnio, discordante do ILA.'],G),
      ('bradicardia',dict(sem=30,f=dict(B,fcf2='95')),['Bradicardia fetal: frequência cardíaca de 95 bpm (abaixo de 110 bpm).',AD+'1.514 g, no percentil 40.'],G),
      ('colo aberto',dict(sem=22,src='ccn',f=dict(bDBP='5.3',bCC='19.8',bCA='17.3',bFL='3.8',cAb='1',cProt='1')),['Colo uterino aberto em toda a extensão, com membranas protrusas pelo orifício externo — achado que requer avaliação obstétrica imediata.',AD+'482 g, no percentil 53.'],''),
-     ('óbito fetal',dict(sem=27,f=dict(bDBP='6.0',bCC='22.0',bCA='19.0',bFL='4.3',obito='1')),['Óbito fetal (sem atividade cardíaca detectável).','Biometria correspondente a 24 semanas e 2 dias.'],''),
+     ('óbito fetal',dict(sem=27,f=dict(bDBP='6.0',bCC='22.0',bCA='19.0',bFL='4.3',obito='1')),['Óbito fetal (sem atividade cardíaca detectável).','Biometria correspondente a 24 semanas e 2 dias.'],'avaliação obstétrica e investigação da causa.'),
      ('embrião com FC lenta',dict(sem=7,dias=4,src='mao',via='tv',f=dict(rCCN='1.3',semBcf='pres',fcf1='100')),['Gestação intrauterina única de 7 semanas e 4 dias, com vitalidade embrionária presente.','Frequência cardíaca embrionária de 100 bpm, abaixo de 110 bpm, faixa associada a pior prognóstico nesta idade gestacional, porém não diagnóstica de perda gestacional.'],'controle ultrassonográfico em 7 a 10 dias.'),
-     ('anembrionada',dict(sem=8,src='dum',modo='sac_only',via='tv',f=dict(dmsg='2.8',vVV='nv')),['Por via transvaginal, saco gestacional com diâmetro médio de 2,80 cm, sem vesícula vitelina nem embrião identificáveis — achado diagnóstico de perda gestacional precoce (gestação anembrionada), compatível com abortamento retido.'],''),
+     ('anembrionada',dict(sem=8,src='dum',modo='sac_only',via='tv',f=dict(dmsg='2.8',vVV='nv')),['Por via transvaginal, saco gestacional com diâmetro médio de 2,80 cm, sem vesícula vitelina nem embrião identificáveis — achado diagnóstico de perda gestacional precoce (gestação anembrionada), compatível com abortamento retido.'],'avaliação obstétrica.'),
      ('saco inicial',dict(sem=6,src='dum',modo='sac_only',via='tv',f=dict(dmsg='1.0',vVV='ok')),['Saco gestacional com diâmetro médio de 1,00 cm, com vesícula vitelina e sem embrião identificável, compatível com gestação inicial.'],'nova ultrassonografia após 11 dias.'),
      ('útero vazio',dict(sem=8,src='dum',modo='none',f=dict(vCav='vaz')),['Cavidade uterina vazia, sem saco gestacional identificável. Com beta-hCG positivo, caracteriza gestação de localização desconhecida: considerar gestação inicial ainda não visível, gestação ectópica ou abortamento completo.'],'correlacionar com beta-hCG seriado e controle ultrassonográfico.'),
      ('TN aumentada',dict(sem=12,dias=4,src='ccn',tit='morfo',f=dict(rCCN='6.2',rTN='0.36',rON='aus',semBcf='pres')),['Marcadores ultrassonográficos alterados: translucência nucal aumentada e osso nasal ausente/hipoplásico.',VIT,'Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas, nas condições do exame.'],'cálculo de risco em software específico; aconselhamento e correlação clínica.')]
@@ -5552,13 +5565,72 @@ def g_r1536(pg0):
         ok(bool(re.search('ultrapassando|avançando',co))==bool(b['plRec'] and b['plUlt'] not in('','0')) and co.count('ultrapassando')+co.count('avançando')==(r['P'].count('ultrapassando')+r['P'].count('avançando')),('sorteio: quanto passa',s,b,r['co'],r['P'])); ok(('acretismo' in co)==bool(prev and b['plAcr']),('sorteio: acretismo',s,b,r['co'])); ok(not re.search(r'undefined|NaN|null|  |\.\.| ,|,,|\( |0,00',r['P']+co),('sorteio: sujeira',s,b,r['P'],co))
     ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('77 Placenta que recobre o orifício: total, parcial, quanto passa; borda em 0 cm (R15.36)',N[0],F)
 
+def g_r1537(pg0):
+    """Grupo 78 (R15.37): laudo grave não sai sem sugestão. (a) placenta prévia, suspeita e acretismo × via × IG × urgência × óbito; (b) óbito fetal e perda confirmada no
+    1º trimestre; (c) arritmias; (d) aviso de placenta fúndica que recobre o orifício; (e) propriedade no sorteio: achado grave tem sugestão ou "avaliação imediata"."""
+    import itertools, random; F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300)
+    J=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.s; $('dias').value=0; IGSRC='mao'; run(); const vt=document.querySelector('.viaViabBtn[data-viab="'+(a.tv?'tv':'ta')+'"]'); if(vt) vt.click(); if(a.clica) $(a.clica).click(); Object.keys(a.b).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=!!a.b[k]; else e.value=a.b[k]; }); run(); if(a.morfo) document.querySelector('#segTit button[data-t=morfo]').click();
+      $('bWord').click(); if(WX.campos().indexOf('plLoc')>=0&&!(a.w||{}).plLoc) WX.set('plLoc',['anterior']); Object.keys(a.w||{}).forEach(k=>WX.set(k,a.w[k][0],a.w[k][1])); const n=WX.arruma(); $('wxX').click(); return {ld:$('ldT').textContent,co:n.conc,sg:n.sug,cp:JSON.stringify(n.corpo)}; }"""
+    BI=dict(bDBP='8.1',bCC='29.6',bCA='27.8',bFL='6.1',mbv='4.5'); RF='encaminhamento precoce a serviço de referência em gestação de alto risco'; TV32='reavaliação por via transvaginal com 32 semanas'; TV='complementação por via transvaginal'; AO='avaliação obstétrica'; OB='avaliação obstétrica e investigação da causa'; SG='correlação clínica e seguimento conforme protocolo assistencial'
+    # ---- (a)
+    for s,pl,via,acr,urg,ob in itertools.product((14,22,27,28,34,39),(dict(plRec=1),dict(plRec=1,plTip='tot',plUlt='2.6'),dict(plOI='0'),dict(plOI='1.5'),dict(plOI='3')),('ta','tv'),(0,1),('','colo','dpp'),(0,1)):
+        if urg=='dpp' and (s<20 or ob): continue
+        b=dict({k:v for k,v in BI.items() if k in('bDBP','mbv')},plVia=via,**pl)
+        if acr: b['plAcr']=1
+        if urg=='colo': b['cAb']=1
+        if ob: b['obito']=1
+        r=q.evaluate(J,dict(s=s,b=b,w=dict(plc=[['dpp']]) if urg=='dpp' else {})); on=(s,pl,via,acr,urg,ob); prev='plRec' in pl or pl['plOI']!='3'; cls='' if not prev or s<16 else 'pp' if s>=28 else 'susp'; A=[]
+        if cls=='susp' and not ob: A.append(TV32)
+        if cls=='pp' and not ob and not urg and via=='ta': A.append(TV)
+        if cls and acr: A.append(RF)
+        elif cls=='pp' and not ob and not urg: A.append(AO)
+        e=' e '.join(A)+' (placenta)' if A else ''
+        if urg=='dpp' and cls=='pp' and acr and via=='ta': e=TV+' e '+RF+' (placenta)'
+        got=[x.strip() for x in r['sg'].rstrip('.').split('; ') if x.strip()]; esp=([OB] if ob else [])+([e] if e else []); ok(sorted(got)==sorted(esp),('sugestão da placenta',on,r['sg'],esp)); ok('ugere-se' not in ' '.join(r['co'])+r['cp'],('sugestão sobrou na conclusão',on,r['co']))
+        if urg!='dpp': ok(('; sugere-se '+' e '.join(A)+'.') in r['ld'] if A else 'lacenta' not in ''.join(re.findall(r'; sugere-se [^.]*',r['ld'])),('texto do app',on,r['ld'][-420:]))
+        ok(bool(cls)==any('lacenta prévia' in x for x in r['co']) and (not urg or any('imediata' in x for x in r['co'])),('conclusão da placenta',on,r['co']))
+    # ---- (b)
+    for s,b in itertools.product((15,18,22,34,40),({},dict(mFoco='pres'),dict(eAtr='1.3'),dict(cAb=1),dict(plVel=1),dict(eColo='1.8'))):
+        r=q.evaluate(J,dict(s=s,b=dict(BI,obito=1,**b))); ok(r['sg'].startswith(OB) and r['ld'].count('Sugere-se avaliação obstétrica e investigação da causa.')==1 and r['co'][0].startswith(('Óbito fetal','Colo uterino aberto')),('óbito fetal',s,b,r['co'],r['sg'])); ok('obito' not in b and 'ugere-se' not in ' '.join(r['co']),('óbito: conclusão limpa',s,b,r['co']))
+        r=q.evaluate(J,dict(s=s,b=dict(BI,**b))); ok('investigação da causa' not in r['sg']+r['ld'],('sem óbito, sem a sugestão do óbito',s,b,r['sg']))
+    P1='avaliação obstétrica.'
+    for nm,a,e in (('embrião 9 mm TV',dict(s=7,tv=1,b=dict(rCCN='0.9',semBcf='aus')),P1),('embrião 16 mm TA',dict(s=8,tv=0,b=dict(rCCN='1.6',semBcf='aus')),P1),('feto 62 mm',dict(s=12,tv=1,b=dict(rCCN='6.2',semBcf='aus')),P1),('feto 62 mm morfológico',dict(s=12,tv=1,morfo=1,b=dict(rCCN='6.2',semBcf='aus',rTN='0.16')),P1),('embrião 9 mm, colo aberto',dict(s=7,tv=1,b=dict(rCCN='0.9',semBcf='aus',vColo='abe')),P1),('saco de 26 mm TV',dict(s=8,tv=1,clica='vSac',b=dict(dmsg='2.6')),P1),
+        ('embrião 5 mm TV',dict(s=6,tv=1,b=dict(rCCN='0.5',semBcf='aus')),None),('embrião 9 mm TA',dict(s=7,tv=0,b=dict(rCCN='0.9',semBcf='aus')),None),('saco de 18 mm',dict(s=6,tv=1,clica='vSac',b=dict(dmsg='1.8')),None),('embrião vivo',dict(s=8,tv=1,b=dict(rCCN='1.6',semBcf='pres')),None)):
+        r=q.evaluate(J,a); per='perda gestacional precoce (' in r['ld'] or 'anembrionada' in r['ld']; ok(per==bool(e),('1º trimestre: caso',nm,r['ld'][-300:])); ok((r['sg']==e) if e else ('avaliação obstétrica' not in r['sg']+r['ld']),('1º trimestre: sugestão',nm,r['sg'])); ok(not e or r['ld'].count('Sugere-se avaliação obstétrica.')==1,('1º trimestre: texto do app',nm,r['ld'][-300:]))
+    r=q.evaluate(r"""()=>{ const o=[]; for(const [v,c] of [['tv','0.4'],['ta','1.6']]){ $('bRst').click(); $('sem').value=7; $('dias').value=0; IGSRC='mao'; run(); document.querySelector('.viaViabBtn[data-viab="'+v+'"]').click(); $('rCCN').value=c; $('semBcf').value='aus'; $('segBcfAnt').value='sim'; $('segTipo').value='saccom'; $('segDias').value='10'; $('segViaAnt').value='tv'; run(); $('bWord').click(); const n=WX.arruma(); $('wxX').click(); o.push([/previamente documentada/.test($('ldT').textContent),n.sug]); } return o; }"""); ok(r==[[True,P1],[True,P1]],('perda depois de batimento documentado',r))
+    # ---- (c)
+    for s,v,cc,e in ((34,'ext','Extrassístoles fetais.','reavaliação do ritmo cardíaco em 1 a 2 semanas e, se persistentes ou frequentes, ecocardiografia fetal.'),(22,'taq','Taquiarritmia fetal.','ecocardiografia fetal em curto prazo.'),(38,'bra','Bradiarritmia fetal.','ecocardiografia fetal em curto prazo.'),(30,'alt','Ritmo cardíaco fetal irregular: pausas.','ecocardiografia fetal.'),(30,'norm',None,'')):
+        for mo in (0,1): r=q.evaluate(J,dict(s=s,b=BI,morfo=mo,w=dict(rit=[v]+(['pausas.'] if v=='alt' else [])))); ok((cc in r['co'] if cc else not any('itm' in x for x in r['co'])) and (e==r['sg'] or (e and e.rstrip('.')+'; ' in r['sg']) or not e) and ('ecocardiografia' in r['sg'])==bool(e),('arritmia',s,v,mo,r['co'],r['sg']))
+    r=q.evaluate(J,dict(s=34,b=dict(BI,plRec=1),w=dict(rit=['taq'],plc=[['hem']]))); ok(sorted(r['sg'].rstrip('.').split('; '))==sorted([TV+' e '+AO+' (placenta)','ecocardiografia fetal em curto prazo',SG]),('três sugestões juntas, uma vez cada',r['sg']))
+    # ---- (d)
+    D=r"""(a)=>{ $('bRst').click(); $('sem').value=34; $('dias').value=0; IGSRC='mao'; run(); Object.keys(a.b).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=!!a.b[k]; else e.value=a.b[k]; }); run(); $('bWord').click(); const t=()=>[(document.querySelector('.wxF[data-k=plLoc] .wxDi')||{textContent:''}).textContent,/não combinam/.test($('wxPrev').innerText)], o=[t()]; a.l.forEach(v=>document.querySelector('.wxC[data-k=plLoc][data-v="'+v+'"]').click()); o.push(t()); document.querySelector('.wxC[data-k=plLoc][data-v="'+a.l[0]+'"]').click(); o.push(t()); const n=JSON.stringify(WX.arruma()); $('wxX').click(); return o.concat(/não combinam/.test(n)); }"""
+    for b,l,e in ((dict(plRec=1),['fúndica'],'Placenta fúndica e recobrindo o orifício interno não combinam: confira.'),(dict(plOI='0'),['fúndica'],'Placenta fúndica e encostando no orifício interno não combinam: confira.'),(dict(plOI='1.5'),['fúndica','posterior'],'Placenta fúndica e a 1,50 cm do orifício interno não combinam: confira.'),(dict(plRec=1),['anterior'],''),(dict(plRec=1,plForma='acess'),['fúndica'],''),(dict(plRec=1,plForma='bilob'),['fúndica'],''),(dict(plOI='4'),['fúndica'],''),({},['fúndica'],'')):
+        r=q.evaluate(D,dict(b=b,l=l)); ok(r==[['',False],[e,bool(e)],['',False],False],('fúndica × orifício',b,l,r))
+    # ---- (e)
+    GR=re.compile(r'lacenta prévia|acretismo|arritmia|Extrassístoles|Óbito|óbito|perda gestacional precoce|Malforma|Hidropisia|ligoâmnio|olidrâmnio|Restrição|gravidade|Colo curto|Colo uterino aberto|protrusas|descolamento da placenta|Hematoma|anemia'); rnd=random.Random(1537); n=i=g=0
+    while n<150:
+        i+=1; a=_aleat(rnd,i); w=a['w']; t1=a['sem']<14
+        if not t1:
+            if rnd.random()<.5: w['rit']=rnd.choice(['ext','taq','bra'])
+            if rnd.random()<.4: a['f'].update(plVia=rnd.choice(['ta','tv']),**rnd.choice([dict(plOI='0'),dict(plOI='1.2'),dict(plOI='0.5')]))
+            if rnd.random()<.3 and a['sem']>=20: w['plc']=rnd.sample(['dpp','hem','circ'],2)
+        r=q.evaluate(_JL,a)
+        if not r: continue
+        n+=1; co=' '.join(r['N']['conc']); sg=r['N']['sug']; on=(i,a['sem'],r['tipo'],co[:330],sg); pe=perdeu(r['cru'],r['N']); ok(not pe,('sorteio: perdeu',on,pe[:2])); g+=bool(GR.search(co))
+        ok(not GR.search(co) or sg or 'imediata' in co,('achado grave sem sugestão',on)); ok(not ('imediata' in co and re.search(r'(^|; |e )avaliação obstétrica( \(placenta\))?(;|\.$)',sg)),('"imediata" ao lado de "avaliação obstétrica"',on)); ok(not re.search(r'  |\.\.|;;|; ;|undefined|\( |\(\)',sg) and (not sg or sg.endswith('.')),('sugestão suja',on)); L=[x.strip() for x in sg.rstrip('.').split('; ')]; ok(len(L)==len(set(L)),('sugestão repetida',on))
+    ok(g>60,('sorteio com achado grave',g,n)); ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('78 Laudo grave não sai sem sugestão; placenta fúndica × orifício (R15.37)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

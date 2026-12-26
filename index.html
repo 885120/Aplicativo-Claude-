@@ -5897,6 +5897,15 @@ function plRecTx(P,lig){ return 'recobrindo '+(P.tip==='tot'?'totalmente ':P.tip
   (P.ult?(P.tip==='par'?', com a borda avançando '+plCm(P.ult)+' sobre ele':(lig||' e ')+'ultrapassando-o em '+plCm(P.ult)):''); }
 function plBordaTx(P,nome){ return nome+(P.d===0?' atingindo o':' a '+cmT(P.d)+' do')+' orifício interno do colo, sem recobri-lo'; }
 function plDescOI(P){ return P.rec ? plRecTx(P) : plBordaTx(P,'borda placentária'); }
+/* R15.37 (pedido do médico, 26/12/2026): laudo grave não sai sem sugestão. Via transvaginal na suspeita de prévia: FEBRASGO, US do 3º trimestre (2025).
+   Acretismo: encaminhar cedo a serviço especializado de alto risco (FEBRASGO, fluxograma 2023; Position Statement nº 9, 2021).
+   Com colo aberto ou membranas protrusas o laudo já pede avaliação imediata, e no óbito a sugestão é a do óbito. */
+function plSug(P){
+  var L=[], ob=obitoFet(), ur=!!coloUrg(); if(P.cls!=='pp'&&P.cls!=='susp') return '';
+  if(P.cls==='susp'){ if(!ob) L.push('reavaliação por via transvaginal com 32 semanas'); }
+  else if(!ob&&!ur&&P.via!=='tv') L.push('complementação por via transvaginal');
+  if(P.acr) L.push('encaminhamento precoce a serviço de referência em gestação de alto risco'); else if(P.cls==='pp'&&!ob&&!ur) L.push('avaliação obstétrica');
+  return L.length?'; sugere-se '+L.join(' e '):''; }
 function laudoPlacenta(){
   var P=(ST.estr&&ST.estr.plac)||null, B=[], C=null; if(!P||P.vazio) return {body:B,concl:C};
   var via=' (avaliação '+(P.via==='tv'?'transvaginal':'transabdominal')+')';
@@ -5908,9 +5917,8 @@ function laudoPlacenta(){
   else if(P.forma==='acess') B.push('Lobo placentário acessório (placenta sucenturiada).');
   if(P.vel) B.push('Inserção velamentosa do cordão umbilical.');
   var acrC = (P.prev&&P.acr) ? ', com sinais ultrassonográficos sugestivos de acretismo placentário' : '';
-  if(P.cls==='pp') C='Placenta prévia, '+(P.rec?'':'com ')+plDescOI(P)+acrC+'.';
-  else if(P.cls==='susp') C='Suspeita de placenta prévia ('+plDescOI(P)+')'+acrC+
-    '; sugere-se reavaliação por via transvaginal com 32 semanas.';
+  if(P.cls==='pp') C='Placenta prévia, '+(P.rec?'':'com ')+plDescOI(P)+acrC+plSug(P)+'.';
+  else if(P.cls==='susp') C='Suspeita de placenta prévia ('+plDescOI(P)+')'+acrC+plSug(P)+'.';
   if(P.forma==='bilob') C=(C?C+' ':'')+'Placenta bilobada.'; else if(P.forma==='acess') C=(C?C+' ':'')+'Lobo placentário acessório (placenta sucenturiada).';   // R15.34: antes só no corpo
   if(P.vel) C=(C?C+' ':'')+'Inserção velamentosa do cordão umbilical.';
   return {body:B,concl:C};
@@ -8269,6 +8277,7 @@ function rastreio(){
    A IDADE GESTACIONAL NÃO FECHA diagnóstico (FEBRASGO 2025 usa tamanho e intervalo). Nomes: óbito embrionário até 10+6 e fetal a partir de
    11+0 (SRU 2024); retido, incompleto, completo e inevitável pela FEBRASGO 2025 (Femina 53(1):47-52, Quadro 1). */
 function viaPede(){ return '<div class="viaQ"><button type="button" class="apply" data-viaq="tv">Foi transvaginal</button><button type="button" class="apply" data-viaq="ta">Foi abdominal</button></div>'; }
+function fimPerda(){ return '. Sugere-se avaliação obstétrica.'; }   // R15.37: perda confirmada no 1º trimestre
 function formaPerda(){ var c=$('vColo').value;
   return c==='abe' ? 'com colo uterino aberto, compatível com abortamento inevitável (em curso)' : 'compatível com abortamento retido'+(c==='fec'?', com colo uterino fechado':''); }
 function fcEsperada(g){   // faixa de referência da FC já usada pelo app, em texto curto
@@ -8336,8 +8345,8 @@ function laudoObito(T,iConc){   // reescreve o laudo: sem percentil, sem Doppler
   corpo.forEach(function(l){ N.push(l); }); N.push(''); var i=N.length;
   var gb=igBioHCFL(valmm('bCC'),valmm('bFL')), ach=estruturaisFetais().filter(function(x){ return !/osso longo|cerebelo pequeno|distância interocular/.test(x); });   // R15.33: tamanho para a idade não se julga no óbito; a medida fica no corpo, sem percentil
   N.push('CONCLUSÃO: óbito fetal (sem atividade cardíaca detectável)'+(g!==null&&g<20?', compatível com abortamento retido':'')+'.'+
-    (gb!==null?' Biometria correspondente a '+igExt(sd(gb))+'.':'')+(ach.length?' '+(ach.length>1?'Achados morfológicos: ':'Achado morfológico: ')+listaPt(ach)+'.':'')+(function(){ var m=marcNomes(); return m.length>1?' Marcadores ultrassonográficos: '+listaPt(m)+'.':(marcUnico()?' '+marcUnico():''); })());
-  velho.forEach(function(l){ l=l.replace(/^CONCLUSÃO:\s*/,''); if(/^(Placenta prévia|Suspeita de placenta prévia|Placenta|Lobo placentário|Inserção velamentosa)/.test(l)) N.push(l.replace(/;? *sugere-se reavaliação[^.]*(?=\.)/i,'')); else if(/\(achado materno\)\.$/.test(l)) N.push(l); });
+    (gb!==null?' Biometria correspondente a '+igExt(sd(gb))+'.':'')+(ach.length?' '+(ach.length>1?'Achados morfológicos: ':'Achado morfológico: ')+listaPt(ach)+'.':'')+(function(){ var m=marcNomes(); return m.length>1?' Marcadores ultrassonográficos: '+listaPt(m)+'.':(marcUnico()?' '+marcUnico():''); })()+' Sugere-se avaliação obstétrica e investigação da causa.');   // R15.37: FEBRASGO, óbito fetal (fluxograma 2023)
+  velho.forEach(function(l){ l=l.replace(/^CONCLUSÃO:\s*/,''); if(/^(Placenta prévia|Suspeita de placenta prévia|Placenta|Lobo placentário|Inserção velamentosa)/.test(l)) N.push(l); else if(/\(achado materno\)\.$/.test(l)) N.push(l); });
   var cU=coloUrg(); if(cU) N.push(cU);
   return {T:N,i:i}; }
 function obitoTela(){   // no óbito, percentil, leitura do Doppler, territórios e roteiro de investigação só valeriam para feto vivo
@@ -8413,7 +8422,7 @@ function viabilidade(){
       if(fecha){
         var obN=(concepto(0)==='feto')?'óbito fetal':'óbito embrionário';
         var txtPerda=pre+' com CCN de '+mmTL(ccn)+', sem atividade '+
-          'cardíaca detectável — achado diagnóstico de perda gestacional precoce ('+obN+'), '+formaPerda()+'.';
+          'cardíaca detectável — achado diagnóstico de perda gestacional precoce ('+obN+'), '+formaPerda()+fimPerda();
         ST.tri1={cls:'perda',ccn:ccn,via:via,txt:txtPerda};
         show(el,'bad',sdT(gp),obN.charAt(0).toUpperCase()+obN.slice(1),
           'CCN de '+cmTL(ccn)+' sem atividade cardíaca'+(viaTxt?' por via '+viaTxt:'')+'. Preenche critério '+
@@ -8526,7 +8535,7 @@ function viabilidade(){
   }
   if(d>=25){
     var txtPerdaSaco='Por via transvaginal, saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+
-      ' — achado diagnóstico de perda gestacional precoce (gestação anembrionada), '+formaPerda()+'.';
+      ' — achado diagnóstico de perda gestacional precoce (gestação anembrionada), '+formaPerda()+fimPerda();
     $('coloVBox').style.display='';
     ST.tri1={cls:'perda',via:'tv',txt:txtPerdaSaco};
     show(el,'bad',cmTL(d),'Gestação anembrionada',
@@ -8594,7 +8603,7 @@ function segAnterior(){
       ST.tri1={cls:'perda', reason:'previous_cardiac_activity', via:'tv',
         txt:'Por via transvaginal, ausência de atividade cardíaca embrionária no exame atual '+
           'após atividade cardíaca previamente documentada — achado diagnóstico de perda '+
-          'gestacional precoce'+obA+formaPerda()+'.'};
+          'gestacional precoce'+obA+formaPerda()+fimPerda()};
       viabMarcaPerdaAnterior();
       return;
     }
@@ -8604,7 +8613,7 @@ function segAnterior(){
       ST.tri1={cls:'perda', reason:'previous_cardiac_activity', via:viaAt,
         txt:(viaAt==='ta'?'Por via transabdominal, '+concepto(0):concepto(1))+' com CCN de '+mmT(ccnAt)+' sem atividade cardíaca '+
           'no exame atual, após atividade cardíaca previamente documentada — achado '+
-          'diagnóstico de perda gestacional precoce'+obA+formaPerda()+'.'};
+          'diagnóstico de perda gestacional precoce'+obA+formaPerda()+fimPerda()};
       viabMarcaPerdaAnterior();
       return;
     }
@@ -8656,7 +8665,7 @@ function segAnterior(){
       txt:'Por via transvaginal, ausência de embrião com atividade cardíaca após '+dias+
         ' dias de exame transvaginal que demonstrava saco gestacional '+
         (t==='sacsem'?'sem':'com')+' vesícula vitelina, preenchendo critério temporal para '+
-        'perda gestacional precoce, '+formaPerda()+'.'};
+        'perda gestacional precoce, '+formaPerda()+fimPerda()};
     $('coloVBox').style.display='';
     viabMarcaPerdaAnterior();
   } else {
@@ -10815,8 +10824,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.36';
-var APP_VERSAO_NOTA='base R15.35 (placenta: total/parcial e quanto ultrapassa; onda a sempre normal até marcar)';
+var APP_VERSAO='R15.37';
+var APP_VERSAO_NOTA='base R15.36 (sugestão nos laudos graves; aviso de placenta fúndica recobrindo o orifício)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11539,7 +11548,7 @@ var CAMPOS={
   sexo:{r:'Genitália externa',o:[['','não informar'],['feminino','feminina'],['masculino','masculina']],def:''},
   estrI:{r:'Medidas e achados do exame',se:function(){ return false; },oculto:function(){ return !linhasFetais().filter(function(x){ return !/^Marcadores observados/.test(x); }).length; },info:function(){ var n=linhasFetais().filter(function(x){ return !/^Marcadores observados/.test(x); }).length, an=anomMarcada();
          return n?(n+' achado'+(n>1?'s':'')+' marcado'+(n>1?'s':'')+' no app — entra'+(n>1?'m':'')+' no laudo'):an?'anomalia congênita marcada no app — descreva no Word':'sem alterações (nada marcado no app)'; }},
-  plLoc:{r:'Placenta',o:[['anterior','anterior'],['posterior','posterior'],['fúndica','fúndica'],['lateral direita','lateral D'],['lateral esquerda','lateral E']],multi:1,max:2,req:1},
+  plLoc:{r:'Placenta',o:[['anterior','anterior'],['posterior','posterior'],['fúndica','fúndica'],['lateral direita','lateral D'],['lateral esquerda','lateral E']],multi:1,max:2,req:1,dica:placConfl},
   plGrau:{r:'Grau placentário',o:[['0','0'],['I','I'],['II','II'],['III','III']],def:function(){ var g=getGA(); return g===null?'':g<28?'0':g<34?'I':'II'; }},
   plAsp:{r:'Aspecto placentário',o:[['ok','habitual'],['alt','alterado','x']],def:'ok'},
   plOI:{r:'Placenta e orifício interno',info:function(){ var P=ST.estr.plac; return (P.rec?plRecTx(P).replace(/^recobrindo/,'recobre').replace(' e ultrapassando-o em',', ultrapassa'):P.d===0?'borda encosta, sem recobrir':'borda a '+cmT(P.d))+' (do app; entra no laudo)'; },se:function(){ return false; },oculto:function(){ var P=ST.estr&&ST.estr.plac; return !P||(!P.rec&&P.d===null); }},
@@ -11643,7 +11652,9 @@ function ligaLe(v){ var z=LIGA[v], e=z&&document.getElementById(z[0]); return !!
 function ligaPoe(v,on){ var z=LIGA[v], e=z&&document.getElementById(z[0]); if(!e||ligaLe(v)===on) return; if(z[1]===true) e.checked=on; else e.value=on?z[1]:(z[1]==='pres'&&MARCAS.some(function(i){ return i!==z[0]&&$(i).value==='aus'; })?'aus':''); try{ run(); }catch(_){ } }
 function ligaSinc(k){ WXS[k]=(WXS[k]||[]).filter(function(v){ return !LIGA[v]; }).concat(CAMPOS[k].o.map(function(o){ return o[0]; }).filter(function(v){ return LIGA[v]&&ligaLe(v); })); }
 var SUGC='Sugere-se correlação clínica e seguimento conforme protocolo assistencial.';
-var RIT={ext:['extrassístoles','Extrassístoles fetais.'],taq:['taquiarritmia','Taquiarritmia fetal.'],bra:['bradiarritmia','Bradiarritmia fetal.']};
+/* R15.37 — ISUOG, rastreio cardíaco fetal (2023): extrassístole isolada costuma ser benigna e passar; avaliar melhor se for frequente ou durar mais de 1 a 2 semanas.
+   Taquicardia persistente (180 bpm ou mais), bradicardia persistente (110 ou menos) e ritmo persistentemente irregular: ecocardiografia fetal. */
+var RIT={ext:['extrassístoles','Extrassístoles fetais. Sugere-se reavaliação do ritmo cardíaco em 1 a 2 semanas e, se persistentes ou frequentes, ecocardiografia fetal.'],taq:['taquiarritmia','Taquiarritmia fetal. Sugere-se ecocardiografia fetal em curto prazo.'],bra:['bradiarritmia','Bradiarritmia fetal. Sugere-se ecocardiografia fetal em curto prazo.']};
 var VVT={aum:'aumentada',calc:'calcificada'}, ANT={cd:'Cisto no ovário direito.',ce:'Cisto no ovário esquerdo.'};
 var MAL={anen:['sSNC','anencefalia'],fen:['sFace','fenda labial'],esp:['sCol','espinha bífida'],car:['sTor','cardiopatia estrutural'],hdc:['sTor','hérnia diafragmática'],onf:['sAbd','onfalocele'],gas:['sAbd','gastrosquise'],pe:['sMem','pé torto'],pol:['sMem','polidactilia'],hid:[null,'hidropisia fetal'],out:[null,'']};
 var SIS_M1={sAbd:'sAbd1',sMem:'sColMem',sCol:'sColMem'};
@@ -11723,7 +11734,7 @@ function frasesFeto(ALT){
   t+=genTx();
   P.push(t);
   if(rt) ALT.push(rt[1]);
-  if(sel('rit')==='alt') ALT.push(txt('rit')?'Ritmo cardíaco fetal irregular: '+txt('rit').replace(/\.$/,'')+'.':'Ritmo cardíaco fetal irregular ('+B+').');
+  if(sel('rit')==='alt') ALT.push((txt('rit')?'Ritmo cardíaco fetal irregular: '+txt('rit').replace(/\.$/,'')+'.':'Ritmo cardíaco fetal irregular ('+B+').')+' Sugere-se ecocardiografia fetal.');
   var g=getGA(), ap=sel('apr'); if(g!==null&&g>=36&&(ap==='pélvica'||ap==='córmica')) ALT.push('Feto em apresentação '+ap+'.');
   return P;
 }
@@ -12003,7 +12014,7 @@ function fechaConc(R,tipo,nt){
       if(ST.psv&&ST.psv.flag==='alto'&&sd1.nAtencao===1) return;   // o parâmetro é o próprio pico sistólico, já descrito no item da anemia
       A.push(li.length&&li.length===sd1.nAtencao?'Doppler limítrofe: '+lista(li)+'.':f); return; }
     if(/^Achado de alta gravidade hemodinâmica;/.test(f)){ A.push('Achado de alta gravidade hemodinâmica: recomenda-se avaliação obstétrica especializada.'); return; }
-    if((m=/^(.*placent.*); sugere-se (reavaliação por via transvaginal com 32 semanas)$/i.exec(s))){ A.push(m[1]+'.'); S.push('Sugere-se '+m[2]+' (placenta).'); return; }
+    if((m=/^(.*placent.*); sugere-se (.+)$/i.exec(s))){ A.push(m[1]+'.'); S.push('Sugere-se '+m[2]+' (placenta).'); return; }
     if((m=/^Estudo dopplervelocimétrico alterado, com (.+)$/.exec(s)) && (T1=tokAch(m[1]))){ itensAch(T1,corpo).forEach(function(x){ A.push(x); }); return; }
     if((m=/^Achados dopplervelocimétricos: (.+)$/.exec(s)) && (T1=tokAch(m[1]))){ itensAch(T1,corpo).forEach(function(x){ A.push(x); }); return; }
     /* cabeça do tamanho fetal + "com achados sugestivos…: a, b" + "associado a c" */
@@ -12037,6 +12048,7 @@ function fechaConc(R,tipo,nt){
   if(gest&&(tri||men)) N.unshift(gest);
   if(gest&&!tri&&men&&!linhasFetais().some(function(x){ return !/^Marcadores observados/.test(x); })&&achaL(corpo,/^Líquido amniótico(?: em volume normal|: (?:MBV|ILA) [\d,]+ cm — dentro da faixa de referência\.|: MBV .* normais\.)/)) N.push('Líquido amniótico normal.');
   O.conc=A.map(comMedida).concat(N);
+  if(A.some(function(x){ return /avaliação obstétrica imediata/.test(x); })) S=S.filter(function(x){ return !/^Sugere-se (complementação por via transvaginal e )?avaliação obstétrica( \(placenta\))?\.$/.test(x); });   // R15.37: não pede "avaliação obstétrica" ao lado de "imediata"
   var g=[], z=[]; S.forEach(function(x){ x=x.replace(/\.$/,'').replace(/^(?:Sugere-se|Recomenda-se) /,'').replace(/^Avaliação complementar necessária para/,'avaliação complementar para').replace(/^O cálculo de risco deve ser realizado em/,'cálculo de risco em'); x=x.charAt(0).toLowerCase()+x.slice(1); var L=/^correlação clínica e seguimento/.test(x)?z:g; if(L.indexOf(x)<0) L.push(x); });
   O.sug=g.concat(z).join('; '); if(O.sug) O.sug+='.';
   return O; }
@@ -12285,6 +12297,9 @@ function desenha(){
 function redesenha(k){ var el=document.querySelector('#wxCampos .wxF[data-k="'+k+'"]'); if(!el) return desenha();
   var tmp=document.createElement('div'); tmp.innerHTML=campoHTML(k); var n=tmp.firstChild; el.replaceWith(n);
   var t=n.querySelector('.wxT'); if(t && !t.value && !CAMPOS[k].txOpc) t.focus({preventScroll:true}); }
+/* R15.37: fúndica e recobrindo (ou a 2 cm do) orifício interno não combinam numa placenta única; com lobo acessório ou bilobada, podem */
+function placConfl(){ var P=ST.estr&&ST.estr.plac; if(!P||!P.prev||P.forma||(WXS.plLoc||[]).indexOf('fúndica')<0) return '';
+  return 'Placenta fúndica '+(P.rec?'e recobrindo o orifício interno':P.d===0?'e encostando no orifício interno':'e a '+cmT(P.d)+' do orifício interno')+' não combinam: confira.'; }
 function previa(){
   var el=document.getElementById('wxPrev'); if(!el) return;
   if(getGA()===null && !semIGok()){ el.innerHTML='<div class="wxPv0">Informe a idade gestacional no app para ver a conclusão.</div>'; return; }
@@ -12294,6 +12309,7 @@ function previa(){
   var falta=POR_TIPO[TIPO].filter(function(k){ return campoFalta(k); }).map(function(k){ return CAMPOS[k].r.toLowerCase(); });
   el.innerHTML='<div class="wxPvT">'+esc(D.titulo)+'</div><ol>'+D.conc.map(function(c){ return '<li'+(c.indexOf(B)>=0?' class="lac"':'')+'>'+esc(c)+'</li>'; }).join('')+'</ol>'+(D.sug?'<div class="wxPvS"><b>Sugestão:</b> '+esc(D.sug)+'</div>':'')+
     (ondaAviso(CTX==='A'?'dv':'rDV')&&POR_TIPO[TIPO].indexOf('dva')>=0?'<div class="wxPvF">Há outro Doppler alterado e a onda ‘a’ do ducto vai sair como normal. Se não for, marque acima.</div>':'')+
+    (POR_TIPO[TIPO].indexOf('plLoc')>=0&&placConfl()?'<div class="wxPvF">'+esc(placConfl())+'</div>':'')+
     (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo; dá para completar na próxima tela)</div>':'')+
     ((function(){ var L=fcLeit(); return (L&&L.semRef)?'<div class="wxPv0">FC sem referência validada nesta idade gestacional: sai só o valor, sem interpretação.</div>':''; })());
 }
