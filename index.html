@@ -1766,10 +1766,16 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       <details class="sub-a" id="sPLA"><summary>Placenta<b class="resumo" id="resPla"></b></summary><div>
       <div class="sub" style="margin:0 0 6px">Preencha só o que estiver alterado — campo vazio é normal e não entra no laudo.</div>
       <div class="grp">Relação com o orifício interno<button type="button" class="qh" data-h="plOI" aria-label="O que é e como medir: placenta e orifício interno">?</button></div>
-      <label class="fl">Borda inferior até o orifício interno <span style="text-transform:none;font-weight:500">— só se estiver perto</span></label>
-      <div class="unit"><input class="num" type="number" id="plOI" step="0.01" inputmode="decimal" placeholder="0,00">
-        <span class="u">cm</span></div>
       <label class="incChk"><input type="checkbox" id="plRec"> Recobre o orifício interno</label>
+      <div id="plDist"><label class="fl">Borda inferior até o orifício interno <span style="text-transform:none;font-weight:500">— só se estiver perto; 0 se encosta</span></label>
+      <div class="unit"><input class="num" type="number" id="plOI" step="0.01" inputmode="decimal" placeholder="0,00">
+        <span class="u">cm</span></div></div>
+      <div id="plCobre" style="display:none"><label class="fl">Recobre</label>
+        <select class="sel" id="plTip"><option value="">não informar</option><option value="tot">totalmente</option><option value="par">parcialmente</option></select>
+        <div class="sp"></div>
+        <label class="fl"><span id="plUltRot">Quanto ultrapassa o orifício</span> <span style="text-transform:none;font-weight:500">— opcional</span></label>
+        <div class="unit"><input class="num" type="number" id="plUlt" step="0.01" inputmode="decimal" placeholder="0,00">
+          <span class="u">cm</span></div></div>
       <div id="plPrev" style="display:none">
         <div class="fl" style="margin:12px 0 4px">Via da medida</div>
         <div class="seg plViaSeg">
@@ -2126,7 +2132,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       <div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div>
     <div class="res" id="dvipRes"></div>
     <div class="sp"></div>
-    <label class="fl">Onda ‘a’</label>
+    <label class="fl">Onda ‘a’ <span style="text-transform:none;font-weight:500">— normal; toque só se não for</span></label>
     <select class="sel" id="dv">
       <option value="na">Não avaliado</option>
       <option value="norm">Anterógrada</option>
@@ -2256,7 +2262,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   <div class="card">
     <div class="ch"><h2>Ducto venoso</h2><span class="tg">FEBRASGO 77</span></div>
     <div class="sub">Amostra 0,5–1,0 mm · ângulo &lt; 30° · filtro 50–70 Hz · sweep 2–3 cm/s</div>
-    <label class="fl">Onda A</label>
+    <label class="fl">Onda A <span style="text-transform:none;font-weight:500">— positiva; toque só se não for</span></label>
     <select class="sel" id="rDV">
       <option value="na">Não avaliado</option>
       <option value="pos">Positiva</option>
@@ -2669,7 +2675,7 @@ var GEM_ULT=null, GEM_PEND=false;   // R15.2: último cálculo do outro feto; pe
    então o número é idêntico ao de quem digitou em cm. Cálculo, laudo, exame salvo e dados de cada feto: em cm. */
 var UNIDADE='cm';
 var UN_CAMPO={};
-['rCCN','dmsg','bDBP','bCC','bCA','bFL','mbv','ila','plOI','ePla','eColo','eCer','eDbo','eUme','eRad','eUln','eTib','eFib',
+['rCCN','dmsg','bDBP','bCC','bCA','bFL','mbv','ila','plOI','plUlt','ePla','eColo','eCer','eDbo','eUme','eRad','eUln','eTib','eFib',
  'eCis','eAtr','ePrg','eDio','eON','ePFN','ePel','eBex','ePar','eUre','eCT','rTN','vEsp','vDa','vDb'].forEach(function(i){UN_CAMPO[i]=1;});
 /* Trava do modo mm (valores em cm): nos campos em que MAIOR é alterado, digitar por hábito o valor em cm deixa a medida
    10× menor e com cara de normal. Abaixo destes mínimos de digitação o valor pede confirmação. Não são cortes clínicos:
@@ -2699,7 +2705,8 @@ function unMin(i){
   return m;
 }
 function unConf(i,v,scope){ var sc=scope||plScope(i), a=(UN_CONF[sc]&&UN_CONF[sc][i])||[]; return a.indexOf(v)>=0; }
-function valRaw(i){var e=$(i), raw=e?e.value:'';
+function valRaw(i){ if((i==='plOI'&&$('plRec').checked)||(i==='plUlt'&&!$('plRec').checked)) return null;   // R15.36: campo escondido não conta
+  var e=$(i), raw=e?e.value:'';
   /* R15.19 — com o cursor no campo, "0" e "0," são digitação em andamento (ex.: 0,65): antes acendia "IP-ACM 0,00 — valor
      inválido" por um instante (vídeo de 24/12). Só para campos em que zero é inválido; ao sair do campo com zero, o aviso aparece. */
   if(e && e===document.activeElement && /^\s*0(?:[.,]0*)?\s*$/.test(raw) &&
@@ -4005,9 +4012,8 @@ function ducto(){
   vesselV(val('dvip'), T_DV, 'dvipRes', 'dvBar', 'dvMk', false, 'ducto venoso', 'dvip');   // R15.35: antes da onda a, que depende dele
   ondaA('dv','norm',dvQuadro());
   var el=$('dvRes'),v=$('dv').value;ST.dv=v;
-  if(ondaPend('dv')) show(el,'wr','Confirme a onda ‘a’','Outro Doppler alterado','Com outro Doppler alterado ela não entra sozinha como normal. Um toque no que você viu.');
-  else if(v==='na'){hide(el);}
-  else if(v==='norm')show(el,'ok','Onda ‘a’ anterógrada',$('dvAut').value==='a'?'Normal por padrão: se estiver alterada, toque':'Padrão esperado','');
+  if(v==='na'){hide(el);}
+  else if(v==='norm')show(el,ondaAviso('dv')?'wr':'ok','Onda ‘a’ anterógrada',ondaAviso('dv')?'Vai sair normal, com outro Doppler alterado: confira':$('dvAut').value==='a'?'Normal até você marcar outra opção':'Padrão esperado','');
   else if(v==='aus')show(el,'bad','Onda ‘a’ ausente','Comprometimento avançado',
     'Fortemente associado a acidemia e óbito. Avaliação obstétrica imediata.');
   else show(el,'bad','Onda ‘a’ reversa','Comprometimento avançado — o mais grave',
@@ -4047,11 +4053,11 @@ PL_HARD={
    já lida com isso corretamente (dias<lim apenas não fecha o critério, sem produzir texto ou cálculo errado).
    Só um valor NEGATIVO de dias decorridos é impossível. */
 PL_HARD0={ mbv:['maior bolsão vertical'], ila:['ILA'], eColo:['comprimento do colo'], segDias:['dias decorridos'],
-  plOI:['distância da borda placentária ao orifício interno'] };
+  plOI:['distância da borda placentária ao orifício interno'], plUlt:['quanto a placenta ultrapassa o orifício interno'] };
 /* R15.23 — teto de digitação (cm). NÃO é corte clínico: acima dele o valor quase certamente foi digitado em mm num campo em cm
    (ex.: colo "25" = 25 cm sairia "adequado"; placenta "15" = 15 cm sairia "sem prévia"). Pede confirmação, como a faixa de
    plausibilidade; confirmado, o valor é usado. Autorizado pelo médico em 24/12/2026 (auditoria, item 3). */
-var PL_MAX={eColo:[8,'comprimento do colo'],plOI:[10,'distância da borda placentária ao orifício interno'],
+var PL_MAX={eColo:[8,'comprimento do colo'],plOI:[10,'distância da borda placentária ao orifício interno'],plUlt:[10,'quanto a placenta ultrapassa o orifício interno'],
   eAtr:[5,'átrio ventricular'],mbv:[25,'maior bolsão vertical'],ila:[60,'ILA']};
 /* R14.17 — eixo cardíaco é um ÂNGULO: zero e negativos podem ter sentido (desvio), então não entram
    na regra ">0"; o impossível é sair de −180°..180° (ex.: "450" digitado no lugar de "45,0").
@@ -4060,6 +4066,7 @@ PL_ANG={ eEix:['eixo cardíaco'] };
 function coer(){
   var box=$('chk'),M=[],g=getGA(),di=diastValor(),dv=$('dv').value;
 
+  if(ondaAviso(CTX==='A'?'dv':'rDV')) M.push('A onda <b>‘a’</b> do ducto vai sair como <b>normal</b>, e há outro Doppler ou marcador alterado. Se não foi vista, toque em “não avaliada”.');   // R15.36
   Object.keys(PL_HARD).concat(Object.keys(PL_HARD0),Object.keys(PL_ANG)).forEach(function(id){
     if(/^b(DBP|CC|CA|FL)$/.test(id)&&MODO!=='bio') return;
     var v=valRaw(id); if(v===null) return;
@@ -5836,6 +5843,9 @@ function classificaUTD(g){
     faixa+'. A combinação informada não deve ser convertida automaticamente em normal/A1. Revise os componentes.');
 }
 
+/* R15.36 — 1º trimestre: a onda A positiva posta pelo app, com outro marcador alterado, é avisada no cartão (depois do ciclo, quando todos já foram classificados) */
+function avisaRdv(){ if(!ondaAviso('rDV')) return; var e=$('rDVRes'), t=e.querySelector('.s'); if(!t) return; e.className='res on wr';
+  var u='Vai sair positiva, com outro marcador alterado: confira'; t.textContent=/^Normal até/.test(t.textContent)?u:t.textContent+' · '+u; }
 /* R14.42 — placenta e orifício interno. Estado explícito: só o que foi preenchido existe. */
 /* R14.47 — resumo nos cartões recolhidos: mostra o que foi preenchido sem precisar abrir */
 function resumosCartoes(){
@@ -5856,7 +5866,7 @@ function resumosCartoes(){
   var P=(ST.estr&&ST.estr.plac)||null, tp=[];
   if(P&&!P.vazio){
     if(P.cls==='pp') tp.push('prévia'); else if(P.cls==='susp') tp.push('suspeita de prévia');
-    else if(P.prev) tp.push(P.rec?'recobre o OI':'borda a '+cmT(P.d));
+    else if(P.prev) tp.push(P.rec?'recobre o OI':P.d===0?'borda no OI':'borda a '+cmT(P.d));
     else if(P.cls==='longe') tp.push('borda a '+cmT(P.d));
     if(P.forma==='bilob') tp.push('bilobada'); else if(P.forma==='acess') tp.push('lobo acessório');
     if(P.vel) tp.push('velamentosa'); }
@@ -5870,8 +5880,8 @@ function resumosCartoes(){
   set('resVel',(val('vPeso')!==null)?'exame anterior registrado':'',false);
 }
 function plEstadoAtual(g){
-  var d=valmm('plOI'), rec=$('plRec').checked, forma=$('plForma').value, vel=$('plVel').checked;
-  var P={d:d, rec:rec, forma:forma, vel:vel, via:($('plVia').value||'ta'), ces:false, acr:false, cls:null, inval:false};
+  var rec=$('plRec').checked, d=rec?null:valmm('plOI'), ult=rec?valmm('plUlt'):null, forma=$('plForma').value, vel=$('plVel').checked;
+  var P={d:d, rec:rec, tip:rec?$('plTip').value:'', ult:ult>0?ult:null, ult0:ult===0, forma:forma, vel:vel, via:($('plVia').value||'ta'), ces:false, acr:false, cls:null, inval:false};
   if(d!==null && d>200){ P.inval=true; P.d=null; d=null; }
   P.prev = rec || (d!==null && cmpMedida(d,20)<=0);       // FEBRASGO 2025: ≤ 20 mm ou recobrindo
   if(P.prev){
@@ -5881,14 +5891,16 @@ function plEstadoAtual(g){
   P.vazio = (d===null && !rec && !forma && !vel && !P.inval);
   return P;
 }
-function plDescOI(P){
-  return P.rec ? 'recobrindo o orifício interno do colo'
-               : 'borda placentária a '+cmT(P.d)+' do orifício interno do colo, sem recobri-lo';
-}
+/* R15.36 (pedido do médico, 26/12/2026): recobrimento total ou parcial (FEBRASGO 2025) e quanto a borda passa do orifício. A medida é só registrada: nenhum corte. */
+function plCm(mm){ var r=Math.round(mm*1000)/1000; return (Math.abs(r-Math.round(r))<1e-6?n1(mm/10):n2(mm/10))+' cm'; }
+function plRecTx(P,lig){ return 'recobrindo '+(P.tip==='tot'?'totalmente ':P.tip==='par'?'parcialmente ':'')+'o orifício interno do colo'+
+  (P.ult?(P.tip==='par'?', com a borda avançando '+plCm(P.ult)+' sobre ele':(lig||' e ')+'ultrapassando-o em '+plCm(P.ult)):''); }
+function plBordaTx(P,nome){ return nome+(P.d===0?' atingindo o':' a '+cmT(P.d)+' do')+' orifício interno do colo, sem recobri-lo'; }
+function plDescOI(P){ return P.rec ? plRecTx(P) : plBordaTx(P,'borda placentária'); }
 function laudoPlacenta(){
   var P=(ST.estr&&ST.estr.plac)||null, B=[], C=null; if(!P||P.vazio) return {body:B,concl:C};
   var via=' (avaliação '+(P.via==='tv'?'transvaginal':'transabdominal')+')';
-  if(P.prev) B.push('Placenta: '+(P.rec?'recobrindo o orifício interno do colo':'borda inferior a '+cmT(P.d)+' do orifício interno do colo, sem recobri-lo')+via+'.');
+  if(P.prev) B.push('Placenta: '+(P.rec?plRecTx(P):plBordaTx(P,'borda inferior'))+via+'.');
   else if(P.cls==='longe') B.push('Placenta: borda inferior a '+cmT(P.d)+' do orifício interno do colo.');
   if(P.prev && P.ces) B.push('Antecedente de cesárea.');
   if(P.prev && P.acr) B.push('Sinais ultrassonográficos sugestivos de acretismo placentário.');
@@ -5896,7 +5908,7 @@ function laudoPlacenta(){
   else if(P.forma==='acess') B.push('Lobo placentário acessório (placenta sucenturiada).');
   if(P.vel) B.push('Inserção velamentosa do cordão umbilical.');
   var acrC = (P.prev&&P.acr) ? ', com sinais ultrassonográficos sugestivos de acretismo placentário' : '';
-  if(P.cls==='pp') C='Placenta prévia, '+(P.rec?'recobrindo o orifício interno do colo':'com '+plDescOI(P))+acrC+'.';
+  if(P.cls==='pp') C='Placenta prévia, '+(P.rec?'':'com ')+plDescOI(P)+acrC+'.';
   else if(P.cls==='susp') C='Suspeita de placenta prévia ('+plDescOI(P)+')'+acrC+
     '; sugere-se reavaliação por via transvaginal com 32 semanas.';
   if(P.forma==='bilob') C=(C?C+' ':'')+'Placenta bilobada.'; else if(P.forma==='acess') C=(C?C+' ':'')+'Lobo placentário acessório (placenta sucenturiada).';   // R15.34: antes só no corpo
@@ -6374,6 +6386,7 @@ function estruturas(){
   (function(){
     var el=$('plRes'), P=plEstadoAtual(g), box=$('plPrev'); ST.estr.plac=P;
     if(box) box.style.display=P.prev?'':'none';
+    $('plDist').style.display=P.rec?'none':''; $('plCobre').style.display=P.rec?'':'none'; $('plUltRot').textContent=P.tip==='par'?'Quanto avança sobre o orifício':'Quanto ultrapassa o orifício';
     document.querySelectorAll('.plViaSeg button').forEach(function(b){b.className=(b.getAttribute('data-via')===P.via)?'on':'';});
     if(!el) return;
     if(P.vazio){ hide(el); return; }
@@ -6381,7 +6394,8 @@ function estruturas(){
     var vasa='<b>Pesquisar vasa prévia:</b> via transvaginal com Doppler colorido (FEBRASGO).';
     if(P.inval){ c='nt'; t='Distância fora do esperado'; s='Confira o valor da borda ao orifício interno'; }
     else if(P.prev){
-      var desc=P.rec?'Recobre o orifício interno':'Borda a '+cmT(P.d)+' do OI, sem recobrir';
+      var desc=P.rec?'Recobre '+(P.tip==='tot'?'totalmente ':P.tip==='par'?'parcialmente ':'')+'o orifício interno'+(P.ult?(P.tip==='par'?', avança ':', ultrapassa ')+plCm(P.ult):''):P.d===0?'Borda encosta no OI, sem recobrir':'Borda a '+cmT(P.d)+' do OI, sem recobrir';
+      if(P.ult0) D.push('Medida 0: não entra no laudo. Se a borda só encosta, desmarque “Recobre” e digite 0 na distância.');
       if(P.cls==='semIG'){ c='wr'; t=desc; s='Informe a IG para classificar'; }
       else if(P.cls==='precoce'){ c='nt'; t=desc; s='Antes de 16 semanas: sem classificação';
         D.push('A placenta ainda "migra" com o crescimento do segmento inferior; registre e reavalie depois de 16 semanas.'); }
@@ -8187,7 +8201,7 @@ function rastreio(){
       else if(ipFx==='ok')    show(elD,'ok','Onda A positiva','IP entre p5 e p95',ipTxt);
       else if(ipFx==='baixo') show(elD,'nt','Onda A positiva','IP abaixo do p5',ipTxt);
       else if(dvip!==null)    show(elD,'ok','Onda A positiva','IP sem classificação',ipTxt);
-      else                    show(elD,'ok','Onda A positiva',$('rDVAut').value==='a'?'Normal por padrão: se estiver alterada, toque':'Normal',ipTxt);
+      else                    show(elD,'ok','Onda A positiva',$('rDVAut').value==='a'?'Normal até você marcar outra opção':'Normal',ipTxt);
       ST.rdv={flag:'ok'};}
     else if(dvip!==null){show(elD,ipFx==='alto'?'wr':'nt','IP '+n2(dvip),'Onda A não avaliada — informe para a avaliação qualitativa',
       ipTxt.trim());}
@@ -8802,7 +8816,7 @@ function marcarBloqueios(){
 
 
 var CAMPO_RES={
-  pDir:'pRes',auip:'auRes',acmip:'acmRes',psv:'psvRes',plOI:'plRes',
+  pDir:'pRes',auip:'auRes',acmip:'acmRes',psv:'psvRes',plOI:'plRes',plUlt:'plRes',
   utD:'utDRes',utE:'utERes',dvip:'dvipRes',mbv:'mbvRes',ila:'ilaRes',
   eCer:'eCerRes',eCis:'eCisRes',eAtr:'eAtrRes',ePrg:'ePrgRes',
   eDbo:'eDboRes',eDio:'eDioRes',eON:'eONRes',ePFN:'eONRes',
@@ -9393,7 +9407,6 @@ function marcarPendentes(){
       e.classList.toggle('falta', falta);
     });
   });
-  ['dv','rDV'].forEach(function(i){ $(i).classList.toggle('falta',ondaPend(i)); });   // R15.35
 }
 
 // 1o trimestre ate 13s6d; a partir de 14s0d, 2o/3o. Com IG definida o seletor some.
@@ -9459,7 +9472,7 @@ function runNucleo(){
     utLadoNota('utLadoNota',a||b); })();
   uterinaMediaV(utMedia(),getGA(),'utRes','utBar','utMk','ut');
   proporcoes();velocidade();datasGestacao();liquido();estruturas();structInline();caPercentil();
-  cpr();psvAcm();incisura();pintaInc();ducto();dopplerIntegrado();sequencia();fcf1();fcf2();viabilidade();segAnterior();rastreio(); if(ondaA('rDV','pos',rdvQuadro())) rastreio(); if(ondaPend('rDV')) show($('rDVRes'),'wr','Confirme a onda A','Outro marcador ou Doppler alterado','Assim ela não entra sozinha como positiva. Um toque no que você viu.');
+  cpr();psvAcm();incisura();pintaInc();ducto();dopplerIntegrado();sequencia();fcf1();fcf2();viabilidade();segAnterior();rastreio(); if(ondaA('rDV','pos',rdvQuadro())) rastreio(); avisaRdv();
   renderUtRefSensitivity();
   // P0-06 (auditoria 2026-09-15) — discordancia() e seletiva() PRECISAM rodar antes de
   // sintese()/laudo(): antes rodavam depois, e o laudo lia o estado gemelar do ciclo
@@ -9633,7 +9646,7 @@ function pontosAba(){
   // incD/incE (incisura bilateral). O ponto nunca acendia por esses dois motivos.
   var mapa={
     p0:['sem','dias','rCCN','dmsg','dtDataD','dtDumD'],
-    p1:['bDBP','bCC','bCA','bFL','pDir','mbv','ila','vPeso','ePla','plOI','eColo'],
+    p1:['bDBP','bCC','bCA','bFL','pDir','mbv','ila','vPeso','ePla','plOI','plUlt','eColo'],
     p6:['eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','ePel','eUre','eBex','ePar','eCT','eEix','eUme','eRad','eUln','eTib','eFib'],
     p2:['fcf2','auip','acmip','psv','utD','utE'],
     p4:['rCCN','fcf1','rTN'],
@@ -9727,7 +9740,7 @@ document.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.
 window.addEventListener('load',nivelaDuo);
 
 /* R14.42 — placenta */
-['plOI','plRec','plCes','plAcr','plForma','plVel','cFun','cSlu','cGla','cDin','cAb','cProt','cFunF'].forEach(function(i){var e=$(i); if(!e) return; e.addEventListener('input',run); e.addEventListener('change',run);});
+['plOI','plUlt','plTip','plRec','plCes','plAcr','plForma','plVel','cFun','cSlu','cGla','cDin','cAb','cProt','cFunF'].forEach(function(i){var e=$(i); if(!e) return; e.addEventListener('input',run); e.addEventListener('change',run);});
 document.querySelectorAll('.plViaSeg button').forEach(function(b){ b.addEventListener('click',function(){
   $('plVia').value=b.getAttribute('data-via'); salvaEstado(); run(); }); });
 
@@ -10048,7 +10061,7 @@ var AJUDA={
   a:'Uma alça livre do cordão pode esconder uma artéria — use o corte perivesical. <b>Se presente:</b> rins e trato urinário, coração e crescimento fetal.'},
  plOI:{t:'Placenta e orifício interno',
   o:'Distância da borda inferior da placenta ao orifício interno do colo: define a placenta prévia.',
-  m:'A via transvaginal é o padrão-ouro: da borda placentária ao orifício interno. Pela via abdominal, a bexiga cheia comprime o segmento inferior e pode simular prévia.',
+  m:'A via transvaginal é o padrão-ouro: da borda placentária ao orifício interno. Se recobre, meça do orifício interno até a borda que passou para o outro lado. Com o colo fechado, “parcialmente” é difícil de afirmar: na dúvida, deixe sem marcar e meça. Pela via abdominal, a bexiga cheia comprime o segmento inferior e pode simular prévia.',
   c:'FEBRASGO 2025: borda <b>a 20 mm ou menos</b> do orifício interno, ou recobrindo = prévia. Antes de 16 semanas: sem classificação. De 16 a 27+6: suspeita, reavaliar por via transvaginal com 32 semanas. A partir de 28 semanas: placenta prévia.',
   a:'Contração do segmento inferior também simula prévia — repita depois de alguns minutos. <b>Se prévia com cesárea anterior:</b> pesquisar acretismo (FEBRASGO 2025) — os sinais mais citados são perda da zona hipoecoica retroplacentária, lacunas, interrupção da interface útero-bexiga e hipervascularização ao Doppler. Pesquisar também vasa prévia com Doppler colorido.'},
  plForma:{mt:'Como avaliar',t:'Forma da placenta e inserção do cordão',
@@ -10679,11 +10692,11 @@ function novaPacienteLimpa(){
   ['sem','dias','auip','acmip','psv','utD','utE','bDBP','bCC','bCA','bFL','pDir',
    'dtDataD','dtDataM','dtDataY','dtSem','dtDias','dtDumD','dtDumM','dtDumY',
    'vPeso','vD','vM','vY','mbv','ila','eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','eColo','ePar','ePel','eUre','eBex','eCal','ePar2','eCT','eEix','ePla','eUme','eRad','eUln','eTib','eFib','dmsg','segDias','fcf1','fcf2',
-   'rCCN','rTN','rDVIP','rTR','rUtD','rUtE','dvip','plOI','vEsp','vDa','vDb','wxMem','dvAut','rDVAut'].forEach(function(i){$(i).value='';});
+   'rCCN','rTN','rDVIP','rTR','rUtD','rUtE','dvip','plOI','plUlt','vEsp','vDa','vDb','wxMem','dvAut','rDVAut'].forEach(function(i){$(i).value='';});
   $('igpCard').style.display='none'; $('taxasCard').style.display='none';
   $('datasCard').style.display='none';
   ['diast','dv','dtModo','segTipo','segBcfAnt','segViaAnt','rON','rDV','rTRdur','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin','corion',
-   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','cFunF','vCav','vFlu','vPrev','vColo','vVV','vDesc','vDloc','vDpro']
+   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','plTip','cFunF','vCav','vFlu','vPrev','vColo','vVV','vDesc','vDloc','vDpro']
     .forEach(function(i){$(i).selectedIndex=0;});
   PLC={}; UN_CONF={};
   ST={};IGSRC=null;VEL_TOCADA=false;
@@ -10802,8 +10815,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.35';
-var APP_VERSAO_NOTA='base R15.34 (menus viram botões; onda a normal por padrão)';
+var APP_VERSAO='R15.36';
+var APP_VERSAO_NOTA='base R15.35 (placenta: total/parcial e quanto ultrapassa; onda a sempre normal até marcar)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11261,7 +11274,7 @@ document.addEventListener('visibilitychange',function(){
 var DT_IDS=['dtDataD','dtDataM','dtDataY','dtSem','dtDias','dtDumD','dtDumM','dtDumY'];
 /* dados do outro trimestre: ficam guardados (nunca somem em silêncio), não entram no laudo, e o médico vê e apaga */
 var TRI_A=[['biometria',['bDBP','bCC','bCA','bFL','pDir']],['frequência cardíaca',['fcf2','obito']],['líquido',['mbv','ila']],
-  ['placenta e colo',['plOI','ePla','eColo']],['velocidade de crescimento',['vPeso']],
+  ['placenta e colo',['plOI','plUlt','ePla','eColo']],['velocidade de crescimento',['vPeso']],
   ['morfologia',['eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','ePel','eUre','eBex','ePar','eCT','eEix','eUme','eRad','eUln','eTib','eFib',
                  'mFoco','mInt','mCpc','mAu','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin']],
   ['Doppler',['auip','acmip','psv','utD','utE','dvip','diast','dv','incD','incE']],['gestação múltipla',['gemelar']]];
@@ -11352,8 +11365,8 @@ var BT={
   segBcfAnt:{nao:'não, ou sem embrião',sim:'sim'}, plForma:{bilob:['bilobada',1],acess:['lobo acessório',1]}, cFunF:{Y:'em Y',V:'em V',U:'em U'},
   eBexUTD:{norm:'normal',alt:['anormal',1]}, eUreUTD:{norm:'não dilatado',dil:['dilatado',1]}, eCal:{nao:'ausente',cen:['centrais',1],per:['periféricos',1]},
   ePar2:{norm:'normal',fino:['afilado',1],eco:['hiperecogênico ou cistos',1]}, eOligoUrin:{nao:'não',sim:['sim, suspeito',1]},
-  diast:{pres:'presente',zero:['zero',1],int:['intermitente',1],rev:['reversa',1]}, dv:{norm:'normal',aus:['ausente',1],rev:['reversa',1],na:'não avaliada'},
-  rON:{pres:'presente',aus:['ausente ou hipoplásico',1]}, rDV:{pos:'positiva',aus:['ausente',1],rev:['reversa',1],na:'não avaliada'}, rTRdur:{menor:'menos de metade da sístole',maior:['metade ou mais',1]},
+  diast:{pres:'presente',zero:['zero',1],int:['intermitente',1],rev:['reversa',1]}, dv:{aus:['ausente',1],rev:['reversa',1],na:'não avaliada'},
+  rON:{pres:'presente',aus:['ausente ou hipoplásico',1]}, rDV:{aus:['ausente',1],rev:['reversa',1],na:'não avaliada'}, plTip:{tot:['totalmente',1],par:['parcialmente',1]}, rTRdur:{menor:'menos de metade da sístole',maior:['metade ou mais',1]},
   mFoco:{pres:['foco ecogênico',1]}, mInt:{pres:['intestino hiperecogênico',1]}, mCpc:{pres:['cisto de plexo coroide',1]}, mAu:{pres:['artéria umbilical única',1]}
 };
 var MARCAS=['mFoco','mInt','mCpc','mAu'], UTDN={eBexUTD:'norm',eUreUTD:'norm',eCal:'nao',ePar2:'norm',eOligoUrin:'nao'};
@@ -11385,10 +11398,11 @@ document.addEventListener('click',function(e){
   if(d){ var on=marcDemais(); MARCAS.forEach(function(i){ var s=$(i); if(on){ if(s.value==='aus') s.value=''; } else if(s.value==='') s.value='aus'; }); run(); return; }
   if(u){ var tn=utdTudoNormal(); Object.keys(UTDN).forEach(function(i){ var s=$(i); if(tn){ if(s.value===UTDN[i]) s.value=''; } else if(s.value===''&&utdPode(i)) s.value=UTDN[i]; }); run(); return; }
   if(!b) return; var id=b.parentNode.getAttribute('data-para'), s=$(id), v=b.getAttribute('data-v'), dem=MARCAS.indexOf(id)>=0&&marcDemais();
-  if(s.value!==v) btPoe(id,v); else if(BT[id].na) btPoe(id,v); else btPoe(id,dem?'aus':btNeutro(id)); });
-/* ---------- onda "a" normal por padrão (decisão do médico, 25/12/2026), com trava ----------
-   Só num exame que tenha Doppler classificado, e só enquanto nenhum outro Doppler estiver alterado; alterado, o app pede um toque. O que ele toca manda (dvAut/rDVAut = 'm').
-   'a' = posta pelo app: sai sozinha se outro Doppler vier alterado. */
+  if(BT[id].na){ if(s.value===v&&$(id+'Aut').value==='m'){ s.value='na'; $(id+'Aut').value=''; run(); } else btPoe(id,v); return; }   // ductos: outro toque volta ao normal
+  if(s.value!==v) btPoe(id,v); else btPoe(id,dem?'aus':btNeutro(id)); });
+/* ---------- onda "a" sempre normal até o médico marcar outra coisa (decisões dele, 25 e 26/12/2026) ----------
+   Vale em todo exame que tenha Doppler fetal classificado (R15.36: também com outro vaso alterado; antes o app perguntava). Não há botão "normal".
+   dvAut/rDVAut: 'm' = ele tocou (ausente, reversa ou não avaliada); 'a' = normal posto pelo app. Com outro Doppler alterado o app só avisa. */
 function dvQuadro(){   // null = não se aplica; 'ok'; 'alt'
   if(CTX!=='A'||obitoFet()||getGA()===null) return null; var di=diastValor(); if(!(ST.au||ST.acm||ST.psv||ST.dvip||di!=='na')) return null; var f=function(k){ return ST[k]?String(ST[k].flag||''):''; };
   return (f('au')==='alto'||f('acm')==='baixo'||/^inv/.test(f('cpr'))||f('dvip')==='alto'||f('psv')==='alto'||f('ut')==='alto'||di==='zero'||di==='rev')?'alt':'ok'; }
@@ -11399,9 +11413,9 @@ function rdvQuadro(){
 function F1(i){ return $(i).value; }
 function ondaA(id,nor,q){   // devolve true se mudou o valor
   var s=$(id), h=$(id+'Aut'), a=h.value; if(a==='m') return false; if(a==='a'&&s.value!==nor){ h.value=a=''; }
-  if(a==='a'){ if(q!=='ok'){ s.value='na'; h.value=''; return true; } return false; }
-  if(s.value==='na'&&q==='ok'){ s.value=nor; h.value='a'; return true; } return false; }
-function ondaPend(id){ return $(id).value==='na'&&$(id+'Aut').value!=='m'&&(id==='dv'?dvQuadro():rdvQuadro())==='alt'; }
+  if(a==='a'){ if(!q){ s.value='na'; h.value=''; return true; } return false; }
+  if(s.value==='na'&&q){ s.value=nor; h.value='a'; return true; } return false; }
+function ondaAviso(id){ return $(id+'Aut').value==='a'&&(id==='dv'?dvQuadro():rdvQuadro())==='alt'; }   // normal pelo app, com outro Doppler alterado: só avisa
 document.addEventListener('change',function(e){ var i=e.target&&e.target.id; if(i==='dv'||i==='rDV') $(i+'Aut').value='m'; },true);
 btMonta();
 setCtx('A');
@@ -11517,7 +11531,7 @@ function F(id){ var e=document.getElementById(id); return e?String(e.value||'').
 var CAMPOS={
   sit:{r:'Situação',o:[['longitudinal','longitudinal'],['transversa','transversa'],['oblíqua','oblíqua']],def:'longitudinal'},
   apr:{r:'Apresentação',o:[['cefálica','cefálica'],['pélvica','pélvica'],['córmica','córmica']],def:'cefálica'},
-  dva:{r:'Outro Doppler alterado: a onda ‘a’ do ducto está',o:[['norm','normal'],['aus','ausente','a'],['rev','reversa','a'],['na','não avaliada']],reqSe:function(){ return true; },oculto:function(){ return !WXS.dva&&!ondaPend(CTX==='A'?'dv':'rDV'); }},
+  dva:{r:'Onda ‘a’ do ducto: normal; toque só se não for',o:[['aus','ausente','a'],['rev','reversa','a'],['na','não avaliada']],opc:1,oculto:function(){ return !WXS.dva&&!ondaAviso(CTX==='A'?'dv':'rDV'); }},
   dorso:{r:'Dorso',o:[['à direita','à direita'],['à esquerda','à esquerda'],['anterior','anterior'],['posterior','posterior']],opc:1},
   fc:{r:'FC (bpm)',num:1,ph:'opcional',oculto:semVida,se:function(){ return !FC_APP; },info:function(){ return FC_APP+' bpm (do app)'; }},
   rit:{r:'Ritmo cardíaco',o:[['ok','rítmico'],['ext','extrassístoles','a'],['taq','taquiarritmia','a'],['bra','bradiarritmia','a'],['alt','outra','x']],def:'ok',oculto:semVida},
@@ -11528,7 +11542,7 @@ var CAMPOS={
   plLoc:{r:'Placenta',o:[['anterior','anterior'],['posterior','posterior'],['fúndica','fúndica'],['lateral direita','lateral D'],['lateral esquerda','lateral E']],multi:1,max:2,req:1},
   plGrau:{r:'Grau placentário',o:[['0','0'],['I','I'],['II','II'],['III','III']],def:function(){ var g=getGA(); return g===null?'':g<28?'0':g<34?'I':'II'; }},
   plAsp:{r:'Aspecto placentário',o:[['ok','habitual'],['alt','alterado','x']],def:'ok'},
-  plOI:{r:'Borda placentária – OI',info:function(){ return cmT(valmm('plOI'))+' (do app; entra no laudo)'; },se:function(){ return false; },oculto:function(){ return valmm('plOI')===null; }},
+  plOI:{r:'Placenta e orifício interno',info:function(){ var P=ST.estr.plac; return (P.rec?plRecTx(P).replace(/^recobrindo/,'recobre').replace(' e ultrapassando-o em',', ultrapassa'):P.d===0?'borda encosta, sem recobrir':'borda a '+cmT(P.d))+' (do app; entra no laudo)'; },se:function(){ return false; },oculto:function(){ var P=ST.estr&&ST.estr.plac; return !P||(!P.rec&&P.d===null); }},
   marc:{r:'Marcadores',o:[['foco','foco ecogênico','a'],['int','intestino hiperecogênico','a'],['cpc','cisto de plexo coroide','a']],multi:1},
   plc:{r:'Placenta e cordão',o:[['bilob','bilobada','a'],['acess','lobo acessório','a'],['velam','inserção velamentosa','a'],['auu','artéria umbilical única','a'],['circ','circular de cordão','a'],['hem','hematoma','a'],['dpp','descolamento','a']],multi:1,
        some:function(v){ var g=getGA(); return v==='dpp'&&g!==null&&g<20; },dica:function(){ return (WXS.plc||[]).indexOf('circ')>=0?'Circular: sai só na descrição, não na conclusão.':''; }},
@@ -11716,7 +11730,7 @@ function frasesFeto(ALT){
 function placentaFrases(ALT){
   var loc=sel('plLoc'), gr=sel('plGrau'), P=[];
   var t='Placenta de localização '+(loc&&loc.length?lista(loc):B)+(gr?', grau '+gr+' (Grannum)':'')+'.';
-  var oi=valmm('plOI'), app=linhasApp().corpo.some(function(x){return /^Placenta:/.test(x);});
+  var oi=$('plRec').checked?null:valmm('plOI'), app=linhasApp().corpo.some(function(x){return /^Placenta:/.test(x);});
   if(oi!==null && !app) t+=' A borda inferior da placenta dista '+cmT(oi)+' do orifício interno do colo uterino.';   // delta 5.1
   if(sel('plAsp')==='alt'){ t+=' '+altTxt('plAsp','Aspecto placentário'); ALT.push(txt('plAsp')?ponto(cap(txt('plAsp'))):'Placenta: '+B+'.'); }
   var px=sel('plc')||[]; if(px.indexOf('hem')>=0){ t+=' Hematoma placentário.'; ALT.push('Hematoma placentário. '+SUGC); } if(px.indexOf('dpp')>=0) t+=' Imagem sugestiva de descolamento da placenta (hematoma retroplacentário).';
@@ -12082,7 +12096,7 @@ function arruma(R,tipo){
       .replace(/\(APRPD de/g,'(diâmetro anteroposterior da pelve renal de').replace(/\. APRPD de/g,'. Diâmetro anteroposterior da pelve renal de').replace(/\b(do|o) p(\d+)\b/g,'$1 percentil $2'); }
   X.ana=X.ana.map(function(x){ return typeof x==='string'?anaTx(x):{r:x.r,p:anaTx(x.p)}; });
   sec('Doppler',tab(CAB_DOP,X.dopT).concat(X.dop)); sec('Anatomia',X.ana);
-  var pl=X.plac.map(function(x){ return x.replace(/^Placenta de localização /,'Placenta ').replace(/^Placenta: borda inferior a /,'Borda inferior da placenta a ').replace(/^Líquido amniótico em volume normal à avaliação subjetiva\.$/,'Líquido amniótico normal à avaliação subjetiva.')
+  var pl=X.plac.map(function(x){ return x.replace(/^Placenta de localização /,'Placenta ').replace(/^Placenta: borda inferior a/,'Borda inferior da placenta a').replace(/^Placenta: recobrindo /,'Recobre ').replace(/ e ultrapassando-o em /,', ultrapassando-o em ').replace(/^Líquido amniótico em volume normal à avaliação subjetiva\.$/,'Líquido amniótico normal à avaliação subjetiva.')
       .replace(/^Líquido amniótico: (MBV|ILA) ([\d,]+ cm) — dentro da faixa de referência\.$/,function(_,a,b){ return 'Líquido amniótico normal, '+(a==='MBV'?'maior bolsão':'ILA')+' de '+b+'.'; })
       .replace(/^Líquido amniótico: MBV ([\d,]+ cm) e ILA ([\d,]+ cm), normais\.$/,'Líquido amniótico normal, maior bolsão de $1 e ILA de $2.').replace(/^Líquido amniótico: .*$/,function(t){ return t.replace(/\bMBV ([\d,]+ cm)/g,'maior bolsão de $1').replace(/\bILA ([\d,]+ cm)/g,'ILA de $1').replace(/ — em faixa/g,', em faixa').replace(/ — dentro/g,', dentro'); }); }),
     pA=pl.filter(function(x){ return !/^(Cordão|Inserção|Líquido)/.test(x); }), pB=pl.filter(function(x){ return /^(Cordão|Inserção)/.test(x); }), pC=pl.filter(function(x){ return /^Líquido/.test(x); });
@@ -12262,7 +12276,7 @@ function campoHTML(k){
   return '<div class="wxF'+(falta?' falta':'')+'" data-k="'+k+'"><div class="wxR">'+c.r+(falta?' <em>marque</em>':'')+'</div><div class="wxCh">'+ch+'</div>'+
     (altSel?'<input class="wxT" data-k="'+k+'" type="text" autocomplete="off" placeholder="'+(c.txOpc?'detalhe (opcional)':'descreva (vai para o laudo e a conclusão)')+'" value="'+esc(WXS[k+'_t']||'')+'">':'')+di+'</div>';
 }
-function campoFalta(k){ var c=CAMPOS[k]; return !!(c&&!(k==='dva'&&c.oculto())&&(c.req||(c.reqSe&&c.reqSe()))&&(!c.se||c.se())&&!(c.multi?(WXS[k]||[]).length:WXS[k])); }
+function campoFalta(k){ var c=CAMPOS[k]; return !!(c&&(c.req||(c.reqSe&&c.reqSe()))&&(!c.se||c.se())&&!(c.multi?(WXS[k]||[]).length:WXS[k])); }
 function desenha(){
   var h='';
   POR_TIPO[TIPO].forEach(function(k){ if(k.charAt(0)==='#') h+='<div class="wxSec">'+esc(k.slice(1))+'</div>'; else h+=campoHTML(k); });
@@ -12277,9 +12291,9 @@ function previa(){
   var fE=fcEstranha(); if(fE){ el.innerHTML='<div class="wxPvF">Frequência cardíaca de '+esc(nUn(fE.id,fE.v))+': complete ou confira.</div>'; return; }
   if(LAUDO_INDISP){ el.innerHTML='<div class="wxPvF">O app bloqueou o laudo (valor impossível ou erro de cálculo). Corrija no app antes de gerar.</div>'; return; }
   var D; try{ D=arruma(monta(TIPO),TIPO); }catch(e){ el.textContent='—'; return; }
-  var falta=POR_TIPO[TIPO].filter(function(k){ return k!=='dva'&&campoFalta(k); }).map(function(k){ return CAMPOS[k].r.toLowerCase(); });
+  var falta=POR_TIPO[TIPO].filter(function(k){ return campoFalta(k); }).map(function(k){ return CAMPOS[k].r.toLowerCase(); });
   el.innerHTML='<div class="wxPvT">'+esc(D.titulo)+'</div><ol>'+D.conc.map(function(c){ return '<li'+(c.indexOf(B)>=0?' class="lac"':'')+'>'+esc(c)+'</li>'; }).join('')+'</ol>'+(D.sug?'<div class="wxPvS"><b>Sugestão:</b> '+esc(D.sug)+'</div>':'')+
-    (campoFalta('dva')&&POR_TIPO[TIPO].indexOf('dva')>=0?'<div class="wxPvF">Outro Doppler alterado: confirme a onda ‘a’ do ducto acima (sem marcar, ela não entra no laudo).</div>':'')+
+    (ondaAviso(CTX==='A'?'dv':'rDV')&&POR_TIPO[TIPO].indexOf('dva')>=0?'<div class="wxPvF">Há outro Doppler alterado e a onda ‘a’ do ducto vai sair como normal. Se não for, marque acima.</div>':'')+
     (falta.length?'<div class="wxPvF">Falta marcar: '+esc(falta.join(', '))+' (sai ______ no laudo; dá para completar na próxima tela)</div>':'')+
     ((function(){ var L=fcLeit(); return (L&&L.semRef)?'<div class="wxPv0">FC sem referência validada nesta idade gestacional: sai só o valor, sem interpretação.</div>':''; })());
 }
@@ -12302,7 +12316,7 @@ function clique(e){
   if(CAMPOS[k].puxa){ var rl=document.getElementById('wxBd'), st=rl.scrollTop; desenha(); rl.scrollTop=st; } else { redesenha(k); previa(); }
 }
 function aplica(k,v){   // leva ao exame o que a folha marcou
-  if(k==='dva'&&WXS.dva){ btPoe(CTX==='A'?'dv':'rDV',CTX==='B'&&WXS.dva==='norm'?'pos':WXS.dva); pintaModelo(); }
+  if(k==='dva'){ var od=CTX==='A'?'dv':'rDV'; if(WXS.dva) btPoe(od,WXS.dva); else { $(od).value='na'; $(od+'Aut').value=''; run(); } pintaModelo(); }
   if(k==='marc'||k==='plc'){ if(LIGA[v]) ligaPoe(v,(WXS[k]||[]).indexOf(v)>=0); ligaSinc(k); pintaModelo(); }
   if(k==='mal'){ var a=document.getElementById('anom'), n=(WXS.mal||[]).length; if(n&&!a.checked&&CTX==='A'){ a.checked=true; WXS.malAn=1; try{ run(); }catch(_){ } } else if(!n&&WXS.malAn){ a.checked=false; delete WXS.malAn; try{ run(); }catch(_){ } } }
 }
