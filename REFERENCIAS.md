@@ -1,7 +1,7 @@
 # REFERÊNCIAS — de onde vem cada número do app
 
-**Calculadora Doppler Obstétrico · versão R15.33**
-`index.html` SHA-256 `fb55a79b846b3390064581eefc700f667f457be36767265c278ca8aceb2f6f66` (972.222 bytes) · `sw.js` R14.23-SW2 `868972f4…`
+**Calculadora Doppler Obstétrico · versão R15.34**
+`index.html` SHA-256 `3e0e8b20640b6c848359fd55227c6716a288b4da7a2f2521eb22b5e7cb894c99` (986.674 bytes) · `sw.js` R14.23-SW2 `868972f4…`
 Atualizado em 15/10/2026 (R15.0–R15.7: reorganização da interface, correções de digitação e de integração do laudo, textos de PIG/RCF e "?" de explicação, **nenhuma fonte ou corte mudou; na R15.6 mudaram as janelas do colo (16+0–23+6) e da prega nucal (16+0–24+6)**; muda só a regra do título do laudo e a prega nucal fora da janela — ver Parte 7.3 e Parte 10). Conteúdo das Partes 0–9 revisado em 12/10/2026 sobre a R14.56. Substitui o REFERENCIAS de 26/09/2026, que parava na R14.11. Aquele conteúdo está preservado, sem alteração, na **Parte 11 (arquivo histórico)**.
 Autor e único responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
@@ -356,7 +356,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 
 ---
 
-# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.33)
+# PARTE 10 — Linha do tempo das mudanças de fonte e de regra (R14.12 → R15.34)
 
 **Da R14.12 à R14.23** (sem SHA registrado aqui; ver `CONTEXTO.md`): inventário de plausibilidade das entradas (`PL_HARD`, R14.13); CPR só alimenta "atenção" com referência aplicável (R14.15–R14.16); tamanho fetal por PFE + CA e colunas oficiais do p10/p90 da CA (R14.20–R14.22); líquido amniótico pela FEBRASGO 2025 e graduação SMFM #46 (R14.21–R14.22); worker `sw.js` R14.23-SW2, mantido byte a byte até hoje.
 
@@ -400,6 +400,7 @@ Nenhum destes muda a classificação **sem** o médico autorizar. Ficam aqui par
 | **R15.13** | `b9d49b44…` | **Megabexiga no 1º trimestre:** fonte trocada de Liao 2003 (≥ 7 mm) para **FEBRASGO nº 63 (2021): > 6 mm**; os grupos de risco de Liao continuam só no texto (7–15 mm e > 15 mm). Sem mudança de corte em nenhum outro item: prega nucal, cisterna magna, razão prega pré-nasal/osso nasal e eixo cardíaco passam a citar a FEBRASGO no "?" (conferidos no texto); perda pela via transabdominal com CCN ≥ 15 mm confirmada em Doubilet 2013 e na FEBRASGO 2025 |
 | **R15.14** | `f68827ae…` | Sem efeito em fonte, corte ou operador. Só uso: a tela não pula ao digitar; "Desfazer" e "Próximo pendente" não tampam o campo |
 | **R15.15** | `5244e074…` | Sem efeito em fonte, corte ou operador. Só visual (ícone do tema, contraste). Pesquisa do pós-datismo registrada: FEBRASGO (3º tri, *Femina* 2025) só diz que Hadlock é "uma das mais utilizadas", sem tabela além de 40 sem; ISUOG 2019 (biometria) não indica tabela nem fala de pós-termo; Rumack traz Hadlock 1991 até 40 sem. Cobrem 41–42 sem: FMF 2018 (peso, até 42+6) e Chitty 1994 (CA, 12–42). Decisão do médico pendente |
+| **R15.34** | `3e0e8b20…` | Nenhum corte mudou. Descolamento prematuro da placenta: o diagnóstico é essencialmente clínico (FEBRASGO), por isso o laudo diz "imagem sugestiva". Circular de cordão: a diretriz da ISUOG para o 3º trimestre (2024) não a cita e não há posição da FEBRASGO localizada; por decisão do médico, só na descrição. Os achados novos (mioma, hematoma, malformações, ritmo) são registro do que o médico viu, sem cálculo nem corte. |
 | **R15.33** | `fb55a79b…` | Nenhum corte e nenhuma fonte mudaram. Trato urinário (Nguyen 2022, Fig. 1): o que não fecha A2-3 (ureter, bexiga ou parênquima alterados sem APRPD ≥ 4 mm nem cálice dilatado) continua fora da classificação, mas passa a ser descrito no laudo e na conclusão. FC embrionária (Silva & Bailão 2000): o laudo mostra a faixa que junta as duas meias semanas consultadas. |
 | **R15.32** | `1d07cde8…` | Laudo estruturado. Desenho apoiado em: CBR, Protocolos 2025 (ordem dos elementos; "genitália externa" em vez de "sexo"); Heye 2018 (DOI 10.2214/AJR.18.19714) e Kowalczyk 2025 (DOI 10.1016/j.acra.2024.09.006), preferência de quem recebe o laudo; Schwartz 2011 (DOI 10.1148/radiol.11101913), clareza do laudo estruturado. O laudo passa a citar no rodapé a fonte de cada percentil usado, a mesma já descrita neste arquivo. Nenhum corte mudou. |
 | **R15.31** | `559d1072…` | Descolamento: controle em 2 a 4 semanas na conclusão (TelessaúdeRS-UFRGS 2019, autorizada pelo médico). Nenhum corte mudou. |
