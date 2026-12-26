@@ -1010,7 +1010,8 @@ def g_r41(pg):
     pg.evaluate("()=>{[].find.call(document.querySelectorAll('.tab'),function(x){return x.dataset.p==='p2'}).click(); document.querySelector('#segFetoDop button[data-f=\"A\"]').click();}")
     r=pg.evaluate("()=>[FETO,$('fTagDop').textContent.trim(),document.querySelector('#segFetoDop button.on').getAttribute('data-f'),$('fA').className]")
     ok(r==['A','Doppler do Feto A','A','on'],('seletor do Doppler',r))
-    # faixa do topo cabe numa linha em 320 px
+    # faixa do topo cabe numa linha em 320 px (R15.35: respondida a pergunta da onda a; com ela em aberto, a faixa tem uma pendência)
+    pg.evaluate("()=>{ ['fA','fB','fA'].forEach(f=>{ $(f).click(); if(ondaPend('dv')) document.querySelector('.btL[data-para=dv] [data-v=na]').click(); }); }")
     pg.set_viewport_size({'width':320,'height':640}); pg.wait_for_timeout(80); pg.evaluate("()=>run()")
     r=pg.evaluate("()=>{window.scrollTo(0,0); var e=$('estBar'),h=document.querySelector('.hd'); return [e.getBoundingClientRect().top, h.getBoundingClientRect().bottom, e.getBoundingClientRect().height];}")
     ok(r[0]>=r[1]-1 and r[2]<=44,('R15.0: faixa abaixo do título, numa linha',r))
@@ -3533,6 +3534,10 @@ def compara(alvo,ref,webkit,N):
             b=(p.webkit if webkit else p.chromium).launch(); pg=b.new_page(viewport={'width':390,'height':844})
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:er.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(600)
+            tem=pg.evaluate("()=>typeof ondaA==='function'")
+            if arq==ref: tem_ref=tem
+            elif tem and not tem_ref:   # R15.35: a versão no ar não tem o padrão da onda a; desligado nas duas, o resto precisa sair idêntico
+                pg.evaluate("()=>{ ondaA=function(){return false;}; ondaPend=function(){return false;}; }"); print('  (comparação com o padrão da onda a desligado: a versão no ar não o tem)')
             for c in casos: out.append(pg.evaluate(_JS_CMP,c))
             b.close()
         srv.shutdown(); R.append(out); ER.append(er)
@@ -5385,13 +5390,122 @@ def g_r1534(pg0):
         ok(not (w.get('mal') and tp!='ini' and 'Ausência de' in co and 'alterações morfológicas' in co),('sorteio: normal ao lado de malformação',on,co[:300]))
     ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('75 Achados com um toque: descrição e conclusão, exame = folha, memória, medida ao lado do diagnóstico (R15.34)',N[0],F)
 
+def g_r1535(pg0):
+    """Grupo 76 (R15.35): menus viram botões e onda "a" normal por padrão. (a) cada botão = a opção do menu, com o mesmo laudo; outro toque desfaz;
+    (b) nenhum menu à vista fora a corionicidade e a datação, altura de toque, larguras; (c) marcadores e "demais ausentes"; (d) trato urinário e "restante
+    normal", que não passa por cima do que o exame contradiz; (e) onda a no 2º/3º trimestre e (f) no 1º, com oráculo próprio (cor do cartão de cada vaso);
+    (g) a pergunta na folha só quando há outro Doppler alterado; (h) úmero só quando medido; (i) sorteio."""
+    import itertools, random; F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300)
+    q.evaluate(r"""()=>{ window.__ab=(s,o,n)=>{ if(!n) $('bRst').click(); setModo('bio'); $('sem').value=s; $('dias').value=0; IGSRC='mao'; run(); Object.keys(o||{}).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=!!o[k]; else e.value=o[k]; }); run(); };
+      { const t0=window.__ab; window.__ab=(s,o,n)=>{ t0(s,o,n); if(o&&o.rUtD==='3.2') [...document.querySelectorAll('.viaUtBtn[data-via=tv]')].pop().click(); }; }
+      window.__tq=(id,v)=>document.querySelector('.btL[data-para="'+id+'"] .btC[data-v="'+v+'"]').click(); window.__on=id=>[...document.querySelectorAll('.btL[data-para="'+id+'"] .btC.on')].map(b=>b.dataset.v).join();
+      window.__cor=id=>{ const e=$(id); return e.className.indexOf(' on')<0&&!/\bon\b/.test(e.className)?'':(/bad/.test(e.className)?'bad':/wr/.test(e.className)?'wr':'ok'); }; }""")
+    # ---- (a) botão = menu
+    CASO={'semBcf':(8,dict(rCCN='1.9')),'vColo':(8,dict(rCCN='1.9',semBcf='aus')),'vDesc':(8,dict(rCCN='1.9',semBcf='pres')),'vDloc':(8,dict(rCCN='1.9',semBcf='pres',vDesc='pres',vDa='2')),'vDpro':(8,dict(rCCN='1.9',semBcf='pres',vDesc='pres')),
+      'segTipo':(8,dict(rCCN='1.9',semBcf='aus',segDias='15')),'segViaAnt':(8,dict(rCCN='1.9',semBcf='aus',segDias='15',segTipo='sacsem')),'segBcfAnt':(8,dict(rCCN='1.9',semBcf='aus',segDias='15')),'rON':(12,dict(rCCN='6.2',semBcf='pres',rTN='0.16')),'rDV':(12,dict(rCCN='6.2',semBcf='pres',rTN='0.16')),'rTRdur':(12,dict(rCCN='6.2',semBcf='pres',rTN='0.16',rTR='70'))}
+    M2=dict(bDBP='5.3',bCC='19.8',bCA='17.3',bFL='3.8',mbv='4.5'); IDS=q.evaluate("()=>Object.keys(BT)"); ok(len(IDS)==28,('quantidade de menus',len(IDS)))
+    for i in IDS:
+        sem,b=CASO.get(i,(22,dict(M2,cFun=1) if i=='cFunF' else dict(M2,ePel='0.5') if i[0]=='e' else M2)); pre="()=>0"
+        if i in('vCav','vFlu','vPrev','vVV'): sem,b=8,(dict(dmsg='1.8') if i=='vVV' else {} if i=='vCav' else dict(vCav='het')); pre="()=>{ $('%s').click(); }"%('vNada' if i!='vVV' else 'vSac')
+        for v in q.evaluate("(i)=>btOpcoes(i)",i):
+            r=q.evaluate("(a)=>{ __ab(a.s,{}); (%s)(); Object.keys(a.b).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=true; else e.value=a.b[k]; }); run(); const n0=$(a.i).options[0].value, t0=$('ldT').textContent; $(a.i).value=a.v; if(a.i==='dv'||a.i==='rDV') $(a.i+'Aut').value='m'; run(); const t1=$('ldT').textContent; $(a.i).value=n0; if(a.i==='dv'||a.i==='rDV') $(a.i+'Aut').value=''; run(); const t2=$('ldT').textContent; __tq(a.i,a.v); const t3=$('ldT').textContent, on=__on(a.i), val=$(a.i).value, ap=document.querySelectorAll('.btL[data-para=\"'+a.i+'\"] [aria-pressed=true]').length; __tq(a.i,a.v); return [t1===t3,t0===t2,on,val,ap,$(a.i).value,n0,__on(a.i),$('ldT').textContent===t0]; }"%pre,dict(s=sem,b=b,i=i,v=v))
+            ok(r[0] and r[1] and r[2]==v and r[3]==v and r[4]==1,('botão ≠ menu',i,v,r))
+            if i in('dv','rDV'): ok(r[5]==v,('ducto: tocar de novo não apaga',i,v,r))
+            else: ok(r[5]==r[6] and r[7]=='' and r[8],('outro toque desfaz',i,v,r))
+    # o que está ESCRITO no botão, conferido à mão: rótulo → frase que sai no laudo (um rótulo trocado viraria outro diagnóstico)
+    ROT={'semBcf':'presente=pres|ausente=aus','vCav':'conteúdo heterogêneo=het|vazia=vaz','vFlu':'presente=sim|ausente=nao','vPrev':'sim=sim|não=nao','vVV':'presente=ok|ausente=nv','vColo':'fechado=fec|aberto=abe','vDesc':'ausente=aus|presente=pres','vDloc':'anterior=anterior|posterior=posterior|fúndica=fúndica|lateral D=lateral direita|lateral E=lateral esquerda|junto ao orifício interno=oi',
+      'vDpro':'menos de 10%=p|10 a 50%=m|mais de 50%=g','segTipo':'saco sem vesícula=sacsem|saco com vesícula=saccom','segViaAnt':'transvaginal=tv|transabdominal=ta','segBcfAnt':'não, ou sem embrião=nao|sim=sim','plForma':'bilobada=bilob|lobo acessório=acess','cFunF':'em Y=Y|em V=V|em U=U','eBexUTD':'normal=norm|anormal=alt','eUreUTD':'não dilatado=norm|dilatado=dil','eCal':'ausente=nao|centrais=cen|periféricos=per',
+      'ePar2':'normal=norm|afilado=fino|hiperecogênico ou cistos=eco','eOligoUrin':'não=nao|sim, suspeito=sim','diast':'presente=pres|zero=zero|reversa=rev','dv':'normal=norm|ausente=aus|reversa=rev|não avaliada=na','rON':'presente=pres|ausente ou hipoplásico=aus','rDV':'positiva=pos|ausente=aus|reversa=rev|não avaliada=na','rTRdur':'menos de metade da sístole=menor|metade ou mais=maior','mFoco':'foco ecogênico=pres','mInt':'intestino hiperecogênico=pres','mCpc':'cisto de plexo coroide=pres','mAu':'artéria umbilical única=pres'}
+    r=q.evaluate("()=>{ __ab(22,{}); const o={}; document.querySelectorAll('.btL').forEach(l=>o[l.dataset.para]=[...l.children].map(b=>b.textContent+'='+b.dataset.v).join('|')); return o; }"); ok(r==ROT,('rótulo dos botões',{k:(r.get(k),ROT.get(k)) for k in set(r)|set(ROT) if r.get(k)!=ROT.get(k)}))
+    TOC=lambda i,t: "[...document.querySelectorAll('.btL[data-para=\"%s\"] .btC')].filter(b=>b.textContent==='%s')[0].click();"%(i,t)
+    for sem,b,i,t,fr in ((32,dict(M2,auip='1.0'),'diast','zero','ausência de fluxo diastólico|diástole zero|diástole ausente'),(32,dict(M2,auip='1.0'),'diast','reversa','revers'),(32,dict(M2,auip='1.0'),'dv','ausente','onda ‘a’ ausente'),(32,dict(M2,auip='1.0'),'dv','reversa','onda ‘a’ reversa'),(12,dict(rCCN='6.2',rTN='0.16',semBcf='pres'),'rDV','ausente','onda A ausente'),(12,dict(rCCN='6.2',rTN='0.16',semBcf='pres'),'rDV','reversa','onda A reversa'),(12,dict(rCCN='6.2',rTN='0.16',semBcf='pres'),'rON','ausente ou hipoplásico','[Oo]sso nasal (ausente|hipopl)'),
+        (22,dict(M2,ePel='0.5'),'eCal','periféricos','cálices periféricos'),(22,dict(M2,ePel='0.5'),'eCal','centrais','cálices centrais'),(22,dict(M2,ePel='0.5'),'ePar2','afilado','afilado'),(22,dict(M2,ePel='0.5'),'ePar2','hiperecogênico ou cistos','hiperecogênico'),(22,dict(M2,ePel='0.3'),'eUreUTD','dilatado','Ureter dilatado'),(22,dict(M2,ePel='0.3'),'eBexUTD','anormal','Bexiga de aspecto anormal'),(22,M2,'plForma','bilobada','[Pp]lacenta bilobada'),(22,M2,'plForma','lobo acessório','acessório'),
+        (22,M2,'mFoco','foco ecogênico','foco ecogênico'),(22,M2,'mInt','intestino hiperecogênico','intestino hiperecogênico'),(22,M2,'mCpc','cisto de plexo coroide','cisto de plexo'),(22,M2,'mAu','artéria umbilical única','artéria umbilical única'),(8,dict(rCCN='1.9',semBcf='pres'),'vDesc','ausente','Sem área de descolamento'),(8,dict(rCCN='1.9',semBcf='pres',vDesc='pres'),'vDloc','lateral D','lateral direita'),(8,dict(rCCN='1.9',semBcf='pres',vDesc='pres'),'vDloc','lateral E','lateral esquerda'),(8,dict(rCCN='1.9',semBcf='pres',vDesc='pres'),'vDpro','mais de 50%','mais de 50%'),
+        (8,dict(rCCN='1.9'),'semBcf','ausente','sem atividade cardíaca'),(8,dict(rCCN='1.9'),'semBcf','presente','com atividade cardíaca|atividade cardíaca presente'),(8,dict(rCCN='1.9',semBcf='aus'),'vColo','aberto','colo uterino aberto|Colo uterino aberto')):
+        t0,x=q.evaluate("(a)=>{ __ab(a.s,a.b); const t0=$('ldT').textContent; %s return [t0,$('ldT').textContent]; }"%TOC(i,t),dict(s=sem,b=b)); ok(re.search(fr,x) and not re.search(fr,t0),('o que está escrito no botão não é o que saiu no laudo',i,t,x[-260:]))
+    # ---- (b) o que se vê
+    q.evaluate("()=>{ __ab(22,%s); document.querySelectorAll('details').forEach(d=>d.open=true); }"%json.dumps(dict(M2,ePel='0.5',auip='1.1',cFun=1)))
+    for w in (320,375,440,820):
+        q.set_viewport_size({'width':w,'height':900})
+        for sem,abas in ((22,('p0','p1','p6','p2')),(8,('p0','p4')),(12,('p0','p4','p5'))):
+            q.evaluate("(s)=>{ $('sem').value=s; run(); }",sem)
+            for a in abas:
+                r=q.evaluate("""(a)=>{ const t=document.querySelector('.tab[data-p="'+a+'"]'); if(!t||t.offsetParent===null) return null; t.click(); const p=$(a), vis=e=>e.offsetParent!==null&&e.getBoundingClientRect().height>0; const S=[...p.querySelectorAll('select')].filter(e=>vis(e)&&getComputedStyle(e).opacity!=='0').map(e=>e.id), B=[...p.querySelectorAll('.btC,.btN')].filter(vis).map(e=>e.getBoundingClientRect()); return [S,B.length,Math.min(99,...B.map(r=>r.height)),B.every(r=>r.left>=0&&r.right<=innerWidth-8),document.scrollingElement.scrollWidth-innerWidth]; }""",a)
+                if r is None: continue
+                ok(not [x for x in r[0] if x not in('corion','dtModo')],('menu ainda à vista',w,sem,a,r[0])); ok(r[2]>=44 and r[3] and r[4]<=0,('botões em',w,sem,a,r[1:]))
+    q.set_viewport_size({'width':440,'height':956})
+    ok(q.evaluate("()=>{ __ab(24,{}); const a=btOpcoes('diast').indexOf('int')<0; $('gemelar').checked=true; run(); $('corion').value='mc'; run(); const b=!!document.querySelector('.btL[data-para=diast] [data-v=int]'); $('gemelar').checked=false; run(); return a&&b&&!document.querySelector('.btL[data-para=diast] [data-v=int]'); }"),('diástole intermitente só em monocoriônica',))
+    # toque de verdade
+    q.evaluate("()=>{ __ab(22,%s); }"%json.dumps(M2)); q.click('.tab[data-p="p6"]'); q.evaluate("()=>{ document.querySelectorAll('#p6 details').forEach(d=>d.open=true); }"); q.click('.btL[data-para="mFoco"] .btC'); q.click('#mkDem'); q.click('.btL[data-para="eCal"] .btC[data-v="cen"]'); q.click('#utdNorm')
+    ok(q.evaluate("()=>[$('mFoco').value,$('mInt').value,$('mCpc').value,$('mAu').value,$('eCal').value,$('eUreUTD').value,document.activeElement.tagName].join()")=='pres,aus,aus,aus,cen,norm,BUTTON',('toque de verdade',))
+    # ---- (c) marcadores
+    MK=('mFoco','mInt','mCpc','mAu'); q.evaluate("()=>__ab(22,%s)"%json.dumps(M2)); est=['']*4; dem=False; rnd=random.Random(35)
+    for z in range(160):
+        k=rnd.randrange(5)
+        if k==4: est=[('' if x=='aus' else x) for x in est] if dem else [(x or 'aus') for x in est]; q.evaluate("()=>$('mkDem').click()")
+        else: est[k]=('aus' if dem else '') if est[k]=='pres' else 'pres'; q.evaluate("(i)=>__tq(i,'pres')",MK[k])
+        dem='' not in est and 'aus' in est; r=q.evaluate("(M)=>[M.map(i=>$(i).value),M.map(i=>__on(i)),$('mkDem').classList.contains('on')]",list(MK)); ok(r==[est,[x if x=='pres' else '' for x in est],dem],('marcadores',z,k,est,r))
+    r=q.evaluate("()=>{ __ab(22,%s); $('mkDem').click(); $('bWord').click(); const c=v=>document.querySelector('.wxC[data-k=marc][data-v='+v+']').click(); c('foco'); const a=$('mFoco').value; c('foco'); const b=$('mFoco').value; $('wxX').click(); return [a,b,marcDemais()]; }"%json.dumps(M2)); ok(r==['pres','aus',True],('desmarcar na folha mantém "ausente"',r))
+    # ---- (d) trato urinário
+    UT=('eBexUTD','eUreUTD','eCal','ePar2','eOligoUrin'); NR=dict(eBexUTD='norm',eUreUTD='norm',eCal='nao',ePar2='norm',eOligoUrin='nao')
+    for i,c in enumerate(itertools.product(('','alt'),('','dil'),('','cen','per'),('','fino'),('','sim'))):
+        for ex,tr in (({},()),(dict(eUre='0.8'),('eUreUTD',)),(dict(mbv='1.0'),('eOligoUrin',)),(dict(eBex='4'),('eBexUTD',)))[:4 if i%5==0 else 1]:
+            b=dict(zip(UT,c)); r=q.evaluate("(a)=>{ __ab(22,a); $('utdNorm').click(); const x=%s.map(i=>$(i).value), on=$('utdNorm').classList.contains('on'), t=$('ldT').textContent; $('utdNorm').click(); return [x,%s.map(i=>$(i).value),on,t]; }"%(json.dumps(UT),json.dumps(UT)),dict(M2,ePel='0.5',**{k:v for k,v in dict(b,**ex).items() if v}))
+            e=[v or ('' if k in tr else NR[k]) for k,v in zip(UT,c)]; ok(r[0]==e and r[1]==list(c) and r[2]==any(x==NR[k] for k,x in zip(UT,e)),('restante normal',c,ex,r[:3])); lt=r[3]
+            if not any(c) and not ex: ok('UTD A1' in lt and 'pendente' not in lt,('restante normal fecha A1',lt[-400:]))
+            if any(c[:4]) and not ex: ok('UTD A2-3' in lt,('alterado + restante normal',c,lt[-300:]))
+    # ---- (e) onda a no 2º/3º trimestre
+    TX='Ducto venoso'; BI=dict(bDBP='8.1',bCC='29.6',bCA='27.8',bFL='6.1',mbv='4.5')
+    def le(): return q.evaluate("()=>[$('dv').value,$('dvAut').value,__on('dv'),$('dv').classList.contains('falta'),$('ldT').textContent,$('dvRes').textContent]")
+    for nm,b,e in (('sem Doppler',{},''),('só uterinas',dict(utD='0.7',utE='0.7'),''),('só uterinas altas',dict(utD='1.9',utE='1.9'),''),('umbilical normal',dict(auip='0.95'),'n'),('cerebral normal',dict(acmip='1.9'),'n'),('diástole presente',dict(diast='pres'),'n'),('PSV normal',dict(psv='45'),'n'),('IP do ducto normal',dict(dvip='0.55'),'n'),('tudo normal',dict(auip='0.95',acmip='1.9',utD='0.7',utE='0.7',diast='pres',psv='45',dvip='0.55'),'n'),
+        ('umbilical alta',dict(auip='1.9'),'p'),('cerebral baixa',dict(acmip='1.0'),'p'),('RCP baixa',dict(auip='1.2',acmip='1.35'),'p'),('IP do ducto alto',dict(dvip='1.3'),'p'),('PSV alta',dict(psv='80'),'p'),('uterinas altas',dict(auip='0.95',utD='1.9',utE='1.9'),'p'),('diástole zero',dict(diast='zero'),'p'),('diástole reversa',dict(diast='rev',auip='0.95'),'p'),('óbito',dict(auip='0.95',obito=1),'')):
+        q.evaluate("(b)=>__ab(32,b)",dict(BI,**b)); r=le(); ob='obito' in b
+        ok(r[0]==('norm' if e=='n' else 'na') and r[1]==('a' if e=='n' else '') and r[2]==('norm' if e=='n' else '') and r[3]==(e=='p'),('onda a',nm,r[:4])); ok(('onda ‘a’ anterógrada' in r[4])==(e=='n') and ('onda ‘a’' in r[4])==(e=='n'),('texto da onda a',nm,r[4][-300:])); ok(('Confirme a onda' in r[5])==(e=='p') and ('Normal por padrão' in r[5])==(e=='n'),('cartão do ducto',nm,r[5]))
+        if e=='' and not ob and not b: ok('Doppler' not in r[4].split('\n')[0],('título sem Doppler',r[4][:80]))
+        # o que ele toca manda, antes e depois de mudar o resto
+        for v in ('norm','aus','rev','na'):
+            r=q.evaluate("(a)=>{ __ab(32,a.b); __tq('dv',a.v); const x=[$('dv').value,__on('dv')]; $('auip').value='1.9'; run(); x.push($('dv').value); $('auip').value='0.95'; run(); x.push($('dv').value,$('dv').classList.contains('falta')); return x; }",dict(b=dict(BI,**b),v=v)); ok(r==[v,v,v,v,False],('escolha do médico mandou?',nm,v,r))
+    r=q.evaluate("(b)=>{ __ab(32,b); const o=[], t=(k,v)=>{ $(k).value=v; run(); o.push($('dv').value+$('dvAut').value); }; t('auip','2'); t('auip','2.0'); t('auip',''); t('auip','0.95'); t('auip','1.95'); t('auip','0.95'); t('diast','zero'); t('diast','pres'); t('sem',''); t('sem','32'); $('bRst').click(); o.push($('dv').value+$('dvAut').value); $('undoBt').click(); o.push($('dv').value+$('dvAut').value); __ab(32,{auip:'0.95'}); __tq('dv','na'); o.push($('dv').value+$('dvAut').value); __ab(32,{auip:'0.95'}); o.push($('dv').value+$('dvAut').value); $('sem').value=9; run(); o.push($('dv').value+$('dvAut').value); return o; }",BI)
+    ok(r==['na','na','na','norma','na','norma','na','norma','na','norma','na','norma','nam','norma','na'],('onda a ao digitar, apagar, desfazer e trocar de paciente',r))
+    r=q.evaluate("""(b)=>{ __ab(32,b); $('gemelar').checked=true; run(); $('corion').value='dc'; run(); $('auip').value='0.95'; run(); const o=[$('dv').value]; $('fB').click(); o.push($('dv').value); ['bDBP','bCC','bCA','bFL'].forEach(k=>$(k).value=b[k]); $('auip').value='1.9'; run(); o.push($('dv').value); __tq('dv','aus'); $('fA').click(); o.push($('dv').value+$('dvAut').value); $('fB').click(); o.push($('dv').value+$('dvAut').value); $('gemelar').checked=false; run(); return o; }""",BI); ok(r==['norm','na','na','norma','ausm'],('onda a por feto',r))
+    q.evaluate("(b)=>__ab(32,b)",dict(BI,auip='1.9')); q.evaluate("()=>{ document.querySelector('.tab[data-p=p1]').click(); }"); r=q.evaluate("()=>{ $('acmip').value='1.9'; $('utD').value='0.7'; $('utE').value='0.7'; run(); return [$('estPend').textContent,$('dv').classList.contains('falta')]; }"); ok(r==['1 pendência',True],('conta como pendência',r)); q.click('#estPend'); q.wait_for_timeout(900)
+    r=q.evaluate("()=>{ const e=document.querySelector('.btL[data-para=dv]').getBoundingClientRect(); return [$('p2').className.indexOf('on')>=0,e.top>120&&e.bottom<innerHeight,document.activeElement.tagName!=='SELECT']; }"); ok(r==[True,True,True],('a pendência leva ao ducto',r))
+    ok(q.evaluate("(b)=>{ __ab(32,b); __tq('dv','rev'); apagaCampos(['dv']); run(); return [$('dv').value,$('dvAut').value].join(); }",dict(BI,auip='0.95'))=='norm,a',('apagar os dados do ducto volta ao automático',))
+    r=q.evaluate("""(b)=>{ $('bRst').click(); $('sem').value=32; $('dias').value=0; IGSRC='mao'; $('gemelar').checked=true; run(); $('corion').value='dc'; ['fB','fA'].forEach(f=>{ $(f).click(); Object.keys(b).forEach(k=>$(k).value=b[k]); $('auip').value='1.9'; $('acmip').value='1.9'; run(); }); const x=[$('estPend').textContent,Math.round($('estBar').getBoundingClientRect().height)]; $('gemelar').checked=false; run(); return x; }""",BI); ok(r[0]=='1 pendência' and r[1]<=44,('faixa com a pendência da onda a em 440 px: uma linha',r))
+    # ---- (f) 1º trimestre
+    B1=dict(rCCN='6.2',semBcf='pres')
+    for nm,sem,b,e in (('nada',12,{},''),('só TN',12,dict(rTN='0.16'),''),('só uterinas',12,dict(rUtD='1.6',rUtE='1.6'),''),('TN e uterinas',12,dict(rTN='0.16',rUtD='1.6',rUtE='1.6'),'n'),('TN e tricúspide',12,dict(rTN='0.16',rTR='40',rTRdur='menor'),'n'),('só IP do ducto',12,dict(rDVIP='0.95'),'n'),('TN alta',12,dict(rTN='0.4',rUtD='1.6',rUtE='1.6'),'p'),('osso nasal ausente',12,dict(rTN='0.16',rON='aus',rUtD='1.6',rUtE='1.6'),'p'),('tricúspide alterada',12,dict(rTN='0.16',rTR='90',rTRdur='maior'),'p'),('IP do ducto alto',12,dict(rDVIP='1.4'),'p'),('uterinas altas (via vaginal)',12,dict(rTN='0.16',rUtD='3.2',rUtE='3.2'),'p'),('fora da janela',10,dict(rTN='0.16',rUtD='1.6',rUtE='1.6'),''),('sem batimento',12,dict(rTN='0.16',rUtD='1.6',rUtE='1.6',semBcf='aus'),'')):
+        r=q.evaluate("(a)=>{ __ab(a.s,a.b); return [$('rDV').value,$('rDVAut').value,__on('rDV'),$('rDV').classList.contains('falta'),$('ldT').textContent]; }",dict(s=sem,b=dict(B1,**b))); ok(r[:4]==['pos' if e=='n' else 'na','a' if e=='n' else '','pos' if e=='n' else '',e=='p'] and ('onda A positiva' in r[4])==(e=='n'),('onda A no 1º trimestre',nm,r[:4],r[4][-200:]))
+        for v in ('pos','aus','rev','na'): r=q.evaluate("(a)=>{ __ab(a.s,a.b); __tq('rDV',a.v); $('rTN').value='0.4'; run(); const x=$('rDV').value; $('rTN').value='0.16'; run(); return [x,$('rDV').value]; }",dict(s=sem,b=dict(B1,**b),v=v)); ok(r==[v,v],('1º trimestre: a escolha manda',nm,v,r))
+    # ---- (g) folha
+    JF="(a)=>{ __ab(a.s,a.b); if(a.m) document.querySelector('#segTit button[data-t=morfo]').click(); $('bWord').click(); const h=!!document.querySelector('.wxF[data-k=dva]'), p=/confirme a onda/.test($('wxPrev').innerText); let o=null; if(h&&a.v){ document.querySelector('.wxC[data-k=dva][data-v='+a.v+']').click(); const n=WX.arruma(); o=[$(a.s<14?'rDV':'dv').value,JSON.stringify(n),/confirme a onda/.test($('wxPrev').innerText),!!document.querySelector('.wxC.on[data-k=dva]')]; } $('wxX').click(); $('bWord').click(); const h2=!!document.querySelector('.wxF[data-k=dva]'); $('wxX').click(); return [h,p,o,h2]; }"
+    for b,h in ((dict(BI),0),(dict(BI,auip='0.95'),0),(dict(BI,auip='1.9'),1),(dict(BI,auip='0.95',utD='1.9',utE='1.9'),1)):
+        r=q.evaluate(JF,dict(s=32,b=b)); ok(r[0]==bool(h) and r[1]==bool(h) and r[3]==bool(h),('pergunta da onda a na folha',b,r))
+        if h:
+            for v,t in (('norm','anterógrada'),('aus','ausente'),('rev','reversa'),('na',None)): r=q.evaluate(JF,dict(s=32,b=b,v=v)); ok(r[2][0]==v and (('onda ‘a’ '+t) in r[2][1] if t else 'onda ‘a’' not in r[2][1]) and not r[2][2] and r[2][3] and not r[3],('resposta na folha',v,r[2][:1],r[2][2:],r[3]))
+    for v,t in (('norm','positiva'),('aus','ausente'),('rev','reversa'),('na',None)): r=q.evaluate(JF,dict(s=12,b=dict(B1,rTN='0.4',rUtD='1.6',rUtE='1.6'),v=v,m=1)); ok(r[0] and r[2][0]==('pos' if v=='norm' else v) and ((t in r[2][1].lower()) if t else not re.search(r'[Dd]ucto venoso[^"]*onda',r[2][1])),('folha no 1º trimestre',v,r[0],r[2] and r[2][0]))
+    # ---- (h) úmero
+    for m,b in ((1,{}),(1,dict(eUme='3.6')),(0,{}),(0,dict(eUme='3.6'))):
+        r=q.evaluate("(a)=>{ __ab(22,a.b); document.querySelector('#segTit button[data-t='+(a.m?'morfo':'obst')+']').click(); $('bWord').click(); WX.set('plLoc',['anterior']); const s=JSON.stringify(WX.arruma()); $('wxX').click(); return s; }",dict(m=m,b=dict(M2,**b))); ok(('úmero' in r.lower())==bool(b) and '______' not in r,('úmero só quando medido',m,b,re.findall(r'.{40}______.{10}',r)[:1]))
+    # ---- (i) sorteio: a onda a só está normal sozinha quando nenhum cartão de vaso está vermelho e há Doppler fetal com leitura
+    rnd=random.Random(1535); C=lambda *L: rnd.choice(L); vis=[0,0,0]
+    for z in range(400):
+        sem=C(20,24,28,32,36,40); b=dict(BI,auip=C('','','0.8','1.0','1.3','1.9'),acmip=C('','','1.0','1.5','2.0'),utD=C('','','0.7','1.8'),utE=C('','','0.7','1.8'),dvip=C('','','0.5','1.2'),psv=C('','','','45','85'),diast=C('na','na','pres','zero','rev')); b={k:v for k,v in b.items() if v}
+        r=q.evaluate("(a)=>{ __ab(a.s,a.b); return [$('dv').value,['auRes','acmRes','utRes','cprRes','dvipRes','psvRes'].map(__cor),$('ldT').textContent]; }",dict(s=sem,b=b)); c=r[1]; fet=any(c[k] for k in(0,1,4,5)) or b.get('diast','na')!='na'; alt='bad' in c or b.get('diast') in('zero','rev')
+        e='na' if (not fet or alt) else 'norm'; vis[0 if e=='norm' else 1 if alt else 2]+=1; ok(r[0]==e or 'indisponível' in r[2],('sorteio da onda a',sem,b,r[:2]))
+    ok(min(vis)>5,('sorteio cobre os três casos',vis)); ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('76 Menus viram botões; "demais ausentes" e "restante normal"; onda a normal por padrão, com trava (R15.35)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
