@@ -6157,13 +6157,144 @@ def g_r1541(pg0):
     grupo('82 Malformação, placenta e mioma nas abas; folha enxuta; conclusão sem autor nem ano',N[0],F)
 
 
+def g_r1542(pg0):
+    """Grupo 83 (R15.42): curva do peso fetal em página extra, por botão. (a) só sai quando ele pede e só onde existe curva; (b) as linhas são as da curva ativa (conta refeita aqui, sem olhar o app);
+    (c) o ponto está no peso e na idade do laudo, na tela, no PDF e no Word; (d) exame anterior; (e) IG pela biometria; (f) número mudado à mão; (g) laudos guardados; (h) próxima paciente; (i) rótulos sem encostar em nada; (j) telas."""
+    import math, random, struct, zlib; F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300); E=q.evaluate
+    E(r"""()=>{ Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true}); HTMLAnchorElement.prototype.click=function(){}; localStorage.removeItem('dop_laudos_v1');
+      window.__b=async(b)=>{const u=new Uint8Array(await b.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode.apply(null,u.subarray(i,i+8192)); return btoa(s);};
+      window.__n=(s,d,b,src)=>{ const v=()=>{ if($('lvOv').className!=='teo') $('lvX').click(); for(let i=0;i<3&&$('wxOv').className!=='teo';i++) $('wxX').click(); }; v(); $('bRst').click(); setModo('bio'); $('sem').value=s; $('dias').value=d||0; IGSRC=src||(s<14?'ccn':'usant'); run(); if(CTX==='B') document.querySelector('.viaViabBtn[data-viab="tv"]').click();
+        Object.keys(b||{}).forEach(k=>{ $(k).value=b[k]; }); run(); };
+      window.__ant=(dias,w)=>{ const h=new Date($('dtHoje').value+'T12:00'); h.setDate(h.getDate()-dias); $('vD').value=h.getDate(); $('vM').value=h.getMonth()+1; $('vY').value=h.getFullYear(); $('vPeso').value=w; run(); };
+      window.__ab=()=>{ $('bWord').click(); if(WX.campos().indexOf('plLoc')>=0) WX.set('plLoc',['anterior']); $('wxNome').value='Ana'; $('wxIdade').value='30'; $('wxGerar').click(); };
+      window.__gv=()=>document.querySelector('#lvGr .gvBt'); window.__on=()=>{ __gv().click(); };
+      window.__sv=()=>[!!document.querySelector('#lvGr svg'),__gv()?__gv().textContent:null,$('lvGr').innerText];
+      window.__arq=async(t)=>{ $(t==='pdf'?'lvPdf':'lvWord').click(); return await __b(WX.ultimo); }; }""")
+    B32=dict(bDBP='7.6',bCC='28.0',bCA='26.2',bFL='5.8',mbv='5'); B22=dict(bDBP='5.4',bCC='19.8',bCA='17.3',bFL='3.8',mbv='5'); D24=_b64.b64decode
+    def PDF(): return D24(E("()=>__arq('pdf')"))
+    def DOC(): return _zip.ZipFile(_io.BytesIO(D24(E("()=>__arq('docx')"))))
+    # contas refeitas aqui: Hadlock 1991 (ln do peso, DP 0,12) e INTERGROWTH-21st (Stirnemann 2017, lambda-mi-sigma), sem usar o app
+    ZQ={'p3':-1.8807936081512509,'p10':-1.2815515655446004,'p50':0.0,'p90':1.2815515655446004,'p97':1.8807936081512509}
+    def peso(cur,z,g):
+        if cur=='hadlock': return math.exp(.578+.332*g-.00354*g*g+z*.12)
+        t=g/10; l=9.43643+9.41579*t**-2-83.5422*math.log(t)*t**-2; m=-2.42272+1.86478*math.sqrt(g)-1.93299e-5*g**3; s=.0193557+.0310716*t**-2-.0657587*math.log(t)*t**-2; return math.exp(m*(1+s*l*z)**(1/l))
+    # ---- (a) só onde existe curva, e nunca ligada de fábrica
+    for s,d,b,src,tem,nm in ((32,0,B32,None,True,'32 sem'),(22,0,B22,None,True,'22 sem'),(41,0,dict(bDBP='9.5',bCC='34.5',bCA='36',bFL='7.6',mbv='5'),None,True,'41+0'),(41,3,dict(bDBP='8.8',bCC='32',bCA='29',bFL='6.8',mbv='5'),None,False,'41+3, só sabe que está abaixo do p3'),
+                             (41,3,dict(bDBP='9.5',bCC='34.5',bCA='36',bFL='7.6',mbv='5'),None,False,'41+3 sem percentil'),(30,0,dict(bDBP='7.4',bCC='27',mbv='5'),None,False,'sem peso'),(12,0,dict(rCCN='6.0',semBcf='pres'),None,False,'1º trimestre'),(32,0,dict(B32,obito=1),None,False,'óbito')):
+        ob=b.pop('obito',None) if 'obito' in b else None; E("(a)=>{ __n(a[0],a[1],a[2],a[3]); if(a[4]){ $('obito').checked=true; $('obito').dispatchEvent(new Event('change',{bubbles:true})); } __ab(); }",[s,d,b,src,ob]); r=E("()=>[$('lvOv').className,__sv(),!!(WX.graf.atual()&&WX.graf.atual().on)]")
+        ok(r[0]=='teo on' and r[1][0]==False and (r[1][1]=='+ curva de peso (página extra)')==tem and r[2]==False,('botão só onde há curva, desligado',nm,r)); 
+        if ob: E("()=>{ $('lvX').click(); $('wxX').click(); $('obito').checked=false; $('obito').dispatchEvent(new Event('change',{bubbles:true})); }")
+    E("(b)=>{ __n(32,0,b); __ab(); }",B32); a0=PDF(); d0=DOC(); P0,n0=pdf_txt(a0); ok(n0==1 and not any('Curva de peso' in x[4] for x in P0) and 'word/media/curva.png' not in d0.namelist(),('sem pedir, o laudo é o de sempre',n0))
+    E("(b)=>{ __n(30,0,b); $('gemelar').checked=true; $('gemelar').dispatchEvent(new Event('change',{bubbles:true})); run(); window.__g0=[!!ST.pfe,WX.graf.dados()]; __ab(); }",dict(bDBP='7.2',bCC='27',bCA='25',bFL='5.5',mbv='5')); ok(E('()=>window.__g0')==[True,None],('gemelar: nem os dados da curva existem',)); ok(E("()=>$('lvOv').className!=='teo on'||(__sv()[1]===null&&!__sv()[0])"),('gemelar não tem curva',)); E("()=>{ if($('lvOv').className!=='teo') $('lvX').click(); for(let i=0;i<3&&$('wxOv').className!=='teo';i++) $('wxX').click(); $('gemelar').checked=false; $('gemelar').dispatchEvent(new Event('change',{bubbles:true})); }")
+    # nome comprido, com acento, ou vazio: cabe no cabeçalho da página da curva sem encostar na idade gestacional
+    for nm in ('Maria Aparecida da Conceição dos Santos Albuquerque Cavalcanti de Vasconcelos','JOSEFINA MARGARIDA WANDERLEY MENDONÇA WANDERLEY MENDONÇA','D’Ávila & Souza <teste>','Ana'):
+        E("(a)=>{ __n(32,0,a[0]); __ant(28,1130); __ab(); $('lvX').click(); $('wxNome').value=a[1]; $('wxGerar').click(); __on(); }",[B32,nm]); P,n=pdf_txt(PDF()); p2=[x for x in P if x[0]==max(y[0] for y in P)]; ig=[x for x in p2 if x[4].startswith('32 semanas e 0')][0]; no=[x for x in p2 if x[1]<100 and ig[2]-30<x[2]<ig[2]+30 and abs(x[3]-ig[3])<.6 and x[4] and x[4].split()[0] in nm]
+        lg=max(E("(a)=>{ const c=document.createElement('canvas').getContext('2d'); c.font=a[1]+'px Helvetica,Arial,sans-serif'; return c.measureText(a[0]).width; }",[x[4],x[3]]) for x in no) if no else 0; ok(n==2 and no and no[0][1]+lg<=ig[1]+1 and re.sub(r'\s','',nm) in re.sub(r'\s','',''.join(x[4] for x in p2)),('nome na página da curva',nm,n,no[:3],ig)); import xml.dom.minidom as _md; Z_=DOC(); _md.parseString(Z_.read('word/document.xml')); ok(Z_.testzip() is None,('Word com nome',nm))
+    # ---- (b) as linhas
+    for cur,ini in (('hadlock',10),('ig21',18)):
+        rs=E("(a)=>{ const o=[]; for(let g=a[1];g<=41;g+=0.5) for(const z of a[2]) o.push([g,z,WX.graf.peso(a[0],z,g)]); return o; }",[cur,ini,list(ZQ.values())]); ok(len(rs)>200 and all(abs(w-peso(cur,z,g))<1e-6*w for g,z,w in rs),('linha da curva',cur,[x for x in rs if abs(x[2]-peso(cur,x[1],x[0]))>=1e-6*x[2]][:2]))
+        rs=E("(a)=>{ const c0=CURVA; CURVA=a[0]; const o=[]; for(let g=a[1];g<=41;g+=0.25) a[2].forEach((z,i)=>o.push([g,i,pctAtivo(WX.graf.peso(a[0],z,g),g)])); CURVA=c0; return o; }",[cur,ini,list(ZQ.values())]); ok(all(x[2] is not None and abs(x[2]-(3,10,50,90,97)[x[1]])<1e-6 for x in rs),('o peso da linha volta ao mesmo percentil no app',cur,[x for x in rs if x[2] is None or abs(x[2]-(3,10,50,90,97)[x[1]])>=1e-6][:2]))
+    # ---- (c) o ponto e as linhas, lidos do desenho: eixo → idade e peso
+    def le(P):   # P: primitivas {t:'x',s,x,y} e {t:'c'}; devolve função (x,y) → (idade, peso)
+        ey=sorted((float(p['s'].replace('.','')),p['y']) for p in P if p['t']=='x' and p['a']=='f'); ex=sorted((float(p['s']),p['x']) for p in P if p['t']=='x' and p['a']=='m' and re.fullmatch(r'\d\d',p['s'])); dy=ey[0][1]-[p['L'][0][1] for p in P if p['t']=='l' and len(p['L'])==2 and abs(p['L'][0][1]-p['L'][1][1])<1e-9 and p['w']==.9][0]
+        return lambda x,y:(ex[0][0]+(x-ex[0][1])*(ex[-1][0]-ex[0][0])/(ex[-1][1]-ex[0][1]), ey[0][0]+(y+dy-ey[0][1])*(ey[-1][0]-ey[0][0])/(ey[-1][1]-ey[0][1]))
+    rd=random.Random(1542); vis={'ant':0,'cedo':0,'ig21':0}; semrot=0; colid=[]; troca=0; trt=0
+    for i in range(420):
+        cur=rd.choice(['hadlock','hadlock','ig21']); g=round(rd.uniform(18 if cur=='ig21' else 14,41)*7)/7; w=min(6900,max(60,peso(cur,rd.choice([rd.gauss(0,1.2),rd.uniform(-3,3)]),g))); G=dict(cur=cur,g=g,w=w,p=rd.choice(['p50','p9,8','<\u202fp1','>\u202fp99']),n='50',bio=False,ant=None)
+        if rd.random()<.55:
+            ga=g-rd.randint(7,80)/7
+            if ga>=(18 if cur=='ig21' else 10): G['ant']=dict(g=ga,w=max(50,peso(cur,rd.gauss(0,1.3),ga)),p='p28',n='28',dias=int(round((g-ga)*7)),sem=100.0); vis['ant']+=1
+        vis['cedo']+=g<=26; vis['ig21']+=cur=='ig21'; W,H,k=rd.choice([(481.88,330,1),(372,330,1.22)]); o=E("(a)=>WX.graf.geo(a[0],a[1],a[2],a[3])",[G,W,H,k]); P=o['P']; f=le(P); cs=[p for p in P if p['t']=='c']; hj=cs[-1]; x,y=f(hj['x'],hj['y'])
+        ok(abs(x-g)<.02 and abs(y-w)<max(4,.004*w),('ponto no lugar',G,x,y)); ok(len(cs)==(2 if G['ant'] else 1) and (not G['ant'] or (abs(f(cs[0]['x'],cs[0]['y'])[0]-G['ant']['g'])<.02 and abs(f(cs[0]['x'],cs[0]['y'])[1]-G['ant']['w'])<max(4,.004*w))),('ponto do exame anterior',G))
+        L=[p for p in P if p['t']=='l' and len(p['L'])>20]; ok(len(L)==5,('cinco linhas',len(L)))
+        for p,z in zip(L,ZQ.values()): ok(all(abs(f(*r)[1]-peso(cur,z,f(*r)[0]))<max(4,.006*f(*r)[1]) for r in p['L'][::6]),('linha desenhada fora do valor',cur,z))
+        ok(all(-.5<=r[0]<=W+.5 and -.5<=r[1]<=H+.5 for p in P if p['t'] in 'lf' for r in p['L']),('desenho fora do quadro',G))
+        # rótulos: cabem, não encostam nas curvas, nos pontos nem um no outro
+        R=[p for p in P if p['t']=='x' and p['c']=='1A1F23']; bx=[]
+        for p in R: wd=E("(a)=>{ const c=document.createElement('canvas').getContext('2d'); c.font=(a[1]?'bold ':'')+a[2]+'px Helvetica,Arial,sans-serif'; return c.measureText(a[0]).width; }",[p['s'],p['b'],p['tam']]); bx.append((p['x'],p['y']-p['tam']*.8,p['x']+wd,p['y']+p['tam']*.2))
+        semrot+=len(R)<len(cs); fio=[p for p in P if p['t']=='l' and p['w']==.7]; ok(len(fio)==len(R) and all(any(abs(p['L'][0][0]-c['x'])<1e-6 and abs(p['L'][0][1]-c['y'])<1e-6 for p in fio) for c in cs),('cada rótulo tem o fio até o próprio ponto',G))
+        for j,r in enumerate(bx):
+            if r[0]<0 or r[2]>W or r[1]<0 or r[3]>H: colid.append(('fora',G))
+            for p in L:
+                if any(r[0]<=u[0]<=r[2] and r[1]<u[1]<r[3] for u in p['L']): colid.append(('curva',G)); break
+            if len(cs)==2 and len(R)==2:
+                dd=[((max(r[0]-c['x'],0,c['x']-r[2]))**2+(max(r[1]-c['y'],0,c['y']-r[3]))**2)**.5 for c in cs]; pr=0 if ':' in R[j]['s'][:6] else 1; troca+=dd[pr]>=dd[1-pr]; trt+=1
+            for c in cs:
+                if r[0]-2<c['x']<r[2]+2 and r[1]-2<c['y']<r[3]+2: colid.append(('ponto',G))
+            for u in bx[j+1:]:
+                if r[0]<u[2] and r[2]>u[0] and r[1]<u[3] and r[3]>u[1]: colid.append(('rótulo',G))
+    ok(not colid,('rótulo encostado',len(colid),colid[:3])); ok(semrot==0,('sem rótulo',semrot)); ok(trt>300 and troca<=.04*trt,('rótulo mais perto do ponto errado',troca,trt)); ok(vis['ant']>150 and vis['cedo']>100 and vis['ig21']>80,('casos exercitados',vis))
+    # ---- (c2) tela, PDF e Word dizem o mesmo que o laudo
+    for cur in ('hadlock','ig21'):
+        for s,d,b in ((32,0,B32),(32,4,dict(B32,bCA='24.0',bFL='5.4')),(38,2,dict(bDBP='9.6',bCC='34.4',bCA='37',bFL='7.5',mbv='5')),(22,1,B22),(40,5,dict(bDBP='9.4',bCC='34',bCA='35',bFL='7.4',mbv='5'))):
+            E("(a)=>{ __n(a[0],a[1],a[2]); if(a[3]==='ig21'&&CURVA!=='ig21') $('bCurva')?$('bCurva').click():(CURVA='ig21',run()); run(); __ab(); __on(); }",[s,d,b,cur]); r=E("()=>({s:__sv(),w:ST.pfe.w,p:rotPfe(),g:getGA(),cur:ST.pfe.curva,t:WX.final().corpo.filter(c=>c.lin&&c.lin[0]==='Peso fetal estimado')[0].lin,al:document.querySelector('#lvGr svg').getAttribute('aria-label'),c:[...document.querySelectorAll('#lvGr circle')].length})")
+            ps='{:,}'.format(round(r['w'])).replace(',','.')+' g'; fr='Exame atual: %s com %d semanas e %d dia%s, percentil %s.'%(ps,s,d,'' if d==1 else 's',r['p']['n']); T=re.sub(r'\s+',' ',r['s'][2]); ok(r['cur']==cur and r['s'][0] and r['s'][1]=='Tirar a curva de peso' and fr in T and r['t'][1]==ps and fr in r['al'] and r['c']==1 and ('Hadlock 1991' if cur=='hadlock' else 'INTERGROWTH-21st') in T,('tela',cur,s,T[:300],fr,r['t']))
+            P,n=pdf_txt(PDF()); p2=[x for x in P if x[0]==n-1 or x[0]==n]; pgs=sorted(set(x[0] for x in P)); p2=[x for x in P if x[0]==pgs[-1]]; p1=[x for x in P if x[0]!=pgs[-1]]; j=lambda a: re.sub(r'\s+','',''.join(x[4] for x in a)).replace('\u2011','-'); ok(n==2 and re.sub(r'\s+','',fr) in j(p2) and 'Curvadepesofetal' in j(p2) and 'Ana' in j(p2) and 'página2de2' in j(p2) and 'página1de2' in j(p1) and 'Curvadepeso' not in j(p1),('PDF',cur,s,n,j(p2)[:300]))
+            ok(all(40<=x[1]<=555 and 21<=x[2]<=803 for x in p2),('PDF fora da margem',[x for x in p2 if not(40<=x[1]<=555 and 21<=x[2]<=803)][:2]))
+            Z_=DOC(); xm=Z_.read('word/document.xml').decode(); rl=Z_.read('word/_rels/document.xml.rels').decode(); im=Z_.read('word/media/curva.png'); wd,hg=struct.unpack('>II',im[16:24]); tx=re.sub(r'<[^>]+>','',xm); import xml.dom.minidom as _md; _md.parseString(xm); _md.parseString(rl)
+            ok(im[:8]==b'\x89PNG\r\n\x1a\n' and wd>1500 and abs(hg/wd-330/482)<.01 and xm.count('<w:pageBreakBefore/>')==1 and xm.count('r:embed="rIdGr"')==1 and 'Id="rIdGr"' in rl and 'media/curva.png' in rl and fr in re.sub(r'\s+',' ',tx.replace('&lt;','<')) and tx.index('CRM 5789/AL')<tx.index('Curva de peso fetal') and len(set(re.findall(r'<wp:docPr id="(\d+)"',xm)))==xm.count('<wp:docPr'),('Word',cur,s,wd,hg))
+            # imagem do Word não é vazia: há tinta escura e fundo branco
+            idat=b''; o_=8
+            while o_<len(im):
+                ln,=struct.unpack('>I',im[o_:o_+4]); ty=im[o_+4:o_+8]; idat+=im[o_+8:o_+8+ln] if ty==b'IDAT' else b''; o_+=12+ln
+            ok(len(zlib.decompress(idat))>1e6 and len(im)>30000,('imagem do Word',len(im)))
+            E("()=>{ __on(); }"); ok(not E("()=>__sv()[0]") and pdf_txt(PDF())[1]==1 and 'word/media/curva.png' not in DOC().namelist(),('tirou a curva, volta ao laudo de sempre',cur,s))
+    E("()=>{ $('lvX').click(); $('wxX').click(); CURVA='hadlock'; run(); }")
+    # ---- (d) exame anterior
+    E("(b)=>{ __n(32,0,b); __ant(28,1130); __ab(); __on(); }",B32); T=re.sub(r'\s+',' ',E("()=>__sv()[2]")); v=E("()=>({q:rotPfeQ(ST.vel.qPrev).n,s:ST.vel.porSem,w:ST.pfe.w})"); ok('Exame anterior: 1.130 g com 28 semanas e 0 dias, percentil %s.'%v['q'] in T and 'Entre os exames: 28 dias, ganho médio de %d g por semana.'%round((v['w']-1130)/4) in T and 'Com menos de 21 dias' not in T and E("()=>document.querySelectorAll('#lvGr circle').length")==2,('exame anterior',T,v)); ok('28+0: 1.130 g, p%s'%v['q'] in ' '.join(x[4] for x in pdf_txt(PDF())[0]) or '28+0:1.130g,p%s'%v['q'] in re.sub(r'\s','',''.join(x[4] for x in pdf_txt(PDF())[0])),('exame anterior no PDF',))
+    for dias,w,tem,av,gan in ((3,1500,False,False,None),(14,1400,True,True,'ganho'),(20,1400,True,True,'ganho'),(21,1400,True,False,'ganho'),(28,1700,True,False,'sem')):
+        E("(a)=>{ __n(32,0,a[0]); __ant(a[1],a[2]); __ab(); __on(); }",[B32,dias,w]); T=re.sub(r'\s+',' ',E("()=>__sv()[2]")); ok(('Exame anterior:' in T)==tem and ('Com menos de 21 dias não dá para concluir' in T)==av and (gan!='sem' or 'sem ganho de peso' in T) and (gan!='ganho' or 'ganho médio de' in T),('intervalo entre exames',dias,T))
+    # ---- (e) IG pela biometria do próprio exame
+    E("(b)=>{ __n(22,0,b,'bio'); run(); __ab(); }",B22); r=E("()=>[IGSRC,__sv()]"); ok(r[0]=='bio' and 'o ponto tende ao meio da curva' in r[1][2],('IG pela biometria: avisa antes',r)); E("()=>__on()"); T=re.sub(r'\s+',' ',E("()=>__sv()[2]")); ok('Atenção: a idade gestacional foi estimada pela biometria deste exame.' in T and 'Atenção:aidadegestacionalfoiestimadapelabiometriadesteexame.' in re.sub(r'\s','',''.join(x[4] for x in pdf_txt(PDF())[0])) and 'foi estimada pela biometria deste exame' in DOC().read('word/document.xml').decode(),('IG pela biometria: avisa na página',T))
+    E("(b)=>{ __n(22,0,b); __ab(); __on(); }",B22); ok('Atenção' not in E("()=>__sv()[2]"),('IG por exame anterior não leva o aviso',))
+    # ---- (f) número mudado à mão
+    ED="(a)=>{ const l=[...document.querySelectorAll('#lvPg .lvL')].filter(d=>new RegExp(a[0]).test(d.querySelector('.lvE').textContent))[a[2]||0], e=l.querySelector('.lvE'); e.textContent=a[1]; e.dispatchEvent(new Event('input',{bubbles:true})); return l.dataset.i; }"; UN="(i)=>document.querySelector('#lvPg .lvU[data-u=\"'+i+'\"]').click()"
+    E("(b)=>{ __n(32,0,b); __ab(); __on(); }",dict(B32,bCA='24.5')); W_=E("()=>WX.final().corpo.filter(c=>c.lin&&c.lin[0]==='Peso fetal estimado')[0].lin")
+    for alvo,novo,conf in (('^'+re.escape(W_[1])+'$','1.700 g',True),('^'+re.escape(W_[1])+'$','',True),('^'+re.escape(W_[3])+'$','40',True),('^32 semanas e 0 dias','33 semanas e 0 dias, conforme datação',True),('^Único','Único, em situação transversa.',False),('peso estimado de '+re.escape(W_[1]),'Feto pequeno, com peso de 1.800 g.',True)):
+        i=E(ED,[alvo,novo]); r=E("()=>[__sv(),WX.graf.conflito()]"); n=pdf_txt(PDF())[1]
+        if n==1 and not conf: n=pdf_txt(PDF())[1]
+        ok(r[1]==conf and r[0][0]==(not conf) and ('não vai sair no arquivo' in r[0][2])==conf and n==(1 if conf else 2),('mudou à mão',alvo,novo,r,n)); E(UN,i); ok(E("()=>__sv()[0]") and not E("()=>WX.graf.conflito()"),('desfez, a curva volta',alvo))
+    E("(b)=>{ __n(32,0,b); __ant(28,1130); __ab(); __on(); }",dict(B32,bCA='24.5'))
+    for alvo,novo,conf in (('^Comparação com exame anterior','Exame anterior com data incerta.',True),('peso estimado de','Restrição de crescimento fetal, peso estimado de '+W_[1]+', a acompanhar.',False),('^Único','Único. No exame anterior, peso de 1.130 g.',False),('^Único','Único. Peso de 2.000 g.',True)):
+        i=E(ED,[alvo,novo]); ok(E("()=>WX.graf.conflito()")==conf,('mudou à mão, com exame anterior',alvo,novo)); E(UN,i); ok(not E("()=>WX.graf.conflito()"),('desfez',alvo))
+    # número mudado à mão, laudo guardado e reaberto: a curva antiga não pode sair junto do número novo
+    for alvo,novo in (('^'+re.escape(W_[1])+'$','1.700 g'),('^32 semanas e 0 dias','33 semanas e 0 dias'),('^Comparação com exame anterior','')):
+        E("(b)=>{ __n(32,0,b); __ant(28,1130); localStorage.removeItem('dop_laudos_v1'); __ab(); __on(); }",dict(B32,bCA='24.5')); E(ED,[alvo,novo]); E("()=>{ WX.ls.ja(); $('lvX').click(); $('wxX').click(); $('bRst').click(); $('bLaudos').click(); document.querySelector('#lsLista .lsAb').click(); }"); r=E("()=>[$('lvTit').textContent,WX.graf.conflito(),__sv()]"); ok(r[0]=='Laudo guardado' and r[1] is True and r[2][0] is False and pdf_txt(PDF())[1]==1 and 'word/media/curva.png' not in DOC().namelist(),('guardado já editado não leva a curva velha',alvo,r)); E("()=>{ $('lvX').click(); $('lsX').click(); }")
+    # nenhum laudo sem edição acusa conflito
+    n_=0
+    for i in range(140):
+        g=rd.uniform(16,40.9); fw=math.exp(rd.gauss(0,.13)); f_=rd.uniform(.92,1.08); b=dict(bDBP='%.1f'%(max(3,.27*g-.9)*f_),bCC='%.1f'%(max(10,1.02*g-4)*f_*.98),bCA='%.1f'%(max(9,1.06*g-6)*fw),bFL='%.1f'%(max(1.8,.235*g-1.4)*f_),mbv=rd.choice(['1.5','5','9']))
+        r=E("(a)=>{ __n(a[0],a[1],a[2],a[3]); if(a[4]) __ant(a[4],a[5]); if(!ST.pfe){ return null; } __ab(); if(!__gv()) return [null,ST.pfe.lim||null,getGA()]; __on(); const r=[WX.graf.conflito(),$('lvTit').textContent]; return r; }",[int(g),int(g%1*7),b,rd.choice(['usant','bio']),rd.choice([0,21,30]),int(rd.uniform(.6,.9)*1000*math.exp(.0)*(g/28)**3)]); n_+=bool(r and r[0] is not None); ok(r is None or r[0] is not True,('laudo sem edição acusou conflito',b,int(g),r))
+    ok(n_>90,('casos sem edição exercitados',n_))
+    # ---- (g) laudos guardados
+    E("(b)=>{ __n(32,0,b); __ant(28,1130); localStorage.removeItem('dop_laudos_v1'); __ab(); __on(); WX.ls.ja(); }",B32); ok(E("()=>WX.ls.le().length")==1,('um laudo guardado',)); g0=E("()=>WX.graf.atual()"); a1=pdf_txt(PDF()); E("()=>{ $('lvX').click(); $('wxX').click(); $('bRst').click(); }"); x=E("()=>WX.ls.le()[0]"); ok(x['G']['on'] is True and x['G']['w']==g0['w'] and 'G' not in x['N'] and x['ent']=='pdf',('guardou a curva junto',x.get('G')))
+    AB="()=>{ $('bLaudos').click(); document.querySelector('#lsLista .lsAb').click(); }"; E(AB); r=E("()=>[$('lvTit').textContent,__sv(),WX.graf.atual()]"); b1=pdf_txt(PDF()); ok(r[0]=='Laudo guardado' and r[1][0] and r[2]==g0 and [y[4] for y in b1[0]]==[y[4] for y in a1[0]],('laudo guardado reabre com a mesma curva',r[0],r[1][1])); E("()=>{ $('lvX').click(); }"); ok('Editado depois' not in E("()=>$('lsLista').innerText"),('só abrir não conta como edição',)); E("()=>document.querySelector('#lsLista .lsAb').click()"); E("()=>{ __on(); $('lvX').click(); }"); t=E("()=>$('lsLista').innerText"); ok('Editado depois do último PDF' in t and E("()=>WX.ls.le()[0].G.on") is False,('tirou a curva do guardado: o PDF antigo ficou velho',t)); E("()=>document.querySelector('#lsLista .lsAb').click()"); ok(E("()=>__sv()[1]")=='+ curva de peso (página extra)' and pdf_txt(PDF())[1]==1,('guardado sem curva',)); E("()=>{ $('lvX').click(); $('lsX').click(); }")
+    for ruim in ('{"g":32}','{"cur":"hadlock","g":99,"w":1500,"p":"p5","n":"5","bio":false,"ant":null,"ref":[["Idade gestacional","32"]],"on":true}','{"cur":"x","g":32,"w":1500,"p":"p5","n":"5","bio":false,"ant":null,"ref":[["Idade gestacional","32"]],"on":true}','"x"','[]','{"cur":"ig21","g":30,"w":1500,"p":"p5","n":"5","bio":false,"ant":{"g":12,"w":100,"p":"p5","n":"5","dias":126,"sem":70},"ref":[["Idade gestacional","32"]],"on":true}','{"cur":"hadlock","g":32,"w":1500,"p":"p5","n":"5","bio":false,"ref":[["a","b"]],"on":true}','{"cur":"hadlock","g":32,"w":1500,"p":"p5","n":"5","bio":false,"ant":null,"on":true}'):
+        r=E("(g)=>{ const a=WX.ls.le(); a[0].G=JSON.parse(g); localStorage.setItem('dop_laudos_v1',JSON.stringify(a)); $('bLaudos').click(); document.querySelector('#lsLista .lsAb').click(); const r=[$('lvOv').className,__sv()]; $('lvX').click(); $('lsX').click(); return r; }",ruim); ok(r[0]=='teo on' and r[1]==[False,None,''],('curva estragada no aparelho não derruba o laudo',ruim[:50],r))
+    E("(b)=>{ __n(12,0,{rCCN:'6.0',semBcf:'pres'}); localStorage.removeItem('dop_laudos_v1'); __ab(); WX.ls.ja(); }"); ok(E("()=>WX.ls.le().length===1&&WX.ls.le()[0].G===undefined"),('laudo sem curva guarda como antes',))
+    # ---- (h) volta, corrige, gera de novo; próxima paciente
+    E("(b)=>{ __n(32,0,b); __ab(); __on(); $('lvX').click(); $('wxX').click(); $('bCA').value='25.0'; run(); __ab(); }",B32); r=E("()=>[__sv()[0],WX.graf.atual().w===ST.pfe.w]"); ok(r==[True,True],('corrigiu a medida: a curva continua pedida e com o peso novo',r)); E("()=>{ $('lvX').click(); $('wxX').click(); }"); ok(E("()=>[$('lvGr').innerHTML,WX.graf.atual()]")==['',None],('fechou, nada fica na página',))
+    E("(b)=>{ $('bRst').click(); __n(32,0,b); __ab(); }",B32); ok(E("()=>__sv()[0]") is False,('próxima paciente começa sem curva',)); E("()=>{ __on(); $('lvProx').click(); }"); E("(b)=>{ __n(30,0,b); __ab(); }",dict(bDBP='7.2',bCC='27',bCA='25',bFL='5.5',mbv='5')); ok(E("()=>__sv()[0]") is False,('Começar novo laudo também',))
+    r=E("()=>{ $('lvPdf').click(); const a=$('lvMsg').textContent; __on(); return [a,$('lvMsg').textContent]; }"); ok('PDF gerado' in r[0] and r[1]=='',('ligou a curva depois do PDF: a mensagem do arquivo antigo sai',r))
+    # ---- (j) telas
+    for w in (320,375,440,820):
+        q.set_viewport_size({'width':w,'height':900}); E("(b)=>{ __n(32,0,b,'bio'); __ant(28,1130); __ab(); }",B32); r=[E("()=>[__gv().offsetHeight,$('lvBd').scrollWidth-$('lvBd').clientWidth]")]; E("()=>__on()"); r+=E("()=>{ const s=document.querySelector('#lvGr svg').getBoundingClientRect(), m=Math.min(...[...document.querySelectorAll('#lvGr svg text')].map(t=>parseFloat(t.getAttribute('font-size'))*s.width/372)), b=$('lvBd').getBoundingClientRect(), g=$('lvGr').getBoundingClientRect(); return [[__gv().offsetHeight,$('lvBd').scrollWidth-$('lvBd').clientWidth],s.width>240,m,g.top<b.bottom-120&&g.top>b.top-5]; }"); ok(r[0][0]>=44 and r[0][1]<=0 and r[1][0]>=44 and r[1][1]<=0 and r[2] and r[3]>=(7 if w==320 else 8) and r[4],('telas',w,r))
+    q.set_viewport_size({'width':440,'height':956}); E("()=>{ localStorage.removeItem('dop_laudos_v1'); }")
+    ok(E("()=>APP_VERSAO")>='R15.42',('versão',)); ok(not er,('erros JS',er[:3])); q.close()
+    grupo('83 Curva do peso fetal em página extra, por botão',N[0],F)
+
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539,g_r1540,g_r1541):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539,g_r1540,g_r1541,g_r1542):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
