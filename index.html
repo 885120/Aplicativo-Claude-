@@ -606,6 +606,9 @@ details[open] summary::after{transform:rotate(45deg)}
 /* idade gestacional correspondente a cada medida isolada */
 .igp{font-size:11.5px;font-weight:600;color:var(--ink3);margin-top:6px;min-height:14px;
   font-variant-numeric:tabular-nums}
+/* R15.40: linha vazia não ocupa espaço; a palavra sob o campo some quando a caixa de resultado, logo abaixo, já a diz;
+   o nome da curva está no botão ao lado do título e a explicação no "?" */
+.igp.fxN:empty,.igp.dup,#eBexIg:empty,#eParIg:empty,#eCTIg:empty,#eEixIg:empty,#eUreIg:empty,#ePlaIg:empty,#pSub,#tnSub,.curvaUtSub{display:none}
 .igp.dif{color:var(--wr)}
 .igp.mto{color:var(--bad)}
 
@@ -1462,6 +1465,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       ausência de atividade cardíaca por <b>modo M</b>.<br><br>
       <b>Quando a via importa.</b> CCN abaixo de 0,7 cm: repetir, em qualquer via. CCN de 1,5 cm ou mais: fecha, em
       qualquer via. Entre os dois, e no saco de 1,6 cm ou mais sem embrião, o app pergunta a via.<br><br>
+      <b>Datação.</b> Pelo CCN: Hadlock 1992 (0,2 a 12,0 cm); acima de 8,4 cm (14 semanas) o método passa a ser a biometria. O rastreio de aneuploidias começa em 4,5 cm. Pelo saco: Nyberg 1985, aproximada, só informativa, e não serve para DPP (ACOG/AIUM/SMFM).<br><br>
       <b>Idade gestacional não fecha diagnóstico.</b> Os critérios da FEBRASGO (2025) usam tamanho e intervalo entre exames.
       Mesmo com a data exata da transferência (FIV), embriões que evoluíram bem mediam de 1 a 17 mm com 49 dias
       (Murugesu 2025): a ovulação tardia confunde a DUM.<br><br>
@@ -1470,6 +1474,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       É achado <b>suspeito</b>, não diagnóstico.<br><br>
       <b>Frequência cardíaca.</b> Entre 6 e 7 semanas, a perda no 1º trimestre foi de 61% com FC lenta (&lt; 90 bpm até 6s2d;
       &lt; 110 de 6s3d a 7s), 17% na limítrofe e 9% na normal (Doubilet 2005). FC lenta também não fecha diagnóstico: repetir.<br><br>
+      <b>Faixas da FC.</b> 6+0 a 7+0: limites de Doubilet &amp; Benson 1995. 6 a 10 semanas: Silva &amp; Bailão 2000 (±2 DP). 10+3 a 13+6: Pettersen &amp; Faria 2001 (p5 a p95). De 10+0 a 10+2 não há faixa publicada. Com 6s2d o limite de Doubilet não é aplicado, porque o artigo permite duas leituras da data. Entre 7s1d e 8s0d, todos os embriões abaixo de 110 bpm evoluíram para perda (grupo pequeno). FC rápida isolada teve bom prognóstico (Doubilet 2000).<br><br>
       <b>Descolamento (hematoma subcoriônico).</b> Com embrião vivo e sangramento, a perda foi de 8% no pequeno, 9% no moderado e
       19% no grande; maior também com sangramento até 8 semanas e com 35 anos ou mais (Bennett 1996, 516 gestantes). As
       definições de "grande" variam entre os estudos: o laudo leva a medida e a proporção, sem rótulo de risco. Conduta expectante e
@@ -1556,7 +1561,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   <details id="segAntBox">
     <summary>Comparar com exame anterior <span style="font-weight:500;color:var(--ink3)">· opcional</span></summary>
     <div class="db" style="padding-bottom:15px">
-      <div class="sub" style="margin-bottom:12px">Prazos da SRU/Doubilet para ausência de embrião com atividade cardíaca — critérios transvaginais</div>
+      <div class="sub" style="margin-bottom:12px">Só vale com via transvaginal nos dois exames</div>
       <label class="fl">No exame anterior havia</label>
       <select class="sel" id="segTipo">
         <option value="">selecione</option>
@@ -1606,7 +1611,11 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
 
   <div class="card cFetal">
     <div class="ch"><h2>Peso fetal</h2><button class="tg tgb" id="bCurva" title="Trocar a curva de referência">Hadlock</button><button class="qbtn" data-dica="dPeso" aria-label="Sobre">?</button></div>
-    <div class="dica" id="dPeso">Duas curvas disponíveis, alternáveis no botão ao lado do título. <b>Hadlock</b>: peso por Hadlock 1985 com quatro parâmetros, percentil por Hadlock 1991 — equação original em ln(EFW), SD=0,12 (escala log); é a referência populacional recomendada pela SMFM. <b>INTERGROWTH-21st</b>: padrão prescritivo internacional que inclui sítio brasileiro (Pelotas); usa o Hadlock de <b>três</b> parâmetros (CC, CA, F), sem DBP, e o percentil de Stirnemann 2020 — faixa recomendada 18–40 sem, extensão até 41 sem quando clinicamente justificada. Trocar a curva troca a fórmula junto — o peso em gramas também muda.</div>
+    <div class="dica" id="dPeso">Duas curvas disponíveis, alternáveis no botão ao lado do título. <b>Hadlock</b>: peso por Hadlock 1985 com quatro parâmetros, percentil por Hadlock 1991 — equação original em ln(EFW), SD=0,12 (escala log); é a referência populacional recomendada pela SMFM. <b>INTERGROWTH-21st</b>: padrão prescritivo internacional que inclui sítio brasileiro (Pelotas); usa o Hadlock de <b>três</b> parâmetros (CC, CA, F), sem DBP, e o percentil de Stirnemann 2020 — faixa recomendada 18–40 sem, extensão até 41 sem quando clinicamente justificada. Trocar a curva troca a fórmula junto — o peso em gramas também muda.<br><br>
+      <b>Limites.</b> O erro do método é de cerca de ±10%, maior nos extremos; abaixo de 1.000 g a fórmula perde precisão e tende a subestimar. O percentil de Hadlock vai de 10 a 41 semanas (a tabela original vai até 40; de 40+1 a 41+0 vale a extensão da equação). AIG exige peso <b>e</b> CA entre p10 e p90 (FEBRASGO nº 43); CA acima do p90 já basta para GIG (FEBRASGO nº 43/ISUOG).<br><br>
+      <b>IG pela biometria.</b> Média das medidas, cálculo próprio do app, sem validação publicada: use com cautela. Se divergir, a idade ao lado de cada campo mostra qual medida destoa. Sem datação prévia, o app usa só CC e fêmur (INTERGROWTH-21st, Papageorghiou et al.), método recomendado pela ISUOG (grau B) de 14 a 26 semanas. Primeiro exame depois de 22 semanas: a ACOG chama de gestação subotimamente datada.<br><br>
+      <b>CA e CC:</b> INTERGROWTH-21st, 14 a 40 semanas. <b>Tamanho em cm:</b> pelo fêmur (Vintzileos 1984), só para a paciente; não entra no laudo.<br><br>
+      <b>Frequência cardíaca.</b> 18 a 27+6 semanas: 120 a 160 bpm; bradicardia se 110 ou menos e taquicardia se 180 ou mais, persistentes (ISUOG 2023, rastreio cardíaco; FEBRASGO nº 43). A partir de 28 semanas: 110 a 160 bpm, faixa basal de cardiotocografia (FIGO 2015; Pildner von Steinburg 2013), usada como alerta. De 14+0 a 17+6 semanas não há faixa publicada nas fontes do app.</div>
     <div class="sub" id="pSub">Hadlock 1985 (DBP, CC, CA, F) · percentil por Hadlock 1991</div>
     <!-- R15.0: "Gestação múltipla" e a corionicidade foram para a Datação (cartão Gestação); aqui fica só a
          troca de feto, para medir A e B -->
@@ -1716,10 +1725,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
         <input class="num" type="number" id="vY" inputmode="numeric" placeholder="aaaa">
       </div>
       <div class="res" id="vRes"></div>
-      <div class="hint">Na RCF tardia, queda de CA ou PFE superior a <b>2 quartis (&gt;50 percentis)</b>
-        é um dos três critérios contributivos do Delphi — e vale mesmo com o peso ainda acima do p10.
-        Quedas menores são sinal de alerta, não critério. O intervalo ideal entre exames é de
-        <b>21 a 28 dias</b>.</div>
+      <div class="hint">Queda de <b>50 percentis ou mais</b> conta como critério de RCF tardia. Intervalo ideal: <b>21 a 28 dias</b>. Só o peso; a CA não é comparada.</div>
     </div>
   </details>
   <div class="card cFetal" id="igpCard" style="display:none">
@@ -1730,8 +1736,8 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   </div>
 
   <div class="card cFetal" id="taxasCard" style="display:none">
-    <div class="ch"><h2>Proporções corporais</h2><span class="tg">referências auditadas</span><button class="qbtn" data-dica="dProp" aria-label="Sobre">?</button></div>
-    <div class="dica" id="dProp">Relações entre as medidas — cada uma com sua própria fonte, não "faixas do aparelho": <b>CF/CA</b> — Hadlock 1983, faixa normal 20–24%, a partir de 22+0 sem (critério do app); <b>CF/DBP</b> — Hohler &amp; Quetel 1981, faixa publicada 71–87% (a estatística do ±8% não é especificada no resumo), a partir de 23+0 sem (critério do app); <b>CF/CC</b> — descritiva, sem faixa auditável (Hadlock 1984 confirma a amostra, não uma tabela verificável); <b>CC/CA</b> — descritiva, reprodução secundária de <b>Campbell</b> (Br J Obstet Gynaecol 1977), o resumo original não deixa claro se os limites são intervalo de confiança ou percentil.</div>
+    <div class="ch"><h2>Proporções corporais</h2><button class="qbtn" data-dica="dProp" aria-label="Sobre">?</button></div>
+    <div class="dica" id="dProp">Relações entre as medidas — cada uma com sua própria fonte, não "faixas do aparelho": <b>CF/CA</b> — Hadlock 1983, faixa normal 20–24%, a partir de 22+0 sem (critério do app); <b>CF/DBP</b> — Hohler &amp; Quetel 1981, faixa publicada 71–87% (a estatística do ±8% não é especificada no resumo), a partir de 23+0 sem (critério do app); <b>CF/CC</b> — descritiva, sem faixa auditável (Hadlock 1984 confirma a amostra, não uma tabela verificável); <b>CC/CA</b> — descritiva, reprodução secundária de <b>Campbell</b> (Br J Obstet Gynaecol 1977), o resumo original não deixa claro se os limites são intervalo de confiança ou percentil. <b>CF/CA alta:</b> sensibilidade de 63% para restrição de crescimento no estudo original (Hadlock 1983). Na CC/CA, a faixa é a do bloco de 2 semanas de Campbell 1977 (limites de 95%).</div>
     
     <div class="qk" style="border:none;padding:0;margin-top:11px" id="taxasLista"></div>
     <div class="res" id="propRes"></div>
@@ -1749,7 +1755,8 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
         Na comparação randomizada, o ILA diagnosticou significativamente mais oligoâmnio
         (RR 2,39), com mais induções e mais cesáreas por sofrimento fetal, sem melhora
         demonstrada dos desfechos perinatais.<br>
-        <span style="opacity:.75">FEBRASGO, Ultrassonografia obstétrica do 3º trimestre (2025) · Cochrane CD006593 (Nabhan &amp;
+        <b>Graus do polidrâmnio</b> (SMFM Consult #46): pelo MBV, leve de 8 a menos de 12 cm, moderado de 12 a menos de 16, grave a partir de 16; pelo ILA, leve de 24 a 29,9, moderado de 30 a 34,9, grave a partir de 35. O oligoâmnio não é graduado: não há fonte atual validada para isso.<br>
+        <span style="opacity:.75">FEBRASGO, Ultrassonografia obstétrica do 3º trimestre (2025), Tabela 1 · Cochrane CD006593 (Nabhan &amp;
         Abdelmoula 2008).</span></div>
 
 
@@ -1845,9 +1852,9 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       <button class="qbtn" data-dica="dOssos" aria-label="Faixas de referência">?</button></div>
     <div class="dica" id="dOssos">Chitty &amp; Altman, <i>BJOG</i> 2002 — percentis 3, 50 e 97 (cm) por semana
       dos ossos longos. O percentil de cada um aparece embaixo do próprio campo; aqui fica só a
-      faixa, para quem quiser conferir.<div id="dOssosTab" style="margin-top:8px;font-size:11px;line-height:1.6"></div></div>
-    <div class="sub" style="margin-bottom:11px">Na ordem do exame: cabeça, abdome e ossos longos. DBP, CC, CA e
-      fêmur são os mesmos campos da aba Medidas.</div>
+      faixa, para quem quiser conferir. A tabela vai de 14 a 40 semanas. Fêmur curto com Doppler umbilical alterado: um estudo brasileiro achou OR de 7,2 para restrição.
+      <b>Cerebelo:</b> regra de bolso, de 14 a 22 semanas o diâmetro em mm é parecido com a IG em semanas; é o último a cair na restrição. <b>Biocular:</b> Sukonpan 2008, por semana completa.<div id="dOssosTab" style="margin-top:8px;font-size:11px;line-height:1.6"></div></div>
+    <div class="sub" style="margin-bottom:11px">DBP, CC, CA e fêmur são os mesmos da aba Medidas.</div>
     <!-- R15.0 — vagas: ao abrir esta aba, as 4 medidas e o peso de Medidas entram aqui; ao sair, voltam -->
     <div id="mvT"></div>
     <div id="mvA" class="mvBio"></div>
@@ -1895,8 +1902,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   <details id="estrBox" class="cFetal">
     <summary>Achados morfológicos <span style="font-weight:500;color:var(--ink3)">· opcional</span><b class="resumo" id="resEstr"></b></summary>
     <div class="db" style="padding-bottom:15px">
-      <div class="sub" style="margin-bottom:13px">Preencha só o que medir. Cada valor é
-        interpretado para a idade gestacional e sugere o que checar junto.</div>
+      <div class="sub" style="margin-bottom:13px">Preencha só o que medir.</div>
 
       <details class="sub-a" id="sSNC" open><summary>Sistema nervoso<b class="resumo" id="resSNC"></b></summary><div>
       <div class="duo">
@@ -2014,7 +2020,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
 </div></details>
       
       <details class="sub-a" id="sMRC"><summary>Marcadores qualitativos<b class="resumo" id="resMRC"></b></summary><div>
-      <div class="sub" style="margin:-4px 0 10px">Toque no que estiver presente. “Demais ausentes” registra que os outros foram pesquisados e não vistos.</div>
+      <div class="sub" style="margin:-4px 0 10px">Toque no que estiver presente. “Demais ausentes” registra os outros como não vistos.</div>
       <div class="mkG">
         <div class="mkI"><select class="sel" id="mFoco"><option value="">não avaliado</option><option value="aus">Ausente</option><option value="pres">Presente</option></select><button type="button" class="qh" data-h="mFoco" aria-label="O que é e como medir: foco ecogênico intracardíaco">?</button></div>
         <div class="mkI"><select class="sel" id="mInt"><option value="">não avaliado</option><option value="aus">Ausente</option><option value="pres">Presente</option></select><button type="button" class="qh" data-h="mInt" aria-label="O que é e como medir: intestino hiperecogênico">?</button></div>
@@ -2044,7 +2050,10 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       <b>Cerebral média:</b> mede a vasodilatação cerebral. Aqui o baixo é que preocupa (IP abaixo
       do p5 = centralização). Terço proximal, ângulo zero, sem comprimir o polo cefálico — a
       compressão falseia para baixo.<br>
-      <span style="opacity:.75">Ciobanu et al. 2019 (FMF) — mesma coorte pras duas.</span></div>
+      <span style="opacity:.75">Ciobanu et al. 2019 (FMF) — mesma coorte pras duas, de 20+0 a 41+6 semanas.</span><br><br>
+      <b>Relação cerebroplacentária:</b> IP da cerebral dividido pelo da umbilical (p5 e p50: Ciobanu 2019/FMF). Abaixo do p5 é critério contributivo Delphi/ISUOG da RCF tardia, no mesmo componente do IP-AU acima do p95: os dois juntos não contam duas vezes. O corte fixo de 1,0 é antigo e só chama atenção.<br><br>
+      <b>PSV da cerebral média:</b> nomograma de Mari 2000, 15+0 a 40+6 semanas (validação de 15 a 36). Pressupõe feto em risco de anemia; não é rastreio universal (SMFM Clinical Guideline #8). Corte: 1,5 MoM; de 1,3 a 1,49 é faixa de atenção do app, e abaixo de 1,5 a PSV não prediz bem a anemia leve.<br><br>
+      <b>Sequência dos territórios:</b> na RCF precoce costuma ser umbilical, redistribuição e ducto. Na tardia, a redistribuição pode ser o único achado, com umbilical e ducto normais: é o padrão esperado (ISUOG 2020; FIGO 2021).</div>
     <div class="duo">
       <div><label class="fl">Umbilical <span style="text-transform:none;font-weight:500">— IP</span></label>
         <input class="num" type="number" id="auip" step="0.01" inputmode="decimal" placeholder="0,00">
@@ -2093,6 +2102,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       ponto de amostragem. A incisura protodiastólica pode ser marcada por lado, mas fica
       registrada como achado descritivo — CBR/FEBRASGO orienta não valorizar isoladamente
       presença ou ausência de incisura.
+      Antes de 24 semanas ela é fisiológica (46–64% das gestações normais). O risco de pré-eclâmpsia pede modelo com vários fatores (ex.: algoritmo da FMF): o IP sozinho não o calcula.
       <br><span class="curvaUtRef" style="opacity:.75">Gómez 2008 · 11–41 semanas, citada pela
       ISUOG. 11–14 sem por via transvaginal, 15–41 sem por via transabdominal — valores não
       intercambiáveis entre vias.</span></div>
@@ -2129,7 +2139,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
 
   <div class="card cFetal">
     <div class="ch"><h2>Ducto venoso</h2><span class="tg">ISUOG · vigilância</span><button class="qbtn" data-dica="dDV" aria-label="Sobre">?</button></div>
-    <div class="dica" id="dDV">Território venoso de vigilância em fetos com comprometimento placentário. Onda ‘a’ ausente ou reversa representa alteração hemodinâmica de alta gravidade. A interpretação deve ser integrada à vitalidade fetal, idade gestacional e condição materna. Não é critério diagnóstico de restrição.</div>
+    <div class="dica" id="dDV">Território venoso de vigilância em fetos com comprometimento placentário. Onda ‘a’ ausente ou reversa representa alteração hemodinâmica de alta gravidade. A interpretação deve ser integrada à vitalidade fetal, idade gestacional e condição materna. Não é critério diagnóstico de restrição. IP: Tongprasert 2012.</div>
     <div class="sub">Origem na veia umbilical · amostra pequena · ângulo &lt; 30°</div>
     <label class="fl">IP <span style="text-transform:none;font-weight:500">— índice de pulsatilidade para veias</span></label>
     <input class="num" type="number" id="dvip" step="0.01" inputmode="decimal" placeholder="0,00">
@@ -2217,18 +2227,10 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   <div class="card" id="teoriaCard">
     <div class="ch"><h2>Restos ovulares</h2><span class="tg">teoria</span>
       <button class="qbtn" id="bTeoria" aria-label="Abrir teoria">?</button></div>
-    <div class="sub">Referência teórica — o que prediz e o que não prediz</div>
-  </div>
-
-  <div class="warn"><b>Léxico 2024 — termos a evitar.</b> A revisão multissociedades da SRU
-    <b>mantém gestação anembrionada</b> como termo específico (saco ≥ 2,5 cm sem embrião, ou
-    ausência após os intervalos diagnósticos) — o termo aposentado é <b>ovo cego / blighted
-    ovum</b>. Também retirados: <b>pseudo-saco gestacional</b>, <b>viável / inviável</b>
-    (no 1º trimestre) e <b>falha gestacional</b>. Termos atuais: <b>perda gestacional
-    precoce</b> e <b>atividade cardíaca</b> (em vez de "batimentos").</div>
+      </div>
 
   <details>
-    <summary>Tabela completa dos critérios</summary>
+    <summary>Tabela completa dos critérios e termos atuais</summary>
     <div class="db">
       <p style="font-weight:700;color:var(--ink);margin-bottom:7px">Diagnóstico de perda gestacional</p>
       <ol>
@@ -2255,6 +2257,12 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
         de exposição no mínimo.</p>
       <p style="margin-top:9px;font-size:11.5px">Os cortes antigos (CCN 0,5 cm, SG 1,6 cm) vinham de
         séries pequenas e produziam <b>falso-positivo</b> — por isso foram elevados.</p>
+      <div class="warn" style="margin-top:12px"><b>Léxico 2024 — termos a evitar.</b> A revisão multissociedades da SRU
+    <b>mantém gestação anembrionada</b> como termo específico (saco ≥ 2,5 cm sem embrião, ou
+    ausência após os intervalos diagnósticos) — o termo aposentado é <b>ovo cego / blighted
+    ovum</b>. Também retirados: <b>pseudo-saco gestacional</b>, <b>viável / inviável</b>
+    (no 1º trimestre) e <b>falha gestacional</b>. Termos atuais: <b>perda gestacional
+    precoce</b> e <b>atividade cardíaca</b> (em vez de "batimentos").</div>
     </div>
   </details>
 </div>
@@ -2299,10 +2307,10 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
 
 
   <div class="card">
-    <div class="ch"><h2>Artérias uterinas</h2><span class="tg">rastreio de PE</span>
-      <button class="tg tgb curvaUtBtn" title="Trocar a referência (Gómez 2008 ↔ Cavoretto 2023)">Gómez · 11–41 sem</button></div>
+    <div class="ch"><h2>Artérias uterinas</h2>
+      <button class="tg tgb curvaUtBtn" title="Trocar a referência (Gómez 2008 ↔ Cavoretto 2023)">Gómez · 11–41 sem</button><button class="qbtn" data-dica="dUT1" aria-label="Sobre">?</button></div>
     <div class="sub curvaUtSub">IP médio das duas · Gómez 2008</div>
-    <div class="dica" style="display:block;margin-bottom:10px">Sem campo de <b>incisura</b> aqui,
+    <div class="dica" id="dUT1">Sem campo de <b>incisura</b> aqui,
       de propósito: entre 11 e 14 semanas ela é <b>fisiológica</b> — está presente em 46–64% das
       gestações normais — e não entra no modelo de risco da Fetal Medicine Foundation, que usa o
       <b>IP médio</b>. A incisura pode ser registrada no 2º/3º trimestre como achado
@@ -2329,7 +2337,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
         <input class="num" type="number" id="rUtE" step="0.01" inputmode="decimal" placeholder="0,00">
         <div class="bar barMini" id="rUtEBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i><div class="bm" id="rUtEMk"><b></b><i></i></div></div><div class="bs"><span style="left:12%">p5</span><span style="left:50%">p50</span><span style="left:88%">p95</span></div></div></div>
     </div>
-    <div class="utLadoNota" id="rUtLadoNota">Barrinhas de cada lado: posição pela curva do IP médio — só consulta. Quem classifica é o IP médio.</div>
+    <div class="utLadoNota" id="rUtLadoNota">As barrinhas são só consulta: quem classifica é o IP médio.</div>
     <div class="calc" id="rUtCalc"><span class="l">IP médio</span><span class="v" id="rUtV">—</span></div>
     <div class="bar" id="rUtBar"><div class="bt"><i style="left:12%"></i><i style="left:50%"></i><i style="left:88%"></i>
       <div class="bm" id="rUtMk"><b></b><i></i></div></div>
@@ -2340,9 +2348,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   </div>
 
 
-  <div class="warn"><b>O risco não sai daqui.</b> A FEBRASGO remete o cálculo de risco combinado
-    ao software da Fetal Medicine Foundation, que integra idade materna, marcadores e bioquímica.
-    Este app registra cada marcador com sua leitura isolada.</div>
+  <div class="warn"><b>O app não calcula o risco combinado:</b> use o software da Fetal Medicine Foundation.</div>
 </div>
 
 <div class="pane" id="p3">
@@ -2363,7 +2369,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   <div class="barCopy"><button class="cpy" id="bCpy">Copiar laudo</button><button class="cpy cpyB" id="bCpyC">Copiar conclusão</button></div>
   <!-- R15.17 — laudo completo em Word, só para emergência -->
   <div class="card wordCard"><div class="titRow"><span class="titL">Laudo completo</span></div>
-    <div class="hint">Tudo vem normal e você marca o alterado. Depois confere e edita o texto na tela e salva ou encaminha em PDF ou Word, já assinado. Fica guardado por 7 dias, só neste aparelho.</div>
+    <div class="hint">Vem tudo normal e você marca o alterado. Fica guardado por 7 dias, só neste aparelho.</div>
     <button type="button" class="cpy" id="bWord">Montar laudo completo</button>
     <button type="button" class="lsBt" id="bLaudos">Laudos da semana <b id="lsN" hidden></b></button></div>
 
@@ -2942,7 +2948,10 @@ function getGA(){
   var d=diasIG($('dias').value);
   if(d===null) return null;                     // dia inválido (nunca vazio): IG inválida
   return s+d/7;}
-function show(el,c,t,s,d){el.className='res on '+c;
+/* R15.40 (pedido do médico, 27/12/2026): a caixa de resultado traz o valor, a leitura, a faixa normal e, se alterado, o que checar.
+   Fonte, método e estatística de estudo ficam no "?" do cartão e em "Referências". O motor e o laudo guardam a citação; só a caixa a omite. */
+function semFonte(x){ return typeof x==='string' ? x.replace(/ \((?:Ciobanu 2019\/FMF|FEBRASGO nº 43|ISUOG 2025)\)/g,'').replace(/, ISUOG 2025\)/g,')') : x; }
+function show(el,c,t,s,d){el.className='res on '+c; t=semFonte(t); s=semFonte(s); d=semFonte(d);
   el.innerHTML='<span class="t">'+t+'</span>'+(s?'<div class="s">'+s+'</div>':'')
    +(d?'<div class="d">'+d+'</div>':'');}
 function hide(el){el.className='res';el.innerHTML='';}
@@ -3355,7 +3364,7 @@ function comprimentoFetal(fl){return 6.18+5.9*fl;} // Vintzileos et al. 1984, FL
 /* R15.9 — tamanho do feto junto do peso: aparece quando o peso foi calculado (biometria completa) e o
    fêmur está na faixa da fórmula; fora disso a linha some. Só consulta: não entra no laudo. */
 function tamTxt(c){ var a=Math.round(c*0.94), b=Math.round(c*1.06);
-  return '<span class="l">Tamanho</span><span class="tv"><b>≈ '+Math.round(c)+' cm</b><small>faixa '+a+'–'+b+' cm · Vintzileos 1984<br>para a paciente · não entra no laudo</small></span>'; }
+  return '<span class="l">Tamanho</span><span class="tv"><b>≈ '+Math.round(c)+' cm</b><small>faixa '+a+'–'+b+' cm · só para a paciente</small></span>'; }
 function compPacMostra(){
   // R15.10: o tamanho mora DENTRO do quadro do peso (linha "Tamanho"); a antiga linha cinza #compPac fica vazia
   var e=$('pTam'), v=$('compPac'); if(v){ v.innerHTML=''; v.className='compPac'; } if(!e) return;
@@ -3404,43 +3413,24 @@ function peso(){
           hide(eg);   // R15.9: sem CC e fêmur não há IG a oferecer; o quadro só aparece com a biometria completa
           bb.style.display='none'; ST.podeDatar=null;
         } else if(gb<14){
-          show(eg,'nt',bt,'Fora da faixa de aplicação validada',
-            'A equação HC+FL foi desenvolvida para uso a partir de 14+0 semanas. Abaixo dessa '+
-            'idade gestacional, não é oferecida para estabelecer a IG.');
+          show(eg,'nt',bt,'Fora da faixa de aplicação validada','A IG por CC e fêmur vale a partir de 14+0 semanas.');
           bb.style.display='none'; ST.podeDatar=null;
         } else if(gb<26){
-          show(eg,'nt',bt,'Nenhuma datação informada',
-            'Datação por HC+FL (INTERGROWTH-21st, Papageorghiou et al.) — método recomendado '+
-            'pela ISUOG (grau B) para 14–26 semanas sem datação prévia confiável.');
+          show(eg,'nt',bt,'Nenhuma datação informada','Calculada por CC e fêmur.');
           bb.style.display=''; ST.podeDatar=gb;
         } else if(gb<=34){
           var incD=incertezaHCFLDias(gb);
-          show(eg,'wr',bt,'IG biométrica tardia estimada',
-            'Sem datação antes de 22 semanas, a ACOG classifica a gestação como '+
-            '<b>subotimamente datada</b> — a precisão da biometria cai no 3º trimestre. '+
-            'Incerteza de <b>±'+incD.toFixed(0)+' dias</b> (95%) nesta idade gestacional pelo '+
-            'método HC+FL. Use apenas na ausência de DUM confiável, US precoce ou exame anterior.');
+          show(eg,'wr',bt,'IG biométrica tardia estimada','Gestação <b>subotimamente datada</b>. Margem de <b>±'+incD.toFixed(0)+' dias</b> (95%). Use só sem DUM confiável, US precoce ou exame anterior.');
           bb.style.display=''; ST.podeDatar=gb;
         } else if(gb<=40){
-          show(eg,'wr',bt,'IG biométrica tardia estimada',
-            'Sem datação antes de 22 semanas, a ACOG classifica a gestação como '+
-            '<b>subotimamente datada</b> — a precisão da biometria cai no 3º trimestre. '+
-            'Estimativa biométrica tardia. O estudo incluiu exames até 40 semanas, porém a '+
-            'tabela publicada de incerteza (Table 3) vai até 34 semanas; não foi extrapolado '+
-            'numericamente o intervalo de predição. Use apenas na ausência de DUM confiável, '+
-            'US precoce ou exame anterior.');
+          show(eg,'wr',bt,'IG biométrica tardia estimada','Gestação <b>subotimamente datada</b>, sem margem de erro publicada depois de 34 semanas. Use só sem DUM confiável, US precoce ou exame anterior.');
           bb.style.display=''; ST.podeDatar=gb;
         } else {
-          show(eg,'nt',bt,'Fora do domínio do estudo',
-            'O estudo de Papageorghiou (HC+FL) incluiu exames de 14 a 40 semanas — acima disso '+
-            'o método não é oferecido como forma validada de estabelecer a IG.');
+          show(eg,'nt',bt,'Fora da faixa do método','O método vale de 14 a 40 semanas.');
           bb.style.display='none'; ST.podeDatar=null;
         }
         if(gb!==null&&gb>=22)
-          show(eb,'wr','Datação tardia','Primeiro ultrassom após 22 semanas',
-            'A ACOG classifica como <b>gestação subotimamente datada</b> — não há exame que '+
-            'confirme a IG antes de 22 semanas. Contraindica parto eletivo e pede vigilância '+
-            'de crescimento seriada.');
+          show(eb,'wr','Datação tardia','Primeiro ultrassom após 22 semanas','Gestação <b>subotimamente datada</b>: contraindica parto eletivo e pede vigilância de crescimento seriada.');
         else hide(eb);
       } else {
         bb.style.display='none'; ST.podeDatar=null;
@@ -3449,22 +3439,9 @@ function peso(){
         if(nDat<2){
           // um único parâmetro não sustenta comparação com a datação
           var qual = valmm('eCer')!==null?'cerebelo':(dbp!==null?'DBP':(cc!==null?'CC':'fêmur'));
-          show(eg,'nt',bt,'Baseada apenas no '+qual,
-            'Um único parâmetro não permite comparar com a sua datação — a dispersão entre '+
-            'parâmetros é justamente o que sinaliza alteração de crescimento. '+
-            'Complete a biometria.');
+          show(eg,'nt',bt,'Baseada apenas no '+qual,'Complete a biometria para comparar com a sua datação.');
         }
-        else show(eg,'nt',bt,sub,
-          /* R14 (auditoria 2026-09): as faixas <1/1-2/>=2 semanas ("compatível" / "aceitável" /
-             "discordância importante") vinham da média ponderada igBio() (cerebelo x3,
-             DBP/CC/FL x2) sem validação publicada localizada para esta combinação nem para
-             estes cortes — APP_HEURISTIC / NÃO VALIDADA. Cor e rótulo neutralizados; a
-             diferença numérica continua exibida. O fluxo de redatação abaixo (origem DUM/US/
-             CCN, limiarRedata) é um mecanismo à parte, por dias, já estabelecido, fora deste
-             escopo, e não foi alterado. */
-          'Média ponderada de '+nDat+' parâmetros (cálculo próprio do app, sem validação '+
-          'publicada) — use com cautela; veja a idade equivalente por parâmetro '+
-          'abaixo para saber qual medida diverge.');
+        else show(eg,'nt',bt,sub,'');
         /* CORREÇÃO (2026-09, pós-auditoria externa): o bloco que decidia "isto é crescimento,
            não data" / sugeria redatação / recomendava medir cerebelo, usando ad=|gbComp-g|,
            foi REMOVIDO por completo — gbComp vem de igBio(), APP_HEURISTIC/NÃO VALIDADA (ver
@@ -3479,9 +3456,7 @@ function peso(){
         if(GD && IGSRC==='bio' && g!==null && GD.gb>=14 && GD.gb<=40){
           var dia=function(x){var q=sd(x);return q.s*7+q.d;}, dg=dia(g), dM=dia(GD.gb)-dg, dm=dia(GD.gMenor)-dg;
           if(dM!==0 && Math.abs(dm)<Math.abs(dM)){
-            show(eb,'wr','IG datada pelo feto menor?','A ISUOG data a gestação gemelar pela CC do maior feto',
-              'O feto '+GD.f+' tem a maior CC ('+n1(GD.cc/10)+' cm): pela biometria dele, a IG seria <b>'+sdT(GD.gb)+
-              '</b>. A IG atual está mais perto da biometria do feto menor — datar pelo menor pode mascarar a restrição dele.');
+            show(eb,'wr','IG datada pelo feto menor?','No gemelar, date pela CC do maior feto','O feto '+GD.f+' tem a maior CC ('+n1(GD.cc/10)+' cm): por ele, a IG seria <b>'+sdT(GD.gb)+'</b>. Datar pelo menor pode mascarar a restrição dele.');
             bb.style.display=''; ST.podeDatar=GD.gb; bb.textContent='Datar pelo feto '+GD.f+' (maior CC)';
           }
         }
@@ -3505,9 +3480,7 @@ function peso(){
     if(w===null){cx.className='calc';out.textContent='—';ST.pfeMotivo='peso não informado (modo direto).';hide(el);setBarW(null);return;}
     if(w<50||w>7000){cx.className='calc';out.textContent='—';setBarW(null);
       ST.pfeMotivo='peso informado implausível ('+w+' g).';
-      show(el,'nt',w+' g','Valor implausível',
-        'O peso fetal estimado varia de cerca de 50 g às 11 semanas a 5.000 g no termo. '+
-        'Confira o número digitado.');return;}
+      show(el,'nt',w+' g','Valor implausível','Confira o número digitado.');return;}
   }
 
   if(!isFinite(w)||w<50||w>7000){
@@ -3524,10 +3497,7 @@ function peso(){
     if(z===null && pesoPosTermo(el,w,g,viaBio)) return;   // R15.16
     if(z===null){
       ST.pfeMotivo='idade gestacional fora da faixa do padrão INTERGROWTH-21st para peso (18–41 sem).';
-      show(el,'nt',Math.round(w)+' g','Fora da faixa do INTERGROWTH-21st',
-        'O padrão INTERGROWTH para o peso de Hadlock cobre <b>18 a 41 semanas</b> (18–40 '+
-        'recomendado; 41 como extensão condicional). Para esta idade gestacional, troque a '+
-        'curva para Hadlock.');
+      show(el,'nt',Math.round(w)+' g','Fora da faixa do INTERGROWTH-21st','Esta curva vai de <b>18 a 41 semanas</b>. Troque para Hadlock.');
       setBarW(null);return;
     }
     q=pctPesoFromZ(z); m=medIG21(g);
@@ -3536,22 +3506,14 @@ function peso(){
     if(q===null && pesoPosTermo(el,w,g,viaBio)) return;   // R15.16
     if(q===null){
       ST.pfeMotivo='idade gestacional fora da faixa de cálculo do percentil de peso por Hadlock 1991 (10–41 sem).';
-      show(el,'nt',Math.round(w)+' g','Fora da faixa do Hadlock 1991',
-        'O app calcula o percentil de Hadlock 1991 entre 10 e 41 semanas: a tabela original vai até 40 semanas, e '+
-        'de 40+1 a 41+0 o valor vem da extensão da equação.');
+      show(el,'nt',Math.round(w)+' g','Fora da faixa desta curva','O percentil vai de 10 a 41 semanas.');
       setBarW(null);return;
     }
   }
   ST.pfe={w:w,q:q,bio:viaBio,curva:CURVA};
   setBarW(q,rotPfeQ(q).p);
-  var det='mediana esperada para '+sdT(g)+': '+Math.round(m)+' g'+
-          ' &nbsp;·&nbsp; '+(CURVA==='ig21'?'INTERGROWTH-21st':'Hadlock');
-  if(viaBio) det+=' &nbsp;·&nbsp; margem do método ±10%: '+Math.round(w*0.9)+'–'+Math.round(w*1.1)+' g';
-  // R14.51: a limitação abaixo de 1000 g mora aqui (antes era aviso solto no Confira em todo exame precoce)
-  if(viaBio && w<1000) det+=' &nbsp;·&nbsp; abaixo de 1000 g a fórmula perde precisão e tende a subestimar';
-  if(CURVA==='ig21' && g>40 && g<=41)
-    det+='. Uso além de 40 semanas corresponde à extensão condicional prevista pela política '+
-      'INTERGROWTH; interpretar considerando a incerteza do PFE.';
+  var det='mediana para '+sdT(g)+': '+Math.round(m)+' g';   // R15.40: margem de ±10%, perda de precisão abaixo de 1000 g e fórmula ficam no "?"
+  if(CURVA==='ig21' && g>40 && g<=41) det+='. Depois de 40 semanas esta curva é uma extensão: interprete com cautela.';
   var qt=rotPfeQ(q).p;
   if(q<3)show(el,'bad',qt,'Abaixo do p3 — muito abaixo do esperado',det);
   else if(q<10)show(el,'bad',qt+' · PIG','Pequeno para a idade gestacional',det);
@@ -3559,8 +3521,10 @@ function peso(){
     /* R15.4 (N05): AIG exige PFE E CA entre p10 e p90 (FEBRASGO nº 43), como na síntese. */
     var caC=null; if(MODO==='bio'){ caPercentil(); caC=ST.ca; }
     if(caC && caC.flag==='ok' && !caC.acima90) show(el,'ok',qt+' · AIG','Adequado para a idade gestacional',det);
-    else if(caC) show(el,'ok',qt,'PFE entre p10 e p90',det+' &nbsp;·&nbsp; a CA está fora de p10–p90: o tamanho fetal é decidido na síntese');
-    else show(el,'ok',qt,'PFE entre p10 e p90 · '+caAusTxt(),det+' &nbsp;·&nbsp; AIG exige também a CA entre p10 e p90');
+    /* R15.40: peso normal com a CA fora de p10–p90 sai em amarelo e na primeira linha (antes, era a última frase de uma caixa verde). */
+    else if(caC) show(el,'wr',qt,'Peso normal, mas CA '+(caC.acima90?'acima do p90':'abaixo do p'+(caC.flag==='baixo3'?'3':'10')),
+      (caC.acima90?'classificado como GIG':'a CA pequena conta como o peso: veja a síntese')+' · '+det);
+    else show(el,'ok',qt,'PFE entre p10 e p90 · '+caAusTxt(),det+' &nbsp;·&nbsp; AIG exige também a CA');
   }
   else if(q<=97)show(el,'wr',qt+' · GIG','Grande para a idade gestacional',det);
   else show(el,'bad',qt+' · GIG','Acima do p97 — avaliar macrossomia',det);
@@ -3573,22 +3537,17 @@ function pesoPosTermo(el,w,g,viaBio){
   if(CURVA==='ig21'){ var zL=ig21Z(w,41); qL=(zL===null)?null:pctPesoFromZ(zL); mL=medIG21(41); }
   else { qL=pctP(w,41); mL=medP(41); }
   if(qL===null) return false;
-  var mg=viaBio?(' &nbsp;·&nbsp; margem do método ±10%: '+Math.round(w*0.9)+'–'+Math.round(w*1.1)+' g'):'';
   setBarW(null);
   if(qL<10){
     ST.pfe={w:w,q:qL,bio:viaBio,curva:CURVA,lim:41};
     var c=qL<3?3:10;
-    var det='A tabela de '+fonte+' termina em 41+0. Comparado com 41+0 (mediana '+Math.round(mL)+' g), o peso está '+
-            '<b>abaixo do p'+c+'</b> — em '+sdT(g)+' ele só pode estar ainda mais abaixo, porque o p'+c+' continua subindo.'+mg;
+    var det='A curva termina em 41+0 (mediana '+Math.round(mL)+' g). Já está <b>abaixo do p'+c+'</b> de 41+0; em '+sdT(g)+' está ainda mais.';
     if(c===3) show(el,'bad',rotPfeQ(qL).p,'Abaixo do p3 — muito abaixo do esperado',det);
     else show(el,'bad',rotPfeQ(qL).p+' · PIG','Pequeno para a idade gestacional',det);
     return true;
   }
   ST.pfeMotivo='IG depois de 41+0: o peso está acima do p10 de 41+0, o que não exclui PIG nesta IG; '+fonte+' não tem percentil depois de 41 semanas.';
-  show(el,'nt',Math.round(w)+' g','Sem percentil depois de 41+0',
-    'A tabela de '+fonte+' termina em 41+0. Comparado com 41+0 o peso está acima do p10 ('+rotPfeQ(qL).p+' em 41+0) — '+
-    'isso <b>não exclui PIG</b> em '+sdT(g)+', porque o p10 continua subindo depois de 41 semanas. Sem fonte da hierarquia para '+
-    'afirmar AIG ou GIG aqui.'+mg);
+  show(el,'nt',Math.round(w)+' g','Sem percentil depois de 41+0','Acima do p10 de 41+0 ('+rotPfeQ(qL).p+'), mas isso <b>não exclui PIG</b> em '+sdT(g)+': o p10 continua subindo.');
   return true;
 }
 /* ---- vasos ---- */
@@ -3685,7 +3644,7 @@ function caPercentil(){
   var flag = abaixo3 ? 'baixo3' : (abaixo10 ? 'baixo10' : (cmpMedida(v,p[2])>0 ? 'alto' : 'ok'));
   var p90 = interpP90ca(g);
   ST.ca={q:q, flag:flag, bruto:v, p3:p[0], p97:p[2], p10:p10, p90:p90, acima90:(p90!==null && cmpMedida(v,p90)>0), p10Aprox:false};
-  if(el) show(el, (flag==='baixo3'?'bad':(flag==='ok'?'ok':'wr')), rotCA().p, '', '');
+  if(el) show(el, (flag==='baixo3'?'bad':(flag==='ok'&&!ST.ca.acima90?'ok':'wr')), rotCA().p, '', '');
 }
 
 function vesselV(v,tab,r,b,m,low,nome,key,gaOverride,noLim){
@@ -3696,7 +3655,7 @@ function vesselV(v,tab,r,b,m,low,nome,key,gaOverride,noLim){
   if(isCiobanu){
     var gd=gaDiasCiobanu(g);
     p = tab==='au' ? ciobanuAU(gd) : ciobanuMCA(gd);
-    if(!p){show(el,'nt','Fora da faixa','A referência Ciobanu 2019/FMF cobre 20+0 a 41+6 semanas.','');if(b)setBar(b,m,null);return;}
+    if(!p){show(el,'nt','Fora da faixa','A referência vai de 20+0 a 41+6 semanas.','');if(b)setBar(b,m,null);return;}
     q=ciobanuPct(v,gd,tab);
     // MICROFIX C0-B1 (§2/§3): p10/p90 (limítrofe) decidido pelo valor BRUTO medido
     // contra o cutoff BRUTO do modelo (ciobanuQuantile) — nunca pelo percentil
@@ -3715,8 +3674,7 @@ function vesselV(v,tab,r,b,m,low,nome,key,gaOverride,noLim){
   }
   var qv=rotVaso({v:v,q:q,p:p}).p;
   if(b)setBar(b,m,q,est,qv);
-  var det='p5 '+fxCorte(p[0],v)+' &nbsp;·&nbsp; p50 '+fxCorte(p[1],v)+' &nbsp;·&nbsp; p95 '+fxCorte(p[2],v)+
-    (isCiobanu?' &nbsp;·&nbsp; Ciobanu 2019/FMF':'');
+  var det='p5 '+fxCorte(p[0],v)+' &nbsp;·&nbsp; p50 '+fxCorte(p[1],v)+' &nbsp;·&nbsp; p95 '+fxCorte(p[2],v);
   ST[key]={v:v,q:q,p:p,nome:nome};
   if(low){
     if(v<p[0]){show(el,'bad',qv,'Abaixo do p5 — '+nome,det+foraDe(v,p,false));ST[key].flag='baixo';}
@@ -3791,20 +3749,12 @@ function uterinaMediaV(v,g,r,b,m,key){
   var el=$(r); ST[key]=null;
   if(v===null||g===null){hide(el);if(b)setBar(b,m,null);return;}
   if(VIA_UT===null){
-    show(el,'nt',n2(v),'Informe a via da medida',
-      'IP médio calculado, mas a classificação depende de saber se a medida foi feita por '+
-      'via transabdominal ou transvaginal — os valores de referência dependem da técnica '+
-      'de aquisição (ISUOG).');
+    show(el,'nt',n2(v),'Informe a via da medida','A referência muda conforme a via: transabdominal ou transvaginal.');
     if(b)setBar(b,m,null);
     return;
   }
   if(!utRefCompativel(cUt,g,VIA_UT)){
-    var msg = 'Referência incompatível com a via de aquisição. '+
-      (cUt==='gomez'
-        ? 'Gómez 2008 utilizou via transvaginal entre 11–14 semanas e via transabdominal '+
-          'entre 15–41 semanas.'
-        : 'Cavoretto 2023 utilizou via transabdominal em 100% dos exames (10–39 semanas).')+
-      ' Para esta IG e via, esta referência não deve ser aplicada.';
+    var msg = 'Há curva de 10 a 41 semanas pela via transabdominal e de 11 a 14 pela transvaginal.';
     show(el,'nt',n2(v),'Referência incompatível com a via de aquisição',msg);
     if(b)setBar(b,m,null);
     return;
@@ -3824,13 +3774,9 @@ function uterinaMediaV(v,g,r,b,m,key){
   var oV=$(key==='ut'?'utV':'rUtV'); if(oV) oV.textContent=ST[key].txt;
   var ru=rotUt({v:v,q:q,p:p}).p;
   if(b)setBar(b,m,q,(flag==='alto'?'alt':''),ru);
-  var det='p5 '+fxCorte(p[0],v)+' · p50 '+fxCorte(p[1],v)+' · p95 '+fxCorte(p[2],v)+' para '+sdT(g)+' · '+nomeRef+
-    ' · via '+(VIA_UT==='ta'?'transabdominal':'transvaginal');
+  var det='p5 '+fxCorte(p[0],v)+' · p50 '+fxCorte(p[1],v)+' · p95 '+fxCorte(p[2],v)+' · via '+(VIA_UT==='ta'?'transabdominal':'transvaginal');
   if(flag==='alto'){
-    show(el,'bad',ru,'IP médio acima do p95',
-      det+'. O risco individual de pré-eclâmpsia e de complicações relacionadas à '+
-      'placentação requer integração em modelo multifatorial (ex. algoritmo da FMF) — '+
-      'o IP médio isolado não calcula esse risco sozinho.');
+    show(el,'bad',ru,'IP médio acima do p95',det+'. O IP sozinho não calcula o risco de pré-eclâmpsia.');
   } else {
     show(el,'ok',ru,'Dentro do esperado',det);
   }
@@ -3902,18 +3848,14 @@ function cpr(){
   var el=$('cprRes'),a=val('acmip'),u=val('auip');ST.cpr=null;
   var cx=$('cprCalc'),out=$('cprV');
   if(a===null||u===null||u===0){hide(el);if(cx){cx.className='calc';out.textContent='—';}return;}
-  var c=a/u,g=getGA(),ctx='';
+  var c=a/u,g=getGA();
   var pc=(g!==null)?ciobanuCPRref(gaDiasCiobanu(g)):null;
-  if(pc)ctx=' &nbsp;·&nbsp; mediana esperada (Ciobanu 2019/FMF) ≈ '+n2(pc[1]);
-  var det='IP-ACM '+n2(a)+' ÷ IP-AU '+n2(u)+ctx;
+  var det=pc?'p5 '+fxCorte(pc[0],c)+' &nbsp;·&nbsp; p50 '+n2(pc[1]):'', semP5=(g===null)?'Informe a IG para comparar com o p5.':'A referência vai de 20+0 a 41+6 semanas.';
   var cTx=fxVal(c, pc?[pc[0],1.0]:[1.0]);   // R14.35: valor nunca "igual" ao corte que o separa (R14.49: sem o 1,3)
   if(cx){cx.className='calc';out.textContent=cTx;}
   ST.cpr={v:c, txt:cTx, baixoP5:!!(pc && c<pc[0]), temRef:!!pc};   // R14.15 (A5): sinal correto de classificabilidade
-  var p5txt = pc ? (' &nbsp;·&nbsp; p5 nesta IG (Ciobanu 2019/FMF) = '+fxCorte(pc[0],c)) : '';
   if(ST.cpr.baixoP5){
-    show(el,'bad',cTx,'Abaixo do p5 para a IG (Ciobanu 2019/FMF)',
-      det+p5txt+'. <b>Critério Delphi/ISUOG contributivo da RCF tardia</b> — porta alternativa '+
-      'ao IP-AU acima do p95 (mesmo componente; os dois juntos nunca contam duas vezes).');
+    show(el,'bad',cTx,'Abaixo do p5 para a IG',det+'. <b>Critério contributivo da RCF tardia</b> (não soma com o IP-AU acima do p95).');
     ST.cpr.flag='inv';
   } else if(c<1.0){
     // R14.16: o corte absoluto de 1,0 é legado e independente de tabela — mas a FRASE não
@@ -3921,22 +3863,16 @@ function cpr(){
     // (comportamento idêntico ao anterior). Sem pc, mostra só o valor bruto e diz
     // explicitamente que não há referência aplicável — nunca "dentro do p5 esperado".
     if(pc){
-      show(el,'wr',cTx,'Abaixo de 1,0, mas dentro do p5 esperado para a IG',
-        det+p5txt+'. Corte absoluto legado — radar hemodinâmico, não fecha critério formal isoladamente.');
+      show(el,'wr',cTx,'Abaixo de 1,0, mas acima do p5 da IG',det+'. Chama atenção, mas não fecha critério sozinho.');
     } else {
-      show(el,'nt',cTx,'Sem referência aplicável para esta IG',
-        det+' &nbsp;·&nbsp; informe a IG para comparar com o p5 (Ciobanu 2019/FMF) — sem isso, '+
-        'o valor bruto não é classificável. Corte absoluto legado (< 1,0) — radar hemodinâmico, '+
-        'não fecha critério formal isoladamente e não substitui a referência por IG.');
+      show(el,'nt',cTx,'Sem referência aplicável para esta IG',semP5+' Abaixo de 1,0 chama atenção, mas não classifica sozinho.');
     }
     ST.cpr.flag='inv-abs';}
   /* R14.49 — saiu o corte absoluto de 1,3 (sem fonte): com referência por IG, CPR no p5 ou acima está dentro do
      esperado (FEBRASGO nº 90/2026 e Delphi: o critério é só "< p5"). Sem referência, o valor não é classificável. */
-  else if(pc){show(el,'ok',cTx,'Dentro do esperado para a IG (no p5 ou acima)',det+p5txt+'.');
+  else if(pc){show(el,'ok',cTx,'Dentro do esperado para a IG',det);
     ST.cpr.flag='ok';}
-  else{show(el,'nt',cTx,'Sem referência aplicável para esta IG',
-    det+' &nbsp;·&nbsp; '+(g===null?'informe a IG para comparar com o p5 (Ciobanu 2019/FMF)'
-      :'a referência Ciobanu 2019/FMF cobre de 20+0 a 41+6 semanas')+' — sem isso, o valor bruto não é classificável.');
+  else{show(el,'nt',cTx,'Sem referência aplicável para esta IG',semP5);
     ST.cpr.flag='semref';}
 }
 
@@ -3970,23 +3906,20 @@ function incisura(){
   if(v==='na'){hide(el);return;}
   ST.inc={v:v};
   if(v==='aus'){show(el,'ok','Sem incisura','','');return;}
-  var NOTA='CBR/FEBRASGO: a presença ou ausência de incisura não deve ser valorizada isoladamente. '+
-    'Fica registrada aqui como achado descritivo — não altera a classificação Doppler nem a '+
-    'síntese do app; a decisão clínica segue o IP médio das uterinas.';
+  var NOTA='Não muda a classificação nem a síntese: quem decide é o IP médio.';
   if(v==='parc'){
     var P=incLadoParc();
     if(P.st==='aus'){show(el,'nt','Sem incisura à '+P.lado,'Lado '+P.outro+' não avaliado','');return;}
     var tp='Incisura à '+P.lado+' (lado '+P.outro+' não avaliado)';
     if(g===null){show(el,'nt',tp,'Informe a IG para interpretar.','');return;}
-    if(g<24){show(el,'ok',tp,'Esperado nesta fase','Antes de 24 semanas é fisiológica — presente em 46–64% das gestações normais.');ST.inc.flag='fisio';}
+    if(g<24){show(el,'ok',tp,'Esperado nesta fase','Fisiológica antes de 24 semanas.');ST.inc.flag='fisio';}
     else{show(el,'nt',tp+' e persistente','Após 24 semanas — achado descritivo',NOTA);ST.inc.flag='pers-uni';}
     return;
   }
   var bil=v==='bil';
   var t=bil?'Bilateral':('Unilateral à '+(incSt('incD')==='pres'?'direita':'esquerda'));
   if(g===null){show(el,'nt',t,'Informe a IG para interpretar.','');return;}
-  if(g<24){show(el,'ok',t,'Esperado nesta fase',
-    'Antes de 24 semanas é fisiológica — presente em 46–64% das gestações normais.');ST.inc.flag='fisio';}
+  if(g<24){show(el,'ok',t,'Esperado nesta fase','Fisiológica antes de 24 semanas.');ST.inc.flag='fisio';}
   else if(bil){show(el,'nt',t+' e persistente','Após 24 semanas — achado descritivo',NOTA);ST.inc.flag='pers-bil';}
   else{show(el,'nt',t+' e persistente','Após 24 semanas — achado descritivo',NOTA);ST.inc.flag='pers-uni';}
 }
@@ -4004,31 +3937,22 @@ function psvAcm(){
      sinalizar anemia em IG absurdamente precoce. Janela conservadora: 15+0 a 40+6. */
   if(g<PSV_MCA_GA_MIN || g>=PSV_MCA_GA_MAX_EXCL){
     cx.className='calc'; out.textContent='fora da faixa';
-    show(el,'nt',n1(v)+' cm/s','Fora da faixa de referência implementada',
-      'Este app calcula o MoM da PSV-ACM de 15+0 a 40+6 semanas (nomograma de Mari); a '+
-      'validação diagnóstica do estudo original foi feita entre 15 e 36 semanas (Mari 2000; '+
-      'SMFM Clinical Guideline #8). Em '+sdT(g)+' não é calculado '+
-      'MoM nem atribuída classificação de anemia.');
+    show(el,'nt',n1(v)+' cm/s','Fora da faixa da referência','O MoM é calculado de 15+0 a 40+6 semanas.');
     ST.psv={v:v,g:g,flag:'fora-faixa'};
     return;
   }
   var med=medPSV(g),mom=v/med;
   cx.className='calc';out.textContent=momTxt(mom)+' MoM';
   ST.psv={v:v,mom:mom,g:g};
-  var det='mediana esperada para '+sdT(g)+': '+n1(med)+' cm/s. A interpretação da PSV-ACM '+
-    'para anemia fetal pressupõe feto em risco para anemia; não é rastreio universal '+
-    '(SMFM Clinical Guideline #8)';
+  var det='mediana para '+sdT(g)+': '+n1(med)+' cm/s', risco='. Vale para feto em risco de anemia; não é rastreio universal.';
   if(mom>=1.5){
     // PSV elevada em feto centralizado pode refletir hiperdinamismo, nao anemia
     var hiper=(ST.acm&&ST.acm.flag==='baixo')
-      ? ' <b>Atenção:</b> com IP-ACM abaixo do p5, a velocidade elevada pode refletir o próprio '+
-        'estado hiperdinâmico da centralização, e não anemia. Interprete junto ao contexto — '+
-        'sensibilização, hidropisia, infecção.' : '';
-    show(el,'bad',momTxt(mom)+' MoM','Acima de 1,5 — risco de anemia moderada/grave',det+hiper);
+      ? ' <b>Atenção:</b> com IP-ACM abaixo do p5, a velocidade alta pode ser da centralização, e não de anemia. '+
+        'Veja o contexto: sensibilização, hidropisia, infecção.' : '';
+    show(el,'bad',momTxt(mom)+' MoM','Acima de 1,5 — risco de anemia moderada/grave',det+risco+hiper);
     ST.psv.flag='alto';}
-  else if(mom>=1.3){show(el,'wr',momTxt(mom)+' MoM','Limítrofe — acompanhar tendência',det+
-    '. A faixa de 1,3 a 1,49 MoM é critério de atenção deste app, não corte diagnóstico: o corte '+
-    'validado é 1,5 MoM (Mari 2000), e abaixo dele a PSV não prediz de forma confiável a anemia leve.');
+  else if(mom>=1.3){show(el,'wr',momTxt(mom)+' MoM','Limítrofe — acompanhar tendência',det+'. De 1,3 a 1,49 é faixa de atenção do app; o corte diagnóstico é 1,5 MoM.');
     ST.psv.flag='lim';}
   else{show(el,'ok',momTxt(mom)+' MoM','Dentro da normalidade',det);ST.psv.flag='ok';}
 }
@@ -5307,7 +5231,7 @@ function proporcoes(){
      22+0 sem (APP_POLICY: "after 21 weeks" não define o primeiro dia no resumo primário). */
   if(fl!==null&&ca!==null&&ca>0){
     var vCA=fl/ca*100;
-    if(g!==null&&g>=22) taxas.push(['CF/CA', vCA, 20.0,24.0, '20–24% · a partir de 22 sem (Hadlock 1983)', 'normal']);
+    if(g!==null&&g>=22) taxas.push(['CF/CA', vCA, 20.0,24.0, '20–24%', 'normal']);
     else descProp.push(['CF/CA', vCA, '%', g===null?'informe a IG para classificar':'abaixo do domínio validado (≥22 sem)']);
   }
   /* CF/DBP — Hohler & Quetel 1981 (AJOG 141:759-762, PMID 7315902): PARCIALMENTE CONFIRMADO
@@ -5317,7 +5241,7 @@ function proporcoes(){
      (APP_POLICY, mesma lógica de "after 22 weeks"). */
   if(fl!==null&&dbp!==null&&dbp>0){
     var vDBP=fl/dbp*100;
-    if(g!==null&&g>=23) taxas.push(['CF/DBP',vDBP,71.0, 87.0,'71–87% · a partir de 23 sem (Hohler & Quetel 1981)', 'faixa publicada']);
+    if(g!==null&&g>=23) taxas.push(['CF/DBP',vDBP,71.0, 87.0,'71–87%', 'faixa publicada']);
     else descProp.push(['CF/DBP',vDBP,'%', g===null?'informe a IG para classificar':'abaixo do domínio validado (≥23 sem)']);
   }
   /* CF/CC — Hadlock et al. 1984 (JUM 3:439-442, PMID 6387166): a amostra (n=361, 15-42 sem)
@@ -5327,7 +5251,7 @@ function proporcoes(){
      maior limite superior de linhas semanais diferentes — não uma faixa única. status:
      UNKNOWN_ORIGIN/APP_LEGACY para o classificador; rebaixado a descritivo. */
   if(fl!==null&&cc!==null&&cc>0){
-    descProp.push(['CF/CC', fl/cc*100, '%', 'sem faixa de referência publicada verificável (Hadlock 1984)']);
+    descProp.push(['CF/CC', fl/cc*100, '%', 'sem faixa publicada']);
   }
   /* CC/CA — Campbell & Thoms 1977 (BJOG 84:165-174, PMID 843490): n=568, 17-41 sem. O
      resumo mistura "95 per cent confidence limits" e "95th centile limit" — construção
@@ -5340,8 +5264,7 @@ function proporcoes(){
     // pares reais: 17-18,19-20,...,39-40 (semana par = a de baixo do par); 41 sozinha.
     var wCC=Math.floor(g), bIni=(wCC===41)?41:(wCC%2===0?wCC-1:wCC), bFim=(wCC===41)?41:bIni+1;
     var bTxt=(bIni===bFim)?(''+bIni):(bIni+'–'+bFim);
-    if(pccB) descProp.push(['CC/CA', cc/ca, '', 'referência de Campbell 1977 (bloco '+bTxt+' sem): '+
-      n2(pccB[0])+'–'+n2(pccB[2])+' (limites de 95%)']);
+    if(pccB) descProp.push(['CC/CA', cc/ca, '', 'referência '+n2(pccB[0])+'–'+n2(pccB[2])]);
   }
   if(!taxas.length && !descProp.length){ tbox.style.display='none'; hide(el); }
   else{
@@ -5366,11 +5289,7 @@ function proporcoes(){
     var assim = (vCA2!==null && g!==null && g>=22 && cmpMedida(vCA2,24.0)>0);
     if(assim){
       ST.prop.flag='assim';
-      show(el,'wr','Desproporção biométrica','CF/CA acima da faixa publicada',
-        'O abdome está relativamente pequeno em relação ao fêmur — compatível com padrão de '+
-        'crescimento assimétrico. Isoladamente, o valor preditivo é limitado (sensibilidade de '+
-        '63% para RCIU no estudo original — Hadlock et al. 1983); correlacione com o percentil '+
-        'de CA/PFE, a trajetória de crescimento e o Doppler.');
+      show(el,'wr','Desproporção biométrica','CF/CA acima da faixa publicada','Abdome pequeno em relação ao fêmur: sugere crescimento assimétrico. Sozinho prediz pouco: veja CA, PFE, trajetória e Doppler.');
     } else if(fora.length){
       ST.prop.flag='fora';
       show(el,'wr','Fora da faixa: '+fora.join(', '),'Confira as medidas','');
@@ -5420,7 +5339,7 @@ function velocidade(){
   if(dias===null){hide2(el,el2);return;}
   if(dias<=0){show2(el,el2,'bad','Datas inconsistentes','O exame anterior precisa ser antes do atual.','');return;}
   if(dias<7){show2(el,el2,'wr','Intervalo curto: '+dias+' dias',
-    'Menos de 1 semana entre exames','O erro do método (~10%) supera o crescimento real nesse intervalo. Sem leitura confiável.');return;}
+    'Menos de 1 semana entre exames','O erro do método supera o crescimento real. Sem leitura confiável.');return;}
   if(g===null){show2(el,el2,'nt','Informe a IG atual','','');return;}
   var gPrev=g-dias/7;
   if(gPrev<10){show2(el,el2,'nt','IG anterior fora da faixa','','');return;}
@@ -5449,9 +5368,7 @@ function velocidade(){
     ST.vel={dominioInvalido:true, dias:dias, gPrev:gPrev, curva:CURVA};
     show2(el,el2,'nt','Comparação longitudinal indisponível',
       'Idade gestacional fora do domínio da curva ativa',
-      'A curva <b>'+(CURVA==='ig21'?'INTERGROWTH-21st (18–41 sem)':'Hadlock (10–41 sem)')+'</b> não cobre '+
-      'uma das duas idades gestacionais comparadas. O percentil do exame anterior e o do atual '+
-      'precisam vir da mesma curva — sem isso o critério de queda não é avaliável.');
+      'A curva <b>'+(CURVA==='ig21'?'INTERGROWTH-21st (18–41 sem)':'Hadlock (10–41 sem)')+'</b> não cobre um dos dois exames.');
     return;
   }
   // R14.49 — queda pelo percentil bruto; qNow/qPrev (com o corte de exibição) ficam só para os rótulos
@@ -5463,12 +5380,11 @@ function velocidade(){
           confiavel:(dias>=21)};
 
   var det=rotPfeQ(qPrev).p+' em '+sdT(gPrev)+' → '+rotPfeQ(qNow).p+' em '+sdT(g)+
-    ' &nbsp;·&nbsp; '+Math.round(porSem)+' g/sem (esperado ≈ '+Math.round(espSem)+')'+
-    ' &nbsp;·&nbsp; trajetória do PFE (a da CA não é registrada no app).';   // R15.6 (N12)
+    ' &nbsp;·&nbsp; '+Math.round(porSem)+' g/sem (esperado ≈ '+Math.round(espSem)+').';   // R15.6 (N12)
   if(ganho<=0){
     show2(el,el2,'bad','Sem ganho de peso',
-      dias>=14?'Crescimento estático (RCOG: ≥14 dias sem progressão)':'Peso igual ou menor que o anterior',
-      det+(dias>=14?' <b>Alerta forte</b>, mas não equivale ao critério Delphi de cruzamento de percentis.':''));
+      dias>=14?'Crescimento estático (14 dias ou mais sem progressão)':'Peso igual ou menor que o anterior',
+      det+(dias>=14?' <b>Alerta forte</b>, mas não é o critério Delphi de queda de percentis.':''));
     ST.vel.flag='parado';
   // REGRA VIGENTE — DEC-LONG-002 (R14.49, decisão do médico de 11/10/2026): ramo visual e critério formal usam o MESMO
   // operador, inclusivo (dq<=-50 = "≥ 2 quartis", FEBRASGO nº 90, 2026), com mínimo de 21 dias (política de
@@ -5479,17 +5395,11 @@ function velocidade(){
     if(dias>=21){
       show2(el,el2,'bad','Queda de '+ptsTrunc(dq)+' percentis',
         'Redução de 2 quartis ou mais — critério contributivo',
-        det+' Critério de redução de 2 quartis ou mais, isto é, 50 percentis ou mais (FEBRASGO, Protocolo '+
-        'nº 90, 2026, Tabela 2, adaptada do consenso Delphi). O intervalo mínimo de 21 dias '+
-        '(aqui: '+dias+') é <b>política de comparabilidade deste serviço</b>, apoiada na ISUOG '+
-        '2019, que recomenda intervalo tipicamente de pelo menos 3 semanas entre exames de '+
-        'crescimento; a FEBRASGO recomenda avaliação de crescimento quinzenal no seguimento, mas não '+
-        'define intervalo mínimo para este critério.');
+        det+' Queda de 50 percentis ou mais em '+dias+' dias.');
     } else {
       show2(el,el2,'wr','Queda de '+ptsTrunc(dq)+' percentis',
         'Intervalo insuficiente — apenas informativo',
-        det+' <b>Intervalo inferior a 21 dias:</b> variação apresentada somente como informação. '+
-        'Não participa do critério formal de queda longitudinal.');
+        det+' <b>Menos de 21 dias entre os exames:</b> não conta como critério.');
     }
     ST.vel.flag='queda';
   } else if(dq<=-20){
@@ -5646,9 +5556,7 @@ function ossosLongos(g){
       // medida existe mas não há referência para esta IG: mostra o valor bruto e diz
       // explicitamente que não foi classificada, em vez de sumir da tela.
       semRef.push(it[0]);
-      if(rEl) show(rEl,'nt',cmT(v),'Fora da tabela implementada',
-        'A publicação de Chitty/Altman cobre 12–42 semanas, porém os valores atualmente '+
-        'transcritos e validados neste app cobrem 14–40 semanas; esta medida não é classificada.');
+      if(rEl) show(rEl,'nt',cmT(v),'Fora da faixa da tabela','A tabela do app vai de 14 a 40 semanas.');
       return;
     }
     classificados++;
@@ -5671,18 +5579,14 @@ function ossosLongos(g){
   if(!preenchidos && !femC){hide(el);return;}
   if(g===null){show(el,'nt','Informe a IG','Sem idade gestacional não há percentil','');return;}
   if(!classificados && !femC){
-    show(el,'nt','Ossos longos medidos — sem classificação',
-      'IG fora da tabela atualmente implementada',
-      'Medidas registradas ('+semRef.join(', ')+'), mas a IG está fora de 14–40 semanas, '+
-      'faixa transcrita e validada neste app. Nenhum percentil foi atribuído.');
+    show(el,'nt','Ossos longos medidos — sem classificação','A tabela vai de 14 a 40 semanas','Medidas registradas ('+semRef.join(', ')+'), sem percentil.');
     ST.ossos={flag:'fora-faixa', semRef:semRef}; return;
   }
   if(!curtos.length){
     if(semRef.length){
       // parte classificada, parte não: não afirmar normalidade do conjunto
       show(el,'wr','Avaliação parcial dos ossos longos',
-        classificados+' de '+preenchidos+' classificados — nenhum abaixo do p3',
-        'Sem classificação, por estarem fora da tabela implementada: '+semRef.join(', ')+'.');
+        classificados+' de '+preenchidos+' classificados — nenhum abaixo do p3','Sem classificação, por estarem fora da tabela: '+semRef.join(', ')+'.');
       ST.ossos={flag:'parcial', classificados:classificados, preenchidos:preenchidos, semRef:semRef};
       return;
     }
@@ -5693,17 +5597,11 @@ function ossosLongos(g){
   var fem = (ST.igp||[]).filter(function(x){return x.n==='CF';});
   var femCurto = ST.prop && ST.prop.fora && ST.prop.fora.length;
   if(curtos.length>=3){
-    show(el,'bad','Encurtamento de múltiplos ossos','Abaixo do p3: '+curtos.join(', '),
-      '<b>Checar:</b> mineralização óssea, morfologia (arqueamento, fraturas), circunferência '+
-      'torácica e costelas, crânio (compressibilidade), mãos e pés. Encurtamento em vários '+
-      'segmentos sugere <b>displasia esquelética</b> — avalie qual segmento é o mais acometido '+
-      '(rizomélico, mesomélico ou micromélico).');
+    show(el,'bad','Encurtamento de múltiplos ossos','Abaixo do p3: '+curtos.join(', '),'<b>Checar:</b> mineralização, arqueamento ou fraturas, tórax e costelas, crânio (compressibilidade), mãos e pés. Sugere '+
+      '<b>displasia esquelética</b>: veja qual segmento é o mais acometido (rizomélico, mesomélico ou micromélico).');
   } else {
-    show(el,'wr','Osso curto isolado','Abaixo do p3: '+curtos.join(', '),
-      '<b>Checar:</b> demais ossos longos, marcadores de aneuploidia (prega nucal, osso nasal, '+
-      'intestino, pielectasia) e o crescimento global. Fêmur ou úmero abaixo do p3 no 2º tri '+
-      'associa-se a <b>T21</b> e a risco aumentado de <b>restrição de crescimento</b> — '+
-      'estudo brasileiro achou OR 7,2 para fêmur curto com Doppler umbilical alterado.');
+    show(el,'wr','Osso curto isolado','Abaixo do p3: '+curtos.join(', '),'<b>Checar:</b> demais ossos longos, marcadores de aneuploidia (prega nucal, osso nasal, intestino, pielectasia) e o crescimento. '+
+      'Fêmur ou úmero curto no 2º trimestre associa-se a <b>T21</b> e a <b>restrição de crescimento</b>.');
   }
 }
 
@@ -5713,8 +5611,10 @@ function ossosLongos(g){
    a lógica clínica, só lendo o que já foi decidido. */
 function setInline(id,txt,cls){
   var e=$(id+'Ig'); if(!e) return;
-  e.textContent=txt||''; e.className='igp'+(cls?(' '+cls):'');
+  var r=$(id+'Res'); e.textContent=txt||''; e.className='igp'+(cls?(' '+cls):'')+(r&&r.style.display!=='none'&&/\bon\b/.test(r.className)?' dup':'');   // R15.40
 }
+/* R15.40: "Leitura da biometria" ficava como cartão vazio (só o título) quando não havia datação a oferecer. */
+function igpMostra(){ var b=$('igpCard'); if(b) b.style.display=(/\bon\b/.test($('igbRes').className)||$('bBioApply').style.display!=='none')?'':'none'; }
 function structInline(){
   var E=ST.estr||{};
   // percentil de verdade (cerebelo, órbitas, ossos longos)
@@ -5777,20 +5677,17 @@ function classificaUTD(g){
 
   if(g===null){
     u.cls='incompleto'; u.falta=['idade gestacional'];
-    show(el,'nt',apd!==null?cmT(apd):'UTD','Informe a IG para classificar UTD',
-      'A classificação antenatal depende da idade gestacional e dos componentes do trato urinário.');
+    show(el,'nt',apd!==null?cmT(apd):'UTD','Informe a IG para classificar UTD','');
     return;
   }
   if(g<16){
     u.cls='fora-faixa';
-    show(el,'nt',apd!==null?cmT(apd):'UTD','Fora da faixa formal UTD antenatal',
-      'A classificação UTD antenatal implementada começa em 16+0 semanas. Descreva os achados objetivos sem atribuir A1/A2-3.');
+    show(el,'nt',apd!==null?cmT(apd):'UTD','Antes da faixa da classificação UTD','A classificação começa em 16+0 semanas. Descreva os achados.');
     return;
   }
 
   var t1=(g<28)?4:7, t2=(g<28)?7:10;
-  var faixa=(g<28)?'16–27+6 sem: normal < 4 mm · A1 4 a <7 mm · A2-3 ≥7 mm'
-                   :'≥28 sem: normal < 7 mm · A1 7 a <10 mm · A2-3 ≥10 mm';
+  var faixa='normal abaixo de '+cmT(t1), faixa2=faixa+' · A2-3 a partir de '+cmT(t2);   // R15.40: na unidade do campo; a régua completa fica no "?"
   if(apd!==null) u.apdFaixa = apd>=t2?'a23':(apd>=t1?'a1':'normal');
 
   // Oligo urinário: positivo só conta se o módulo de líquido confirmou oligoâmnio.
@@ -5850,19 +5747,17 @@ function classificaUTD(g){
   if(u.crit.length){
     u.cls='a23'; u.completa=(u.falta.length===0);
     show(el,'bad',apd!==null?cmT(apd):'UTD','UTD A2-3 — risco aumentado',
-      faixa+'. <b>Critério(s):</b> '+u.crit.join('; ')+'.'+
-      (u.falta.length?' Classificação já definida pelo pior achado; ainda não avaliado: '+u.falta.join(', ')+'.':'')+
-      (bexConflito?' <b>Atenção:</b> '+u.alertas[u.alertas.length-1]:''));
+      '<b>Critério:</b> '+u.crit.join('; ')+'.'+(u.falta.length?' <b>Veja também:</b> '+u.falta.join(', ')+'.':'')+
+      (bexConflito?' <b>Atenção:</b> '+u.alertas[u.alertas.length-1]:'')+(apd!==null?' '+faixa2.charAt(0).toUpperCase()+faixa2.slice(1)+'.':''));
     return;
   }
 
   if(bexConflito){
     u.cls='indeterminado'; u.completa=false;
-    show(el,'wr',apd!==null?cmT(apd):'UTD','Classificação UTD indeterminada — discordância na bexiga',
-      faixa+'. O estado qualitativo da bexiga foi marcado como <b>normal</b>, mas há '+
+    show(el,'wr',apd!==null?cmT(apd):'UTD','UTD indeterminada: discordância na bexiga',
+      'Você marcou a bexiga como <b>normal</b>, mas há '+
       (ST.estr.bex==='grave'?'<b>megacistia grave</b>':(ST.estr.bex==='mega'?'<b>megacistia</b>':'<b>parede vesical alterada</b>'))+
-      ' registrada nas medidas. Enquanto a discordância persistir a classificação não fecha como normal nem como A1. '+
-      'Reconfira a bexiga e ajuste o estado qualitativo, ou documente por que a medida não representa alteração.'+
+      ' nas medidas. Reconfira e ajuste: enquanto isso a classificação não fecha.'+
       (u.falta.length?' Ainda não avaliado: '+u.falta.join(', ')+'.':''));
     return;
   }
@@ -5875,40 +5770,31 @@ function classificaUTD(g){
     // C3a: a faixa do APRPD vem primeiro; a incompletude continua explícita na mesma linha.
     var fxN={normal:'Faixa normal',a1:'Faixa A1'}[u.apdFaixa];
     show(el,'nt',apd!==null?cmT(apd):'UTD',
-      (apd!==null&&fxN?fxN+(u.apdFaixa==='a1'?' · no laudo: faixa A1, classificação pendente':' · no laudo: sem dilatação')+(u.apdFaixa==='a1'?'':' (o resto em branco = sem alteração)'):'Avaliação UTD incompleta'),
-      (u.semGate&&u.semGate.length?'<b>Achado:</b> '+u.semGate.join(', ')+' — fecha A2-3 se '+
-        'houver APRPD ≥ 0,4 cm ou cálice dilatado (Nguyen 2022). ':'')+
-      '<b>Falta:</b> '+u.falta.join(', ')+'.'+
-      '<details class="pq"><summary>por quê</summary>'+faixa+'. Entrada por exceção: no laudo, o que '+
-      'ficou em branco entra como sem alteração registrada. Se algum desses itens estiver alterado, '+
-      'registre — ele pode mudar a classificação para A2-3.</details>');
+      (apd!==null&&fxN?fxN+(u.apdFaixa==='a1'?' · classificação pendente':''):'Avaliação UTD incompleta'),
+      (u.semGate&&u.semGate.length?'<b>Achado:</b> '+u.semGate.join(', ')+': fecha A2-3 se houver pelve de '+cmT(4)+' ou mais, ou cálice dilatado. ':'')+
+      /* R15.40: pelve normal e nada alterado = campo vazio é normal (princípio do app): não cobra a lista. */
+      (u.apdFaixa==='normal'&&!(u.semGate&&u.semGate.length) ? faixa+' · o que ficou em branco sai como sem alteração'
+        : '<b>Falta:</b> '+u.falta.join(', ')+'.'+(apd!==null?' '+faixa2.charAt(0).toUpperCase()+faixa2.slice(1)+'.':'')+' O que ficar em branco sai como sem alteração.'));
     return;
   }
 
   if(u.apdFaixa==='a1' && (cal==='nao'||cal==='cen') && par2==='norm' && ure==='norm' && bex==='norm' && oligoNeg){
     u.cls='a1'; u.completa=true;
-    show(el,'wr',cmT(apd),'UTD A1 — baixo risco',
-      faixa+'. Cálices, parênquima, ureter, bexiga e líquido/origem urinária foram avaliados sem critério A2-3.');
+    show(el,'wr',cmT(apd),'UTD A1 — baixo risco','Cálices, parênquima, ureter, bexiga e líquido sem critério A2-3. '+faixa2.charAt(0).toUpperCase()+faixa2.slice(1)+'.');
     return;
   }
   if(u.apdFaixa==='normal' && cal==='nao' && par2==='norm' && ure==='norm' && bex==='norm' && oligoNeg){
     u.cls='normal'; u.completa=true;
-    show(el,'ok',cmT(apd),'Trato urinário sem dilatação pela classificação UTD',
-      faixa+'. Todos os componentes exigidos foram avaliados.');
+    show(el,'ok',cmT(apd),'Trato urinário sem dilatação',faixa);
     return;
   }
 
   u.cls='indeterminado';
   if(u.semGate && u.semGate.length){
-    show(el,'wr',apd!==null?cmT(apd):'UTD','Achado fora dos critérios UTD',
-      '<b>'+u.semGate.join(', ')+'</b> sem APRPD ≥ 0,4 cm nem dilatação calicial: pela Fig. 1 de '+
-      'Nguyen 2022, não classifica UTD A2-3. É achado relevante — avaliar isoladamente; não '+
-      'equivale a trato urinário normal.'+
-      '<details class="pq"><summary>por quê</summary>'+faixa+'.</details>');
+    show(el,'wr',apd!==null?cmT(apd):'UTD','Achado fora dos critérios UTD','<b>'+u.semGate.join(', ')+'</b> sem pelve de '+cmT(4)+' ou mais nem cálice dilatado: não fecha A2-3, mas <b>não é trato urinário normal</b>. Avalie o achado isoladamente.');
     return;
   }
-  show(el,'wr',apd!==null?cmT(apd):'UTD','Classificação UTD indeterminada',
-    faixa+'. A combinação informada não deve ser convertida automaticamente em normal/A1. Revise os componentes.');
+  show(el,'wr',apd!==null?cmT(apd):'UTD','UTD indeterminada','A combinação não fecha normal nem A1. Revise os componentes.');
 }
 
 /* R15.36 — 1º trimestre: a onda A positiva posta pelo app, com outro marcador alterado, é avisada no cartão (depois do ciclo, quando todos já foram classificados) */
@@ -6009,27 +5895,22 @@ function estruturas(){
     var p=interp(T_CER,g);
     if(!p) show(el,'nt',cmT(v),'Fora da faixa da tabela (14–38 sem)','');
     else{
-      var q=pctOf(v,p), reg=(g>=14&&g<=22)?(' Regra: entre 14 e 22 sem, o DTC em mm ≈ IG em semanas — aqui, '+Math.round(g)+' mm.'):'';
-      var det='p5 '+n2(p[0]/10)+' · p50 '+n2(p[1]/10)+' · p95 '+n2(p[2]/10)+' cm para '+sdT(g)+'.'+reg;
+      var q=pctOf(v,p), det='p5 '+n2(p[0]/10)+' · p50 '+n2(p[1]/10)+' · p95 '+n2(p[2]/10);
       var rc=rotP(q,[[5,ladoV(v,p[0])],[95,ladoV(v,p[2])]]).p; ST.estr.cerRot=rc;
       if(v<p[0]){
         var ctx = (ST.pfe && ST.pfe.q<10)
-          ? ' Como o feto já é pequeno, cerebelo abaixo do esperado sugere restrição <b>grave ou '+
-            'precoce</b> — ou datação equivocada, já que o cerebelo é o último a ser afetado.'
+          ? ' Com o feto já pequeno, sugere restrição <b>grave ou precoce</b>, ou datação equivocada.'
           : '';
         show(el,'bad',rc,'Abaixo do esperado',
-          det+' <b>Checar:</b> vérmis cerebelar, cisterna magna e coluna — cerebelo pequeno com '+
-          'cisterna obliterada sugere <b>Chiari II</b>. Se for isolado, considerar infecção congênita.'+ctx);
+          det+'. <b>Checar:</b> vérmis, cisterna magna e coluna (com cisterna obliterada, sugere <b>Chiari II</b>). Se isolado, considerar infecção congênita.'+ctx);
         ST.estr.cer='baixo';ST.estr.cerQ=q;
       } else if(v>p[2]){
-        show(el,'wr',rc,'Acima do esperado',det+' Reconfira o plano — o corte oblíquo superestima.');
+        show(el,'wr',rc,'Acima do esperado',det+'. Reconfira o plano: o corte oblíquo superestima.');
         ST.estr.cer='alto';ST.estr.cerQ=q;
       } else {
         var extra='';
         if(ST.pfe && ST.pfe.q<10)
-          extra=' <b>Feto pequeno com cerebelo normal:</b> reforça a hipótese de preservação '+
-                'cerebelar em padrão assimétrico — mas não confirma isoladamente restrição '+
-                'nem valida a datação.';
+          extra='. <b>Feto pequeno com cerebelo normal:</b> sugere preservação cerebelar (padrão assimétrico); sozinho não confirma restrição nem datação.';
         show(el,'ok',rc,'Dentro do esperado',det+extra);
         ST.estr.cer='ok';ST.estr.cerQ=q;
       }
@@ -6040,36 +5921,27 @@ function estruturas(){
   el=$('eAtrRes'); v=valmm('eAtr');
   if(v===null) hide(el);
   else{
-    var base='Corte transventricular, medida no glomo do plexo coroide, perpendicular ao eixo do ventrículo.';
     /* C0-C1C-02 — SMFM Consult Series #45: leve 10-12, moderada 13-15, grave >15.
        Em motor com decimais, sem lacuna: 10 a <13 leve, 13 a 15 inclusive moderada,
        >15 grave. atr continua alt/grave para não quebrar guia() e síntese; o subtipo
        vai em atrSev, derivado e não persistido. */
     if(v>15){
-      show(el,'bad',cmT(v),'Ventriculomegalia grave',
-        'Acima de 1,5 cm. <b>Checar:</b> cavum do septo pelúcido, corpo caloso, cisterna magna, '+
-        'coluna (Chiari II) e o outro ventrículo. Prognóstico pior quando associada a outras anomalias.');
+      show(el,'bad',cmT(v),'Ventriculomegalia grave','Normal abaixo de '+cmT(10)+'. <b>Checar:</b> cavum do septo pelúcido, corpo caloso, cisterna magna, coluna (Chiari II) e o outro ventrículo. Prognóstico pior com outras anomalias.');
       ST.estr.atr='grave'; ST.estr.atrSev='grave';
     } else if(v>=13){
-      show(el,'bad',cmT(v),'Ventriculomegalia moderada',
-        '1,3 a 1,5 cm. <b>Checar:</b> cavum, cisterna magna, coluna, e se é uni ou bilateral. '+
-        'Pesquisar infecção congênita (CMV, toxoplasmose). '+base);
+      show(el,'bad',cmT(v),'Ventriculomegalia moderada','Normal abaixo de '+cmT(10)+'. <b>Checar:</b> cavum, cisterna magna, coluna e se é uni ou bilateral. Pesquisar infecção congênita (CMV, toxoplasmose).');
       ST.estr.atr='alt'; ST.estr.atrSev='moderada';
     } else if(v>=10){
-      show(el,'bad',cmT(v),'Ventriculomegalia leve',
-        '1,0 a menos de 1,3 cm. <b>Checar:</b> cavum, cisterna magna, coluna, e se é uni ou '+
-        'bilateral. Pesquisar infecção congênita (CMV, toxoplasmose). '+base);
+      show(el,'bad',cmT(v),'Ventriculomegalia leve','Normal abaixo de '+cmT(10)+'. <b>Checar:</b> cavum, cisterna magna, coluna e se é uni ou bilateral. Pesquisar infecção congênita (CMV, toxoplasmose).');
       ST.estr.atr='alt'; ST.estr.atrSev='leve';
     } else if(v>=9){
       /* R14.33 — 9 a <10 mm é normal (FEBRASGO; ISUOG 2020: <10 mm). O retorno automático em
          3–4 semanas não tinha fonte (Sharon-Weiner 2022, Prenat Diagn 42:278: desfecho semelhante
          ao de <9 mm). O estado 'lim' deixou de ser gerado; consumidores antigos ficam inertes. */
-      show(el,'ok',cmT(v),'Normal','Abaixo de 1,0 cm é normal em qualquer idade gestacional. '+
-        'Valor próximo do limite: confirme a técnica de medida e correlacione com os demais achados '+
-        'do SNC; seguimento a critério clínico. '+base);
+      show(el,'ok',cmT(v),'Normal','normal: abaixo de '+cmT(10)+' · perto do limite: confirme a medida');
       ST.estr.atr='ok';
     } else {
-      show(el,'ok',cmT(v),'Normal','Normal abaixo de 1,0 cm em qualquer idade gestacional.');
+      show(el,'ok',cmT(v),'Normal','normal: abaixo de '+cmT(10));
       ST.estr.atr='ok';
     }
   }
@@ -6078,17 +5950,13 @@ function estruturas(){
   el=$('eCisRes'); v=valmm('eCis');
   if(v===null) hide(el);
   else if(v>10){
-    show(el,'bad',cmT(v),'Aumentada',
-      'Normal 0,2–1,0 cm. <b>Checar:</b> vérmis cerebelar (presente e íntegro?), cerebelo e ventrículos. '+
-      'Diferencial: mega-cisterna magna, cisto de Blake, Dandy-Walker.');
+    show(el,'bad',cmT(v),'Aumentada','Normal de 0,2 a 1,0 cm. <b>Checar:</b> vérmis (presente e íntegro?), cerebelo e ventrículos. Diferencial: megacisterna magna, cisto de Blake, Dandy-Walker.');
     ST.estr.cis='alto';
   } else if(v<2){
-    show(el,'bad',cmT(v),'Obliterada',
-      'Normal 0,2–1,0 cm. <b>Vá para a coluna:</b> cisterna obliterada com cerebelo em banana está '+
-      'em até 97% das espinhas bífidas abertas. Checar também o átrio ventricular.');
+    show(el,'bad',cmT(v),'Obliterada','Normal de 0,2 a 1,0 cm. <b>Vá para a coluna:</b> com cerebelo em banana, sugere espinha bífida aberta. Checar também o átrio.');
     ST.estr.cis='baixo';
   } else {
-    show(el,'ok',cmT(v),'Normal','Faixa de 0,2 a 1,0 cm.');
+    show(el,'ok',cmT(v),'Normal','normal: 0,2 a 1,0 cm');
     ST.estr.cis='ok';
   }
 
@@ -6102,21 +5970,16 @@ function estruturas(){
   if(!valeP) ST.estr.prg=null;   // fora da janela: sem classificação (como antes)
   if(!valeP && v!==null){
     show(el,'nt',cmT(v), g===null?'Informe a idade gestacional':'Fora da janela de 16+0 a 24+6 semanas',
-      'A prega nucal é marcador só de 16+0 a 24+6 semanas'+(g!==null?' (IG atual: '+sdT(g)+')':'')+
-      '. Este valor <b>não entra no laudo</b>. <button type="button" class="lnk apaga" data-apaga="ePrg">apagar</button>');
+      (g===null?'Marcador só de 16+0 a 24+6 semanas. ':'')+'Este valor <b>não entra no laudo</b>. <button type="button" class="lnk apaga" data-apaga="ePrg">apagar</button>');
     ST.estr.prg=null;
   }
   else if(v===null) hide(el);
   else{
-    var fora='';
     if(v>=6){
-      show(el,'bad',cmT(v),'Aumentada',
-        'A partir de 0,60 cm. <b>Checar:</b> coração (4 câmaras e vias de saída), osso nasal, '+
-        'ossos longos, intestino hiperecogênico e pielectasia — é marcador de aneuploidia, '+
-        'sobretudo T21.'+fora);
+      show(el,'bad',cmT(v),'Aumentada','Normal abaixo de '+cmT(6)+'. <b>Checar:</b> coração (4 câmaras e vias de saída), osso nasal, ossos longos, intestino e pelve renal. Marcador de aneuploidia, sobretudo T21.');
       ST.estr.prg='alt';
     } else {
-      show(el,'ok',cmT(v),'Normal','Normal abaixo de 0,60 cm.'+fora);
+      show(el,'ok',cmT(v),'Normal','normal: abaixo de '+cmT(6));
       ST.estr.prg='ok';
     }
   }
@@ -6132,14 +5995,13 @@ function estruturas(){
     var pb=T_DBO[Math.floor(g)];
     if(!pb) show(el,'nt',cmT(v),'Fora da faixa da referência (15–40 sem)','');
     else{
-      var db='p10 '+cmT(pb[0])+' · p50 '+cmT(pb[1])+' · p90 '+cmT(pb[2])+' em '+Math.floor(g)+' semanas completas (Sukonpan 2008).';
+      var db='p10 '+cmT(pb[0])+' · p50 '+cmT(pb[1])+' · p90 '+cmT(pb[2])+'.';
       if(v<pb[0]){
         show(el,'wr',cmT(v),'Abaixo do p10',
-          db+' <b>Checar:</b> perfil e ossos da face, cavum e linha média — biocular reduzido pode '+
-          'acompanhar hipotelorismo e holoprosencefalia. Compare com a CC antes de concluir.');
+          db+' <b>Checar:</b> perfil e ossos da face, cavum e linha média (pode acompanhar hipotelorismo e holoprosencefalia). Compare com a CC antes de concluir.');
         ST.estr.dbo='baixo';
       } else if(v>pb[2]){
-        show(el,'wr',cmT(v),'Acima do p90',db+' Reconfira o plano axial — corte oblíquo superestima.');
+        show(el,'wr',cmT(v),'Acima do p90',db+' Reconfira o plano axial: o corte oblíquo superestima.');
         ST.estr.dbo='alto';
       } else { show(el,'ok',cmT(v),'Entre p10 e p90',db); ST.estr.dbo='ok'; }
     }
@@ -6152,17 +6014,14 @@ function estruturas(){
     var pi=T_DIO[Math.floor(g)];
     if(!pi) show(el,'nt',cmT(v),'Fora da faixa da referência (15–40 sem)','');
     else{
-      var di='p10 '+cmT(pi[0])+' · p50 '+cmT(pi[1])+' · p90 '+cmT(pi[2])+' em '+Math.floor(g)+' semanas completas (Sukonpan 2008). '+
-        'p10/p90 é o limite publicado: alerta para revisão, não diagnóstico.';
+      var di='p10 '+cmT(pi[0])+' · p50 '+cmT(pi[1])+' · p90 '+cmT(pi[2])+'.';
       if(cmpMedida(v,pi[0])<0){
-        show(el,'wr',cmT(v),'DIO abaixo do p10 · distância interocular reduzida para a IG',
-          di+' <b>Checar com urgência:</b> linha média, cavum, ventrículos e face — hipotelorismo '+
-          'é fortemente associado a <b>holoprosencefalia</b> e a T13.');
+        show(el,'wr',cmT(v),'Abaixo do p10: distância reduzida para a IG',
+          di+' Alerta para revisar, não diagnóstico. <b>Checar com urgência:</b> linha média, cavum, ventrículos e face: hipotelorismo associa-se a <b>holoprosencefalia</b> e a T13.');
         ST.estr.dio='baixo';
       } else if(cmpMedida(v,pi[2])>0){
-        show(el,'wr',cmT(v),'DIO acima do p90 · distância interocular aumentada para a IG',
-          di+' <b>Checar:</b> crânio (craniossinostose), linha média, palato e demais marcadores — '+
-          'associa-se a diversas síndromes genéticas.');
+        show(el,'wr',cmT(v),'Acima do p90: distância aumentada para a IG',
+          di+' Alerta para revisar, não diagnóstico. <b>Checar:</b> crânio (craniossinostose), linha média, palato e demais marcadores.');
         ST.estr.dio='alto';
       } else { show(el,'ok',cmT(v),'Entre p10 e p90',di); ST.estr.dio='ok'; }
     }
@@ -6182,21 +6041,16 @@ function estruturas(){
   el=$('eUreRes'); v=valmm('eUre');
   ST.estr.ure=null;
   if(v===null) hide(el);
-  else show(el,'nt',cmT(v),'Medida registrada — sem classificação automática',
-    'R14: sem fonte primária antenatal para um corte de dilatação por diâmetro ureteral. A '+
-    'classificação formal é qualitativa (seletor UTD do ureter, abaixo).');
+  else show(el,'nt',cmT(v),'Medida registrada','Não há corte em medida. Classifique o ureter logo abaixo: não dilatado ou dilatado.');
 
   /* ---- cálices e parênquima: sempre preservados, independentemente do APRPD ---- */
   var cal=$('eCal').value, par2=$('ePar2').value;
   el=$('eCalRes'); ST.estr.cal=null;
   if(cal==='per'){
-    show(el,'bad','Cálices periféricos','Dilatação calicial periférica · critério UTD A2-3',
-      'No algoritmo antenatal de Nguyen 2022 (Fig. 1), qualquer dilatação calicial integra UTD A2-3.');
+    show(el,'bad','Cálices periféricos','Dilatação calicial periférica · critério UTD A2-3','');
     ST.estr.cal='per';
   } else if(cal==='cen'){
-    show(el,'wr','Cálices centrais','Dilatação calicial central · critério UTD A2-3',
-      'No algoritmo antenatal de Nguyen 2022 (Fig. 1), qualquer dilatação calicial integra UTD A2-3; '+
-      'a distinção central/periférica só existe no pós-natal. Isso define a categoria, não equivalência prognóstica.');
+    show(el,'wr','Cálices centrais','Dilatação calicial central · critério UTD A2-3','');
     ST.estr.cal='cen';
   } else if(cal==='nao'){
     show(el,'ok','Ausente','Sem dilatação calicial',''); ST.estr.cal='ok';
@@ -6204,8 +6058,7 @@ function estruturas(){
 
   el=$('ePar2Res'); ST.estr.par2=null;
   if(par2==='fino'){
-    show(el,'bad','Parênquima afilado','Critério de alto risco UTD',
-      'Afilamento do parênquima sugere obstrução de longa data. Checar rim contralateral, líquido amniótico e bexiga.');
+    show(el,'bad','Parênquima afilado','Critério de alto risco UTD','Sugere obstrução de longa data. Checar rim contralateral, líquido amniótico e bexiga.');
     ST.estr.par2='alt';
   } else if(par2==='eco'){
     show(el,'bad','Parênquima alterado','Hiperecogenicidade ou cistos',
@@ -6239,29 +6092,22 @@ function estruturas(){
        INCLUSIVE; só ACIMA de 15 mm cai no grupo sem resolução espontânea. O código usava
        v>=15 e jogava 15,00 mm no grupo errado. */
     if(v>15){
-      show(el,'bad',cmT(v),'Megacistia grave','Diâmetro longitudinal <b>acima de 1,5 cm</b> '+
-        'no 1º trimestre. No estudo de Liao et al., neste grupo houve ~10–11% de defeitos '+
-        'cromossômicos; entre os fetos cromossomicamente normais não houve resolução '+
-        'espontânea, com associação a uropatia obstrutiva progressiva. '+
+      show(el,'bad',cmT(v),'Megacistia grave',
+        'Normal até 0,6 cm no 1º trimestre. Acima de 1,5 cm, associa-se a uropatia obstrutiva e não costuma se resolver sozinha. '+
         '<b>Checar:</b> líquido amniótico, ecogenicidade renal, marcadores de T18 e T13.');
       ST.estr.bex='grave'; bx.style.display='';
     } else if(v>=7){
       show(el,'wr',cmT(v),'Megacistia',
-        'Diâmetro longitudinal ≥ 0,7 cm (dome ao colo, sagital mediano), no grupo de '+
-        '<b>0,7 a 1,5 cm</b>. No estudo de Liao et al., o risco de defeitos cromossômicos '+
-        'neste grupo foi de ~24–25%; nos fetos cromossomicamente normais houve resolução '+
-        'espontânea em aproximadamente 90%. São frequências do estudo, não prognóstico '+
-        'individual. <b>Checar:</b> marcadores de T18 e T13, líquido amniótico e rins.');
+        'Normal até 0,6 cm no 1º trimestre. De 0,7 a 1,5 cm: defeito cromossômico em cerca de 1 em 4; com cariótipo normal, a maioria se resolve. '+
+        '<b>Checar:</b> marcadores de T18 e T13, líquido amniótico e rins.');
       ST.estr.bex='mega'; bx.style.display='';
     } else if(cmpMedida(v,6)>0){
       show(el,'wr',cmT(v),'Megacistia',
-        'Diâmetro longitudinal <b>acima de 0,6 cm</b>: megabexiga pela FEBRASGO (US no 1º trimestre, '+
-        'Protocolo nº 63), associada a risco maior de trissomias 18 e 13 e de obstrução urinária baixa. '+
-        'Abaixo de 0,7 cm fica fora dos grupos de Liao et al. (0,7 a 1,5 cm e acima de 1,5 cm): não há '+
-        'frequência de risco publicada só para esta faixa. <b>Checar:</b> marcadores de T18 e T13, líquido amniótico e rins.');
+        'Normal até 0,6 cm no 1º trimestre. Associa-se a T18, T13 e obstrução urinária baixa. '+
+        '<b>Checar:</b> marcadores de T18 e T13, líquido amniótico e rins.');
       ST.estr.bex='mega'; bx.style.display='';
     } else {
-      show(el,'ok',cmT(v),'Normal','Megabexiga no 1º trimestre: acima de 0,6 cm (FEBRASGO).');
+      show(el,'ok',cmT(v),'Normal','normal: até 0,6 cm no 1º trimestre');
       ST.estr.bex='ok';
     }
   } else {
@@ -6273,22 +6119,20 @@ function estruturas(){
     var lim=Math.round(g)+12, limN=Math.round(g)+2, bexNorm=$('eBexUTD').value==='norm';
     if(cmpMedida(v,lim)>0){
       show(el,'bad',cmT(v),'Megacistia',
-        'No 2º e 3º trimestres, megacistia é acima de <b>IG em semanas + 12 (em mm)</b> — aqui, '+n2(lim/10)+' cm (Maizels 2004). '+
-        'Confirme que a bexiga <b>não esvazia</b> ao longo do exame. <b>Checar:</b> parede vesical, '+
-        'uretra posterior dilatada (sinal da fechadura), hidronefrose, líquido amniótico e sexo fetal. '+
-        'Oligoâmnio está presente em ~45% dos casos e prediz hipoplasia pulmonar.');
+        'Habitual nesta IG: até '+n2(limN/10)+' cm; megacistia acima de '+n2(lim/10)+' cm. Confirme que a bexiga <b>não esvazia</b>. <b>Checar:</b> parede vesical, '+
+        'uretra posterior dilatada (sinal da fechadura), hidronefrose, líquido amniótico e sexo fetal.');
       ST.estr.bex='mega'; bx.style.display='';
     } else if(cmpMedida(v,limN)>0 && !bexNorm){
       show(el,'wr',cmT(v),'Bexiga aumentada — confirme se esvazia',
-        'Habitual para esta IG: até <b>'+n2(limN/10)+' cm</b>; megacistia acima de '+n2(lim/10)+' cm. '+
-        'Nesta faixa a bexiga pode estar só cheia: <b>reavalie ao longo do exame</b>. Se esvaziar, marque "Aspecto normal" logo abaixo e o achado sai do laudo. '+
-        'Se não esvaziar, marque "Aspecto anormal". <b>Checar:</b> parede vesical, uretra posterior dilatada (sinal da fechadura), hidronefrose, líquido amniótico e sexo fetal.');
+        'Habitual nesta IG: até <b>'+n2(limN/10)+' cm</b>. Pode estar só cheia: <b>reavalie ao longo do exame</b>. '+
+        'Esvaziou: marque "normal" logo abaixo e o achado sai do laudo. Não esvaziou: "anormal". '+
+        '<b>Checar:</b> parede vesical, uretra posterior (sinal da fechadura), hidronefrose, líquido e sexo fetal.');
       ST.estr.bex='aum'; bx.style.display='';
     } else if(cmpMedida(v,limN)>0){
-      show(el,'ok',cmT(v),'Aspecto normal','Medida acima do habitual para esta IG (até '+n2(limN/10)+' cm), com a bexiga marcada por você como de aspecto normal: não entra no laudo como achado.');
+      show(el,'ok',cmT(v),'Aspecto normal','Acima do habitual (até '+n2(limN/10)+' cm), mas marcada por você como normal: não entra no laudo.');
       ST.estr.bex='ok'; bx.style.display='';
     } else {
-      show(el,'ok',cmT(v),'Normal','Habitual para esta IG: até '+n2(limN/10)+' cm (IG em semanas + 2, em mm; Maizels 2004).');
+      show(el,'ok',cmT(v),'Normal','habitual nesta IG: até '+n2(limN/10)+' cm');
       ST.estr.bex='ok';
     }
   }
@@ -6299,11 +6143,10 @@ function estruturas(){
   v=valmm('ePar');
   if(v===null) hide(el);
   else if(v>3){
-    show(el,'bad',cmT(v),'Parede espessada',
-      'Acima de 0,3 cm (SMFM 2021). Reforça <b>obstrução baixa</b> (LUTO) — a bexiga hipertrofia contra a resistência.');
+    show(el,'bad',cmT(v),'Parede espessada','Normal até 0,3 cm. Reforça <b>obstrução baixa</b> (LUTO).');
     ST.estr.par='alt';
   } else {
-    show(el,'ok',cmT(v),'Normal','Normal até 0,3 cm.');
+    show(el,'ok',cmT(v),'Normal','normal: até 0,3 cm');
     ST.estr.par='ok';
   }
 
@@ -6317,8 +6160,7 @@ function estruturas(){
   else if(cav===null||cav===0) show(el,'nt',n1(v)+' cm','Informe a CA para calcular a relação','');
   else{
     var r=v/cav;
-    var detR='CT '+n1(v)+' ÷ CA '+n1(cav)+' = <b>'+n2(r)+'</b>. A relação fica em torno de '+
-             '<b>0,89</b> em toda a gestação — não depende da IG.';
+    var detR='Esperado em torno de 0,89.';
     if(cmpMedida(r,0.80)<0){
       show(el,'bad',n2(r),'Tórax pequeno — risco de hipoplasia pulmonar',
         detR+' <b>Checar:</b> ossos longos e mineralização (displasia esquelética), '+
@@ -6337,14 +6179,14 @@ function estruturas(){
   el=$('eEixRes'); v=val('eEix');
   if(v===null) hide(el);
   else{
-    var dR='Normal 45° ± 20° (25 a 65°).';
+    var dR='Normal de 25 a 65°.';
     if(v<25||v>65){
       show(el,'bad',Math.round(v)+'°','Eixo desviado',
         dR+' <b>Checar:</b> 4 câmaras, vias de saída, 3 vasos e traqueia, situs e '+
         'massas torácicas ou hérnia que desloquem o coração.');
       ST.estr.eix='alt';
     } else {
-      show(el,'ok',Math.round(v)+'°','Normal',dR);
+      show(el,'ok',Math.round(v)+'°','Normal','normal: 25 a 65°');
       ST.estr.eix='ok';
     }
   }
@@ -6361,23 +6203,18 @@ function estruturas(){
      fixo dava "hipoplásico" a fetos normais. Fora dela, só registro; ST.estr.on fica null. */
   else if(g===null || g<20 || g>=25){
     show(el,'nt',cmT(v),g===null?'Informe a idade gestacional':'Fora da janela do corte de 0,45 cm',
-      'O corte de <b>0,45 cm</b> da FEBRASGO vale no exame morfológico de <b>20 a 24 semanas</b>'+
-      (g!==null?' (IG atual: '+sdT(g)+')':'')+'. O osso nasal cresce com a idade gestacional; '+
-      'aqui a medida fica registrada, sem classificação de hipoplasia.');
+      'O corte vale de 20 a 24 semanas. Medida registrada, sem classificação.');
   }
   else{
     // FEBRASGO, morfológico do 2º trimestre (nº 43, 2025; antes nº 78, 2018): ON ≥ 4,5 mm;
     // razão prega frontonasal / osso nasal < 0,8
-    var det='FEBRASGO, Ultrassonografia morfológica do segundo trimestre (Protocolo nº 43, 2025; '+
-      'antes nº 78, 2018): normal a partir de <b>0,45 cm</b> no exame de 20 a 24 semanas.';
+    var det='Normal: '+cmT(4.5)+' ou mais.';
     var raz = (pfn!==null && v>0) ? pfn/v : null;
-    if(raz!==null) det+=' Razão prega frontonasal/ON = <b>'+n2(raz)+'</b> (normal &lt; 0,80).';
+    if(raz!==null) det+=' Razão prega/osso nasal <b>'+n2(raz)+'</b> (normal &lt; 0,80).';
     var curto = v<4.5, razAlta = (raz!==null && cmpMedida(raz,0.80)>=0);
     if(curto||razAlta){
       show(el,'bad',cmT(v), curto?'Osso nasal hipoplásico':'Razão prega/ON aumentada',
-        det+' <b>Checar:</b> prega nucal, coração, ossos longos, intestino e pelve renal — '+
-        'osso nasal ausente ou hipoplásico é dos marcadores de maior peso para T21 '+
-        '(razão de verossimilhança 6,6 · SMFM #57).');
+        det+' <b>Checar:</b> prega nucal, coração, ossos longos, intestino e pelve renal. É dos marcadores de maior peso para T21.');
       ST.estr.on='alt';
     } else { show(el,'ok',cmT(v),'Dentro do esperado',det); ST.estr.on='ok'; }
   }
@@ -6390,41 +6227,32 @@ function estruturas(){
   if(v===null) hide(el);
   else{
     var janela = (g!==null && g>=16 && g<24);   // R15.6 (P02): 16+0 a 23+6 (FEBRASGO: antes de 24; SMFM #70: 16–24)
-    var dc='Medida por via transvaginal, bexiga vazia, três aquisições — anotar a menor. '+
-           'O corte de 25 mm vale <b>de 16+0 a 23+6 semanas</b>'+(g!==null?' (IG atual: '+sdT(g)+')':'')+'.';
+    var dc=janela?'adequado: acima de '+cmT(30):'O corte de '+cmT(25)+' vale de 16+0 a 23+6 semanas';
     /* C0-C1E-05 (C1-P0-06): estados descritivos preservados. Removida a conduta
        automática — a SMFM Consult Series #70 (2024) condiciona o tratamento a IG,
        história de parto prematuro espontâneo, sintomas, dilatação e gestação única ou
        múltipla, e o app não coleta esse contexto. */
-    var coloCtx=' Comprimento cervical reduzido. A interpretação de risco e a conduta dependem '+
-      'da idade gestacional, sintomas, história obstétrica, gestação única ou múltipla e demais '+
-      'achados clínicos. Correlacionar com avaliação obstétrica.';
+    var coloCtx=' Correlacionar com avaliação obstétrica: a conduta depende de sintomas, história e gestação única ou múltipla.';
     /* R14.33 — o corte de 25 mm é da janela de rastreio (FEBRASGO: antes de 24 sem; ISUOG 2022:
        18–24 sem). Fora dela (ou sem IG) a medida vira "comprimento cervical reduzido", estado
        'red'. O rótulo separado de 15 mm saiu: na ISUOG, <15 mm pertence à gestante sintomática.
        O estado 'muito' deixou de ser gerado; consumidores antigos ficam inertes. */
-    var chk15 = v<=15 ? ' Se presentes, marque abaixo: afunilamento, sinal da lama (sludge), variação durante a observação.'
-                      : ' Se presentes, marque abaixo: afunilamento e variação durante a observação.';
+    var chk15 = v<=15 ? ' Marque abaixo, se houver: afunilamento, sinal da lama (sludge), variação durante a observação.'
+                      : ' Marque abaixo, se houver: afunilamento e variação durante a observação.';
     if(v<=25 && janela){
-      show(el,'bad',cmT(v),'Colo curto', dc+coloCtx+chk15);
+      show(el,'bad',cmT(v),'Colo curto','Curto: '+cmT(25)+' ou menos.'+coloCtx+chk15);
       ST.estr.colo='curto';
     } else if(v<=25){
-      show(el,'bad',cmT(v),'Comprimento cervical reduzido', dc+' '+
-        (g===null ? 'Sem IG informada, não é possível saber se o exame está na janela de rastreio.'
-                  : 'Fora da janela de rastreio, o corte de 25 mm não tem o mesmo significado prognóstico.')+
-        ' A interpretação de risco e a conduta dependem da idade gestacional, sintomas, história '+
-        'obstétrica, gestação única ou múltipla e demais achados clínicos. Correlacionar com '+
-        'avaliação obstétrica.'+chk15);
+      show(el,'bad',cmT(v),'Comprimento cervical reduzido',
+        (g===null ? 'Sem IG, não dá para saber se está na janela de rastreio (16+0 a 23+6 semanas).'
+                  : 'Fora da janela de rastreio (16+0 a 23+6 semanas), o corte de '+cmT(25)+' não tem o mesmo significado.')+coloCtx+chk15);
       ST.estr.colo='red';
     } else if(v<=30 && janela){
-      show(el,'wr',cmT(v),'Limítrofe',dc+' Comprimento cervical limítrofe para a janela '+
-        'avaliada; seguimento conforme contexto clínico e protocolo assistencial.');
+      show(el,'wr',cmT(v),'Limítrofe','Curto: '+cmT(25)+' ou menos · adequado: acima de '+cmT(30)+'. Seguimento conforme o contexto clínico.');
       ST.estr.colo='lim';
     } else { show(el,'ok',cmT(v),'Adequado',dc); ST.estr.colo='ok'; }
   }
-  if(coloUrg()) show(el,'bad',v!==null?cmT(v):'—','Avaliação obstétrica imediata',
-    'Colo aberto ou membranas protrusas. FEBRASGO nº 43 (2025): colo aberto e não mensurável — encaminhamento '+
-    'imediato à emergência. Sai em primeiro lugar na conclusão do laudo.');
+  if(coloUrg()) show(el,'bad',v!==null?cmT(v):'—','Avaliação obstétrica imediata','Colo aberto ou membranas protrusas: encaminhamento imediato à emergência. Sai em primeiro lugar na conclusão do laudo.');
 
 
   ossosLongos(g);
@@ -6437,24 +6265,18 @@ function estruturas(){
     var pp=interp(T_PLA,g);
     if(!pp) show(el,'nt',n1(v)+' cm','Fora da faixa da tabela (16–38 sem)','');
     else{
-      var dp='faixa de referência '+n1(pp[0])+' a '+n1(pp[2])+' cm para '+sdT(g)+
-             ' (média '+n1(pp[1])+')';
-      var naoPerc=' <b>Referência informativa</b> — Bonilla-Musoles 1972: são média e '+
-        'variação, <b>não percentis</b>, e não há corte diagnóstico em guideline '+
-        '(FEBRASGO/ISUOG). Interprete junto ao quadro, não isoladamente.';
+      var dp='referência: '+n1(pp[0])+' a '+n1(pp[2])+' cm';
+      var naoPerc=' Só informativo: não há corte diagnóstico.';
       if(v>pp[2]){
         show(el,'nt',n1(v)+' cm','Acima da faixa de referência',
-          dp+'.'+naoPerc+' <b>Se houver suspeita clínica, checar:</b> líquido amniótico, '+
-          'derrames e ascite (hidropisia), PSV da cerebral média (anemia), diabetes '+
-          'materno e infecção congênita.');
+          dp+'.'+naoPerc+' <b>Com suspeita clínica, checar:</b> líquido amniótico, derrames e ascite (hidropisia), PSV da cerebral média (anemia), diabetes materno e infecção congênita.');
         ST.estr.pla='alto';
       } else if(v<pp[0]){
         show(el,'nt',n1(v)+' cm','Abaixo da faixa de referência',
-          dp+'.'+naoPerc+' <b>Se houver suspeita clínica, checar:</b> crescimento fetal e '+
-          'Doppler das uterinas e umbilical.');
+          dp+'.'+naoPerc+' <b>Com suspeita clínica, checar:</b> crescimento fetal e Doppler das uterinas e umbilical.');
         ST.estr.pla='baixo';
       } else {
-        show(el,'ok',n1(v)+' cm','Dentro da faixa informativa',dp+'.');
+        show(el,'ok',n1(v)+' cm','Dentro da faixa',dp);
         ST.estr.pla='ok';
       }
     }
@@ -6469,21 +6291,21 @@ function estruturas(){
     if(!el) return;
     if(P.vazio){ hide(el); return; }
     var c='nt', t='', s='', D=[];
-    var vasa='<b>Pesquisar vasa prévia:</b> via transvaginal com Doppler colorido (FEBRASGO).';
+    var vasa='<b>Pesquisar vasa prévia:</b> via transvaginal com Doppler colorido.';
     if(P.inval){ c='nt'; t='Distância fora do esperado'; s='Confira o valor da borda ao orifício interno'; }
     else if(P.prev){
       var desc=P.rec?'Recobre '+(P.tip==='tot'?'totalmente ':P.tip==='par'?'parcialmente ':'')+'o orifício interno'+(P.ult?(P.tip==='par'?', avança ':', ultrapassa ')+plCm(P.ult):''):P.d===0?'Borda encosta no OI, sem recobrir':'Borda a '+cmT(P.d)+' do OI, sem recobrir';
       if(P.ult0) D.push('Medida 0: não entra no laudo. Se a borda só encosta, desmarque “Recobre” e digite 0 na distância.');
       if(P.cls==='semIG'){ c='wr'; t=desc; s='Informe a IG para classificar'; }
       else if(P.cls==='precoce'){ c='nt'; t=desc; s='Antes de 16 semanas: sem classificação';
-        D.push('A placenta ainda "migra" com o crescimento do segmento inferior; registre e reavalie depois de 16 semanas.'); }
+        D.push('A placenta ainda pode se afastar do colo: reavalie depois de 16 semanas.'); }
       else if(P.cls==='susp'){ c='wr'; t='Suspeita de placenta prévia'; s=desc;
-        D.push('FEBRASGO: o diagnóstico é feito <b>após 28 semanas</b>; antes disso, <b>reavaliar por via transvaginal com 32 semanas</b>. Cerca de 90% dos casos do 2º trimestre não se confirmam no termo — a persistência depende sobretudo de recobrir ou não o orifício interno.'); }
+        D.push('<b>Reavaliar por via transvaginal com 32 semanas</b>: o diagnóstico só fecha depois de 28. Cerca de 90% não se confirmam no termo.'); }
       else { c='bad'; t='Placenta prévia'; s=desc;
-        D.push('Critério FEBRASGO 2025: borda a ≤ 2,0 cm do orifício interno ou recobrindo (na FEBRASGO 2018 e no RCOG, sem recobrir = "inserção baixa").'); }
+        D.push('Critério: borda a 2,0 cm ou menos do orifício interno, ou recobrindo.'); }
       if(P.via!=='tv' && (P.cls==='susp'||P.cls==='pp'))
-        D.push('<b>Medida transabdominal:</b> a via transvaginal é o padrão-ouro para a distância ao orifício interno.');
-      if(P.ces) D.push('<b>Cesárea anterior — confira o segmento inferior:</b><br>• perda da zona hipoecogênica retroplacentária<br>• adelgaçamento do miométrio<br>• interrupção da parede vesical<br>• protuberância placentária ou massa exofítica<br>• hipervascularização uterovesical<br>• lacunas e vasos em ponte<br>Achou? Marque "Sinais de acretismo" — avaliação por equipe experiente (FEBRASGO).');
+        D.push('<b>Medida transabdominal:</b> confirme por via transvaginal.');
+      if(P.ces) D.push('<b>Cesárea anterior — confira o segmento inferior:</b><br>• perda da zona hipoecogênica retroplacentária<br>• adelgaçamento do miométrio<br>• interrupção da parede vesical<br>• protuberância placentária ou massa exofítica<br>• hipervascularização uterovesical<br>• lacunas e vasos em ponte<br>Achou? Marque "Sinais de acretismo" — avaliação por equipe experiente.');
       if(P.acr) D.push('<b>Sinais de acretismo marcados</b> — entram no laudo e na conclusão.');
       if(P.cls==='susp'||P.cls==='pp') D.push(vasa);
     } else if(P.cls==='longe'){ c='ok'; t='Borda a '+cmT(P.d)+' do OI'; s='Sem critério de placenta prévia (> 2,0 cm)'; }
@@ -6589,19 +6411,13 @@ function liquido(){
   else{
     var cM=laClsMbv(mbv), sM=laSevMbv(mbv,cM);
     M={v:mbv, cls:cM, sev:sM};
-    var ref='FEBRASGO, Ultrassonografia obstétrica do 3º trimestre (2025), Tabela 1: oligoâmnio MBV < 2,0 cm · normal ≥ 2,0 e < 8,0 · polidrâmnio MBV ≥ 8,0 cm';
+    var ref='normal: 2,0 a 7,9 cm';   // R15.40: a fonte (FEBRASGO nº 43, 2025) e os graus ficam no "?"
     if(cM==='oligo')
-      show(elM,'bad',laFmt(mbv)+' cm','Oligoâmnio',
-        ref+'. MBV < 2,0 cm preenche o critério ultrassonográfico de oligoâmnio (grau não '+
-        'graduado automaticamente — R14: sem fonte contemporânea para uma estratificação '+
-        'validada por MBV).');
+      show(elM,'bad',laFmt(mbv)+' cm','Oligoâmnio',ref);
     else if(cM==='normal')
-      show(elM,'ok',laFmt(mbv)+' cm','Dentro da faixa de referência',
-        ref+'.');
+      show(elM,'ok',laFmt(mbv)+' cm','Dentro da faixa de referência',ref);
     else
-      show(elM,'wr',laFmt(mbv)+' cm','Polidrâmnio '+sM,
-        ref+'. Graus pelo MBV (SMFM Consult #46, 2018/2024): 8–<12 leve · 12–<16 moderado · '+
-        '≥16 grave (mesmas fronteiras da FEBRASGO nº 43: diagnóstico a partir de 8,0 cm).');
+      show(elM,'wr',laFmt(mbv)+' cm','Polidrâmnio '+sM,ref+' · leve a partir de 8 · moderado, 12 · grave, 16');
   }
 
   // ---- ILA ----
@@ -6610,15 +6426,13 @@ function liquido(){
   else{
     var cI=laClsIla(ila), sI=laSevIla(ila,cI);
     I={v:ila, cls:cI, sev:sI};
-    var refI='FEBRASGO, Ultrassonografia obstétrica do 3º trimestre (2025), Tabela 1: oligoâmnio ILA < 5 cm · normal ≥ 5 e < 24 · polidrâmnio ILA ≥ 24 cm';
+    var refI='normal: 5,0 a 23,9 cm';
     if(cI==='oligo')
-      show(elI,'bad',laFmt(ila)+' cm','Oligoâmnio',refI+'.');
+      show(elI,'bad',laFmt(ila)+' cm','Oligoâmnio',refI);
     else if(cI==='normal')
-      show(elI,'ok',laFmt(ila)+' cm','Dentro da faixa de referência',refI+'.');
+      show(elI,'ok',laFmt(ila)+' cm','Dentro da faixa de referência',refI);
     else
-      show(elI,'bad',laFmt(ila)+' cm','Polidrâmnio '+sI,
-        refI+'. Gravidade pelo ILA (SMFM Consult #46, Tabela 2): 24,0–29,9 leve · 30,0–34,9 moderado · ≥35 grave. '+
-        'Diagnóstico pela FEBRASGO nº 43 (ILA ≥ 24).');
+      show(elI,'bad',laFmt(ila)+' cm','Polidrâmnio '+sI,refI+' · leve a partir de 24 · moderado, 30 · grave, 35');
   }
 
   if(!M && !I) return;
@@ -6640,22 +6454,15 @@ function liquido(){
   // ---- coerência entre os dois métodos (só quando ambos preenchidos) ----
   if(M && I){
     var res='MBV '+laFmt(M.v)+' cm: '+laClsTxt(M.cls)+' · ILA '+laFmt(I.v)+' cm: '+laClsTxt(I.cls)+'.';
-    if(!L.discordante){
-      show(elC, L.tipo==='normal'?'ok':'wr','Métodos concordantes','',res);
+    if(!L.discordante){   // R15.40: os dois dizem o mesmo = a caixa só repetia as de cima; fica quando o grau do polidrâmnio difere
+      if(M.sev!==I.sev && L.tipo==='poli') show(elC,'wr','Métodos concordantes, com graus diferentes','',res+' O laudo usa o grau do ILA.');
     } else if(L.dir==='cruzada'){
       show(elC,'bad','Resultados internamente incompatíveis','Rever técnica e medidas',
         res+' Um método indica redução e o outro aumento do líquido.');
     } else if(L.dir==='oligo'){
-      show(elC,'wr','Métodos discordantes para redução do líquido','',res+
-        ' A FEBRASGO prefere o <b>MBV</b> para avaliação de oligoâmnio'+
-        (I.cls==='oligo'
-          ? '; na comparação randomizada o ILA diagnosticou mais oligoâmnio sem melhora '+
-            'comprovada de desfecho (Cochrane CD006593, RR 2,39 para diagnóstico).'
-          : '.')+' Nenhuma das duas medidas foi descartada.');
+      show(elC,'wr','Métodos discordantes para redução do líquido','',res+' Para oligoâmnio, prefira o <b>MBV</b>. As duas medidas ficam no laudo.');
     } else {
-      show(elC,'wr','Métodos discordantes para aumento do líquido','',res+
-        ' A FEBRASGO (Protocolo nº 43, 2025) relata desempenho superior do <b>ILA</b> na '+
-        'suspeita de polidrâmnio. Nenhuma das duas medidas foi descartada.');
+      show(elC,'wr','Métodos discordantes para aumento do líquido','',res+' Para polidrâmnio, o <b>ILA</b> tem desempenho melhor. As duas medidas ficam no laudo.');
     }
   }
 }
@@ -6941,13 +6748,9 @@ function sequencia(){
   var msg;
   if(!alterados.length) msg='Nenhum território alterado entre os avaliados até aqui.';
   else{
-    msg='Território(s) alterado(s): <b>'+alterados.join(', ')+'</b>. Na RCF precoce, a '+
-      'progressão costuma seguir umbilical → redistribuição → venoso, mas na RCF tardia a '+
-      'redistribuição (MCA/CPR) pode ser o único achado, com umbilical e ducto venoso '+
-      'normais — isso não é uma etapa "pulada", é o padrão esperado (ISUOG 2020; FIGO 2021).';
+    msg='Alterado: <b>'+alterados.join(', ')+'</b>.';
   }
-  h+='<div class="seq-m">'+msg+' Esta leitura não determina isoladamente conduta ou momento '+
-     'do parto.</div>';
+  h+='<div class="seq-m">'+msg+' Sozinha, esta leitura não define conduta nem o momento do parto.</div>';
   box.innerHTML=h+'</div>'; box.className='seq on';
 }
 
@@ -7475,7 +7278,7 @@ function sintese(){
       show(el,dvAlt0?'bad':(assoc0.length?'bad':'wr'),
         dvAlt0?'GIG pela CA com alteração hemodinâmica grave':('GIG · CA acima do p90'+(assoc0.length?' com achados associados':'')),
         'Circunferência abdominal acima do p90 · PFE não calculado',
-        'CA acima do p90 ('+rotCA().p+'). Pela FEBRASGO nº 43/ISUOG, a CA acima do p90 basta para classificar tamanho grande. Complete a biometria para calcular o PFE.'+
+        'CA acima do p90 ('+rotCA().p+'), que já basta para classificar GIG. Complete a biometria para calcular o PFE.'+
         (assoc0.length?' <b>Achados associados:</b> '+assoc0.join(', ')+'.':''));
       return;
     }
@@ -7603,7 +7406,7 @@ function sintese(){
            .replace('independente do peso','independente do tamanho')
            .replace('com peso ainda normal','com PFE ainda entre p10 e p90');
       if(ST.sint.plain && d.indexOf('O PFE está entre p10 e p90')<0)
-        d='O PFE está entre p10 e p90, mas o tamanho fetal só se classifica com PFE e CA (FEBRASGO nº 43). '+(cSR?'A CA foi medida, mas a referência de percentil dela (INTERGROWTH-21st) vai até 40 semanas. ':'Meça a CA para concluir. ')+d;
+        d='O PFE está entre p10 e p90, mas o tamanho fetal só se classifica com PFE e CA (FEBRASGO nº 43). '+(cSR?'A CA foi medida, mas a referência de percentil dela vai até 40 semanas. ':'Meça a CA para concluir. ')+d;
     }
     show(el,c,t,sb,d+laNota);
   }
@@ -7684,7 +7487,7 @@ function sintese(){
     var gigTam = TZ.pfeGra
       ? (TZ.caGra ? ' A <b>circunferência abdominal também está acima do p90</b> ('+rotCA().p+').' : '')
       : (' O <b>PFE está entre p10 e p90</b> ('+rotPfeQ(q).p+'); o tamanho grande vem da <b>circunferência abdominal</b> ('+rotCA().p+
-         '), que pela FEBRASGO/ISUOG basta para classificar GIG.');
+         '), que já basta para classificar GIG.');
     if(gigGrave){
       ST.sint={cls:'gig-grave'};
       var oq = (di==='rev'?'fluxo diastólico reverso':
@@ -7699,13 +7502,12 @@ function sintese(){
     // podem indicar vasculopatia associada e não devem ficar mudas
     ST.sint={cls: radar.length?'gig-radar':'gig'};
     var extraG = radar.length
-      ? ' <b>Achados dopplervelocimétricos associados:</b> '+radar.join(', ')+
-        '. Num feto grande esses achados merecem correlação com o contexto materno.'
+      ? ' <b>Achados no Doppler:</b> '+radar.join(', ')+'. Correlacione com o contexto materno.'
       : '';
     if(TZ.pfeGra && q>97)
       put('bad',gigTit+(radar.length?' com achados no Doppler':''),
         'Grande para a idade gestacional',
-        'Avaliar rastreio de diabetes e risco de desproporção. O erro do método (~10%) é maior nos extremos.'+
+        'Avaliar rastreio de diabetes e risco de desproporção.'+
         extraG+gigTam+(poli?' Há polidrâmnio associado.':'')+ress);
     else
       put(radar.length?'bad':'wr',gigTit+(radar.length?' com achados no Doppler':''),
@@ -7766,7 +7568,7 @@ function sintese(){
     var auCompleta = !!ST.au && di!=='na';
     /* R15.3 — antes de 20+0 a umbilical não tem referência (Ciobanu 2019/FMF): não pedir o IP já digitado. */
     var gdC=(g!==null)?gaDiasCiobanu(g):null, auForaRef=(gdC!==null && gdC<CIOBANU_GD_MIN);
-    var notaAU=auForaRef?(' <b>Antes de 20 semanas a artéria umbilical não tem referência</b> (Ciobanu 2019/FMF, 20+0 a 41+6): '+
+    var notaAU=auForaRef?(' <b>Antes de 20 semanas a artéria umbilical não tem referência</b>: '+
       'os critérios Delphi que dependem do IP dela só se aplicam a partir de 20 semanas.'):'';
     var relevanteOk= auCompleta;
     var achTxt = (radar.length?' <b>Já há achados associados:</b> '+radar.join(', ')+'.':'')+
@@ -7950,9 +7752,9 @@ function fcfLeitura(g,v){
       'Doubilet (semana decimal ou semana+dia) — limites de Doubilet não aplicados (critério do app).');
     else {
       var g1=(d<=43), lo=g1?100:120, poor=g1?90:110, rap=g1?135:155;
-      if(v<poor) R.prog={flag:'grave',txt:'abaixo de '+poor+' bpm — faixa "poor/dismal" da tabela prognóstica de Doubilet'};
-      else if(v<lo) R.prog={flag:'baixo',txt:'abaixo do limite prognóstico de '+lo+' bpm (Doubilet & Benson 1995)'};
-      else R.prog={flag:'ok',txt:'acima do limite prognóstico de '+lo+' bpm (Doubilet & Benson 1995)'};
+      if(v<poor) R.prog={flag:'grave',lo:lo,poor:poor,txt:'abaixo de '+poor+' bpm — faixa "poor/dismal" da tabela prognóstica de Doubilet'};
+      else if(v<lo) R.prog={flag:'baixo',lo:lo,poor:poor,txt:'abaixo do limite prognóstico de '+lo+' bpm (Doubilet & Benson 1995)'};
+      else R.prog={flag:'ok',lo:lo,poor:poor,txt:'acima do limite prognóstico de '+lo+' bpm (Doubilet & Benson 1995)'};
       if(R.prog.flag!=='ok') R.prog.txt+=(v<poor)?'; perda no 1º trimestre em 61% dos casos (Doubilet & Benson 2005)':(v>=poor?'; perda no 1º trimestre em 17% dos casos, contra 9% com FC normal (Doubilet & Benson 2005)':'');
       if(v>=rap) R.rap={txt:'≥ '+rap+' bpm — FC embrionária rápida (Doubilet et al. 2000); no estudo, o achado isolado teve bom prognóstico'};
     }
@@ -7970,7 +7772,7 @@ function fcfLeitura(g,v){
     // numérica real; a política (na janela de Doubilet o limite superior de S&B não é marcador de alteração) fica no flag.
     var acimaNum=v>a[2]&&v>b[2], dentroNum=v>=a[0]&&v>=b[0]&&v<=a[2]&&v<=b[2];
     var pos=baixo?'abaixo':(acimaNum?'acima':(dentroNum?'dentro':'na fronteira'));
-    R.fis={flag:baixo?'baixo':alto?'alto':dentro?'ok':'indef', pos:pos,
+    R.fis={flag:baixo?'baixo':alto?'alto':dentro?'ok':'indef', pos:pos, fx:fx,
       txt:pos+' da faixa −2DP a +2DP de Silva & Bailão 2000 ('+fx+')'+
           ((pos==='acima'&&noDoub)?' — nesta janela (6+0 a 7+0) o app não usa o limite superior como alteração; pela tabela de Doubilet, FC rápida isolada teve bom prognóstico':'')};
   } else if(g>=10 && g<10+3/7-1e-9){
@@ -7978,7 +7780,7 @@ function fcfLeitura(g,v){
     R.desc='De 10+0 a 10+2 semanas a referência de Pettersen & Faria 2001 não tem casos (amostra a partir de 10+3) — valor registrado, sem classificação automática.';
   } else if(g>=10 && g<14){
     var w=Math.floor(g), r=FCF_PF01[w];
-    R.fis={flag:v<r[0]?'baixo':v>r[2]?'alto':'ok',
+    R.fis={flag:v<r[0]?'baixo':v>r[2]?'alto':'ok', fx:r[0]+'–'+r[2]+' bpm',
       txt:(v<r[0]?'abaixo do p5':v>r[2]?'acima do p95':'entre p5 e p95')+' em '+w+' semanas completas (p5 '+r[0]+
         ' · p95 '+r[2]+' bpm, Pettersen & Faria 2001)'};
   } else if(g>=14 && g<18 && (v<=110||v>=180)){   // R15.39: sem faixa própria nesta janela, mas os limites da ISUOG 2023 para bradicardia e taquicardia persistentes já pedem avaliação
@@ -8064,13 +7866,18 @@ function fcfTextos(g,v){
   if(g>=10&&g<14&&v<=110){ o.corpo=', abaixo do esperado (110 bpm ou menos)'; o.conc='Frequência cardíaca '+nome+' de '+v+' bpm (110 bpm ou menos), abaixo do esperado para a idade gestacional. Sugere-se controle ultrassonográfico em 7 a 10 dias.'; return o; }   // R15.39: de 10+0 a 10+2 não há curva
   o.semRef=true; return o;
 }
-function fcfCartao(v,R){
+function fcfCartao(v,R,g_){
   var L=[], c='nt', t='FCF registrada';
-  if(R.prog) L.push('<b>Prognóstico precoce:</b> '+R.prog.txt+'.');
-  if(R.rap)  L.push('<b>FC rápida:</b> '+R.rap.txt+'.');
-  if(R.fis)  L.push('<b>Referência:</b> '+R.fis.txt+'.');
-  if(R.desc) L.push(R.desc);
-  R.notas.forEach(function(n){L.push(n);});
+  /* R15.40: texto curto só da caixa. Os textos completos (R.*.txt), com a fonte, seguem no "por quê" do Confira e no motor. */
+  if(R.prog) L.push(R.prog.tardia ? 'Abaixo de 110 bpm: pior prognóstico nesta idade.' : R.prog.flag==='grave' ? 'Abaixo de '+R.prog.poor+' bpm: pior prognóstico (perda em 61% no 1º trimestre).'
+    : R.prog.flag==='baixo' ? 'Limite nesta idade: '+R.prog.lo+' bpm (perda em 17% no 1º trimestre, contra 9% com FC normal).' : 'Limite inferior nesta idade: '+R.prog.lo+' bpm.');
+  if(R.rap)  L.push('FC rápida isolada teve bom prognóstico.');
+  if(R.fis)  L.push(R.fis.cedo ? 'Reavalie após alguns minutos.'
+    : R.fis.isuog ? {ok:'Normal: 120 a 160 bpm.',baixo:'Pode ser transitória (pressão do transdutor): reavalie após alguns minutos.',alto:'Reavalie a frequência e o ritmo.',
+        lim:R.fis.lado==='baixo'?'Acima do limite de bradicardia (110 bpm). Pode ser transitória: reavalie.':'Abaixo do limite de taquicardia (180 bpm). Pode ser do movimento fetal: reavalie.'}[R.fis.flag]
+    : R.fis.basal ? 'Normal: 110 a 160 bpm.' : 'Faixa nesta idade: '+(function(n){ return Math.min.apply(null,n)+' a '+Math.max.apply(null,n)+' bpm.'; })(R.fis.fx.match(/\d+/g).map(Number))+(R.fis.pos==='acima'&&R.fis.flag==='ok'&&!R.rap?' Acima dela, isolada, teve bom prognóstico.':''));
+  if(R.desc) L.push(g_>=14 ? 'Sem faixa publicada de 14+0 a 17+6 semanas: valor registrado.' : 'Sem faixa publicada de 10+0 a 10+2 semanas: valor registrado.');
+  if(R.notas.length) L.push('Com 6s2d o limite prognóstico não é aplicado.');
   if(R.prog&&R.prog.flag==='grave'){c='bad';t='Abaixo do limite prognóstico precoce';}
   else if(R.prog&&R.prog.flag==='baixo'){c='wr';t='Abaixo do limite prognóstico precoce';}
   else if(R.fis&&R.fis.flag==='baixo'){c='wr';t=R.fis.tit||(R.fis.basal?'Abaixo de 110 bpm':'Abaixo da faixa de referência');}
@@ -8089,22 +7896,22 @@ function fcf1(){
   if(VIAB_MODE!=='embryo'){ hide(el); return; }
   if(v===null){hide(el);return;}
   if(g===null){show(el,'nt',v+' bpm','Informe a IG para interpretar','');return;}
-  var R=fcfLeitura(g,v), K=fcfCartao(v,R);
+  var R=fcfLeitura(g,v), K=fcfCartao(v,R,g);
   ST.fcf1={v:v, prog:R.prog&&R.prog.flag, fis:R.fis&&R.fis.flag, rapida:!!R.rap,
     flag:(R.prog&&R.prog.flag==='grave')?'grave':(R.prog&&R.prog.flag==='baixo')?'baixo':
          (R.fis&&R.fis.flag==='baixo')?'baixo':(R.fis&&R.fis.flag==='alto')?'alto':
          R.rap?'rapida':((R.fis&&R.fis.flag==='ok')||(R.prog&&R.prog.flag==='ok'))?'ok':'descritivo'};
-  show(el,K.c,v+' bpm',K.t,K.d+(ST.fcf1.flag==='grave'?' Não é critério diagnóstico de perda — repetir o exame.':''));
+  show(el,K.c,v+' bpm',K.t,K.d+(ST.fcf1.flag==='grave'?' Não é critério diagnóstico de perda: repetir o exame.':''));
 }
 function fcf2(){
   var el=$('fcf2Res'), v=val('fcf2'), g=getGA();
   ST.fcf2=null;
   if(v===null){hide(el);return;}
   if(g===null){show(el,'nt',v+' bpm','Informe a IG para interpretar','');return;}
-  var R=fcfLeitura(g,v), K=fcfCartao(v,R), fl=R.fis&&R.fis.flag;
+  var R=fcfLeitura(g,v), K=fcfCartao(v,R,g), fl=R.fis&&R.fis.flag;
   ST.fcf2={v:v, flag: fl==='baixo'?'bradi':fl==='alto'?'taqui':fl==='ok'?'ok':fl==='lim'?'lim':'descritivo'};   // R15.22: 'lim' = fora de 120–160 sem chegar a ≤ 110 / ≥ 180
-  var extra = ST.fcf2.flag==='bradi' ? ' Atenção: bradicardia <b>eleva</b> o IP — os índices abaixo podem sair falsamente alterados.'
-            : ST.fcf2.flag==='taqui' ? ' Atenção: taquicardia <b>reduz</b> o IP — os índices abaixo podem sair falsamente normais.' : '';
+  var extra = ST.fcf2.flag==='bradi' ? ' <b>Atenção:</b> a bradicardia eleva o IP; os índices podem sair falsamente alterados.'
+            : ST.fcf2.flag==='taqui' ? ' <b>Atenção:</b> a taquicardia reduz o IP; os índices podem sair falsamente normais.' : '';
   show(el, ST.fcf2.flag==='bradi'?'bad':K.c, v+' bpm', K.t, K.d+extra);
 }
 
@@ -8196,19 +8003,14 @@ function rastreio(){
   else if(ccn<45||ccn>84){
     var alto=tn>=3.5;
     show(elT,alto?'bad':'nt',cmT(tn),
-      alto?'≥ 0,35 cm — aumentada':'CCN fora de 4,5–8,4 cm',
-      alto?'Acima de 0,35 cm o achado pesa independentemente do percentil.'
-         :'A curva de referência cobre CCN de 4,5 a 8,4 cm.');
+      alto?'≥ 0,35 cm — aumentada':'CCN fora de 4,5–8,4 cm',alto?'A partir de 0,35 cm pesa em qualquer CCN.':'O percentil vale com CCN de 4,5 a 8,4 cm.');
     if(alto)ST.tn={v:tn,flag:'alto35'};
   } else {
     var p=interp(tabTN(),ccn);
-    var det2='p5 '+n2(p[0]/10)+' · p50 '+n2(p[1]/10)+' · <b>p95 '+n2(p[2]/10)+' cm</b> para CCN '+
-             cmT(ccn)+' &nbsp;·&nbsp; curva '+nomeTN();
+    var det2='p5 '+n2(p[0]/10)+' · p50 '+n2(p[1]/10)+' · p95 '+n2(p[2]/10)+' cm';
     ST.tn={v:tn,p95:p[2]};
     if(tn>=3.5){
-      show(elT,'bad',cmT(tn),'Aumentada — ≥ 0,35 cm',
-        det2+'. Acima de 0,35 cm associa-se a cardiopatia e anomalias mesmo com cariótipo normal — '+
-        'ecocardiografia fetal indicada.');
+      show(elT,'bad',cmT(tn),'Aumentada — ≥ 0,35 cm',det2+'. Associa-se a cardiopatia e anomalias mesmo com cariótipo normal: ecocardiografia fetal indicada.');
       ST.tn.flag='alto35';
     } else if(cmpMedida(tn,p[2])>0){
       show(elT,'bad',cmT(tn),'Acima do p95 para o CCN',det2+'. Risco aumentado de cromossomopatia.');
@@ -8233,11 +8035,7 @@ function rastreio(){
       'Informe a idade gestacional para interpretar o osso nasal.','');
   }
   else if(g<11 || g>=14){
-    show(elO,'nt','Fora da janela do rastreio de primeiro trimestre',
-      'O protocolo deste módulo se aplica entre 11+0 e 13+6 semanas.',
-      on==='pres' ? 'Osso nasal registrado como presente, sem classificação por este protocolo.'
-                  : 'Antes de 11 semanas o osso nasal pode ainda não estar ossificado; registro sem '+
-                    'classificação como marcador.');
+    show(elO,'nt','Fora da janela do rastreio','Vale de 11+0 a 13+6 semanas',on==='pres' ? 'Registrado como presente, sem classificação.' : 'Antes de 11 semanas pode ainda não estar ossificado. Registrado, sem classificação.');
   }
   else if(on==='pres'){show(elO,'ok','Presente','Mais ecogênico que a pele','');ST.on={flag:'ok'};}
   else{show(elO,'bad','Ausente / hipoplásico','Ecogenicidade igual ou menor que a pele',
@@ -8256,9 +8054,7 @@ function rastreio(){
       'Informe a idade gestacional para interpretar o ducto venoso.','');
   }
   else if(g<11 || g>=14){
-    show(elD,'nt','Fora da janela do rastreio de primeiro trimestre',
-      'O protocolo deste módulo se aplica entre 11+0 e 13+6 semanas.',
-      dvip!==null?'IP de '+n2(dvip)+' registrado, sem classificação por esta referência.':'');
+    show(elD,'nt','Fora da janela do rastreio','Vale de 11+0 a 13+6 semanas',dvip!==null?'IP de '+n2(dvip)+' registrado, sem classificação.':'');
     if(dvip!==null) ST.rdvip={v:dvip, flag:'fora-faixa'};
   }
   else{
@@ -8269,14 +8065,13 @@ function rastreio(){
     var P_DV1=[0.69,0.92,1.13], ipTxt='', ipFx=null;
     if(dvip!==null && (ccn===null || ccn<45.9 || ccn>75.5)){
       ipTxt = ' IP de '+n2(dvip)+'. '+(ccn===null
-        ? 'Informe o CCN: a referência numérica (Pruksanusak 2014) vale para CCN de 45,9 a 75,5 mm.'
-        : 'CCN fora da faixa observada da referência numérica (45,9–75,5 mm) — IP sem classificação.');
+        ? 'Informe o CCN: a referência vale de 4,59 a 7,55 cm.'
+        : 'A referência vale com CCN de 4,59 a 7,55 cm.');
       ST.rdvip={v:dvip, flag:(ccn===null?'sem-ccn':'fora-faixa')};
     }
     else if(dvip!==null){
       ipFx = dvip>P_DV1[2]?'alto':dvip<P_DV1[0]?'baixo':'ok';
-      ipTxt = ' IP de '+n2(dvip)+(ipFx==='alto'?' — acima do p95 (1,13)':ipFx==='baixo'?' — abaixo do p5 (0,69)':' — entre p5 e p95 (0,69–1,13)')+
-        ', Pruksanusak 2014.';
+      ipTxt = ' IP '+n2(dvip)+(ipFx==='alto'?', acima do p95':ipFx==='baixo'?', abaixo do p5':'')+' (p5 0,69 · p95 1,13).';
       ST.rdvip={v:dvip, flag:ipFx};
     }
     if(dv==='rev'){show(elD,'bad','Onda A reversa','Alterado',
@@ -8307,25 +8102,17 @@ function rastreio(){
       'Informe a idade gestacional para interpretar a tricúspide.','');
   }
   else if(g<11 || g>=14){
-    show(elR,'nt','Fora da janela do rastreio de primeiro trimestre',
-      'O protocolo deste módulo se aplica entre 11+0 e 13+6 semanas.',
-      tr!==null?'Pico de '+tr+' cm/s registrado, sem classificação por este protocolo.':'');
+    show(elR,'nt','Fora da janela do rastreio','Vale de 11+0 a 13+6 semanas',tr!==null?'Pico de '+tr+' cm/s registrado, sem classificação.':'');
   }
   else if((tr===null&&dur==='maior')||(dur==='na'&&tr>60)){   // R15.39: com pico de até 60 cm/s ou duração menor que metade da sístole o critério já não se cumpre; só falta dado quando ele decide
     ST.trInc={v:tr};
-    show(elR,'nt', tr!==null?(tr+' cm/s'):'—','Precisa dos dois critérios',
-      'A FEBRASGO exige pico <b>superior a 60 cm/s</b> e duração ≥ metade da sístole.');
+    show(elR,'nt', tr!==null?(tr+' cm/s'):'—','Precisa dos dois critérios','Pico <b>acima de 60 cm/s</b> em pelo menos metade da sístole.');
   } else {
     // C0-C1C-03 — FMF/FEBRASGO definem velocidade SUPERIOR a 60 cm/s, não >=60.
     var pos = (tr>60 && dur==='maior');
-    if(pos){show(elR,'bad',tr+' cm/s','Regurgitação presente',
-      'Pico <b>superior a 60 cm/s</b> em ≥ metade da sístole. Presente em 55% dos T21, '+
-      '33% dos T18 e 30% dos T13.');
+    if(pos){show(elR,'bad',tr+' cm/s','Regurgitação presente','Pico acima de 60 cm/s em pelo menos metade da sístole. Marcador de T21, T18 e T13.');
       ST.tr={flag:'alt',v:tr};}
-    else{show(elR,'ok',tr!==null?tr+' cm/s':'—','Sem regurgitação significativa',
-      (tr===null||tr>60)?(tr===null?'Duração menor que metade da sístole.':'Pico alto, mas duração menor que metade da sístole.')
-            :'Critério exige velocidade superior a 60 cm/s; fluxo da via de saída chega a '+
-             '50 cm/s nesta fase.');
+    else{show(elR,'ok',tr!==null?tr+' cm/s':'—','Sem regurgitação significativa',(tr===null||tr>60)?(tr===null?'Duração menor que metade da sístole.':'Pico alto, mas duração menor que metade da sístole.'):'normal: até 60 cm/s');
       ST.tr={flag:'ok',v:tr};}
   }
   } // fim do else (VIAB_MODE==='embryo')
@@ -8338,6 +8125,7 @@ function rastreio(){
   (function(){ var a=utLadoBar(d1,gu,'rUtDBar','rUtDMk'), b=utLadoBar(e1,gu,'rUtEBar','rUtEMk');
     utLadoNota('rUtLadoNota',a||b); })();
   var cx=$('rUtCalc'), out=$('rUtV');
+  if(d1===null||e1===null) hide($('rUtRes'));   // R15.40: a caixa do exame anterior ficava na tela depois de apagar o valor ou tocar em "Nova paciente"
   if(d1===null&&e1===null){cx.className='calc';out.textContent='—';ST.rut=null;setBar('rUtBar','rUtMk',null);}
   else if(d1===null||e1===null){
     cx.className='calc wait';out.textContent='falta o lado '+(d1===null?'direito':'esquerdo');
@@ -8393,7 +8181,7 @@ function pintaDesc(){
   var el=$('descRes'), v=descV(); $('descVBox').style.display=(CTX==='B'&&VIAB_MODE!=='none')?'':'none'; $('vDescMed').style.display=(v==='pres')?'':'none';
   if(v!=='pres'){ hide(el); return; }
   var a=val('vDa'), b=val('vDb'); show(el,'wr',(a!==null&&b!==null)?n1(Math.max(a,b))+' x '+n1(Math.min(a,b))+' cm':'Descolamento','Vai para o corpo e a conclusão do laudo'+(descSug()?', com controle em 2 a 4 semanas':''),
-    (a===null||b===null?'Meça a área em dois eixos. ':'')+($('vDpro').value==='g'?'Hematoma grande: perda de 19%, contra 8% no pequeno (Bennett 1996). ':'')+'Descreva também o sangramento, se houver.'); }
+    (a===null||b===null?'Meça a área em dois eixos. ':'')+($('vDpro').value==='g'?'Hematoma grande: perda de 19%, contra 8% no pequeno. ':'')+'Descreva também o sangramento, se houver.'); }
 function vvTxt(){ var v=$('vVV').value; return v==='ok'?', com vesícula vitelina e sem embrião identificável':v==='nv'?', sem vesícula vitelina nem embrião identificáveis':', sem embrião identificável'; }
 function prazoSaco(){ var v=$('vVV').value; return v==='ok'?'após 11 dias':v==='nv'?'após 14 dias':'em 11 a 14 dias'; }   // FEBRASGO nº 63 e Femina 2025: 11 dias com vesícula, 14 sem
 function semSaco(){   // cavidade sem saco gestacional
@@ -8471,8 +8259,7 @@ function viabilidade(){
       } else if(semB){
         ST.tri1={cls:'suspeito',ccn:null,via:via,txt:concepto(1)+' sem atividade cardíaca detectável; comprimento cabeça-nádegas '+
           'não medido — a medida é necessária para aplicar o critério dimensional (SRU/Doubilet).'};
-        show(el,'wr','CCN não medido','Sem atividade cardíaca',
-          'Meça o comprimento cabeça-nádegas: o critério dimensional (SRU/Doubilet) depende dele e da via.');
+        show(el,'wr','CCN não medido','Sem atividade cardíaca','Meça o comprimento cabeça-nádegas: o diagnóstico depende dele e da via.');
       } else hide(el);
       return;
     }
@@ -8481,21 +8268,15 @@ function viabilidade(){
       hide(tl);return;
     }
     if(ccn>120){
-      show(el,'nt',cmTL(ccn),'Fora do domínio da referência',
-        'Hadlock 1992 cobre CCN de 0,2 a 12,0 cm. Acima disso a datação é pela biometria.');
+      show(el,'nt',cmTL(ccn),'Fora da faixa da referência','A referência vai de 0,2 a 12,0 cm. Acima disso, date pela biometria.');
       hide(tl);return;
     }
     var gp=igPorCCN(ccn); ST.rccn={ccn:ccn,g:gp};
-    var dp='Hadlock 1992 · domínio 0,2–12,0 cm';
+    var dp='', DP=[];   // R15.40: fórmula, domínio e a comparação com Robinson & Fleming (histórica) ficam no "?"
     // acima de ~8,4 cm a IG passa de 14 semanas: a biometria vira o método de escolha
-    if(ccn>84) dp='<b>Acima de 8,4 cm o CCN deixa de ser o método de escolha</b> — '+
-      'a partir de 14 semanas a datação é pela biometria (DBP, CC, CA e fêmur). '+
-      'A equação de Hadlock 1992 cobre até 12,0 cm, mas este valor sugere idade fora do '+
-      'primeiro trimestre. '+dp;
-    var gl=igPorCCN_legado(ccn), dl=Math.abs(gp-gl);
-    if(dl>=0.5 && ccn<=84) dp+=' · Robinson &amp; Fleming daria '+sdT(gl)+' (referência histórica)';
-    if(g!==null){var dd=Math.abs(gp-g); dp+=' · sua datação: '+sdT(g)+(dd>=1?(' (diferença de '+sdT(dd)+')'):'');}
-    if(ccn<45) dp+=' · rastreio de aneuploidias só a partir de 4,5 cm';
+    if(ccn>84) DP.push('<b>Acima de 8,4 cm, date pela biometria</b> (DBP, CC, CA e fêmur)');
+    if(g!==null){var dd=Math.abs(gp-g); DP.push('sua datação: '+sdT(g)+(dd>=1?(' (diferença de '+sdT(dd)+')'):''));}
+    dp=DP.join(' · ');
 
     if(semB){
       /* C0-C1B-02 e R15.30 — limiar dimensional: >= 15 mm fecha em qualquer via; de 7 a 14,9 mm depende da via; < 7 mm repete. */
@@ -8508,8 +8289,7 @@ function viabilidade(){
           'cardíaca detectável — achado diagnóstico de perda gestacional precoce ('+obN+'), '+formaPerda()+fimPerda();
         ST.tri1={cls:'perda',ccn:ccn,via:via,txt:txtPerda};
         show(el,'bad',sdT(gp),obN.charAt(0).toUpperCase()+obN.slice(1),
-          'CCN de '+cmTL(ccn)+' sem atividade cardíaca'+(viaTxt?' por via '+viaTxt:'')+'. Preenche critério '+
-          'diagnóstico da SRU/Doubilet, adotado pela FEBRASGO '+(ccn>=15?'(≥ 1,5 cm vale em qualquer via).':'(≥ 0,7 cm por via transvaginal).')+feE);
+          'CCN de '+cmTL(ccn)+' sem atividade cardíaca'+(viaTxt?' por via '+viaTxt:'')+': fecha o diagnóstico '+(ccn>=15?'(1,5 cm ou mais vale em qualquer via).':'(0,7 cm ou mais por via transvaginal).')+feE);
         show(tl,'nt','Para o laudo','',txtPerda);
       } else if(ccn<7){
         var txtSusp=pre+' com CCN de '+mmTL(ccn)+', sem atividade '+
@@ -8530,10 +8310,7 @@ function viabilidade(){
           'CCN de '+mmTL(ccn)+', abaixo do critério transabdominal (15 mm), '+
           'não permitindo diagnóstico definitivo por este achado isolado. Sugere-se complementação por via transvaginal.';
         ST.tri1={cls:'suspeito',ccn:ccn,via:via,txt:txtTA};
-        show(el,'wr',sdT(gp),'Suspeito — avaliação transvaginal necessária',
-          'Por via transabdominal isolada, a SRU/Doubilet só admite diagnóstico com embrião '+
-          '≥ 1,5 cm. O corte de 0,7 cm é <b>transvaginal</b> e não é transportável. '+
-          'A avaliação transvaginal é necessária para aplicar os critérios formais.'+feE);
+        show(el,'wr',sdT(gp),'Suspeito — avaliação transvaginal necessária','Por via abdominal, só fecha com embrião de 1,5 cm ou mais. O corte de 0,7 cm é <b>transvaginal</b>.'+feE);
         show(tl,'nt','Para o laudo','',txtTA);
       }
     } else if(bcf==='pres'){
@@ -8558,8 +8335,7 @@ function viabilidade(){
       var txtNaBcf=concepto(1)+' com CCN de '+mmTL(ccn)+'.';   // R14.47: sem instrução no laudo — o aviso fica no Confira
       ST.tri1={cls:'na-bcf',ccn:ccn,txt:txtNaBcf};
       show(el, ccn>84?'wr':'nt', sdT(gp),
-        ccn>84?'Datado, mas fora da faixa de uso do CCN':'Atividade cardíaca não avaliada',
-        dp+' Confirme presença ou ausência de atividade cardíaca para completar a avaliação.');
+        ccn>84?'Datado, mas fora da faixa de uso do CCN':'Atividade cardíaca não avaliada','Marque se há atividade cardíaca.'+(dp?' '+dp.charAt(0).toUpperCase()+dp.slice(1)+'.':''));
       show(tl,'nt','Para o laudo','',txtNaBcf);
       if(ccn<=84) bt1.style.display='';
     }
@@ -8574,8 +8350,7 @@ function viabilidade(){
          diagnóstico; por isso vale em qualquer via, e na abdominal a repetição é por via transvaginal. */
       else if(cmpMedida(dif,5)<0){
         show(rel,'wr','Saco gestacional pequeno para o embrião','Diferença menor que 0,5 cm',
-          base+'. Achado suspeito (SRU/Doubilet), não diagnóstico: com batimento presente, 15 de 16 evoluíram para perda em Bromley 1991; em série não selecionada, '+
-          'ao menos 6 de 17 seguiram normais (Rowling 1997). Repetir em 7 a 10 dias'+(via==='ta'?', por via transvaginal':'')+'.');
+          base+'. Achado suspeito, não diagnóstico. Repetir em 7 a 10 dias'+(via==='ta'?', por via transvaginal':'')+'.');
         ST.rel={flag:'peq',dif:dif,via:via};}
       else{show(rel,'ok','Relação adequada','Diferença de 0,5 cm ou mais',base+'.');
         ST.rel={flag:'ok',dif:dif};}
@@ -8601,7 +8376,7 @@ function viabilidade(){
     var txtDsv='Saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+'.';
     ST.tri1={cls:'indeterminado',via:null,precisaVia:true,txt:txtDsv};
     show(el,'wr',cmTL(d),'O diagnóstico depende da via',
-      'Os cortes de 1,6 e 2,5 cm são <b>transvaginais</b> (SRU/Doubilet, FEBRASGO). '+igSacoTxt(gs)+viaPede());
+      'Os cortes do saco (1,6 e 2,5 cm) são <b>transvaginais</b>. '+igSacoTxt(gs)+viaPede());
     show(tl,'nt','Para o laudo','',txtDsv);
     return;
   }
@@ -8609,10 +8384,7 @@ function viabilidade(){
     var txtDta='Exame transabdominal: saco gestacional com diâmetro médio de '+cmTL(d)+vvTxt()+', não '+
       'permitindo diagnóstico definitivo por esta via isolada. Sugere-se complementação por via transvaginal.';
     ST.tri1={cls:'indeterminado',via:'ta',txt:txtDta};
-    show(el,'wr',cmTL(d),'Avaliação transvaginal necessária',
-      'Os critérios implementados de DMSG são os critérios <b>transvaginais</b> da SRU/Doubilet; '+
-      'avaliação transvaginal é necessária antes de atribuir diagnóstico formal pelo DMSG. '+
-      igSacoTxt(gs));
+    show(el,'wr',cmTL(d),'Avaliação transvaginal necessária','Os cortes do saco são <b>transvaginais</b>: complemente antes de concluir. '+igSacoTxt(gs));
     show(tl,'nt','Para o laudo','',txtDta);
     return;
   }
@@ -8621,9 +8393,7 @@ function viabilidade(){
       ' — achado diagnóstico de perda gestacional precoce (gestação anembrionada), '+formaPerda()+fimPerda();
     $('coloVBox').style.display='';
     ST.tri1={cls:'perda',via:'tv',txt:txtPerdaSaco};
-    show(el,'bad',cmTL(d),'Gestação anembrionada',
-      'DMSG ≥ 2,5 cm sem embrião por via transvaginal preenche critério diagnóstico da '+
-      'SRU/Doubilet.');
+    show(el,'bad',cmTL(d),'Gestação anembrionada','Saco de 2,5 cm ou mais sem embrião, por via transvaginal: fecha o diagnóstico.');
     show(tl,'nt','Para o laudo','',txtPerdaSaco);
     return;
   }
@@ -8633,8 +8403,7 @@ function viabilidade(){
       vvTxt()+'. Achado suspeito, sem critério diagnóstico. '+
       'Sugere-se nova ultrassonografia em 7 a 10 dias.';
     ST.tri1={cls:'suspeito',via:'tv',txt:txtSuspSaco};
-    vd='Entre 1,6 e 2,4 cm sem embrião não fecha diagnóstico por via transvaginal '+
-      '(SRU/Doubilet) — reavaliação em 7 a 10 dias. '+vd;
+    vd='De 1,6 a 2,4 cm sem embrião ainda não fecha diagnóstico. '+vd;
     show(tl,'nt','Para o laudo','',txtSuspSaco);
   } else { vc='nt'; vt='Repetir '+prazoSaco();
     var txtInicial=txtIni;
@@ -8648,9 +8417,7 @@ function viabilidade(){
 /* C0-C1B-08: texto único da estimativa informativa pelo DMSG. ST.saco.g continua
    disponível para exibição, mas nunca vira origem formal de IG/DPP. */
 function igSacoTxt(gs){
-  return 'IG estimada: <b>'+sdT(gs)+'</b> · <b>apenas informativa</b> — estimativa histórica '+
-    'aproximada pelo DMSG (Nyberg 1985); não usar para estabelecer DPP (ACOG/AIUM/SMFM). '+
-    'Assim que houver embrião, date pelo CCN.';
+  return 'IG estimada: <b>'+sdT(gs)+'</b>, só informativa. Com embrião, date pelo CCN.';
 }
 
 /* ---- comparação com exame anterior ---- */
@@ -8692,7 +8459,7 @@ function segAnterior(){
     }
     if(viaAt!=='tv' && ccnAt!==null && ccnAt>=15){
       show(el,'bad','Perda gestacional precoce','Cessação de atividade cardíaca previamente documentada',
-        (viaAt==='ta'?'Exame transabdominal com embrião':'Embrião')+' ≥ 1,5 cm — o critério vale em qualquer via (SRU).');
+        (viaAt==='ta'?'Exame transabdominal com embrião':'Embrião')+' de 1,5 cm ou mais: vale em qualquer via.');
       ST.tri1={cls:'perda', reason:'previous_cardiac_activity', via:viaAt,
         txt:(viaAt==='ta'?'Por via transabdominal, '+concepto(0):concepto(1))+' com CCN de '+mmT(ccnAt)+' sem atividade cardíaca '+
           'no exame atual, após atividade cardíaca previamente documentada — achado '+
@@ -8701,14 +8468,10 @@ function segAnterior(){
       return;
     }
     if(viaAt==='ta'){
-      show(el,'wr','Confirmação transvaginal necessária','Atividade cardíaca previamente documentada, ausente agora',
-        'Por via transabdominal isolada a ausência só é diagnóstica com embrião ≥ 1,5 cm. '+
-        'Confirme por via transvaginal antes de concluir.');
+      show(el,'wr','Confirmação transvaginal necessária','Atividade cardíaca previamente documentada, ausente agora','Por via abdominal, a ausência só é diagnóstica com embrião de 1,5 cm ou mais. Confirme por via transvaginal.');
       return;
     }
-    show(el,'nt','Informe a via de aquisição','Atividade cardíaca previamente documentada, ausente agora',
-      'Informe a via de aquisição para aplicar o critério diagnóstico — a qualidade técnica '+
-      'da ausência depende da via.');
+    show(el,'nt','Informe a via do exame','Atividade cardíaca previamente documentada, ausente agora','O critério depende da via.');
     return;
   }
   var lim=(t==='sacsem')?14:11;
@@ -8721,10 +8484,7 @@ function segAnterior(){
   // a atividade cardíaca ainda não avaliada, o prazo temporal sozinho podia fechar
   // "perda gestacional precoce" sem saber se há ou não batimentos agora.
   if(embVisto && bcf===''){
-    show(el,'nt','Atividade cardíaca atual não avaliada','Avalie antes de aplicar o critério temporal',
-      'Há embrião neste exame, mas a atividade cardíaca ainda não foi registrada — '+
-      'preencha o campo "Atividade cardíaca" antes de aplicar o critério de prazo em relação '+
-      'ao exame anterior.');
+    show(el,'nt','Atividade cardíaca atual não avaliada','Há embrião neste exame','Marque a atividade cardíaca deste exame antes de comparar com o anterior.');
     return;
   }
   /* C0-C1B-04: sem TV nos dois exames o critério temporal não fecha. Não inferir via. */
@@ -8732,17 +8492,12 @@ function segAnterior(){
     var falta=[];
     if(viaAt!=='tv') falta.push(viaAt==='ta'?'o exame atual é transabdominal':'a via do exame atual não foi informada');
     if(viaAnt!=='tv') falta.push(viaAnt==='ta'?'o exame anterior é transabdominal':'a via do exame anterior não foi informada');
-    show(el,'nt','Critério temporal não aplicável','Documentação de técnica insuficiente',
-      'Os prazos de 14 e 11 dias vêm da Table 2 da SRU/Doubilet, que é <b>transvaginal</b>, '+
-      'e exigem via transvaginal nos dois exames — aqui, '+falta.join(' e ')+'. '+
-      'A documentação de técnica não permite aplicar formalmente o critério transvaginal.');
+    show(el,'nt','Critério temporal não aplicável','Falta a via dos exames','Os prazos de 14 e 11 dias exigem via transvaginal nos dois exames. Aqui, '+falta.join(' e ')+'.');
     return;
   }
   if(dias>=lim){
     show(el,'bad','Perda gestacional precoce','Prazo de '+lim+' dias ultrapassado',
-      'Ausência de embrião com atividade cardíaca após '+dias+' dias de um saco '+
-      (t==='sacsem'?'sem':'com')+' vesícula vitelina, com avaliação transvaginal nos dois '+
-      'exames — preenche critério diagnóstico da SRU/Doubilet.');
+      'Sem embrião com atividade cardíaca '+dias+' dias depois de um saco '+(t==='sacsem'?'sem':'com')+' vesícula vitelina, por via transvaginal nos dois exames: fecha o diagnóstico.');
     /* R15.7: se a medida já fechou perda (texto mais específico, com o CCN), ele é mantido no laudo. */
     if(!(ST.tri1 && ST.tri1.cls==='perda')) ST.tri1={cls:'perda', reason:'temporal_sru', dias:dias, tipoExameAnterior:t, via:'tv',
       txt:'Por via transvaginal, ausência de embrião com atividade cardíaca após '+dias+
@@ -8951,7 +8706,7 @@ function igPorCampo(){
     if(par[0]==='bCA'&&ST.ca){
       el.textContent=txt+' · '+rotCA().p;
       if(ST.ca.flag==='baixo3') el.className='igp mto';
-      else if(ST.ca.flag==='baixo10'||ST.ca.flag==='alto') el.className='igp dif';
+      else if(ST.ca.flag==='baixo10'||ST.ca.flag==='alto'||ST.ca.acima90) el.className='igp dif';
       // 'alto' (CA > p97) estava só vazando pela heurística de IG removida acima —
       // o card próprio da CA já trata 'alto' e 'baixo10' na mesma cor ('wr'); agora
       // igPorCampo() replica essa mesma fonte validada, não mais a heurística.
@@ -9127,7 +8882,7 @@ function discordancia(){
   var formalComparavel = (MODO==='bio' && o.modo==='bio') || (MODO==='dir' && o.modo==='dir');
   ST.disc={v:disc, formalComparavel:formalComparavel,
            metodoAtual:MODO, metodoOutro:o.modo};
-  var ENC=' <b>ISUOG 2025:</b> discordância de 25% ou mais — encaminhar à medicina fetal.';
+  var ENC=' <b>Encaminhar à medicina fetal.</b>';
   if(discCat(disc)===2){
     if(formalComparavel)
       show(el,'bad',discFmt(disc),'Discordância importante',
@@ -9140,7 +8895,7 @@ function discordancia(){
   }
   else if(discCat(disc)===1)
     show(el,'wr',discFmt(disc),'Discordância de risco',
-      det+' <b>ISUOG 2025:</b> a partir de 20% o risco de desfecho adverso aumenta — vigilância mais próxima.');
+      det+' A partir de 20% o risco aumenta: vigilância mais próxima.');
   else
     show(el,'ok',discFmt(disc),'Discordância dentro do esperado',det);
 }
@@ -9159,7 +8914,7 @@ function seletiva(){
   var cor=corGem(), mc=gemMC(cor), g=getGA();
   var o=fetoOutro(), meu=ST.pfe, f0=FETO, f1=fOutro();
   var ressalva=' As curvas são de <b>feto único</b> — os percentis aqui são aproximação.';
-  var ENC=' <b>ISUOG 2025:</b> encaminhar à medicina fetal.';
+  var ENC=' <b>Encaminhar à medicina fetal.</b>';
   var Q={}; Q[f0]=(meu&&meu.q!==null&&meu.q!==undefined)?meu.q:null; Q[f1]=(o&&o.q!==null&&o.q!==undefined)?o.q:null;
   function abaixo(lim){ return ['A','B'].filter(function(f){return Q[f]!==null&&Q[f]<lim;}); }
   function dosFetos(L){ return L.length===2 ? 'dos fetos A e B' : 'do feto '+L[0]; }
@@ -9184,7 +8939,7 @@ function seletiva(){
     var falt=(fM&&fO)?'dos fetos A e B':('do feto '+(fM?f0:f1));
     ST.sfgrNulo='biometria'; ST.sfgrNuloF=falt;
     show(el,'nt','Restrição seletiva','Falta a biometria '+falt,
-      'Preencha os dois fetos para aplicar os critérios de Khalil 2019.');
+      'Preencha os dois fetos para aplicar os critérios.');
     return;
   }
   /* "Quem é o menor" — 4 estados (MICROFIX B3/GEM-P0-02): 'atual'/'outro' só com pesos do mesmo
@@ -9257,8 +9012,8 @@ function seletiva(){
     if(ambosSga){
       ST.sfgr={cls:'both-sga-overlap',crit:critIso,falta:[],completa:true,feto:alvo,inicio:inicio(),grat:gratacos(alvo),enc:true};
       show(el,'wr','Os dois pequenos + critério de restrição seletiva','Sobreposição de nomenclatura — decisão clínica',
-        'Os dois fetos têm PFE abaixo do p10 (ISUOG 2025: <b>pequenos para a idade gestacional</b>). '+
-        'Os critérios de <b>restrição seletiva</b> (Khalil 2019) também fecham: '+critIso.join(' + ')+
+        'Os dois fetos têm PFE abaixo do p10 (<b>pequenos para a idade gestacional</b>). '+
+        'Os critérios de <b>restrição seletiva</b> também fecham: '+critIso.join(' + ')+
         '. A escolha entre as duas classificações é clínica.'+ENC+ressalva);
       return;
     }
@@ -9300,7 +9055,7 @@ function seletiva(){
     ST.sfgr={cls:clsF,crit:C,falta:falta,completa:true,feto:alvo2,inicio:inicio(),grat:gratacos(alvo2),enc:true};
     if(ambosSga)
       show(el,'wr','Os dois pequenos + critérios de restrição seletiva','Sobreposição de nomenclatura — decisão clínica',
-        'Os dois fetos têm PFE abaixo do p10 (ISUOG 2025: <b>pequenos para a idade gestacional</b>). '+
+        'Os dois fetos têm PFE abaixo do p10 (<b>pequenos para a idade gestacional</b>). '+
         'Os critérios de restrição seletiva ('+rot+') também fecham: '+C.join(' + ')+
         '. A escolha entre as duas classificações é clínica.'+ENC+ressalva);
     else
@@ -9389,23 +9144,23 @@ function gemSintese(){
   var o=fetoOutro(), f0=FETO, f1=fOutro();
   var temOutro=!!(o && o.w!==null);
   var temPesos=!!(ST.pfe && temOutro);   // R15.5 (N13): só discordância e restrição seletiva dependem dos dois pesos
-  var I=[], T_=ST.gemT||{}, s=ST.sfgr, cor=corGem(), ENC=' Encaminhar à medicina fetal (ISUOG 2025).';
+  var I=[], T_=ST.gemT||{}, s=ST.sfgr, cor=corGem(), ENC=' Encaminhar à medicina fetal.';
   function it(c,t,sub,d){ I.push({c:c,t:t,s:sub||'',d:d||''}); }
   if(T_.la){ var L=T_.la, lt='Feto '+L.don+' '+laFmt(L.dDon)+' cm · Feto '+L.rec+' '+laFmt(L.dRec)+' cm';
     if(L.st==='stff') it('bad','Transfusão feto-fetal — critério presente','Feto '+L.don+' doador ('+laFmt(L.dDon)+' cm) · Feto '+L.rec+' receptor ('+laFmt(L.dRec)+' cm)',
-      'FEBRASGO 2023: maior bolsão do doador < 2 cm e do receptor > 8 cm.'+(L.q3.length?' <b>Doppler crítico no feto '+L.q3.join(' e no feto ')+'</b> — critério de estágio III de Quintero.':'')+
-      ' Estadiamento completo pelo especialista (bexiga do doador, Doppler, hidropisia).'+(L.eur?' Pela ISUOG (Europa), após 20 semanas o receptor precisaria de 10 cm ou mais.':'')+' Encaminhar com urgência à medicina fetal.');
+      'Maior bolsão do doador abaixo de 2 cm e do receptor acima de 8 cm.'+(L.q3.length?' <b>Doppler crítico no feto '+L.q3.join(' e no feto ')+'</b> — critério de estágio III de Quintero.':'')+
+      ' Estadiamento completo pelo especialista (bexiga do doador, Doppler, hidropisia).'+(L.eur?' No critério europeu, depois de 20 semanas o receptor precisaria de 10 cm ou mais.':'')+' Encaminhar com urgência à medicina fetal.');
     else if(L.st==='stff-lim') it('wr','Transfusão feto-fetal — limítrofe',lt,
-      'Valor exatamente no corte: a FEBRASGO exige doador < 2 cm e receptor > 8 cm; a ISUOG 2025 aceita ≤ 2 e ≥ 8. Repita a medida e reavalie em curto prazo.');
+      'Valor exatamente no corte (2 e 8 cm). Repita a medida e reavalie em curto prazo.');
     else it('wr','Discordância de líquido entre os fetos',lt+' (diferença ≥ 4 cm)',
-      'Sem critério de transfusão feto-fetal. ISUOG 2025: seguimento semanal no início, para excluir progressão.');
+      'Sem critério de transfusão feto-fetal. Seguimento semanal no início, para excluir progressão.');
   }
   if(T_.taps){ var P=T_.taps, pt='Feto '+P.don+' '+fxMoM(P.mDon)+' MoM (doador) · Feto '+P.rec+' '+fxMoM(P.mRec)+' MoM (receptor)';
     if(P.est) it('bad','TAPS — estágio '+(P.est3?3:P.est),pt,
-      'FEBRASGO 2023: estágio 1 > 1,5 e < 1,0 MoM; estágio 2 > 1,7 e < 0,8 MoM'+(P.est3?'; Doppler crítico no doador (diástole umbilical zero/reversa ou ducto alterado) = estágio 3':'')+
+      'Estágio 1: acima de 1,5 e abaixo de 1,0 MoM; estágio 2: acima de 1,7 e abaixo de 0,8 MoM'+(P.est3?'; Doppler crítico no doador (diástole umbilical zero/reversa ou ducto alterado) = estágio 3':'')+
       '. Hidropisia (estágio 4) e óbito (estágio 5) não são registrados no app'+
       '. Outros sinais: placenta com ecogenicidade e espessura diferentes entre os territórios, fígado do receptor em "céu estrelado".'+ENC);
-    else it('bad','TAPS pelo consenso Delphi (ISUOG 2025)',pt,'Preenche o critério do consenso Delphi citado pela ISUOG 2025 (doador ≥ 1,5 e receptor ≤ 0,8 MoM, ou diferença ≥ 1,0 MoM), sem preencher o par de valores da FEBRASGO 2023 usado para o estágio. Confirme a medida.'+ENC);
+    else it('bad','TAPS pelo consenso Delphi',pt,'Doador com 1,5 MoM ou mais e receptor com 0,8 ou menos, ou diferença de 1,0 MoM ou mais. Não preenche os valores usados para o estágio. Confirme a medida.'+ENC);
   }
   if(gemMC(cor) && T_.mom){   // entrada por exceção: PSV alta num feto e o outro em branco
     [f0,f1].forEach(function(f){ var x=T_.mom[f], y=T_.mom[f==='A'?'B':'A'];
@@ -9415,7 +9170,7 @@ function gemSintese(){
   if(cor==='mc' && T_.mbv){
     [f0,f1].forEach(function(f){ var x=T_.mbv[f], y=T_.mbv[f==='A'?'B':'A'], of=(f==='A'?'B':'A');
       if(x!==null && y===null && (cmpMedida(x,2)<=0 || cmpMedida(x,8)>=0)) it('wr','Bolsão '+(cmpMedida(x,2)<=0?'baixo':'alto')+' no feto '+f+' — meça o outro','Monocoriônica: transfusão feto-fetal',
-        'Meça o maior bolsão do feto '+of+' (FEBRASGO 2023: doador < 2 cm e receptor > 8 cm).'); });
+        'Meça o maior bolsão do feto '+of+'. Critério: doador abaixo de 2 cm e receptor acima de 8 cm.'); });
   }
   if(!temPesos){
     if(!I.length){
@@ -9433,13 +9188,13 @@ function gemSintese(){
       it('bad','Restrição seletiva — Feto '+s.feto,sub.join(' · '),'Critérios no cartão "Restrição seletiva", no peso fetal.'+(s.grat&&!s.grat.t?' '+s.grat.txt+'.':'')+ENC); }
     else if(s.cls==='sfgr-solitario-pendente') it('bad','Feto '+s.feto+' com PFE abaixo do p3','Critério solitário de restrição seletiva','Falta o outro feto para completar.'+ENC);
     else if(s.cls==='both-sga-overlap') it('wr','Os dois pequenos + critério de restrição seletiva','Classificação clínica',s.crit.join(' + ')+'.'+ENC);
-    else if(s.cls==='both-sga') it('wr','Os dois fetos pequenos para a idade gestacional','PFE abaixo do p10 nos dois (ISUOG 2025)',ENC.trim());
+    else if(s.cls==='both-sga') it('wr','Os dois fetos pequenos para a idade gestacional','PFE abaixo do p10 nos dois',ENC.trim());
     else if(s.cls==='parcial') it('wr','Um critério de restrição seletiva',s.crit[0],(s.falta.length?'Falta avaliar: '+s.falta.join('; ')+'.':'Não fecha o consenso.')+(s.enc?ENC:''));
     else if(s.cls==='incompleto') it('nt','Restrição seletiva — avaliação incompleta','Nenhum critério presente até agora','Falta avaliar: '+s.falta.join('; ')+'.');
   } else if(ST.sfgrNulo==='corion') it('nt','Corionicidade não informada','Necessária para os critérios gemelares','Define os critérios de restrição seletiva e o rastreio de transfusão feto-fetal e TAPS na monocoriônica.');
-  if(cor==='mcma') it('wr','Monocoriônica monoamniótica','Centro terciário','ISUOG 2025: acompanhar em centro com experiência; o entrelaçamento de cordões é quase universal.');
+  if(cor==='mcma') it('wr','Monocoriônica monoamniótica','Centro terciário','Acompanhar em centro com experiência: o entrelaçamento de cordões é quase universal.');
   if(ST.disc && discCat(ST.disc.v)===1 && !(s && (s.cls==='sfgr'||s.cls==='both-sga-overlap')))
-    it('wr','Discordância de peso de risco ('+discFmt(ST.disc.v)+')','ISUOG 2025: a partir de 20%','Vigilância mais próxima (Doppler da umbilical).');
+    it('wr','Discordância de peso de risco ('+discFmt(ST.disc.v)+')','A partir de 20%','Vigilância mais próxima (Doppler da umbilical).');
   var achF={}; achF[f0]=GEM_ACH?GEM_ACH.A:[]; achF[f1]=(CONCL_OUTRO&&CONCL_OUTRO.ach)?CONCL_OUTRO.ach:[];
   var alF={}; alF[f0]=GEM_ACH?GEM_ACH.AL:[]; alF[f1]=(CONCL_OUTRO&&CONCL_OUTRO.al)?CONCL_OUTRO.al:[];
   var segF={}; segF[f0]=!!(ST.seg&&ST.seg.nivel>=3); segF[f1]=!!(CONCL_OUTRO&&CONCL_OUTRO.seg);
@@ -9564,7 +9319,7 @@ function runNucleo(){
   (function(){ var gL=getGA(), a=utLadoBar(val('utD'),gL,'utDBar','utDMk'), b=utLadoBar(val('utE'),gL,'utEBar','utEMk');
     utLadoNota('utLadoNota',a||b); })();
   uterinaMediaV(utMedia(),getGA(),'utRes','utBar','utMk','ut');
-  proporcoes();velocidade();datasGestacao();liquido();estruturas();structInline();caPercentil();ccAval();
+  proporcoes();igpMostra();velocidade();datasGestacao();liquido();estruturas();structInline();caPercentil();ccAval();
   cpr();psvAcm();incisura();pintaInc();ducto();dopplerIntegrado();sequencia();fcf1();fcf2();viabilidade();segAnterior();rastreio(); if(ondaA('rDV','pos',rdvQuadro())) rastreio(); avisaRdv();
   renderUtRefSensitivity(); if(curvaUt(utGA())!==UT_VISTA) renderCurvaUt();
   // P0-06 (auditoria 2026-09-15) — discordancia() e seletiva() PRECISAM rodar antes de
@@ -10099,7 +9854,7 @@ var AJUDA={
   o:'Espaço líquido entre o vérmis cerebelar e o osso occipital.',
   m:'Corte axial transcerebelar, na linha média: da borda posterior do vérmis à face interna do occipital.',
   c:'Normal de <b>2 a 10 mm (0,2 a 1,0 cm)</b>. Abaixo de 2 mm: obliterada · acima de 10 mm: aumentada. FEBRASGO, US morfológica do 2º trimestre (<i>Femina</i> 2025;53(6):821-30), conferido no texto.',
-  a:'Corte inclinado demais (semicoronal) aumenta falsamente a cisterna; os septos finos dentro dela são normais. <b>Obliterada:</b> vá para a coluna — espinha bífida aberta (cerebelo em banana, crânio em limão). <b>Aumentada:</b> o vérmis está presente e íntegro? Diferencial: megacisterna magna, cisto da bolsa de Blake, Dandy-Walker.'},
+  a:'Corte inclinado demais (semicoronal) aumenta falsamente a cisterna; os septos finos dentro dela são normais. <b>Obliterada:</b> vá para a coluna — espinha bífida aberta (cerebelo em banana, crânio em limão). <b>Aumentada:</b> o vérmis está presente e íntegro? Diferencial: megacisterna magna, cisto da bolsa de Blake, Dandy-Walker. Cisterna obliterada com cerebelo em banana aparece em até 97% das espinhas bífidas abertas.'},
  ePrg:{t:'Prega nucal (2º trimestre)',
   o:'Espessura dos tecidos moles da nuca: marcador de aneuploidia do 2º trimestre.',
   m:'Corte transcerebelar (cavum, cerebelo e occipital visíveis): da borda externa do osso occipital à borda externa da pele.',
@@ -10123,8 +9878,8 @@ var AJUDA={
  eBex:{t:'Bexiga (megacistia)',
   o:'Diâmetro longitudinal da bexiga: a megacistia sugere obstrução urinária baixa.',
   m:'Corte sagital mediano: do domo ao colo vesical.',
-  c:'1º trimestre: megabexiga <b>acima de 6 mm</b> (FEBRASGO, US no 1º trimestre, nº 63); grupos de risco de Liao et al. a partir de 7 mm (7 a 15 mm e acima de 15 mm, grave). 2º e 3º trimestres (Maizels 2004): <b>normal até IG em semanas + 2 mm</b>; daí até IG + 12 mm, aumentada — confirme se esvazia; <b>megacistia maior que IG em semanas + 12 mm</b>. Não há corte único aceito depois do 1º trimestre (SMFM 2021): o que mais pesa é a bexiga não esvaziar em cerca de 40 minutos (ERKNet 2022). Parede espessada acima de 3 mm (SMFM 2021).',
-  a:'A bexiga enche e esvazia durante o exame: confirme que <b>não esvazia</b> antes de concluir; se esvaziar, marque "Aspecto normal". <b>Se aumentada:</b> uretra posterior (sinal da fechadura), parede, hidronefrose, líquido amniótico e sexo fetal.'},
+  c:'1º trimestre: megabexiga <b>acima de 6 mm</b> (FEBRASGO, US no 1º trimestre, nº 63); grupos de risco de Liao et al. a partir de 7 mm (7 a 15 mm: defeito cromossômico em cerca de 24–25% e, com cariótipo normal, resolução em cerca de 90%; acima de 15 mm, grave: 10–11% e nenhuma resolução espontânea). De 6 a 7 mm não há risco publicado só para a faixa. 2º e 3º trimestres (Maizels 2004): <b>normal até IG em semanas + 2 mm</b>; daí até IG + 12 mm, aumentada — confirme se esvazia; <b>megacistia maior que IG em semanas + 12 mm</b>. Não há corte único aceito depois do 1º trimestre (SMFM 2021): o que mais pesa é a bexiga não esvaziar em cerca de 40 minutos (ERKNet 2022). Parede espessada acima de 3 mm (SMFM 2021).',
+  a:'A bexiga enche e esvazia durante o exame: confirme que <b>não esvazia</b> antes de concluir; se esvaziar, marque a bexiga como "normal". Oligoâmnio aparece em cerca de 45% das megacistias e prediz hipoplasia pulmonar. <b>Se aumentada:</b> uretra posterior (sinal da fechadura), parede, hidronefrose, líquido amniótico e sexo fetal.'},
  eUre:{t:'Ureter',
   o:'Ureter visível atrás da bexiga indica dilatação.',
   m:'Corte transversal ou parassagital da pelve, atrás da bexiga: maior diâmetro.',
@@ -10168,7 +9923,7 @@ var AJUDA={
  plOI:{t:'Placenta e orifício interno',
   o:'Distância da borda inferior da placenta ao orifício interno do colo: define a placenta prévia.',
   m:'A via transvaginal é o padrão-ouro: da borda placentária ao orifício interno. Se recobre, meça do orifício interno até a borda que passou para o outro lado. Com o colo fechado, “parcialmente” é difícil de afirmar: na dúvida, deixe sem marcar e meça. Pela via abdominal, a bexiga cheia comprime o segmento inferior e pode simular prévia.',
-  c:'FEBRASGO 2025: borda <b>a 20 mm ou menos</b> do orifício interno, ou recobrindo = prévia. Antes de 16 semanas: sem classificação. De 16 a 27+6: suspeita, reavaliar por via transvaginal com 32 semanas. A partir de 28 semanas: placenta prévia.',
+  c:'FEBRASGO 2025: borda <b>a 20 mm ou menos</b> do orifício interno, ou recobrindo = prévia (na FEBRASGO 2018 e no RCOG, sem recobrir = "inserção baixa"). Antes de 16 semanas: sem classificação. De 16 a 27+6: suspeita, reavaliar por via transvaginal com 32 semanas. A partir de 28 semanas: placenta prévia.',
   a:'Contração do segmento inferior também simula prévia — repita depois de alguns minutos. <b>Se prévia com cesárea anterior:</b> pesquisar acretismo (FEBRASGO 2025) — os sinais mais citados são perda da zona hipoecoica retroplacentária, lacunas, interrupção da interface útero-bexiga e hipervascularização ao Doppler. Pesquisar também vasa prévia com Doppler colorido.'},
  plForma:{mt:'Como avaliar',t:'Forma da placenta e inserção do cordão',
   o:'Placenta bilobada, lobo acessório (sucenturiada) e inserção velamentosa do cordão.',
@@ -10921,8 +10676,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.39';
-var APP_VERSAO_NOTA='base R15.38 (circunferência cefálica com percentil e alerta, sugestão específica para cada achado, uterinas do 1º trimestre na curva certa e nenhuma medida digitada fora do laudo)';
+var APP_VERSAO='R15.40';
+var APP_VERSAO_NOTA='base R15.39 (caixas curtas: a referência e a explicação ficam no botão ?)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11190,9 +10945,7 @@ function viaUtAviso(){
   var g=null; try{ g=getGA(); }catch(_){}
   var tri1 = (g!==null) ? (g<14) : (typeof CTX!=='undefined' && CTX==='B');
   var mostra = VIA_UT_PADRAO && VIA_UT==='ta' && tri1;
-  var txt = '<b>Confirme a via.</b> Transabdominal vem pré-selecionada; no 1º trimestre as '+
-    'duas vias são usadas. Toque na via usada para confirmar.'+
-    ' O app usa a curva que vale para a via: Cavoretto na transabdominal, Gómez na transvaginal.';
+  var txt = '<b>Confirme a via.</b> Transabdominal vem marcada: toque na via usada.';
   document.querySelectorAll('.viaUtAviso').forEach(function(a){
     a.innerHTML = mostra ? txt : ''; a.style.display = mostra ? '' : 'none';
   });

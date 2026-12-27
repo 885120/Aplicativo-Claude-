@@ -426,7 +426,7 @@ def g_r33(pg):
         if sev: ok(r['E'].get('atrSev')==sev,(nm,'atr sev',cm,r['E'].get('atrSev')))
         ok('3–4 semanas' not in r['atr'] and 'limite superior' not in r['atr'],(nm,'atr texto antigo',cm))
         ok('limite superior' not in r['ld'],(nm,'atr laudo antigo',cm))
-        if exp=='ok' and cm>='0.90': ok('próximo do limite' in r['atr'] and 'Normal' in r['atr'],(nm,'atr texto novo',cm,r['atr'][:80]))
+        if exp=='ok' and cm>='0.90': ok('perto do limite: confirme a medida' in r['atr'] and 'Normal' in r['atr'],(nm,'atr texto novo',cm,r['atr'][:80]))
         if exp!='ok': ok('ventriculomegalia' in r['ld'],(nm,'atr laudo vm',cm))
     # --- colo
     for g,d,cm,exp,lbl in ((20,0,'1.00','curto','Colo curto'),(20,0,'1.50','curto','Colo curto'),(20,0,'1.60','curto','Colo curto'),(20,0,'2.50','curto','Colo curto'),
@@ -451,9 +451,9 @@ def g_r33(pg):
         ok(r['psv'] and r['psv'].get('flag')==expflag,(nm,'psv flag',g,mom,r['psv']))
         for s in need: ok(s in r['chk'],(nm,'psv aviso falta',g,mom,s))
         for s in forbid: ok(s not in r['chk'],(nm,'psv aviso indevido',g,mom,s))
-        if expflag=='lim': ok('critério de atenção deste app' in r['psvR'],(nm,'psv lim nota'))
+        if expflag=='lim': ok('faixa de atenção do app; o corte diagnóstico é 1,5 MoM' in r['psvR'],(nm,'psv lim nota'))
     r=S(41,0,{'psv':'60'})
-    ok(r['psv'] and r['psv'].get('flag')=='fora-faixa' and 'validação diagnóstica do estudo original' in r['psvR'],(nm,'psv fora-faixa texto',r['psvR'][:120]))
+    ok(r['psv'] and r['psv'].get('flag')=='fora-faixa' and 'O MoM é calculado de 15+0 a 40+6 semanas' in r['psvR'],(nm,'psv fora-faixa texto',r['psvR'][:120]))
     # --- aviso Hadlock (peso baixo)
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=32;$('dias').value=0;IGSRC='mao';setModo('dir');$('pDir').value='1450';run();return {q:ST.pfe?ST.pfe.q:null,chk:$('chk').textContent};}""")
     ok(r['q'] is not None and r['q']<20,(nm,'hadlock q',r['q']))
@@ -463,7 +463,7 @@ def g_r33(pg):
     for s in ('Hadlock et al., AJOG 1985;151:333-337','Adu-Bredu','Table S1','NHS England','Salomon et al., UOG 2019;53:715-723','validação diagnóstica entre 15 e 36 semanas','Maisonneuve','10.61622/0100-7254536202507','Malinger','SMFM Consult Series #45','Colo uterino','Coutinho'):
         ok(s in t['ref'],(nm,'ref falta',s))
     ok('Protocolo nº 43' not in t['ref'],(nm,'ref nº43 ainda'))
-    ok('apoiada na ISUOG' in t['html'],(nm,'21 dias ISUOG'))
+    ok('apoiado na ISUOG 2019' in t['ref'].replace('\xa0',' '),(nm,'21 dias ISUOG'))
     grupo('10 Átrio, colo, PSV, Hadlock, referências (R14.33)',C[0],F)
 
 # ------------------------------------------------------------------ 11 R14.34
@@ -599,8 +599,8 @@ def g_via(pg):
     ok(r['via']=='ta' and r['padrao'] is True,('exame novo não começa em transabdominal pré-selecionada',r['via'],r['padrao']))
     ok(r['on']==['ta','ta'],('botão transabdominal não aparece marcado nos dois cartões',r['on']))
     ok(all('Confirme a via' in a for a in r['av']),('aviso de 1º trimestre ausente',r['av']))
-    ok(all('Cavoretto' in a for a in r['av']),('aviso não indica a curva compatível com transabdominal',r['av']))
-    ok(r['cls'] in ('ok','alto') and 'Cavoretto 2023' in r['res'] and 'incompatível' not in r['res'],('Gómez + transabdominal no 1º tri não usou Cavoretto',r['cls'],r['res'][:80]))   # R15.39
+    ok(all('Confirme a via' in a and 'Transabdominal vem marcada' in a for a in r['av']),('aviso não indica a curva compatível com transabdominal',r['av']))
+    ok(r['cls'] in ('ok','alto') and 'p5 1,07 · p50 1,73 · p95 2,88 · via transabdominal' in r['res'] and 'incompatível' not in r['res'],('Gómez + transabdominal no 1º tri não usou Cavoretto',r['cls'],r['res'][:80]))   # R15.39
     # toque em transvaginal: aviso some e Gómez classifica
     r=pg.evaluate(S,[12,'gomez','tv','1.60','1.80'])
     ok(r['padrao'] is False and all(a=='' for a in r['av']),('aviso não some depois do toque',r['av']))
@@ -610,7 +610,7 @@ def g_via(pg):
     ok(r['padrao'] is False and all(a=='' for a in r['av']),('toque em transabdominal não confirma',r['av']))
     # Cavoretto no 1º tri: aviso sem a frase de Gómez; classifica (curva transabdominal)
     r=pg.evaluate(S,[12,'cavoretto',None,'1.60','1.80'])
-    ok(all('Confirme a via' in a and 'Cavoretto na transabdominal, Gómez na transvaginal' in a for a in r['av']),('aviso com Cavoretto errado',r['av']))
+    ok(all('Confirme a via' in a and 'toque na via usada' in a for a in r['av']),('aviso com Cavoretto errado',r['av']))
     ok(r['cls'] in ('ok','alto'),('Cavoretto + transabdominal no 1º tri não classificou',r['cls']))
     # reset volta ao padrão (não herda a via da paciente anterior)
     r=pg.evaluate("()=>{document.querySelector('.viaUtBtn[data-via=\"tv\"]').click();$('bRst').click();return [VIA_UT,VIA_UT_PADRAO];}")
@@ -1433,7 +1433,7 @@ def g_r48(pg):
     ok(r['f']=='peq' and 'Repetir em 7 a 10 dias' in r['t'],('saco pequeno',r))
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=6;$('dias').value=2;IGSRC='mao';run();$('rCCN').value='0.5';$('semBcf').value='pres';$('fcf1').value='105';run();
       return {p:ST.fcf1&&ST.fcf1.prog, t:$('fcf1Res').innerText, ld:$('ldT').textContent};}""")
-    ok(r['p'] is None and '6s2d: zona temporal indeterminada' in r['t'] and 'frequência de 105 bpm' in r['ld'],('FCF em 6s2d',r))
+    ok(r['p'] is None and 'Com 6s2d o limite prognóstico não é aplicado' in r['t'] and 'frequência de 105 bpm' in r['ld'],('FCF em 6s2d',r))
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=30;$('dias').value=0;IGSRC='mao';run();
       var g=$('gemelar'); g.checked=true; g.dispatchEvent(new Event('change',{bubbles:true})); $('corion').value=''; run();
       setModo('dir'); $('pDir').value='1050'; run(); trocaFeto('B'); setModo('dir'); $('pDir').value='1000'; run(); trocaFeto('A'); run();
@@ -1479,14 +1479,14 @@ def g_r49(pg):
     for dias,qn,qp,esp in ((21,25,75,True),(21,25.01,75,False),(20,10,75,False),(28,24.99,75,True)):
         r=pg.evaluate(B,[dias,36,qn,qp])
         ok(r['d']==esp,('operador/intervalo',dias,qn,qp,r))
-        if esp: ok('Redução de 2 quartis ou mais' in r['t'] and 'Protocolo' in r['t'],('texto do critério',r['t'][:300]))
+        if esp: ok('Redução de 2 quartis ou mais' in r['t'] and 'Queda de 50 percentis ou mais em' in r['t'],('texto do critério',r['t'][:300]))
         if dias<21 and qp-qn>=50: ok('Intervalo insuficiente' in r['t'],('menos de 21 dias',r['t'][:200]))
     # CPR
     CP="""(a)=>{$('bRst').click();$('sem').value=a[0];$('dias').value=0;IGSRC='mao';setModo('dir');$('pDir').value=String(Math.round(medP(a[0])));
       $('auip').value=a[1];$('acmip').value=a[2];$('diast').value='pres';run();var l=$('ldT').textContent;var sd=statusDopplerFetal();
       return {f:ST.cpr.flag,ref:ST.cpr.temRef,au:ST.au&&ST.au.flag,acm:ST.acm&&ST.acm.flag,at:sd.atencao,n:sd.nAtencao,nc:sd.naoClassificaveis,cls:$('cprRes').className,card:$('cprRes').innerText,ld:l};}"""
     r=pg.evaluate(CP,[20,'1.25','1.50'])   # CPR 1,20 com p5 ≈ 0,846
-    ok(r['f']=='ok' and not r['at'] and 'atenção' not in r['ld'] and 'sem alterações' in r['ld'] and 'p5 nesta IG' in r['card'],('CPR 1,20 em 20 sem',r))
+    ok(r['f']=='ok' and not r['at'] and 'atenção' not in r['ld'] and 'sem alterações' in r['ld'] and 'p5 0,85' in r['card'],('CPR 1,20 em 20 sem',r))
     r=pg.evaluate(CP,[24,'1.25','1.55'])   # CPR 1,24 com p5 ≈ 1,094
     ok(r['f']=='ok' and not r['at'] and 'atenção' not in r['ld'],('CPR 1,24 em 24 sem',r['f'],r['ld'][-200:]))
     r=pg.evaluate(CP,[20,'1.40','1.26'])   # CPR 0,90: abaixo de 1,0, acima do p5
@@ -1571,7 +1571,7 @@ def g_r51(pg):
     ok(len(pfe)==1 and '1000 g' in pfe[0]['t'] and not any(x['t'].startswith('Peso estimado abaixo de 1000') for x in r),('< 1000 g dentro do aviso perto do p10',[x['t'][:90] for x in r]))
     r=caso(B%(22,0,'5.30','19.80','17.20','3.90'))
     card=pg.evaluate("()=>$('pRes').textContent")
-    ok(not any('1000 g' in x['t'] for x in r) and 'abaixo de 1000 g a fórmula perde precisão' in card,('< 1000 g só no cartão',[x['t'][:80] for x in r],card[-160:]))
+    ok(not any('1000 g' in x['t'] for x in r) and '1000 g' not in card and '1.000 g' not in card,('< 1000 g só no cartão',[x['t'][:80] for x in r],card[-160:]))
     r=caso(B%(32,2,'8.10','29.50','26.40','6.10')+"CURVA='ig21';")
     ok(not any('Hadlock 1991' in x['t'] for x in r),('nota de Hadlock com INTERGROWTH',[x['t'][:80] for x in r]))
     # nota de Hadlock fora da janela do p10 continua sozinha (p < 6)
@@ -2826,9 +2826,9 @@ def g_r156(pg):
     r=tri(10,6,"$('semBcf').value='pres'; $('rCCN').value='4.0';"); ok('Embrião com' in r['ld'],('N18 10+6',r['ld'][:120]))
     r=tri(11,0,"$('semBcf').value='pres'; $('rCCN').value='4.5';"); ok('Feto com' in r['ld'],('N18 11+0',r['ld'][:120]))
     r=tri(10,1,"$('semBcf').value='pres'; $('rCCN').value='3.4'; var l=$('lnkFcf1'); if(l&&l.offsetParent) l.click(); $('fcf1').value='155';")
-    ok('sem classificação' in r['f'] and 'p5' not in r['f'],('N19 10+1',r['f'][:200]))
+    ok('Sem faixa publicada de 10+0 a 10+2' in r['f'] and 'Faixa nesta idade' not in r['f'],('N19 10+1',r['f'][:200]))
     r=tri(10,3,"$('semBcf').value='pres'; $('rCCN').value='3.8'; var l=$('lnkFcf1'); if(l&&l.offsetParent) l.click(); $('fcf1').value='155';")
-    ok('p5' in r['f'],('N19 10+3 classifica',r['f'][:200]))
+    ok('Faixa nesta idade: 157 a 176 bpm' in r['f'],('N19 10+3 classifica',r['f'][:200]))
     r=tri(8,0,"$('semBcf').value='aus'; $('rCCN').value='0.699';"); ok('6,99 mm' in r['ld'],('N15 CCN 6,99',r['ld'][-200:]))
     r=tri(8,0,"$('semBcf').value='aus'; $('rCCN').value='0.70';"); ok('7,0 mm' in r['ld'],('N15 CCN 7,0',r['ld'][-200:]))
     r=tri(7,0,"setViabMode('sac_only'); $('dmsg').value='2.00'; $('segTipo').value='saccom'; $('segDias').value='11'; $('segBcfAnt').value='nao'; $('segViaAnt').value='tv';")
@@ -2845,7 +2845,7 @@ def g_r156(pg):
     r=pg.evaluate("""()=>{ $('bRst').click(); setUnidade('cm'); $('sem').value=30; $('dias').value=0; IGSRC='mao'; run(); setModo('dir'); $('pDir').value='1200';
         $('dtHojeD').value='11';$('dtHojeM').value='10';$('dtHojeY').value='2026'; $('vPeso').value='800'; $('vD').value='20'; $('vM').value='9'; $('vY').value='2026';
         ['dtHojeD','dtHojeM','dtHojeY','vPeso','vD','vM','vY'].forEach(function(i){$(i).dispatchEvent(new Event('input',{bubbles:true}));}); run(); return $('vRes').innerText; }""")
-    ok('trajetória do PFE' in r,('N12',r[:200]))
+    ok('a CA não é comparada' in pg.evaluate("()=>[...document.querySelectorAll('.hint')].map(x=>x.textContent).join(' ')"),('N12',r[:200]))
     grupo('47 Auditoria externa, lote 3: UTD A1 pendente, embrião/feto, FCF 10+0–10+2, janelas, casas no corte (R15.6)',C[0],F)
 
 # ------------------------------------------------------------------ 48 R15.8: Nova paciente + faixa normal no campo
@@ -3099,7 +3099,7 @@ def g_r1510(pg):
       var c=$('pCalc').getBoundingClientRect(), t=$('pTam').getBoundingClientRect(), v=$('pV').getBoundingClientRect(), ic=$('bTema'), ia=getComputedStyle(ic,'::after');
       return {topo:Math.round($('topo').getBoundingClientRect().bottom), tam:!$('pTam').hidden, dentro:(t.top>=v.bottom-1&&t.bottom<=c.bottom+1&&t.left>=c.left&&t.right<=c.right),
         txt:$('pTam').textContent, sub:getComputedStyle(document.querySelector('.hd-r h1 i')).display, toque:ic.getBoundingClientRect().height+2*Math.abs(parseFloat(ia.top)||0)};}""")
-    ok(r['tam'] and r['dentro'] and '≈ 42 cm' in r['txt'] and 'Vintzileos' in r['txt'] and 'não entra no laudo' in r['txt'],('tamanho no quadro do peso',r))
+    ok(r['tam'] and r['dentro'] and '≈ 42 cm' in r['txt'] and 'só para a paciente' in r['txt'] and 'Vintzileos' not in r['txt'],('tamanho no quadro do peso',r))
     ok(r['topo']<=205 and r['sub']=='none',('cabeçalho enxuto',r))
     ok(r['toque']>=44,('área de toque do botão do tema',r))
     grupo('50 Sem gravação do exame; IG → DBP; mm avança com 1 casa; campo com cursor no meio da tela (R15.10)',C[0],F)
@@ -3168,9 +3168,9 @@ def g_r1513(pg):
     for cm,esp in (('0.59','ok'),('0.60','ok'),('0.61','mega'),('0.65','mega'),('0.69','mega'),('0.70','mega'),('1.50','mega'),('1.51','grave')):
         r=bex(cm,12); ok(r['e']==esp,('megabexiga 1º tri',cm,r['e'],esp))
         ok((r['par']=='none')==(esp=='ok'),('campo da parede só com megabexiga',cm,r['par']))
-    r=bex('0.65',12); ok('acima de 0,6 cm' in r['t'] and 'FEBRASGO' in r['t'] and 'grupos de Liao' in r['t'],('texto 6–7 mm',r['t'][:200]))
-    r=bex('0.80',12); ok('Liao' in r['t'],('texto 7–15 mm mantido',r['t'][:200]))
-    r=bex('0.50',12); ok('acima de 0,6 cm (FEBRASGO)' in r['t'],('texto normal',r['t'][:200]))
+    r=bex('0.65',12); ok('Normal até 0,6 cm' in r['t'] and 'obstrução urinária baixa' in r['t'] and '1 em 4' not in r['t'],('texto 6–7 mm',r['t'][:200]))
+    r=bex('0.80',12); ok('De 0,7 a 1,5 cm: defeito cromossômico em cerca de 1 em 4' in r['t'],('texto 7–15 mm mantido',r['t'][:200]))
+    r=bex('0.50',12); ok('normal: até 0,6 cm no 1º trimestre' in r['t'],('texto normal',r['t'][:200]))
     for cm,esp in (('2.20','ok'),('2.21','aum'),('3.20','aum'),('3.21','mega')):   # 2º trimestre: megacistia > IG + 12 mm, sem mudança; R15.27: normal só até IG + 2 (Maizels 2004)
         r=bex(cm,20); ok(r['e']==esp,('faixas da bexiga no 2º tri',cm,r['e']))
     # perda gestacional: via transabdominal com CCN ≥ 15 mm (Doubilet 2013) e transvaginal ≥ 7 mm — sem mudança
@@ -3396,8 +3396,8 @@ def g_r1515(pg):
         qq=pct(r['w'],g); t=r['t'].lower().replace('pig','PIG').replace('gig','GIG').replace('aig','AIG').replace('pfe entre','PFE entre')
         # o texto do cartão também pesa a CA (FEBRASGO: PIG se PFE OU CA < p10); aqui se confere só o lado do PFE
         if qq<9.5:   ok('PIG' in t or 'abaixo do p10' in t or 'abaixo do p3' in t,('classificação: esperado PIG',c,round(qq,2),t[:80])); nclass+=1
-        elif qq>90.5: ok('GIG' in t or 'acima do p90' in t or 'acima do p97' in t,('classificação: esperado GIG',c,round(qq,2),t[:80])); nclass+=1
-        elif 10.5<qq<89.5: ok('AIG' in t or 'PFE entre p10 e p90' in t,('classificação: esperado AIG',c,round(qq,2),t[:80])); nclass+=1
+        elif qq>90.5: ok('peso normal' not in t and ('GIG' in t or 'acima do p90' in t or 'acima do p97' in t),('classificação: esperado GIG',c,round(qq,2),t[:80])); nclass+=1
+        elif 10.5<qq<89.5: ok('AIG' in t or 'PFE entre p10 e p90' in t or 'peso normal, mas ca ' in t,('classificação: esperado AIG',c,round(qq,2),t[:80])); nclass+=1
     ok(nclass>=300,('poucos casos classificados',nclass))
     # 4) velocidade
     r=pg.evaluate("""()=>{ $('bRst').click(); escondeDesfazer(); $('sem').value=32;$('dias').value=2;IGSRC='mao';
@@ -4870,7 +4870,7 @@ def g_r1530(pg):
             if peq: ok('sem critério diagnóstico. Sugere-se nova ultrassonografia em 7 a 10 dias'+(', por via transvaginal' if via=='ta' else '')+'.' in r['cop'] and not r['bad'],('saco pequeno pede repetição',sac,via,r['cop']))
     for s_,d_,v,grave in ((7,0,'109',None),(7,1,'109',1),(7,1,'110',0),(8,0,'109',1),(8,1,'109',0),(7,4,'80',1)):
         r=ev(sem=s_,dias=d_,src='mao',f={'rCCN':'1.3','semBcf':'pres','fcf1':v}); t='abaixo de 110 bpm, faixa associada a pior prognóstico nesta idade gestacional'
-        if grave is not None: ok((t in r['cop'])==bool(grave) and ('Doubilet & Benson 1995, todos os embriões' in r['fc'])==bool(grave) and (t in wco(r))==bool(grave),('FC 7+1 a 8+0',s_,d_,v,r['cop'][:200]))
+        if grave is not None: ok((t in r['cop'])==bool(grave) and ('Abaixo de 110 bpm: pior prognóstico nesta idade' in r['fc'])==bool(grave) and (t in wco(r))==bool(grave),('FC 7+1 a 8+0',s_,d_,v,r['cop'][:200]))
         ok('achado diagnóstico' not in r['app'] and r['cls']=='evolucao',('FC lenta não fecha perda',s_,d_,v))
     # 6) descolamento
     D='Área de descolamento ovular (hematoma subcoriônico)'
@@ -5902,13 +5902,140 @@ def g_r1539(pg0):
                 if k in a['f'] and not t1: h+=1; ok(tem(T,k,a['f'][k]),('sorteio: valor digitado sumiu',k,a['f'][k],on,T[-300:]))
     ok(h>200,('sorteio com valores digitados',h)); ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('80 Circunferência cefálica, sugestão específica, uterinas do 1º trimestre e nada some (R15.39)',N[0],F)
 
+def g_r1540(pg0):
+    """Grupo 81 (R15.40): caixas curtas. (a) nenhuma caixa traz nome de fonte, ano ou nota interna; (b) tamanho; (c) a faixa escrita na caixa é a mesma que classifica; (d) o que saiu está no "?";
+    (e) peso normal com CA fora sai em amarelo na 1ª linha; (f) caixa das uterinas não sobrevive ao exame anterior; (g) linha vazia, palavra repetida e cartão vazio não ocupam a tela; (h) alerta e conduta continuam."""
+    import random; F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300)
+    J=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.s; $('dias').value=a.d||0; IGSRC=a.o||'mao'; run(); if(a.via&&a.s<14) document.querySelector('.viaViabBtn[data-viab="'+a.via+'"]').click(); if(a.modo) $(a.modo).click(); if(a.rel) $('lnkSacoRel').click();
+      Object.keys(a.b).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=!!a.b[k]; else e.value=a.b[k]; }); run(); const o={}; document.querySelectorAll('.res').forEach(e=>{ if(/\bon\b/.test(e.className)&&e.style.display!=='none'){ const g=s=>{ const x=e.querySelector(s); if(!x) return ''; const y=x.cloneNode(true); y.querySelectorAll('.pq').forEach(z=>z.remove()); return y.textContent.replace(/\s+/g,' ').trim(); };
+        o[e.id]={c:e.className.replace(/res(Duo)?|on|gemOnly/g,'').trim(),t:g('.t'),s:g('.s'),d:g('.d')}; } }); return o; }"""
+    # ---- (a) e (b): 420 exames sorteados, todas as caixas
+    FONTE=re.compile(r'FEBRASGO|ISUOG|Ciobanu|Hadlock|INTERGROWTH|Gómez|Cavoretto|SMFM|SRU|Doubilet|Nguyen|Maizels|Liao|Pruksanusak|Khalil|Sukonpan|\bMari\b|Bennett|FIGO|RCOG|ACOG|Mari 2000|Bonilla|Vintzileos|Campbell|Hohler|Tongprasert|Faria|Bromley|Rowling|Nyberg|Silva &|Pettersen|Cochrane|CBR|Protocolo|\bR1[45]\b|\bet al|(?<!\d)(?:19|20)\d\d(?!\d| g)|validação publicada|sem fonte')
+    LIVRE={'sintRes':(r'Delphi/ISUOG',r'RCF suspeita pela FEBRASGO'),'pRes':(r'Troque para Hadlock',),'vRes':(r'A curva (?:INTERGROWTH-21st|Hadlock) \([^)]*\) não cobre',)}
+    rd=random.Random(4040); r2=lambda a,b,c=2: ('%.*f'%(c,rd.uniform(a,b)))
+    ESC=lambda g:dict(bDBP=(.012*g*g*0+ .285*g-1.0),bCC=1.02*g-2.5,bCA=1.0*g-4.2,bFL=.235*g-1.4)
+    TAM={}
+    for i in range(420):
+        s=rd.choice([5,6,7,8,9,10,11,12,13,13,14,15,16,18,20,20,22,22,23,24,26,28,30,32,34,36,38,40,41]); b={}; a=dict(s=s,d=rd.randint(0,6),b=b)
+        if s>=14:
+            k=rd.choice([.86,.93,1,1,1,1.05,1.12]); g=s+a['d']/7
+            for c,v in ESC(g).items():
+                if rd.random()<.85: b[c]='%.1f'%(max(1,v*k*rd.uniform(.96,1.04)))
+            P=dict(mbv=r2(1,17,1),ila=r2(3,36,1),fcf2=str(rd.randint(90,200)),auip=r2(.5,2.2),acmip=r2(.8,2.8),psv=str(rd.randint(18,95)),utD=r2(.4,2.4),utE=r2(.4,2.4),dvip=r2(.3,1.4),eCer=r2(1.2,5),eAtr=r2(.4,1.8),eCis=r2(.1,1.4),ePrg=r2(.2,.9),
+                   eDbo=r2(2,6),eDio=r2(.6,2.4),eON=r2(.2,1),ePFN=r2(.2,.9),ePel=r2(.1,1.3),eUre=r2(.2,.9),eBex=r2(.8,6),ePar=r2(.1,.6),eCT=r2(9,30,1),eEix=str(rd.randint(5,95)),ePla=r2(1,6,1),eColo=r2(.6,4.6),eUme=r2(1.5,6.5),eRad=r2(1.2,5.5),eTib=r2(1.4,6.2),plOI=r2(0,3))
+            for c in rd.sample(sorted(P),rd.randint(5,16)): b[c]=P[c]
+            for c,L in dict(diast=['pres','zero','rev'],dv=['aus','rev'],eCal=['nao','cen','per'],ePar2=['norm','fino','eco'],eUreUTD=['norm','dil'],eBexUTD=['norm','alt'],eOligoUrin=['nao','sim'],incD=['pres'],incE=['pres']).items():
+                if rd.random()<.25: b[c]=rd.choice(L)
+            if rd.random()<.2: b.update(vPeso=str(rd.randint(200,3000)),vD='1',vM=str(rd.choice([10,11,12])),vY='2026')
+        else:
+            a['via']=rd.choice(['tv','ta']); m=rd.random()
+            if m<.2: a['modo']='vSac'; b.update(dmsg=r2(.4,3.2)); b.update(vVV=rd.choice(['','ok','nv']))
+            elif m<.3: a['modo']='vNada'; b.update(vCav=rd.choice(['het','vaz']),vPrev=rd.choice(['','sim','nao']))
+            else:
+                if rd.random()<.4: a['rel']=1; b['dmsg']=r2(.5,4)
+                b.update(rCCN=r2(.2,8.8),semBcf=rd.choice(['pres','pres','pres','aus','']))
+                for c,v in dict(fcf1=str(rd.randint(70,200)),rTN=r2(.08,.5),rDVIP=r2(.5,1.6),rTR=str(rd.randint(30,90)),eBex=r2(.3,2)).items():
+                    if rd.random()<.6: b[c]=v
+                for c,L in dict(rON=['pres','aus'],rDV=['aus','rev'],rTRdur=['menor','maior'],vDesc=['aus','pres'],vDpro=['p','m','g'],segTipo=['sacsem','saccom']).items():
+                    if rd.random()<.5: b[c]=rd.choice(L)
+                if 'segTipo' in b: b.update(segDias=str(rd.choice([5,11,14,20])),segViaAnt=rd.choice(['tv','ta']),segBcfAnt=rd.choice(['sim','nao']))
+            b.update(rUtD=r2(.8,3.4),rUtE=r2(.8,3.4))
+        r=q.evaluate(J,a)
+        for k,x in r.items():
+            if k in ('q1Term',): continue   # "Para o laudo": é o próprio texto do laudo
+            tx=' | '.join(z for z in (x['t'],x['s'],x['d'].replace(' apagar','')) if z); y=tx
+            for z in LIVRE.get(k,()): y=re.sub(z,'',y)
+            m=FONTE.search(y); ok(not m,('fonte ou nota interna dentro da caixa',k,m and m.group(),tx[:220]))
+            ok(not re.search(r'undefined|NaN|\bnull\b|\.\.|  |,,|: \.|\(\)| \.|\. [a-zà-ú]',tx.replace('... ','')),('texto quebrado na caixa',k,tx[:220]))
+            lim=999 if 'plausibilidade' in x['d'] else 170 if k=='eCerRes' and x['c']=='ok' else 130 if x['c']=='ok' else 400 if k in ('sintRes','plRes') else 330; ok(len(x['d'])<=lim,('caixa comprida',k,x['c'],len(x['d']),x['d'][:420])); TAM[k]=max(TAM.get(k,0),len(x['d']))
+    ok(len(TAM)>=38,('poucas caixas exercitadas',len(TAM),sorted(TAM)))
+    # ---- (c) a faixa escrita na caixa é a que classifica: valores logo antes e logo depois de cada corte
+    num=lambda t:[float(z.replace(',','.')) for z in re.findall(r'\d+(?:,\d+)?',t)]
+    B22=dict(bDBP='5.4',bCC='19.8',bCA='17.3',bFL='3.8')
+    def faixa(d):
+        m=re.search(r'(?:normal|faixa|Normal|Faixa)[^0-9]*?(abaixo de|até|acima de|de)? ?(\d+(?:,\d+)?)(?: ?°)?(?: a (\d+(?:,\d+)?))?( cm ou mais)?',d)
+        if not m: return None
+        v=float(m.group(2).replace(',','.')); w=m.group(3)
+        if w: return lambda x:v<=x<=float(w.replace(',','.'))
+        if m.group(4): return lambda x:x>=v
+        return (lambda x:x<v) if m.group(1)=='abaixo de' else (lambda x:x<=v)
+    CASOS=[(22,'mbv',['1.9','2.0','5.0','7.9','8.0','12.0','16.0']),(34,'mbv',['1.9','2.0','7.9','8.0']),(30,'ila',['4.9','5.0','23.9','24.0','30.0','35.0']),(22,'eAtr',['0.89','0.90','0.99','1.00','1.29','1.30','1.51']),(22,'eCis',['0.19','0.20','1.00','1.01']),
+           (20,'ePrg',['0.59','0.60']),(22,'eON',['0.44','0.45']),(22,'ePel',['0.39','0.40','0.69','0.70']),(27,'ePel',['0.39','0.40']),(28,'ePel',['0.69','0.70','0.99','1.00']),(34,'ePel',['0.69','0.70']),(22,'eEix',['24','25','65','66']),(22,'ePar',['0.30','0.31']),(12,'eBex',['0.60','0.61','0.69','0.70','1.50','1.51']),
+           (22,'fcf2',['119','120','160','161']),(30,'fcf2',['109','110','160','161']),(30,'eBex',['3.20','3.21','4.20','4.21']),(12,'rTR',['60'])]
+    for s,k,L in CASOS:
+        for v in L:
+            r=q.evaluate(J,dict(s=s,via='tv',b=dict(B22 if s>=14 else dict(rCCN='6.2',semBcf='pres'),**dict({k:v},**(dict(eBex='5.0') if k=='ePar' else {}))))); x=r.get(k+'Res'); f=x and faixa(x['d'][x['d'].rfind('Normal'):] if k=='ePel' and 'Normal' in x['d'] else x['d'])
+            if k=='fcf2' and x and not f: f=faixa(x['s'].replace('(','normal ').replace('–',' a ')) if 'faixa habitual' in x['s'] else (lambda t:False)
+            if k=='eBex' and s==30 and x: ok(abs(num(x['d'])[0]-3.2)<.001,('bexiga: habitual = IG + 2 mm',v,x)); f=(lambda t:t<=3.2)
+            ok(x and f,('caixa sem a faixa normal',s,k,v,x)); 
+            if x and f: ok((x['c']=='ok' or x['s']=='Faixa normal')==f(float(v)),('a faixa escrita não é a que classifica',s,k,v,x))
+    for s,v,c in ((20,'2.50','Curto'),(20,'2.51','Limítrofe'),(20,'3.00','Limítrofe'),(20,'3.01','Adequado'),(26,'2.50','Comprimento cervical reduzido'),(26,'2.51','Adequado')):
+        x=q.evaluate(J,dict(s=s,b=dict(B22,eColo=v)))['eColoRes']; ok(x['s'].startswith('Colo curto' if c=='Curto' else c) and ('2,50' in x['d'] or '3,00' in x['d']),('colo',s,v,x))
+    # Doppler e TN: p5, p50 e p95 da caixa = os da folha "Valores da IG"/motor
+    for s,k,st in ((24,'auip','au'),(31,'acmip','acm'),(36,'auip','au'),(24,'dvip','dvip')):
+        x=q.evaluate(J,dict(s=s,b=dict(B22,**{k:'1.10'})))[{'auip':'auRes','acmip':'acmRes','dvip':'dvipRes'}[k]]; p=q.evaluate("(k)=>ST[k].p",st); ok(all(abs(a-b)<=.0051 for a,b in zip(num(re.sub(r'p5 |p50 |p95 ','',x['d']))[:3],p)),('percentis da caixa',s,k,x['d'],p))
+    # ---- (d) o que saiu da caixa está no "?" (texto do próprio app)
+    H=q.evaluate("()=>{ const o={}; document.querySelectorAll('.dica').forEach(e=>o[e.id]=e.textContent.replace(/\\s+/g,' ')); Object.keys(AJUDA).forEach(k=>o['h_'+k]=Object.values(AJUDA[k]).join(' ').replace(/<[^>]+>/g,'')); o.bt=[...document.querySelectorAll('.qbtn[data-dica]')].map(b=>b.dataset.dica); return o; }")
+    for k,L in dict(dPeso=('±10%','1.000 g','10 a 41 semanas','FEBRASGO nº 43','sem validação publicada','Papageorghiou','ACOG','Vintzileos','ISUOG 2023','FIGO 2015','INTERGROWTH-21st'),dLA=('SMFM Consult #46','FEBRASGO nº 43','Cochrane','30 a 34,9','12 a menos de 16'),dProp=('Hadlock 1983','63%','Hohler','Campbell'),
+                    dOssos=('Chitty','7,2','14 a 22 semanas','Sukonpan'),dAU=('Ciobanu','Mari 2000','SMFM Clinical Guideline #8','1,3 a 1,49','Delphi/ISUOG','FIGO 2021'),dUT=('46–64%','algoritmo da FMF','CBR/FEBRASGO'),dUT1=('46–64%','Fetal Medicine Foundation'),
+                    dViab=('Hadlock 1992','Nyberg','Doubilet & Benson 1995','Silva & Bailão','Pettersen & Faria','Bennett 1996','Bromley 1991','Rowling 1997','4,5 cm'),h_eBex=('Liao','24–25%','90%','Maizels','45%'),h_eCis=('97%',),h_plOI=('FEBRASGO 2025','RCOG','inserção baixa'),h_eCal=('Nguyen 2022',),h_ePla=('Bonilla-Musoles',),
+                    h_eON=('6,6','FEBRASGO'),h_ePrg=('FEBRASGO','SMFM #57'),h_eDio=('Sukonpan',),h_eColo=('FEBRASGO nº 43','ISUOG 2022'),h_eCT=('0,89',),h_ePel=('Nguyen 2022','16 a 27+6')).items():
+        for z in L: ok(z in H.get(k,''),('saiu da caixa e não está no "?"',k,z))
+    for k in ('dPeso','dLA','dProp','dOssos','dAU','dUT','dUT1','dViab','dBio','dDV'): ok(k in H['bt'],('sem botão "?"',k))
+    r=q.evaluate("()=>{ const d=$('dUT1'), b=document.querySelector('.qbtn[data-dica=dUT1]'), a=getComputedStyle(d).display; b.click(); const z=getComputedStyle(d).display; b.click(); return [a,z,getComputedStyle(d).display]; }"); ok(r[0]=='none' and r[1]!='none' and r[2]=='none',('o "?" das uterinas do 1º trimestre não abre e fecha',r))
+    ok(q.evaluate("()=>[...document.querySelectorAll('.dica')].filter(e=>getComputedStyle(e).display!=='none').length")==0,'explicação aberta sem ninguém tocar')
+    lx=q.evaluate("()=>{ const e=[...document.querySelectorAll('.warn')].filter(x=>x.textContent.includes('Léxico 2024')); return [e.length,!!(e[0]&&e[0].closest('details'))]; }"); ok(lx==[1,True],('léxico fora da tabela recolhida',lx))
+    # ---- (e) peso normal com a CA fora
+    for ca,cor,s,d in (('17.3','ok','Adequado para a idade gestacional',None),('19.4','wr','Peso normal, mas CA acima do p90','classificado como GIG'),('15.2','wr','Peso normal, mas CA abaixo do p','a CA pequena conta como o peso')):
+        r=q.evaluate(J,dict(s=22,b=dict(B22,bCA=ca,bFL='3.9' if ca=='15.2' else '3.7',bDBP='5.7' if ca=='15.2' else '5.2'))); x=r['pRes']; qz=q.evaluate("()=>[ST.pfe.q,ST.ca.flag,ST.ca.acima90,ST.sint.cls]"); ok(10<=qz[0]<=90,('caso do teste fora do peso normal',ca,qz))
+        ok(x['c']==cor and x['s'].startswith(s) and (d is None or x['d'].startswith(d)) and (cor!='wr' or ('acima' in s)==bool(qz[2])),('peso normal e CA',ca,x,qz)); ok(cor=='ok' or not qz[2] or 'gig' in qz[3],('disse GIG e a síntese não',qz,x))
+        cp=q.evaluate("()=>[$('bCA').className,$('bCAIg').className]"); ok(('vOk' in cp[0])==(cor=='ok') and ('vLim' in cp[0] or 'vAlt' in cp[0])==(cor=='wr') and (('dif' in cp[1] or 'mto' in cp[1])==(cor=='wr')),('cor do campo da CA ≠ caixa do peso',ca,cp,cor))
+    lim=q.evaluate("()=>[ST.ca.p90,ST.ca.p97]"); v='%.2f'%((lim[0]+lim[1])/20); r=q.evaluate(J,dict(s=22,b=dict(B22,bCA=v,bFL='3.7',bDBP='5.2')))   # entre o p90 e o p97: também não pode ficar verde
+    cp=q.evaluate("()=>[ST.ca.flag,ST.ca.acima90,$('bCA').className,$('bCAIg').className]"); ok(cp[0]=='ok' and cp[1] and 'vLim' in cp[2] and 'dif' in cp[3] and r['pRes']['c']=='wr',('CA entre p90 e p97 ainda verde',v,cp,r['pRes']))
+    # ---- (f) nada do exame anterior na tela
+    V="()=>[...document.querySelectorAll('.res')].filter(e=>/\\bon\\b/.test(e.className)&&e.textContent.trim()).map(e=>e.id)"
+    for a in (dict(s=12,via='ta',b=dict(rCCN='6.2',semBcf='pres',rTN='0.38',rON='aus',rTR='75',rTRdur='maior',rUtD='3.1',rUtE='3.2',rDVIP='1.4',fcf1='105',vDesc='pres')),dict(s=30,b=dict(B22,mbv='1.5',ila='30',auip='1.6',acmip='1.1',utD='2',utE='2',psv='80',eAtr='1.2',ePel='1.2',eColo='2',plOI='1',fcf2='100',vPeso='900',vD='1',vM='11',vY='2026'))):
+        q.evaluate(J,a); n0=len(q.evaluate(V)); ok(n0>=8,('caso pobre',n0)); q.evaluate("()=>$('bRst').click()"); v=q.evaluate(V); ok(not v,('caixa da paciente anterior na tela',a['s'],v))
+    q.evaluate(J,dict(s=12,via='ta',b=dict(rCCN='6.2',semBcf='pres',rUtD='3.1',rUtE='3.2')))
+    for k in ('rUtD','rUtE'):
+        q.evaluate("(k)=>{ $(k).value=''; $(k).dispatchEvent(new Event('input',{bubbles:true})); }",k); ok('rUtRes' not in q.evaluate(V),('uterinas apagadas e a caixa ficou',k))
+    # ---- (g) espaço: linha vazia, palavra repetida, cartão vazio
+    VI=r"""()=>{ const h=i=>{ const e=$(i); return e?Math.round(e.getBoundingClientRect().height):-1; }; document.querySelectorAll('details').forEach(d=>{ if(!d.classList.contains('pq')) d.open=true; }); const o={}; ['mbvFx','ilaFx','eAtrIg','eCisIg','eCerIg','ePelIg','eColoIg','bCCIg','bCAIg','bDBPIg','igpCard','pSub','eUmeIg'].forEach(i=>o[i]=h(i));
+      o.dist=['mbv','ila'].map(i=>Math.round($(i+'Res').getBoundingClientRect().top-$(i).getBoundingClientRect().bottom)); return o; }"""
+    q.evaluate(J,dict(s=24,b=dict(bDBP='6.0',bCC='22.0',bCA='19.5',bFL='4.3',mbv='4.8',ila='14',eAtr='0.7',eCis='0.5',eCer='2.6',ePel='0.3',eColo='3.6',eUme='4.0'))); q.evaluate("()=>document.querySelector('.tab[data-p=p1]').click()"); r=q.evaluate(VI)
+    ok(r['mbvFx']==0 and r['ilaFx']==0 and all(0<=x<=16 for x in r['dist']),('espaço vazio entre o campo e a caixa do líquido',r)); ok(r['igpCard']==0 and r['pSub']==0 and r['eColoIg']==0 and r['bCCIg']>0 and r['bCAIg']>0 and r['bDBPIg']>0,('cartão vazio, legenda ou palavra repetida ainda na tela, ou percentil sumido',r))
+    q.evaluate("()=>document.querySelector('.tab[data-p=p6]').click()"); r=q.evaluate(VI); ok(all(r[k]==0 for k in ('eAtrIg','eCisIg','eCerIg','ePelIg')) and r['eUmeIg']>0 and r['bCCIg']>0,('morfologia: palavra repetida ou percentil do osso sumido',r))
+    q.evaluate(J,dict(s=24,b=dict(bDBP='6.0'))); q.evaluate("()=>document.querySelector('.tab[data-p=p1]').click()"); r=q.evaluate(VI); ok(r['mbvFx']>0 and r['ilaFx']>0,('faixa do campo vazio sumiu',r)); ok(q.evaluate("()=>$('mbvFx').textContent").startswith('normal 2,0'),'texto da faixa no campo vazio')
+    q.evaluate("()=>{ $('bRst').click(); setModo('bio'); $('sem').value=''; $('bDBP').value='6.0'; $('bCC').value='22.0'; $('bCA').value='19.5'; $('bFL').value='4.3'; run(); }"); r=q.evaluate("()=>[$('igpCard').style.display,$('bBioApply').style.display,ST.podeDatar]"); ok(r[0]=='' or r[1]=='none',('botão de datar pela biometria escondido junto com o cartão',r))
+    # líquido: a caixa de concordância só fala quando acrescenta
+    for m,i,esp in (('4.8','14',None),('1.5','4',None),('9','26',None),('9','31','graus diferentes'),('4.8','26','aumento do líquido'),('1.5','14','redução do líquido'),('1.5','26','incompatíveis')):
+        x=q.evaluate(J,dict(s=30,b=dict(mbv=m,ila=i))).get('laCoer'); ok((x is None) if esp is None else (x and esp in x['t']+x['s']),('caixa dos dois métodos do líquido',m,i,x))
+    # ---- (h) alerta e conduta continuam na caixa
+    AL=[(22,dict(eAtr='1.2'),'eAtrRes',('Checar','cavum','coluna','CMV')),(22,dict(eCis='1.2'),'eCisRes',('vérmis','Dandy-Walker')),(22,dict(eCis='0.1'),'eCisRes',('coluna','espinha bífida')),(22,dict(ePrg='0.7'),'ePrgRes',('coração','osso nasal','T21')),(22,dict(eON='0.3'),'eONRes',('prega nucal','T21')),
+        (22,dict(eEix='80'),'eEixRes',('4 câmaras','hérnia')),(30,dict(eBex='5.0'),'eBexRes',('não esvazia','fechadura')),(30,dict(eBex='4.0'),'eBexRes',('reavalie','"normal"','"anormal"')),(22,dict(bCA='17.3',eCT='11'),'eCTRes',('displasia','hérnia')),(20,dict(eColo='1.4'),'eColoRes',('avaliação obstétrica','sintomas','lama')),
+        (30,dict(cAb=1),'eColoRes',('emergência',)),(30,dict(auip='1.3',acmip='1.0',psv='80'),'psvRes',('centralização','sensibilização')),(30,dict(fcf2='100'),'fcf2Res',('eleva o IP',)),(30,dict(fcf2='190'),'fcf2Res',('reduz o IP',)),(30,dict(dv='rev'),'dvRes',('Avaliação obstétrica imediata',)),
+        (30,dict(utD='2.0',utE='2.0'),'utRes',('pré-eclâmpsia',)),(34,dict(auip='1.6',acmip='1.0'),'cprRes',('contributivo da RCF tardia',)),(20,dict(plOI='1.0'),'plRes',('32 semanas','vasa prévia')),(30,dict(plOI='1.0'),'plRes',('vasa prévia','transvaginal')),(22,dict(ePel='0.9'),'ePelRes',('Critério','Veja também','bexiga')),
+        (22,dict(ePel='0.5'),'ePelRes',('Falta','cálices')),(22,dict(ePar2='fino'),'ePelRes',('Achado','cálice dilatado')),(22,dict(eBexUTD='norm',eBex='4.5',ePel='0.3'),'ePelRes',('Reconfira',)),(22,dict(eUme='2.4',eTib='2.1',eRad='1.9'),'ossosRes',('displasia esquelética','mineralização'))]
+    for s,b,k,L in AL:
+        x=q.evaluate(J,dict(s=s,b=dict(B22,**b))).get(k); ok(x and x['c'] in ('bad','wr','nt') and all(z in x['t']+' '+x['s']+' '+x['d'] for z in L),('alerta ou conduta sumiu da caixa',s,b,x))
+    AL1=[(dict(via='tv',b=dict(rCCN='0.9',semBcf='aus')),'viabRes',('fecha o diagnóstico','0,7 cm')),(dict(via='ta',b=dict(rCCN='0.9',semBcf='aus')),'viabRes',('transvaginal','1,5 cm')),(dict(via='tv',modo='vSac',b=dict(dmsg='2.6')),'viabRes',('anembrionada','2,5 cm','fecha o diagnóstico')),(dict(via='ta',modo='vSac',b=dict(dmsg='2.6')),'viabRes',('transvaginais','date pelo CCN')),
+         (dict(via='tv',rel=1,b=dict(rCCN='0.9',semBcf='pres',dmsg='1.2')),'relRes',('não diagnóstico','7 a 10 dias')),(dict(via='tv',b=dict(rCCN='0.9',semBcf='pres',fcf1='80')),'fcf1Res',('pior prognóstico','repetir o exame'))]
+    for a,k,L in AL1:
+        x=q.evaluate(J,dict(a,s=7)).get(k); ok(x and all(z in x['t']+' '+x['s']+' '+x['d'] for z in L),('1º trimestre: alerta ou conduta sumiu da caixa',a,x))
+    x=q.evaluate(J,dict(s=12,via='tv',b=dict(rCCN='6.2',semBcf='pres',rTN='0.38')))['rTNRes']; ok('ecocardiografia fetal' in x['d'],('TN',x))
+    ok(q.evaluate("()=>BT.eBexUTD.norm")=='normal' and q.evaluate("()=>[].concat(BT.eBexUTD.alt)[0]")=='anormal','o botão citado na caixa da bexiga mudou de nome')
+    ok(not er,('erro JS',er[:3])); q.close(); grupo('81 Caixas curtas: referência no "?", faixa que classifica, alerta e conduta mantidos',N[0],F)
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539,g_r1540):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
