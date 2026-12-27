@@ -122,6 +122,9 @@ select[data-bt]{position:absolute!important;left:0;top:0;width:100%!important;he
 .btC.x.on{background:#b3412e;border-color:#b3412e;color:#fff}
 .btL.falta .btC{border-style:dashed;border-color:var(--ink3)}.btL.bloq .btC{border-style:dashed;border-color:var(--accent)}
 .btN{border-style:dashed;border-color:var(--ink3);background:none;color:var(--accent)}.btN.on{border-style:solid;border-color:var(--accent);background:var(--card)}
+.lug{display:contents}#malTit{font-style:normal}#malBox summary{justify-content:flex-start;gap:4px}#malBox summary::after{margin-left:auto}#malBox summary .resumo{line-height:1.35}
+.mlR{display:grid;grid-template-columns:66px 1fr;column-gap:8px;align-items:start;margin-bottom:8px}.mlR>b{font-size:12px;font-weight:600;color:var(--ink2);padding-top:14px;line-height:1.2}.mlL{display:flex;flex-wrap:wrap;gap:6px}.mlL .btC{padding:8px 12px;font-size:14px}
+.mlAv{font-size:12.5px;line-height:1.45;color:var(--wr);font-weight:600;margin-top:8px}.mlAv:empty{display:none}#malT{display:block;width:100%;box-sizing:border-box;margin:2px 0 4px;padding:12px 14px;font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:var(--ink);background:var(--fld);border:1.5px solid var(--fldln);border-radius:var(--r)}#malT::placeholder{font-weight:400;font-size:14px;color:var(--ink3)}#mioBlk .grp{margin-top:18px}#mioDet .fl{margin-top:14px}
 .mkG{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.mkI{display:flex;align-items:center}
 .duo{display:flex;gap:10px}.duo>div{flex:1;min-width:0}
 .dtx{display:grid;grid-template-columns:1fr 14px 1fr 14px 1.3fr;gap:6px;align-items:center}
@@ -1689,16 +1692,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
     <div class="compPac" id="compPac"></div>
     <div class="res" id="igRes"></div>
     <div class="sp"></div>
-    <details class="sub-a" id="anomBox" style="margin-top:12px">
-      <summary>Anomalia congênita <span style="font-weight:400;color:var(--ink3);text-transform:none;letter-spacing:0">· opcional</span><b class="resumo" id="resAnom"></b></summary>
-      <div>
-        <label class="chk-l" for="anom">
-          <input type="checkbox" id="anom">
-          <span><span class="ab1">Anomalia congênita relevante</span>
-            <span class="ab2">Estrutural, cromossômica ou genética</span></span>
-        </label>
-      </div>
-    </details>
+    <input type="checkbox" id="anom" hidden>
 
   </div>
 
@@ -1776,7 +1770,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
   <!-- R14.44: anexos e colo — entram em qualquer tipo de exame (não são morfologia fetal) -->
   <div class="card" id="anexosCard">
     <div class="ch"><h2>Placenta e colo</h2></div>
-      <details class="sub-a" id="sPLA"><summary>Placenta<b class="resumo" id="resPla"></b></summary><div>
+      <details class="sub-a" id="sPLA"><summary>Placenta<span style="margin-right:auto">· cordão · mioma</span><b class="resumo" id="resPla"></b></summary><div>
       <div class="sub" style="margin:0 0 6px">Preencha só o que estiver alterado — campo vazio é normal e não entra no laudo.</div>
       <div class="grp">Relação com o orifício interno<button type="button" class="qh" data-h="plOI" aria-label="O que é e como medir: placenta e orifício interno">?</button></div>
       <label class="incChk"><input type="checkbox" id="plRec"> Recobre o orifício interno</label>
@@ -1806,11 +1800,20 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
         <option value="acess">com lobo acessório (sucenturiada)</option>
       </select>
       <label class="incChk"><input type="checkbox" id="plVel"> Inserção velamentosa do cordão</label>
+      <div class="mlL" style="margin-top:12px"><select class="sel" id="plHem"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="plDpp"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="plCir"><option value=""></option><option value="pres">presente</option></select></div>
+      <div class="mlAv" id="plcAv"></div>
+      <div class="res" id="dppRes"></div>
       <div class="res" id="plRes"></div>
       <div class="grp">Espessura<button type="button" class="qh" data-h="ePla" aria-label="O que é e como medir: espessura da placenta">?</button></div>
       <div class="unit"><input class="num" type="number" id="ePla" step="0.01" inputmode="decimal" placeholder="0,00">
         <span class="u">cm</span></div><div class="igp" id="ePlaIg"></div>
       <div class="res" id="ePlaRes"></div>
+      <div id="mioA" class="lug"><div id="mioBlk"><div class="grp" id="mioGrp">Mioma</div>
+        <select class="sel" id="xMio" aria-label="Mioma"><option value=""></option><option value="um">um</option><option value="var">múltiplos</option></select>
+        <div id="mioDet" style="display:none"><label class="fl" id="mioLr">Onde</label><select class="sel" id="xMioL" aria-label="Local do mioma"><option value=""></option><option value="ant">anterior</option><option value="pos">posterior</option><option value="fun">fúndico</option><option value="ld">lateral D</option><option value="le">lateral E</option><option value="ist">istmo</option></select>
+          <label class="fl">Medida <span style="text-transform:none;font-weight:500">— opcional</span></label>
+          <div class="unit"><input class="num" type="number" id="xMioM" step="0.1" inputmode="decimal" placeholder="0,0"><span class="u">cm</span></div>
+          <div class="mlAv" id="mioAv"></div></div></div></div>
       </div></details>
       <details class="sub-a" id="sCOL"><summary>Colo uterino<b class="resumo" id="resCol"></b></summary><div>
         <label class="fl">Comprimento<button type="button" class="qh" data-h="eColo" aria-label="O que é e como medir: colo uterino">?</button> <span style="text-transform:none;font-weight:500">— via transvaginal; com funil, só a parte fechada</span></label>
@@ -1898,6 +1901,19 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
     <span id="eUmeRes" class="res" style="display:none"></span><span id="eRadRes" class="res" style="display:none"></span><span id="eUlnRes" class="res" style="display:none"></span><span id="eTibRes" class="res" style="display:none"></span><span id="eFibRes" class="res" style="display:none"></span>
     <div id="mvC"></div>
   </div>
+
+  <div id="malA" class="lug"><details id="malBox" class="cFetal">
+    <summary><i id="malTit">Malformação</i> <span style="font-weight:500;color:var(--ink3)">· só se houver</span><b class="resumo" id="resMal"></b></summary>
+    <div class="db" style="padding-bottom:12px"><div id="malRows">
+      <div class="mlR"><b>Cabeça e coluna</b><div class="mlL"><select class="sel" id="mAnen"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="mEsp"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="mFen"><option value=""></option><option value="pres">presente</option></select></div></div>
+      <div class="mlR"><b>Tórax</b><div class="mlL"><select class="sel" id="mCar"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="mHdc"><option value=""></option><option value="pres">presente</option></select></div></div>
+      <div class="mlR"><b>Abdome</b><div class="mlL"><select class="sel" id="mOnf"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="mGas"><option value=""></option><option value="pres">presente</option></select></div></div>
+      <div class="mlR"><b>Membros</b><div class="mlL"><select class="sel" id="mPe"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="mPol"><option value=""></option><option value="pres">presente</option></select></div></div>
+      <div class="mlR"><b>Geral</b><div class="mlL"><select class="sel" id="mHid"><option value=""></option><option value="pres">presente</option></select><select class="sel" id="mOut"><option value=""></option><option value="pres">presente</option></select></div></div>
+      <input type="text" id="malT" autocomplete="off" autocapitalize="none" style="display:none" aria-label="Qual malformação" placeholder="qual? (estrutural, cromossômica ou genética)">
+      <div class="mlAv" id="malAv"></div></div>
+      <div id="mioB" class="lug"></div></div>
+  </details></div>
 
   <details id="estrBox" class="cFetal">
     <summary>Achados morfológicos <span style="font-weight:500;color:var(--ink3)">· opcional</span><b class="resumo" id="resEstr"></b></summary>
@@ -2194,6 +2210,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
     </select>
     <div class="res" id="rONRes"></div>
   </div>
+  <div id="malB" class="lug"></div>
   <details>
     <summary>Checklist anatômico — órgãos-alvo</summary>
     <div class="db">
@@ -4511,7 +4528,7 @@ function gemConclusao(T,CC,segAlto,SUGT){
   if(gv.length) T.push('\nAchado de alta gravidade ('+(hm?[hm].concat(gv).join('; '):gv.join(' e '))+'); recomenda-se avaliação em serviço de medicina fetal.');
   else if(hm) T.push('\nAchado de alta gravidade '+hm+'; recomenda-se avaliação obstétrica especializada.');
 }
-function laudo(){
+function laudoNucleo(){
   var g=getGA(),T=[],REFS=[],FETIDX=[],iFet=-1,el=(GEM_SILENT?{}:$('ldT'));
   if(!GEM_SILENT) GEM_ACH=null;
   function pf(x){FETIDX.push(T.length); T.push(x);}   // R14.19: linha do feto (no gemelar vai para o bloco dele)
@@ -4549,7 +4566,7 @@ function laudo(){
     if(ST.tri1.cls==='perda' && (ST.tn||ST.on||ST.rdv||ST.tr))
       txt.push('\nMarcadores de rastreio de aneuploidia não se aplicam diante de perda '+
         'gestacional estabelecida.');
-    el.textContent=txt.join('\n');
+    el.textContent=poeTexto(el,exTri1(txt,bloqueiaRastreio)).join('\n');
     return;
   }
   // ---- laudo do rastreio 11-14 (só quando não há diagnóstico de viabilidade) ----
@@ -4650,18 +4667,19 @@ function laudo(){
         'combinado com fatores maternos, pressão arterial média e biomarcadores. O achado isolado '+
         'não determina risco individual nem indicação terapêutica. Considerar cálculo formal de '+
         'risco em protocolo/software validado, quando aplicável.');
-    el.textContent=R.join('\n');
+    el.textContent=poeTexto(el,exTri1(R,false)).join('\n');
     return;
   }
   if(CTX==='B'){
     // R14.48: CCN digitado fora da faixa de cálculo (0,2 a 12,0 cm) — antes o painel pedia para preencher os campos
     var ccnF=(VIAB_MODE==='embryo')?valmm('rCCN'):null;
+    if(EX && ccnF===null){ el.textContent=poeTexto(el,exTri1(g!==null?['Ultrassonografia obstétrica — '+igExt(sd(g))+'.','']:[],false)).join('\n').trim(); return; }
     el.textContent=(ccnF!==null && !ST.rccn)
       ? 'CCN de '+cmT(ccnF)+' fora da faixa de cálculo da referência (0,2 a 12,0 cm) — confira o valor; o campo está em '+(UNIDADE==='mm'?'milímetros':'centímetros')+'.'
       : 'Preencha os campos das abas anteriores.';
     return;}
   if(g===null&&!ST.au&&!ST.acm&&!ST.pfe){
-    var temMed=['bDBP','bCC','bCA','bFL','pDir','mbv','ila','auip','acmip'].some(function(i){return $(i)&&$(i).value!=='';}), uL=igSugestao();   // R15.26: com medida digitada, o que falta é a IG
+    var temMed=['bDBP','bCC','bCA','bFL','pDir','mbv','ila','auip','acmip'].some(function(i){return $(i)&&$(i).value!=='';})||achMarcado(), uL=igSugestao();   // R15.26: com medida digitada, o que falta é a IG
     el.textContent=!temMed?'Preencha os campos das abas anteriores.':('Falta a idade gestacional para montar o laudo.'+
       (uL&&uL.src?' Toque em "Usar '+sdT(uL.g)+'" na faixa do topo.':(uL&&uL.motivo==='baixo'?' Esta biometria dá menos de 14 semanas: date pelo CCN ou digite a IG.':' Defina-a na aba Datação.')));
     return;}
@@ -4749,7 +4767,9 @@ function laudo(){
     // R14.47: "não avaliados — falta ..." saiu do laudo; o aviso fica no Confira
   }
   var lE=laudoEstruturas(); if(lE.length){ lE.forEach(function(x){pf(x);}); }
-  var lPl=laudoPlacenta(); lPl.body.forEach(function(x){T.push(x);});   // R14.42: placenta é da gestação, não do feto
+  if(EX){ malCorpoL(malMarc(),malOutTx()).forEach(pf); if(marca('plCir')) pf(CIR_TX); }   // R15.41: de cada feto
+  var lPl=laudoPlacenta(); lPl.body.forEach(function(x){T.push(x);});
+  if(EX) [marca('plHem')?HEM_TX:'',marca('plDpp')?DPP_CORPO:'',mioLinha()].forEach(function(x){ if(x) T.push(x); });   // R14.42: placenta é da gestação, não do feto
   if(ST.gemelar){ var cLg=coloLinha(); if(cLg) T.push(cLg); }   // R15.21: colo é da gestação — uma vez só
   /* C0-C1D-07: os dois métodos são descritos pelos seus próprios subestados. Em
      discordância, ambos aparecem obrigatoriamente e o texto não conclui "normal". */
@@ -5073,9 +5093,13 @@ function laudo(){
   (function(){ var mU=CTX==='A'?marcUnico():''; if(!mU) return;   // R15.34
     if(CC.core){ CC.core=CC.core.replace(/\s+$/,''); if(!/\.$/.test(CC.core)) CC.core+='.'; CC.core+=' '+mU; } else CC.core=mU.charAt(0).toLowerCase()+mU.slice(1);
     CC.sug=true; })();
+  if(EX) malConcL(malMarc(),malOutTx(),true).forEach(function(x){   // R15.41
+    if(CC.core){ CC.core=CC.core.replace(/\s+$/,''); if(!/\.$/.test(CC.core)) CC.core+='.'; CC.core+=' '+x; } else CC.core=x.charAt(0).toLowerCase()+x.slice(1);
+    CC.sug=true; });
   var SUGT=' Sugere-se correlação clínica e seguimento conforme protocolo assistencial.';
   var segAlto=!!(ST.seg && ST.seg.nivel>=3);
   CC.esp=sugEspec();   // R15.39
+  if(EX&&!obitoFet()) CC.esp=juntaSug([malSugL(malMarc(),malOutTx())].filter(Boolean).concat(CC.esp));   // R15.41
   if(GEM_SILENT){ CAPT={core:CC.core,sug:CC.sug,esp:CC.esp,seg:segAlto,feto:FETO,fet:FETIDX.map(function(i){return T[i];}),ach:A0,al:AL0}; return; }
   if(!ST.gemelar){
     if(CC.core!==null) T.push('CONCLUSÃO: '+CC.core+sugTexto(CC.core,CC.sug,CC.esp,SUGT));
@@ -5101,6 +5125,10 @@ function laudo(){
     var xc=cTm.charAt(0).toUpperCase()+cTm.slice(1)+' (achado materno).';
     if(T.length===iConc) T.push('CONCLUSÃO: '+xc); else T.push(xc); }
   if(!ST.gemelar&&CC.core===null&&CC.esp.length&&T.length>iConc) T.push(CC.esp.join(' '));   // R15.39: colo curto sem mais nada medido
+  if(EX){   // R15.41: achados da placenta e do útero, uma vez só, também no gemelar; o descolamento em cima, abaixo só do colo aberto
+    var pC=function(x){ if(T.length===iConc) T.push('CONCLUSÃO: '+x); else T.push(x); };
+    if(marca('plHem')) pC(HEM_TX+(marca('plDpp')||coloUrg()||RE_TEMSUG.test(T.slice(iConc).join(' '))?'':' '+SUGC)); if(mioLinha()) pC(mioLinha());
+    if(marca('plDpp')){ if(T.length>iConc && /^CONCLUSÃO:\s*/.test(T[iConc])){ var rD=T[iConc].replace(/^CONCLUSÃO:\s*/,''); T[iConc]=rD.charAt(0).toUpperCase()+rD.slice(1); } T.splice(iConc,0,'CONCLUSÃO: '+DPP_TX); } }
   var cUr=coloUrg();
   if(cUr){
     if(T.length>iConc && /^CONCLUSÃO:\s*/.test(T[iConc])){ var r0=T[iConc].replace(/^CONCLUSÃO:\s*/,''); T[iConc]=r0.charAt(0).toUpperCase()+r0.slice(1); }
@@ -5124,9 +5152,10 @@ function laudo(){
     }
     T=nb.concat(T.slice(iConc)); iConc=nb.length;
   }
+  T=poeTexto(el,T,iConc);
   el.innerHTML = T.map(function(l,ix){
     var h=l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    if(/^CONCLUS/.test(l)||/^Feto [AB]: /.test(l)||/^(Placenta prévia|Suspeita de placenta prévia)/.test(l)||/\(achado materno\)\.$/.test(l)||(cUr&&ix===iConc+1))  return '<span class="ld-cc">'+h+'</span>';
+    if(/^CONCLUS/.test(l)||/^Feto [AB]: /.test(l)||/^(Placenta prévia|Suspeita de placenta prévia)/.test(l)||/\(achado materno\)\.$/.test(l)||/^Imagem sugestiva de descolamento/.test(l)||(cUr&&ix===iConc+1))  return '<span class="ld-cc">'+h+'</span>';
     if(/^(Achado de alta gravidade)/.test(l))
       return '<span class="ld-sg">'+h+'</span>';
     return h;
@@ -5816,15 +5845,24 @@ function resumosCartoes(){
     tla=p.join(' · '); if(la.discordante){ tla+=' · discordantes'; ala=true; }
     else if(la.tipo==='oligo'||la.tipo==='poli'){ tla+=' · '+(la.tipo==='oligo'?'oligoâmnio':'polidrâmnio'); ala=true; } }
   set('resLA',tla,ala);
-  set('resAnom',($('anom')&&$('anom').checked)?'marcada':'',true);
-  var P=(ST.estr&&ST.estr.plac)||null, tp=[];
+  (function(){   // R15.41
+    var m=malMarc(), n=m.map(function(k){ return k==='out'?($('malT').value.trim()?malOutTx().replace(/^(.{26}).{4,}$/,'$1…'):'outra'):MALS[k][1].replace(' estrutural','').replace(' fetal',''); }), mi=$('xMio').value, B_=CTX==='B'; if(B_&&mi) n.push(mi==='var'?'miomas':'mioma');
+    set('resMal',n.length>3?n.slice(0,2).join(' · ')+' · +'+(n.length-2):n.join(' · '),true);
+    var g=getGA(), av=[]; if(m.length&&!B_&&!obitoFet()) av.push('Com malformação marcada, o app não fecha restrição de crescimento pelo Delphi: feto pequeno sai como alteração do crescimento com anomalia.');
+    if(marca('mOut')&&malOutTx()===LACUNA) av.unshift('Escreva qual é: em branco, sai ______ no laudo.');
+    if(marca('mOnf')&&g!==null&&g<12) av.push('Antes de 12 semanas pode ser a herniação fisiológica do intestino.'); $('malAv').textContent=av.join(' ');
+    $('malT').style.display=marca('mOut')?'':'none'; $('plcAv').textContent=marca('plCir')?'Circular: sai só na descrição, não na conclusão.':'';
+    $('mioDet').style.display=mi?'':'none'; $('mioLr').textContent=mi==='var'?'Onde fica o maior':'Onde'; var mm=mioNum($('xMioM').value); $('mioAv').textContent=mi&&mm!==null&&mm>20?'Confira: '+String(mm).replace('.',',')+' cm.':'';
+    if(marca('plDpp')) show($('dppRes'),'bad','Suspeita de descolamento da placenta','Avaliação obstétrica imediata',''); else hide($('dppRes')); })();
+  var P=(ST.estr&&ST.estr.plac)||null, tp=[]; if(marca('plDpp')) tp.push('descolamento'); if(marca('plHem')) tp.push('hematoma');
   if(P&&!P.vazio){
     if(P.cls==='pp') tp.push('prévia'); else if(P.cls==='susp') tp.push('suspeita de prévia');
     else if(P.prev) tp.push(P.rec?'recobre o OI':P.d===0?'borda no OI':'borda a '+cmT(P.d));
     else if(P.cls==='longe') tp.push('borda a '+cmT(P.d));
     if(P.forma==='bilob') tp.push('bilobada'); else if(P.forma==='acess') tp.push('lobo acessório');
     if(P.vel) tp.push('velamentosa'); }
-  set('resPla',tp.join(' · '),!!(P&&(P.prev||P.forma||P.vel)));
+  if(marca('plCir')) tp.push('circular'); if($('xMio').value) tp.push($('xMio').value==='var'?'miomas':'mioma');
+  set('resPla',tp.join(' · '),!!(P&&(P.prev||P.forma||P.vel))||marca('plDpp')||marca('plHem')||marca('plCir')||!!$('xMio').value);
   var cv=val('eColo'), ce=ST.estr?ST.estr.colo:null;
   var cAr=coloAch(), cXs=[]; if(cAr.ab) cXs.push('aberto'); if(cAr.prot) cXs.push('membranas protrusas'); if(cAr.fun) cXs.push('funil'); if(cAr.slu) cXs.push('sludge');
   set('resCol',[cv!==null?(n2(cv)+' cm'+((ce==='curto'||ce==='muito')?' · curto':(ce==='red'?' · reduzido':''))):''].concat(cXs).filter(Boolean).join(' · '),(ce==='curto'||ce==='muito'||ce==='red'||cXs.length>0));
@@ -5860,6 +5898,49 @@ function plSug(P){
   else if(!ob&&!ur&&P.via!=='tv') L.push('complementação por via transvaginal');
   if(P.acr) L.push('encaminhamento precoce a serviço de referência em gestação de alto risco'); else if(P.cls==='pp'&&!ob&&!ur) L.push('avaliação obstétrica');
   return L.length?'; sugere-se '+L.join(' e '):''; }
+/* ================= R15.41 (pedido do médico, 27/12/2026) — malformação, hematoma, descolamento, circular e mioma são marcados nas abas =================
+   Até a R15.40 só existiam na folha "Completar o laudo". Agora são campos do exame: a aba e a folha mexem no MESMO campo, e o texto da aba Laudo também os
+   traz. Malformação e circular são de cada feto; hematoma, descolamento e mioma, da gestação. "Anomalia congênita" deixou de ser perguntada à parte:
+   #anom é consequência da marca, e a regra continua (o consenso Delphi de restrição presume feto sem anomalia). */
+var MALS={anen:['mAnen','anencefalia'],fen:['mFen','fenda labial'],esp:['mEsp','espinha bífida'],car:['mCar','cardiopatia estrutural'],hdc:['mHdc','hérnia diafragmática'],onf:['mOnf','onfalocele'],
+  gas:['mGas','gastrosquise'],pe:['mPe','pé torto'],pol:['mPol','polidactilia'],hid:['mHid','hidropisia fetal'],out:['mOut','']}, MAL_IDS=Object.keys(MALS).map(function(k){ return MALS[k][0]; }), LACUNA='______';
+var RE_CTRL=/controle|reavalia|repetir|nova ultrassonografia|novo ultrassom|sugere-se|recomenda-se/i;   // R15.38: a conduta já está no texto
+var RE_GEN=/trissomia|monossomia|triploidia|s[ií]ndrome|cromoss|gen[eé]tic|cari[oó]tipo|dele[cç][aã]o|muta[cç][aã]o|\b(?:down|edwards|patau|turner|t21|t18|t13)\b/i;   // não é malformação: a frase diz "anomalia congênita"
+function malMarc(){ if(semEmb()) return []; return Object.keys(MALS).filter(function(k){ return $(MALS[k][0]).value==='pres'; }); }
+function malAnom(){ $('anom').checked=malMarc().length>0; }
+function limpaLivre(s){ return String(s||'').replace(/[\u0000-\u001F\u007F\uFFFE\uFFFF]/g,' ').replace(/\s+/g,' ').trim(); }   // caractere de controle quebra o Word
+function malOutTx(){ return limpaLivre($('malT').value).replace(/\.$/,'')||LACUNA; }
+function malOutLinha(o){ return (RE_GEN.test(o)?'Anomalia congênita: ':'Outra malformação: ')+o+'.'; }
+function malCorpoL(m,o){ return m.filter(function(z){ return z!=='hid'&&z!=='out'; }).map(function(z){ var n=MALS[z][1]; return n.charAt(0).toUpperCase()+n.slice(1)+'.'; }).concat(m.indexOf('hid')>=0?['Hidropisia fetal.']:[],m.indexOf('out')>=0?[malOutLinha(o)]:[]); }
+function malSugL(m,o){   // uma frase por item; texto livre que já traz a conduta não ganha outra (R15.39)
+  function t(a){ return a.some(function(z){ return m.indexOf(z)>=0; }); } var M=m.filter(function(z){ return z!=='hid'; }); if(!m.length||(m.length===1&&M[0]==='out'&&RE_CTRL.test(o))) return '';
+  return sugFrase('em medicina fetal',{curto:t(['hid']),ex:(t(['esp'])?[SUG_MED[0]]:[]).concat(t(['car','hdc','onf','hid'])?[SUG_MED[1]]:[])}); }
+function malConcL(m,o,sem){   // sem = sem a sugestão (feto sem vida, ou quando ela sai numa frase só)
+  var M=m.filter(function(z){ return z!=='hid'; }), g=M.indexOf('out')>=0&&RE_GEN.test(o), N=M.filter(function(z){ return z!=='out'||!g; }).map(function(z){ return z==='out'?o:MALS[z][1]; }), R=[]; function s(x){ var y=sem?'':malSugL(x,o); return y?' '+y:''; }
+  if(N.length) R.push((N.length>1?'Malformações fetais: ':'Malformação fetal: ')+listaPt(N)+'.'+s(M)); if(g) R.push('Anomalia congênita: '+o+'.'+(N.length?'':s(M))); if(m.indexOf('hid')>=0) R.push('Hidropisia fetal.'+s(['hid'])); return R; }
+var MIOL={ant:'na parede anterior',pos:'na parede posterior',fun:'no fundo uterino',ld:'na parede lateral direita',le:'na parede lateral esquerda',ist:'na região do istmo'};
+function mioNum(x){ var m=parseFloat(String(x).replace(',','.')); return m>0?m:null; }
+function mioFrase(v,loc,med){ if(!v) return ''; var m=mioNum(med), l=MIOL[loc]||'', md=m===null?'':'medindo '+(Math.abs(m*10-Math.round(m*10))<1e-9?n1(m):n2(m))+' cm';
+  return v==='var'?'Miomas uterinos'+(l||md?', o maior '+[l,md].filter(Boolean).join(', '):'')+'.':'Mioma uterino'+(l?' '+l:'')+(md?', '+md:'')+'.'; }
+function mioLinha(){ return mioFrase($('xMio').value,$('xMioL').value,$('xMioM').value); }
+var HEM_TX='Hematoma placentário.', DPP_CORPO='Imagem sugestiva de descolamento da placenta (hematoma retroplacentário).', DPP_TX='Imagem sugestiva de descolamento da placenta (hematoma retroplacentário) — achado que requer avaliação obstétrica imediata.',
+    CIR_TX='Circular cervical de cordão observada neste exame.', SUGC='Sugere-se correlação clínica e seguimento conforme protocolo assistencial.';
+function marca(i){ return $(i).value==='pres'; }
+function achMarcado(){ return malMarc().length>0||!!$('xMio').value||(CTX==='A'&&(marca('plHem')||marca('plDpp')||marca('plCir'))); }
+/* na conclusão não sai autor nem ano (pedido do médico, 27/12/2026): o critério continua nomeado e a fonte fica nas referências do laudo completo */
+function semAutor(x){ return String(x).replace(/ \((?:referência )?(?:Ciobanu 2019\/FMF|Khalil et al\. 2019|Pruksanusak 2014|Sukonpan 2008)\)/g,'').replace(/; nomenclatura ISUOG 2025\)/g,')').replace(/, ISUOG 2025\)/g,')').replace(/critérios de Khalil et al\. 2019/g,'critérios do consenso Delphi')
+  .replace(/\(Khalil et al\. 2019: /g,'(consenso Delphi: ').replace(/ citado pela ISUOG 2025/g,'').replace(/fim da tabela de [^);]+/g,'fim da tabela').replace(/; (?:Hadlock 1991|(?:o )?INTERGROWTH-21st) não tem percentil/g,'; a curva de peso não tem percentil').replace(/ do padrão INTERGROWTH-21st para peso/g,' da curva de peso').replace(/ de peso por Hadlock 1991/g,' de peso').replace(/\b(FEBRASGO|ISUOG) 20\d\d\b/g,'$1'); }
+/* LD_BASE: o texto como o motor o escreve (com as citações e sem as marcas acima). É dele que o laudo completo parte, porque ali cada marca já tem o seu lugar. */
+var LD_BASE=null, EX=false;
+function poeTexto(el,L,i){ if(!EX&&!GEM_SILENT) LD_BASE=L.join('\n'); if(i===undefined) for(i=0;i<L.length&&!/^\n?CONCLUSÃO/.test(L[i]);i++); return L.map(function(l,k){ return k>=i?semAutor(l):l; }); }
+/* 1º trimestre: malformação e mioma entram na descrição e na conclusão do texto do app */
+function exTri1(L,perda){
+  if(!EX) return L; var m=malMarc(), o=malOutTx(), mi=mioLinha(), b=malCorpoL(m,o).concat(mi?[mi]:[]); if(!b.length) return L; if(perda) return L.concat(b);
+  var c=malConcL(m,o,true), s=malSugL(m,o), i=-1; L.forEach(function(x,k){ if(i<0&&/^\n?CONCLUSÃO/.test(x)) i=k; });
+  if(i<0){ c=c.concat(mi?[mi]:[]); if(s) c.splice(c.length-(mi?1:0),0,s); return L.concat(b,L.length&&L[L.length-1]===''?[]:[''],['CONCLUSÃO: '+c[0]],c.slice(1)); }
+  var R=L.slice(), fez=false; if(s) R=R.map(function(x,k){ return k<i?x:x.replace(/Sugere-se avaliação em medicina fetal[^.]*\./,function(f){ if(fez) return f; fez=true; return juntaSug([f,s]).join(' '); }); });   // a mesma conduta não sai duas vezes
+  if(s&&!fez) c.push(s); R=R.concat(mi?[mi]:[]); R.splice.apply(R,[i+1,0].concat(c)); R.splice.apply(R,[R[i-1]===''?i-1:i,0].concat(b)); return R; }
+function laudo(){ if(GEM_SILENT){ EX=true; try{ laudoNucleo(); } finally{ EX=false; } return; } LD_BASE=null; EX=false; laudoNucleo(); if(LD_BASE===null) LD_BASE=$('ldT').textContent; if(achMarcado()){ EX=true; try{ laudoNucleo(); } finally{ EX=false; } } }
 function laudoPlacenta(){
   var P=(ST.estr&&ST.estr.plac)||null, B=[], C=null; if(!P||P.vazio) return {body:B,concl:C};
   var via=' (avaliação '+(P.via==='tv'?'transvaginal':'transabdominal')+')';
@@ -8217,7 +8298,8 @@ function laudoObito(T,iConc){   // reescreve o laudo: sem percentil, sem Doppler
   var gb=igBioHCFL(valmm('bCC'),valmm('bFL')), ach=estruturaisFetais().filter(function(x){ return !/osso longo|cerebelo pequeno|distância interocular/.test(x); });   // R15.33: tamanho para a idade não se julga no óbito; a medida fica no corpo, sem percentil
   N.push('CONCLUSÃO: óbito fetal (sem atividade cardíaca detectável)'+(g!==null&&g<20?', compatível com abortamento retido':'')+'.'+
     (gb!==null?' Biometria correspondente a '+igExt(sd(gb))+'.':'')+(ach.length?' '+(ach.length>1?'Achados morfológicos: ':'Achado morfológico: ')+listaPt(ach)+'.':'')+(function(){ var m=marcNomes(); return m.length>1?' Marcadores ultrassonográficos: '+listaPt(m)+'.':(marcUnico()?' '+marcUnico():''); })()+' Sugere-se avaliação obstétrica e investigação da causa.');   // R15.37: FEBRASGO, óbito fetal (fluxograma 2023)
-  velho.forEach(function(l){ l=l.replace(/^CONCLUSÃO:\s*/,''); if(/^(Placenta prévia|Suspeita de placenta prévia|Placenta|Lobo placentário|Inserção velamentosa|Sinais ultrassonográficos sugestivos de acretismo)/.test(l)) N.push(l); else if(/\(achado materno\)\.$/.test(l)) N.push(l); });
+  if(EX) (marca('plDpp')?[DPP_TX]:[]).concat(malConcL(malMarc(),malOutTx(),true)).forEach(function(l){ N.push(l); });   // R15.41
+  velho.forEach(function(l){ l=l.replace(/^CONCLUSÃO:\s*/,''); if(/^(Placenta prévia|Suspeita de placenta prévia|Placenta|Hematoma placentário|Miomas? uterinos?|Lobo placentário|Inserção velamentosa|Sinais ultrassonográficos sugestivos de acretismo)/.test(l)) N.push(l); else if(/\(achado materno\)\.$/.test(l)) N.push(l); });
   var cU=coloUrg(); if(cU) N.push(cU);
   return {T:N,i:i}; }
 function obitoTela(){   // no óbito, percentil, leitura do Doppler, territórios e roteiro de investigação só valeriam para feto vivo
@@ -8761,7 +8843,7 @@ var FETO='A';
 var CAMPOS_FETAIS=['bDBP','bCC','bCA','bFL','pDir','fcf2','auip','acmip','psv','mbv','ila',
   'eCer','eCis','eAtr','ePrg','eDbo','eDio','eON','ePFN','ePel','eUre','eBex','ePar','eCal',
   'ePar2','eUreUTD','eBexUTD','eOligoUrin','eCT','eEix','eUme','eRad','eUln','eTib','eFib','diast','dv','dvAut','dvip',
-  'vPeso','vD','vM','vY','mFoco','mInt','mCpc','mAu'];
+  'vPeso','vD','vM','vY','mFoco','mInt','mCpc','mAu','malT','plCir'].concat(MAL_IDS);
 var CHK_FETAIS=['anom'];
 var DADOS={A:null,B:null};
 
@@ -9309,7 +9391,7 @@ function devolveRolagem(anc){
 }
 /* envolve a renderização dos painéis que crescem no topo */
 function runNucleo(){
-  var _anc=ancoraFoco();
+  var _anc=ancoraFoco(); if(MAL_IDS.some(marca)) malAnom();
   ctxAuto();
   gaEcho();dtCalc();gemelaridade();peso();
   vesselV(val('auip'),'au','auRes','auBar','auMk',false,'Artéria umbilical','au');
@@ -9500,8 +9582,8 @@ function pontosAba(){
     p4:['rCCN','fcf1','rTN'],
     p5:['rTR','rUtD','rUtE','rDVIP']
   };
-  var selMapa={p1:['plForma'],p6:['mFoco','mInt','mCpc','mAu','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin'],p2:['diast','dv','incD','incE'],
-               p4:['rON'],p5:['rDV','rTRdur']};
+  var selMapa={p1:['plForma','plHem','plDpp','plCir','xMio'],p6:MAL_IDS.concat(['mFoco','mInt','mCpc','mAu','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin']),p2:['diast','dv','incD','incE'],
+               p4:['rON','xMio'].concat(MAL_IDS),p5:['rDV','rTRdur']};
   Object.keys(mapa).forEach(function(pid){
     var t=document.querySelector('.tab[data-p="'+pid+'"]'); if(!t) return;
     var u=t.querySelector('u'); if(!u) return;
@@ -10205,7 +10287,7 @@ autoAvanco([
   // IG no topo
   ['sem','dias',42]
 ]);
-['anom','semBcf','mFoco','mInt','mCpc','mAu','incD','incE','gemelar'].forEach(function(i){var e=$(i); if(e) e.addEventListener('change',run);});
+['semBcf','mFoco','mInt','mCpc','mAu','incD','incE','gemelar'].forEach(function(i){var e=$(i); if(e) e.addEventListener('change',run);});
 $('semBcf').addEventListener('change',run);
 // STATE-P1-02 (Lote B3): renderer puro — só apresenta VIAB_MODE/SAC_REL_ENABLED.
 // Não limpa campo, não muda estado clínico, não chama run(), não persiste.
@@ -10553,11 +10635,11 @@ function novaPacienteLimpa(){
   ['sem','dias','auip','acmip','psv','utD','utE','bDBP','bCC','bCA','bFL','pDir',
    'dtDataD','dtDataM','dtDataY','dtSem','dtDias','dtDumD','dtDumM','dtDumY',
    'vPeso','vD','vM','vY','mbv','ila','eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','eColo','ePar','ePel','eUre','eBex','eCal','ePar2','eCT','eEix','ePla','eUme','eRad','eUln','eTib','eFib','dmsg','segDias','fcf1','fcf2',
-   'rCCN','rTN','rDVIP','rTR','rUtD','rUtE','dvip','plOI','plUlt','vEsp','vDa','vDb','wxMem','dvAut','rDVAut'].forEach(function(i){$(i).value='';});
+   'rCCN','rTN','rDVIP','rTR','rUtD','rUtE','dvip','plOI','plUlt','vEsp','vDa','vDb','malT','xMioM','wxMem','dvAut','rDVAut'].forEach(function(i){$(i).value='';});
   $('igpCard').style.display='none'; $('taxasCard').style.display='none';
   $('datasCard').style.display='none';
   ['diast','dv','dtModo','segTipo','segBcfAnt','segViaAnt','rON','rDV','rTRdur','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin','corion',
-   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','plTip','cFunF','vCav','vFlu','vPrev','vColo','vVV','vDesc','vDloc','vDpro']
+   'semBcf','mFoco','mInt','mCpc','mAu','incD','incE','plForma','plVia','plTip','cFunF','vCav','vFlu','vPrev','vColo','vVV','vDesc','vDloc','vDpro','plHem','plDpp','plCir','xMio','xMioL'].concat(MAL_IDS)
     .forEach(function(i){$(i).selectedIndex=0;});
   PLC={}; UN_CONF={};
   ST={};IGSRC=null;VEL_TOCADA=false;
@@ -10575,7 +10657,7 @@ function novaPacienteLimpa(){
   $('fA').className='on'; $('fB').className=''; $('fetoSel').style.display='none'; $('fcf1Box').style.display='none'; $('lnkFcf1').style.display='';
   $('psvBox').style.display='none'; $('lnkPsv').style.display='';
   document.querySelectorAll('.dica').forEach(function(d){d.className='dica';});
-  ['estrBox','velBox','laBox','dtBox','sURI','sTOR','sOSS','sMRC','sCOL','sPLA','anomBox','segAntBox'].forEach(function(i){var e=$(i); if(e) e.open=false;});
+  ['estrBox','velBox','laBox','dtBox','sURI','sTOR','sOSS','sMRC','sCOL','sPLA','malBox','segAntBox'].forEach(function(i){var e=$(i); if(e) e.open=false;});
   try{ abasTipo(); }catch(_){}
   setModo('bio');limpaEstado();window.scrollTo({top:0,behavior:'smooth'});
   IG_REF=null; igSaltoMostra(false);
@@ -10676,8 +10758,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.40';
-var APP_VERSAO_NOTA='base R15.39 (caixas curtas: a referência e a explicação ficam no botão ?)';
+var APP_VERSAO='R15.41';
+var APP_VERSAO_NOTA='base R15.40 (malformação, hematoma, circular e mioma marcados nas abas)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11133,7 +11215,7 @@ document.addEventListener('visibilitychange',function(){
 var DT_IDS=['dtDataD','dtDataM','dtDataY','dtSem','dtDias','dtDumD','dtDumM','dtDumY'];
 /* dados do outro trimestre: ficam guardados (nunca somem em silêncio), não entram no laudo, e o médico vê e apaga */
 var TRI_A=[['biometria',['bDBP','bCC','bCA','bFL','pDir']],['frequência cardíaca',['fcf2','obito']],['líquido',['mbv','ila']],
-  ['placenta e colo',['plOI','plUlt','ePla','eColo']],['velocidade de crescimento',['vPeso']],
+  ['placenta e colo',['plOI','plUlt','ePla','eColo','plHem','plDpp','plCir']],['velocidade de crescimento',['vPeso']],
   ['morfologia',['eCer','eAtr','eCis','ePrg','eDbo','eDio','eON','ePFN','ePel','eUre','eBex','ePar','eCT','eEix','eUme','eRad','eUln','eTib','eFib',
                  'mFoco','mInt','mCpc','mAu','eCal','ePar2','eUreUTD','eBexUTD','eOligoUrin']],
   ['Doppler',['auip','acmip','psv','utD','utE','dvip','diast','dv','incD','incE']],['gestação múltipla',['gemelar']]];
@@ -11146,8 +11228,13 @@ function preenchidoR15(id){ var e=$(id); if(!e) return false;
   return e.value.trim()!==''; }
 function apagaCampos(ids){ ids.forEach(function(id){ var e=$(id); if(!e) return;
   if(e.type==='checkbox') e.checked=false; else if(e.tagName==='SELECT') e.selectedIndex=0; else e.value=''; if(id==='dv'||id==='rDV') $(id+'Aut').value=''; }); }
+/* R15.41: a linha de malformação fica na Morfologia; no 1º trimestre (sem essa aba), em Medidas, e recebe também o mioma. É o mesmo elemento mudando de lugar. */
+function achLugar(){
+  var B_=CTX==='B', b=$('malBox'), m=$('mioBlk'), g=getGA(), pa=$(B_?'malB':'malA'), pm=$(B_?'mioB':'mioA'); if(b.parentNode!==pa) pa.appendChild(b); if(m.parentNode!==pm) pm.appendChild(m);
+  var so=B_&&semEmb()&&!malMarc().length; $('malRows').style.display=so?'none':''; $('mioGrp').style.display=so?'none':''; $('malTit').textContent=so?'Mioma':B_?'Malformação e mioma':'Malformação';
+  $('plDpp').style.display=(g!==null&&g<20&&!marca('plDpp'))?'none':''; }
 function r15UI(){
-  var g=getGA();
+  var g=getGA(); achLugar();
   // 1. cartão da DUM / exame anterior: só com essa origem (ou já preenchido); mostra só os campos dela
   var bx=$('dtBox'), m=$('dtModo').value;
   if(bx){
@@ -11226,6 +11313,9 @@ var BT={
   ePar2:{norm:'normal',fino:['afilado',1],eco:['hiperecogênico ou cistos',1]}, eOligoUrin:{nao:'não',sim:['sim, suspeito',1]},
   diast:{pres:'presente',zero:['zero',1],int:['intermitente',1],rev:['reversa',1]}, dv:{aus:['ausente',1],rev:['reversa',1],na:'não avaliada'},
   rON:{pres:'presente',aus:['ausente ou hipoplásico',1]}, rDV:{aus:['ausente',1],rev:['reversa',1],na:'não avaliada'}, plTip:{tot:['totalmente',1],par:['parcialmente',1]}, rTRdur:{menor:'menos de metade da sístole',maior:['metade ou mais',1]},
+  mAnen:{pres:['anencefalia',1]}, mEsp:{pres:['espinha bífida',1]}, mFen:{pres:['fenda labial',1]}, mCar:{pres:['cardiopatia',1]}, mHdc:{pres:['hérnia diafragmática',1]}, mOnf:{pres:['onfalocele',1]}, mGas:{pres:['gastrosquise',1]},
+  mPe:{pres:['pé torto',1]}, mPol:{pres:['polidactilia',1]}, mHid:{pres:['hidropisia',1]}, mOut:{pres:['outra',1]}, plHem:{pres:['hematoma',1]}, plDpp:{pres:['descolamento',1]}, plCir:{pres:['circular de cordão',1]},
+  xMio:{um:['um',1],var:['múltiplos',1]}, xMioL:{ant:'anterior',pos:'posterior',fun:'fúndico',ld:'lateral D',le:'lateral E',ist:'istmo'},
   mFoco:{pres:['foco ecogênico',1]}, mInt:{pres:['intestino hiperecogênico',1]}, mCpc:{pres:['cisto de plexo coroide',1]}, mAu:{pres:['artéria umbilical única',1]}
 };
 var MARCAS=['mFoco','mInt','mCpc','mAu'], UTDN={eBexUTD:'norm',eUreUTD:'norm',eCal:'nao',ePar2:'norm',eOligoUrin:'nao'};
@@ -11281,6 +11371,9 @@ setCtx('A');
 run();
 /* R14.48 — rótulo ligado ao campo: tocar no nome foca o campo, e o leitor de tela lê o nome. Liga só
    quando o elemento logo depois do rótulo é o campo ou o contém (seletores de botões ficam como estão). */
+/* R15.41 */
+MAL_IDS.forEach(function(i){ $(i).addEventListener('change',function(){ malAnom(); run(); var x=$('malT'); if(i==='mOut'&&marca(i)&&!x.value&&x.offsetParent) try{ x.focus({preventScroll:true}); }catch(_){ } }); });
+['plHem','plDpp','plCir','xMio','xMioL'].forEach(function(i){ $(i).addEventListener('change',run); }); ['malT','xMioM'].forEach(function(i){ $(i).addEventListener('input',run); });
 function ligaRotulos(){
   [].forEach.call(document.querySelectorAll('label'),function(l){
     if(l.htmlFor || l.querySelector('input,select,textarea')) return;
@@ -11406,9 +11499,9 @@ var CAMPOS={
   plc:{r:'Placenta e cordão',o:[['bilob','bilobada','a'],['acess','lobo acessório','a'],['velam','inserção velamentosa','a'],['auu','artéria umbilical única','a'],['circ','circular de cordão','a'],['hem','hematoma','a'],['dpp','descolamento','a']],multi:1,
        some:function(v){ var g=getGA(); return v==='dpp'&&g!==null&&g<20; },dica:function(){ return (WXS.plc||[]).indexOf('circ')>=0?'Circular: sai só na descrição, não na conclusão.':''; }},
   mio:{r:'Mioma',o:[['um','um','a'],['var','múltiplos','a']],opc:1,puxa:1},
-  mioL:{r:'Local do mioma (ou do maior)',o:[['ant','anterior'],['pos','posterior'],['fun','fúndico'],['ld','lateral D'],['le','lateral E'],['ist','istmo']],opc:1,oculto:function(){ return !WXS.mio; }},
-  mioM:{r:'Medida do mioma (cm)',num:1,ph:'opcional',oculto:function(){ return !WXS.mio; },dica:function(){ var m=mioCm(); return m!==null&&m>20?'Confira: '+String(m).replace('.',',')+' cm.':''; }},
-  mal:{r:'Malformação',mais:'+ malformação',o:[['anen','anencefalia','a'],['fen','fenda labial','a'],['esp','espinha bífida','a'],['car','cardiopatia','a'],['hdc','hérnia diafragmática','a'],['onf','onfalocele','a'],['gas','gastrosquise','a'],['pe','pé torto','a'],['pol','polidactilia','a'],['hid','hidropisia','a'],['out','outra','x']],multi:1,
+  mioL:{r:'Local do mioma (ou do maior)',o:[['ant','anterior'],['pos','posterior'],['fun','fúndico'],['ld','lateral D'],['le','lateral E'],['ist','istmo']],opc:1,oculto:function(){ return !WXS.mio||!ACH_AB; }},
+  mioM:{r:'Medida do mioma (cm)',num:1,ph:'opcional',oculto:function(){ return !WXS.mio||!ACH_AB; },dica:function(){ var m=mioCm(); return m!==null&&m>20?'Confira: '+String(m).replace('.',',')+' cm.':''; }},
+  mal:{r:'Malformação',o:[['anen','anencefalia','a'],['fen','fenda labial','a'],['esp','espinha bífida','a'],['car','cardiopatia','a'],['hdc','hérnia diafragmática','a'],['onf','onfalocele','a'],['gas','gastrosquise','a'],['pe','pé torto','a'],['pol','polidactilia','a'],['hid','hidropisia','a'],['out','outra','x']],multi:1,oculto:semEmb,
        reqSe:function(){ return anomMarcada(); },dica:function(){ var g=getGA(); return (WXS.mal||[]).indexOf('onf')>=0&&g!==null&&g<12?'Antes de 12 semanas pode ser a herniação fisiológica do intestino.':''; }},
   laI:{r:'Líquido amniótico',se:function(){ return false; },info:function(){ var m=val('mbv'),i=val('ila');
        return (m===null&&i===null)?'normal à avaliação subjetiva (nada medido no app)':'medido no app ('+(m!==null?'MBV '+n1(m)+' cm':'')+(m!==null&&i!==null?' · ':'')+(i!==null?'ILA '+n1(i)+' cm':'')+')'; }},
@@ -11432,10 +11525,10 @@ function semSac(){ return CTX==='B' && VIAB_MODE==='none'; }                    
 function semVida(){ return obitoFet() || (CTX==='B' && (VIAB_MODE!=='embryo' || F('semBcf')==='aus')); }   // não se pergunta FC, ritmo nem movimento
 var VIA_APP=null;   // via marcada no app antes de abrir a folha; a escolhida na folha é espelhada no app
 var POR_TIPO={
-  ini:['#Útero e saco','via','ute','imp','desc','#Embrião','bcfE','fc','movE','vv','#Anexos','trof','cl','anx','ll','mio','mioL','mioM'],
-  obs:['#Feto','dva','sit','apr','dorso','fc','rit','mov','sexo','#Placenta e líquido','plLoc','plGrau','plAsp','plOI','laI','#Achados: toque só se houver','estrI','marc','plc','mio','mioL','mioM','mal'],
-  m1:['#Feto','dva','bcfE','fc','mov','#Morfologia','nc1','#Anexos','plac1','#Achados: toque só se houver','mio','mioL','mioM','mal'],
-  m2:['#Feto','dva','sit','apr','dorso','fc','rit','mov','sexo','#Morfologia','nc2','#Placenta e líquido','plLoc','plGrau','plAsp','plOI','laI','#Achados: toque só se houver','estrI','marc','plc','mio','mioL','mioM','mal']
+  ini:['#Útero e saco','via','ute','imp','desc','#Embrião','bcfE','fc','movE','vv','#Anexos','trof','cl','anx','ll','#Achados','mio','mioL','mioM','mal'],
+  obs:['#Feto','dva','sit','apr','dorso','fc','rit','mov','sexo','#Placenta e líquido','plLoc','plGrau','plAsp','plOI','laI','#Achados','estrI','marc','plc','mio','mioL','mioM','mal'],
+  m1:['#Feto','dva','bcfE','fc','mov','#Morfologia','nc1','#Anexos','plac1','#Achados','mio','mioL','mioM','mal'],
+  m2:['#Feto','dva','sit','apr','dorso','fc','rit','mov','sexo','#Morfologia','nc2','#Placenta e líquido','plLoc','plGrau','plAsp','plOI','laI','#Achados','estrI','marc','plc','mio','mioL','mioM','mal']
 };
 /* achados estruturais do app por sistema (linhas do laudo do próprio app; placenta e colo não são do feto) */
 var MAPA_SIS={
@@ -11478,8 +11571,9 @@ function iniciaValores(ant){
     if(ant[k]!==undefined){ WXS[k]=ant[k]; if(ant[k+'_t']!==undefined) WXS[k+'_t']=ant[k+'_t']; return; }   // troca de modelo não perde o que já foi marcado
     if(c.multi){ WXS[k]=[]; return; }
     WXS[k]=(typeof c.def==='function')?c.def():(c.def!==undefined?c.def:''); });
-  ['marc','plc'].forEach(function(k){ if(WXS[k]) ligaSinc(k); });   // R15.34: a marca do exame é a mesma da folha
-  if(ant.malAn){ if(CTX!=='A'||anomMarcada()) WXS.malAn=1; else { WXS.mal=[]; delete WXS.mal_t; } }   // desmarcou a anomalia no exame: a malformação sai junto
+  ['marc','plc','mal'].forEach(function(k){ if(WXS[k]) ligaSinc(k); });   // R15.34: a marca do exame é a mesma da folha
+  if(WXS.mal) WXS.mal_t=F('malT'); if(WXS.mio!==undefined) Object.keys(MIO_EX).forEach(function(k){ WXS[k]=F(MIO_EX[k]); });   // R15.41
+  ACH_VIS={}; ['marc','plc','mal'].forEach(function(k){ (WXS[k]||[]).forEach(function(v){ ACH_VIS[k+v]=1; }); }); if(WXS.mio) ACH_VIS['mio'+WXS.mio]=1;
   if(tri1Tipo(TIPO) && F('semBcf')) WXS.bcfE=F('semBcf');         // o que o app já sabe prevalece sobre o "normal"
   if(tri1Tipo(TIPO) && WXS.bcfE && valmm('rCCN')!==null) espelha('bcfE');
 }
@@ -11495,17 +11589,17 @@ function altTxt(k,nome){ var t=txt(k); return t?ponto(cap(t)):(nome?nome+': ':''
 /* ================= R15.34 — achados com um toque =================
    Pedido do médico (25/12/2026): "se não marcar nada, é normal, não sai nada; se eu selecionar, entra na descrição e na conclusão".
    LIGA: a marca é a MESMA do exame (marcadores, forma da placenta, velamentosa, artéria umbilical única): marcou num lugar, aparece no outro.
-   As demais (circular, hematoma, descolamento, mioma, malformações) vivem na folha e ficam na memória do exame (wxMem) até "Nova paciente".
+   R15.41: circular, hematoma, descolamento, mioma e malformações também são campos do exame; na folha só aparecem se marcados, ou em "+ achado".
    Circular de cordão: só na descrição (a diretriz da ISUOG de 3º trimestre não a cita; decisão do médico em 25/12/2026). */
-var LIGA={foco:['mFoco','pres'],int:['mInt','pres'],cpc:['mCpc','pres'],auu:['mAu','pres'],bilob:['plForma','bilob'],acess:['plForma','acess'],velam:['plVel',true]};
-function ligaLe(v){ var z=LIGA[v], e=z&&document.getElementById(z[0]); return !!e&&(z[1]===true?e.checked:e.value===z[1]); }
-function ligaPoe(v,on){ var z=LIGA[v], e=z&&document.getElementById(z[0]); if(!e||ligaLe(v)===on) return; if(z[1]===true) e.checked=on; else e.value=on?z[1]:(z[1]==='pres'&&MARCAS.some(function(i){ return i!==z[0]&&$(i).value==='aus'; })?'aus':''); try{ run(); }catch(_){ } }
+var LIGA={foco:['mFoco','pres'],int:['mInt','pres'],cpc:['mCpc','pres'],auu:['mAu','pres'],bilob:['plForma','bilob'],acess:['plForma','acess'],velam:['plVel',true],circ:['plCir','pres'],hem:['plHem','pres'],dpp:['plDpp','pres']};
+Object.keys(MALS).forEach(function(k){ LIGA[k]=[MALS[k][0],'pres']; });
+var MIO_EX={mio:'xMio',mioL:'xMioL',mioM:'xMioM'};
+function ligaLe(v){ var z=LIGA[v], e=z&&document.getElementById(z[0]); return !!e&&!(MALS[v]&&semEmb())&&(z[1]===true?e.checked:e.value===z[1]); }
+function ligaPoe(v,on){ var z=LIGA[v], e=z&&document.getElementById(z[0]); if(!e||ligaLe(v)===on) return; if(z[1]===true) e.checked=on; else e.value=on?z[1]:(MARCAS.indexOf(z[0])>=0&&MARCAS.some(function(i){ return i!==z[0]&&$(i).value==='aus'; })?'aus':''); if(MAL_IDS.indexOf(z[0])>=0) malAnom(); try{ run(); }catch(_){ } }
 function ligaSinc(k){ WXS[k]=(WXS[k]||[]).filter(function(v){ return !LIGA[v]; }).concat(CAMPOS[k].o.map(function(o){ return o[0]; }).filter(function(v){ return LIGA[v]&&ligaLe(v); })); }
-var SUGC='Sugere-se correlação clínica e seguimento conforme protocolo assistencial.';
 /* R15.37 — ISUOG, rastreio cardíaco fetal (2023): extrassístole isolada costuma ser benigna e passar; avaliar melhor se for frequente ou durar mais de 1 a 2 semanas.
    Taquicardia persistente (180 bpm ou mais), bradicardia persistente (110 ou menos) e ritmo persistentemente irregular: ecocardiografia fetal. */
 var RIT={ext:['extrassístoles','Extrassístoles fetais. Sugere-se reavaliação do ritmo cardíaco em 1 a 2 semanas e, se persistentes ou frequentes, ecocardiografia fetal.'],taq:['taquiarritmia','Taquiarritmia fetal. Sugere-se ecocardiografia fetal em curto prazo.'],bra:['bradiarritmia','Bradiarritmia fetal. Sugere-se ecocardiografia fetal em curto prazo.']};
-var RE_CTRL=/controle|reavalia|repetir|nova ultrassonografia|novo ultrassom|sugere-se|recomenda-se/i;   // R15.38: a conduta já está no texto
 var RE_CIC=/cicatriz|ces[aá]r|histerotomia/i;
 var VVT={aum:'aumentada',calc:'calcificada'}, ANT={cd:'Cisto no ovário direito.',ce:'Cisto no ovário esquerdo.'};
 var MAL={anen:['sSNC','anencefalia'],fen:['sFace','fenda labial'],esp:['sCol','espinha bífida'],car:['sTor','cardiopatia estrutural'],hdc:['sTor','hérnia diafragmática'],onf:['sAbd','onfalocele'],gas:['sAbd','gastrosquise'],pe:['sMem','pé torto'],pol:['sMem','polidactilia'],hid:[null,'hidropisia fetal'],out:[null,'']};
@@ -11513,24 +11607,19 @@ var SIS_M1={sAbd:'sAbd1',sMem:'sColMem',sCol:'sColMem'};
 function malSel(){ var m=(POR_TIPO[TIPO].indexOf('mal')>=0&&sel('mal'))||[]; return CAMPOS.mal.o.map(function(o){ return o[0]; }).filter(function(v){ return m.indexOf(v)>=0; }); }
 function malOut(){ return txt('mal')?txt('mal').replace(/\.$/,''):B; }
 function malDe(k,tipo){ return malSel().filter(function(z){ var s=MAL[z][0]; return s&&(tipo==='m1'?(SIS_M1[s]||s):s)===k; }).map(function(z){ return MAL[z][1]; }); }
-function malSolta(){ var m=malSel(), L=[]; if(m.indexOf('hid')>=0) L.push('Hidropisia fetal.'); if(m.indexOf('out')>=0) L.push('Outra malformação: '+malOut()+'.'); return L; }
-function malLinhas(){ return malSel().filter(function(z){ return MAL[z][0]; }).map(function(z){ return cap(MAL[z][1])+'.'; }).concat(malSolta()); }
-/* R15.39: sem feto vivo não se sugere medicina fetal (a sugestão é a do óbito ou da perda); texto livre que já traz a conduta não ganha outra */
-function malSug(m){ if(obitoFet()||perda1()) return ''; function t(a){ return a.some(function(z){ return m.indexOf(z)>=0; }); }
-  return ' '+sugFrase('em medicina fetal',{curto:t(['hid']),ex:(t(['esp'])?[SUG_MED[0]]:[]).concat(t(['car','hdc','onf','hid'])?[SUG_MED[1]]:[])}); }
-function malConc(){ var m=malSel(), M=m.filter(function(z){ return z!=='hid'; }), L=M.map(function(z){ return z==='out'?malOut():MAL[z][1]; }), o=[];
-  if(L.length) o.push((L.length>1?'Malformações fetais: ':'Malformação fetal: ')+lista(L)+'.'+(M.length===1&&M[0]==='out'&&RE_CTRL.test(malOut())?'':malSug(M))); if(m.indexOf('hid')>=0) o.push('Hidropisia fetal.'+malSug(['hid'])); return o; }
+function malSolta(){ return malCorpoL(malSel().filter(function(z){ return z==='hid'||z==='out'; }),malOut()); }
+function malLinhas(){ return malCorpoL(malSel(),malOut()); }
+/* R15.39: sem feto vivo não se sugere medicina fetal (a sugestão é a do óbito ou da perda) */
+function malConc(){ return malConcL(malSel(),malOut(),obitoFet()||perda1()); }
 function anomPend(){ return anomMarcada() && !malSel().length; }
-var MIOL={ant:'na parede anterior',pos:'na parede posterior',fun:'no fundo uterino',ld:'na parede lateral direita',le:'na parede lateral esquerda',ist:'na região do istmo'};
-function mioCm(){ var m=parseFloat(String(sel('mioM')).replace(',','.')); return m>0?m:null; }
-function mioTx(){ var v=POR_TIPO[TIPO].indexOf('mio')>=0?sel('mio'):''; if(!v) return ''; var m=mioCm(), l=MIOL[sel('mioL')]||'', md=m===null?'':'medindo '+(Math.abs(m*10-Math.round(m*10))<1e-9?n1(m):n2(m))+' cm';
-  return v==='var'?'Miomas uterinos'+(l||md?', o maior '+[l,md].filter(Boolean).join(', '):'')+'.':'Mioma uterino'+(l?' '+l:'')+(md?', '+md:'')+'.'; }
-function dppConc(){ return (sel('plc')||[]).indexOf('dpp')>=0&&POR_TIPO[TIPO].indexOf('plc')>=0?'Imagem sugestiva de descolamento da placenta (hematoma retroplacentário) — achado que requer avaliação obstétrica imediata.':''; }
+function mioCm(){ return mioNum(sel('mioM')); }
+function mioTx(){ return POR_TIPO[TIPO].indexOf('mio')>=0?mioFrase(sel('mio'),sel('mioL'),sel('mioM')):''; }
+function dppConc(){ return (sel('plc')||[]).indexOf('dpp')>=0&&POR_TIPO[TIPO].indexOf('plc')>=0?DPP_TX:''; }
 /* memória da folha: fechar para corrigir uma medida não apaga o que foi tocado (só o que foi tocado; o padrão continua dependendo da IG) */
-var WXT={}, MAL_AB=false, MEM_FORA={via:1,bcfE:1,fc:1,dva:1};
+var WXT={}, ACH_AB=false, ACH_VIS={}, ACHK={marc:1,plc:1,mio:1,mioL:1,mioM:1,mal:1}, MEM_FORA={via:1,bcfE:1,fc:1,dva:1,marc:1,plc:1,mio:1,mioL:1,mioM:1,mal:1};   // R15.41: os achados moram no exame, não na memória da folha
 function toca(k){ if(!MEM_FORA[k]) WXT[k]=1; }
 function memLe(){ var o; try{ o=JSON.parse(F('wxMem')||'{}'); }catch(_){ o={}; } return (o&&typeof o==='object')?o:{}; }
-function memPoe(){ var o={}, n=0; Object.keys(WXT).forEach(function(k){ if(WXS[k]===undefined) return; o[k]=WXS[k]; n++; if(WXS[k+'_t']!==undefined) o[k+'_t']=WXS[k+'_t']; }); if(WXS.malAn) o.malAn=1; document.getElementById('wxMem').value=n?JSON.stringify(o):''; }
+function memPoe(){ var o={}, n=0; Object.keys(WXT).forEach(function(k){ if(WXS[k]===undefined) return; o[k]=WXS[k]; n++; if(WXS[k+'_t']!==undefined) o[k+'_t']=WXS[k+'_t']; }); document.getElementById('wxMem').value=n?JSON.stringify(o):''; }
 /* medida e gravidade ao lado do diagnóstico, só na conclusão do laudo (pedido do médico, 25/12/2026) */
 function comMedida(x){
   if(ST.la&&/^(Oligoâmnio|Polidrâmnio)( [a-zç]+)?( pelo ILA)?\.$/.test(x)){ var li=/ pelo ILA/.test(x)||ST.la.principal==='ila', lm=li?ST.la.ila:ST.la.mbv; return lm?x.replace(' pelo ILA','').replace(/^(\S+)(?=\.$)/,function(t){ return t+(ST.la.sev?' '+ST.la.sev:''); }).replace(/\.$/,(li?', ILA de ':', maior bolsão de ')+laFmt(lm.v)+' cm.'):x; }   // R15.39
@@ -11547,7 +11636,7 @@ function comMedida(x){
   return x.replace(/(\d+ marcadores de aneuploidia)(?! \()/,function(t){ var m=marcNomes(); return m.length>1?t+' ('+lista(m)+')':t; }); }
 /* ---------- texto do laudo (modelos 10, 11/12, 30, 31) ---------- */
 function linhasApp(){
-  var t=(document.getElementById('ldT')||{textContent:''}).textContent, L=t.split('\n'), i=-1;
+  var t=(LD_BASE!==null&&!LAUDO_INDISP)?LD_BASE:document.getElementById('ldT').textContent, L=t.split('\n'), i=-1;   // R15.41: o texto do motor, sem as marcas que aqui já têm lugar próprio
   for(var k=0;k<L.length;k++){ if(/^CONCLUSÃO/.test(L[k].trim())){ i=k; break; } }
   var corpo=L.slice(1,i<0?L.length:i).map(function(x){return x.trim();}).filter(Boolean);
   var conc=i<0?'':L.slice(i).join(' ').replace(/^CONCLUSÃO:?\s*/,'').trim();
@@ -11601,10 +11690,10 @@ function placentaFrases(ALT){
   var oi=$('plRec').checked?null:valmm('plOI'), app=linhasApp().corpo.some(function(x){return /^Placenta:/.test(x);});
   if(oi!==null && !app) t+=' A borda inferior da placenta dista '+cmT(oi)+' do orifício interno do colo uterino.';   // delta 5.1
   if(sel('plAsp')==='alt'){ t+=' '+altTxt('plAsp','Aspecto placentário'); ALT.push(txt('plAsp')?ponto(cap(txt('plAsp'))):'Placenta: '+B+'.'); }
-  var px=sel('plc')||[]; if(px.indexOf('hem')>=0){ t+=' Hematoma placentário.'; ALT.push('Hematoma placentário. '+SUGC); } if(px.indexOf('dpp')>=0) t+=' Imagem sugestiva de descolamento da placenta (hematoma retroplacentário).';
+  var px=sel('plc')||[]; if(px.indexOf('hem')>=0){ t+=' '+HEM_TX; ALT.push(HEM_TX+' '+SUGC); } if(px.indexOf('dpp')>=0) t+=' '+DPP_CORPO;
   P.push(t);
   var auu=auuMarcada();      // R15.19: cordão vem do marcador do app (artéria umbilical única); sem marcação = três vasos
-  P.push((auu?'Cordão umbilical com dois vasos (artéria umbilical única).':'Cordão umbilical com três vasos.')+(px.indexOf('circ')>=0?' Circular cervical de cordão observada neste exame.':''));
+  P.push((auu?'Cordão umbilical com dois vasos (artéria umbilical única).':'Cordão umbilical com três vasos.')+(px.indexOf('circ')>=0?' '+CIR_TX:''));
   if(auu && !/umbilical única/i.test(linhasApp().conc)) ALT.push('Artéria umbilical única.');
   if(val('mbv')===null&&val('ila')===null) P.push('Líquido amniótico em volume normal à avaliação subjetiva.');   // medido: entra a linha do app
   return P;
@@ -11717,6 +11806,7 @@ function monta(tipo){
       D.corpo.push(b==='aus'?'Não se identificam batimentos cardíacos '+adjI+' nas condições do exame.':'Batimentos cardíacos '+adjI+' presentes e rítmicos'+fcFrase(ALT)+'.');
       if(b!=='aus') D.corpo.push(sel('movE')==='na'?'Movimentos '+adjI+' não aplicáveis à idade gestacional.':'Movimentos '+adjI+' presentes.');
     }
+    malLinhas().forEach(function(x){ D.corpo.push(x); });   // R15.41
     var vv=sel('vv');
     if(SO){ D.corpo.push('Embrião não identificado.'); D.corpo.push('Vesícula vitelina '+(VVT[vv]?VVT[vv]:vv==='ok'?'com aspecto habitual':vv==='nv'?'não visualizada':vv==='alt'?(txt('vv')?'com '+txt('vv').replace(/\.$/,''):'alterada ('+B+')'):B)+'.'); }
     else D.corpo.push(VVT[vv]?'Vesícula vitelina '+VVT[vv]+'. Membrana e cavidade amnióticas identificadas.':vv==='alt'?'Vesícula vitelina: '+(txt('vv')?txt('vv').replace(/\.$/,''):B)+'. Membrana e cavidade amnióticas identificadas.':
@@ -11744,6 +11834,7 @@ function monta(tipo){
     else if(evo&&ig) D.conc.push('Gestação intrauterina única, com vitalidade '+(concepto()==='feto'?'fetal':'embrionária')+' presente, de '+ig+', '+origemIG()+'.');
     else if(ST.tri1&&ST.tri1.txt) D.conc.push(ponto(cap(ST.tri1.txt)));
     else D.conc.push(ig?'Gestação intrauterina de '+ig+', '+origemIG()+'.':B);
+    malConc().forEach(function(x){ D.conc.push(x); });   // R15.41
     ALT.forEach(function(x){ D.conc.push(x); });
     if(!perda1()){ itensTri1().forEach(function(x){ D.conc.push(x); }); var cI=concApp(); if(cI) D.conc.push(D.app=ponto(cI)); }   // R15.23: marcadores e megabexiga do app
   } else if(tipo==='m1'){
@@ -12004,6 +12095,7 @@ function arruma(R,tipo){
   tx.cc='circunferência cefálica, INTERGROWTH-21st'; if(rf.indexOf('cc')>=0&&rf.indexOf('ca')>=0){ tx.ca='circunferências cefálica e abdominal, INTERGROWTH-21st'; rf=rf.filter(function(k){ return k!=='cc'; }); }
   ['eq','pfe','cc','ca','fet','dv','psv','ut'].forEach(function(k){ if(rf.indexOf(k)>=0) U.push(tx[k]); });
   if(U.length) nt.push('Referências: '+U.join('; ')+'.');
+  D.conc=D.conc.map(semAutor); D.sug=semAutor(D.sug);   // R15.41
   D.nota=nt.filter(function(x,i){ return nt.indexOf(x)===i; }).join(' ');
   return D; }
 var ANAT_OBS='Sem alterações evidentes nas estruturas avaliadas: calota craniana e estruturas intracranianas básicas, face nas porções acessíveis, quatro câmaras e eixo cardíaco, estômago, rins, bexiga, parede abdominal, coluna e membros.';
@@ -12168,20 +12260,23 @@ function campoHTML(k){
   var di=c.dica?'<div class="wxDi">'+esc(c.dica())+'</div>':'';
   if(c.num) return '<div class="wxF" data-k="'+k+'"><div class="wxR">'+c.r+'</div><input class="wxN" data-k="'+k+'" type="number" inputmode="decimal" step="any" value="'+esc(v||'')+'" placeholder="'+esc(c.ph||'')+'">'+di+'</div>';
   var falta=campoFalta(k), altSel=false;
-  if(c.mais&&!falta&&!MAL_AB&&!(v||[]).length) return '<div class="wxF" data-k="'+k+'"><button type="button" class="wxMais" data-ab="'+k+'">'+c.mais+'</button></div>';
-  var ch=c.o.filter(function(o){ return !(c.some&&c.some(o[0])&&(v||[]).indexOf(o[0])<0); }).map(function(o){ var on=c.multi?(v||[]).indexOf(o[0])>=0:v===o[0]; if(on&&o[2]==='x') altSel=true;
-    return '<button type="button" class="wxC'+(on?' on':'')+(o[2]?' x':'')+'" data-k="'+k+'" data-v="'+esc(o[0])+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(o[1])+'</button>'; }).join('');
+  var curto=ACHK[k]&&!ACH_AB&&!falta;   // R15.41: na folha fechada, só o que já está marcado (ou estava ao abrir: dá para desfazer um toque errado)
+  if(curto&&!c.o.some(function(o){ return ACH_VIS[k+o[0]]; })) return '';
+  var ch=c.o.filter(function(o){ return curto?ACH_VIS[k+o[0]]:!(c.some&&c.some(o[0])&&(v||[]).indexOf(o[0])<0); }).map(function(o){ var on=c.multi?(v||[]).indexOf(o[0])>=0:v===o[0]; if(on&&o[2]==='x') altSel=true;
+    return '<button type="button" class="wxC'+(on?' on':'')+(o[2]?' x':'')+'" data-k="'+k+'" data-v="'+esc(o[0])+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(curto&&k==='mio'?mioChip(o[1]):o[1])+'</button>'; }).join('');
   return '<div class="wxF'+(falta?' falta':'')+'" data-k="'+k+'"><div class="wxR">'+c.r+(falta?' <em>marque</em>':'')+'</div><div class="wxCh">'+ch+'</div>'+
-    (altSel?'<input class="wxT" data-k="'+k+'" type="text" autocomplete="off" placeholder="'+(c.txOpc?'detalhe (opcional)':'descreva (vai para o laudo e a conclusão)')+'" value="'+esc(WXS[k+'_t']||'')+'">':'')+di+'</div>';
+    (altSel?'<input class="wxT" data-k="'+k+'" type="text" autocomplete="off"'+(k==='mal'?' autocapitalize="none"':'')+' placeholder="'+(c.txOpc?'detalhe (opcional)':'descreva (vai para o laudo e a conclusão)')+'" value="'+esc(WXS[k+'_t']||'')+'">':'')+di+'</div>';
 }
+function mioChip(r){ var l=CAMPOS.mioL.o.filter(function(o){ return o[0]===WXS.mioL; })[0], m=mioCm(); return [r,l&&l[1],m===null?'':String(m).replace('.',',')+' cm'].filter(Boolean).join(', '); }
 function campoFalta(k){ var c=CAMPOS[k]; return !!(c&&(c.req||(c.reqSe&&c.reqSe()))&&(!c.se||c.se())&&!(c.multi?(WXS[k]||[]).length:WXS[k])); }
 function desenha(){
   var h='';
-  POR_TIPO[TIPO].forEach(function(k){ if(k.charAt(0)==='#') h+='<div class="wxSec">'+esc(k.slice(1))+'</div>'; else h+=campoHTML(k); });
+  POR_TIPO[TIPO].forEach(function(k){ if(k==='#Achados') h+='<div class="wxSec">'+(ACH_AB?'Achados: toque só se houver':Object.keys(ACH_VIS).length?'Achados marcados nas abas':'Achados')+'</div>'; else if(k.charAt(0)==='#') h+='<div class="wxSec">'+esc(k.slice(1))+'</div>'; else h+=campoHTML(k); });
+  if(!ACH_AB) h+='<div class="wxF"><button type="button" class="wxMais">+ achado</button></div>';
   document.getElementById('wxCampos').innerHTML=h; previa();
 }
 function redesenha(k){ var el=document.querySelector('#wxCampos .wxF[data-k="'+k+'"]'); if(!el) return desenha();
-  var tmp=document.createElement('div'); tmp.innerHTML=campoHTML(k); var n=tmp.firstChild; el.replaceWith(n);
+  var tmp=document.createElement('div'); tmp.innerHTML=campoHTML(k); var n=tmp.firstChild; if(!n){ el.remove(); return; } el.replaceWith(n);
   var t=n.querySelector('.wxT'); if(t && !t.value && !CAMPOS[k].txOpc) t.focus({preventScroll:true}); }
 /* R15.37: fúndica e recobrindo (ou a 2 cm do) orifício interno não combinam numa placenta única; com lobo acessório ou bilobada, podem */
 function placConfl(){ var P=ST.estr&&ST.estr.plac; if(!P||!P.prev||P.forma||(WXS.plLoc||[]).indexOf('fúndica')<0) return '';
@@ -12200,7 +12295,7 @@ function previa(){
     ((function(){ var L=fcLeit(); return (L&&L.semRef)?'<div class="wxPv0">FC sem referência validada nesta idade gestacional: sai só o valor, sem interpretação.</div>':''; })());
 }
 function clique(e){
-  var ab=e.target.closest('.wxMais'); if(ab){ MAL_AB=true; redesenha(ab.getAttribute('data-ab')); return; }
+  var ab=e.target.closest('.wxMais'); if(ab){ ACH_AB=true; desenha(); return; }
   var b=e.target.closest('.wxC'); if(!b) return;
   var k=b.getAttribute('data-k'), v=b.getAttribute('data-v'), c=CAMPOS[k];
   if(c.multi){ var a=(WXS[k]||[]).slice(), i=a.indexOf(v); if(i>=0) a.splice(i,1); else { a.push(v); if(c.max&&a.length>c.max) a.shift(); } WXS[k]=a; }
@@ -12219,13 +12314,14 @@ function clique(e){
 }
 function aplica(k,v){   // leva ao exame o que a folha marcou
   if(k==='dva'){ var od=CTX==='A'?'dv':'rDV'; if(WXS.dva) btPoe(od,WXS.dva); else { $(od).value='na'; $(od+'Aut').value=''; run(); } pintaModelo(); }
-  if(k==='marc'||k==='plc'){ if(LIGA[v]) ligaPoe(v,(WXS[k]||[]).indexOf(v)>=0); ligaSinc(k); pintaModelo(); }
-  if(k==='mal'){ var a=document.getElementById('anom'), n=(WXS.mal||[]).length; if(n&&!a.checked&&CTX==='A'){ a.checked=true; WXS.malAn=1; try{ run(); }catch(_){ } } else if(!n&&WXS.malAn){ a.checked=false; delete WXS.malAn; try{ run(); }catch(_){ } } }
+  if(k==='marc'||k==='plc'||k==='mal'){ if(LIGA[v]) ligaPoe(v,(WXS[k]||[]).indexOf(v)>=0); ligaSinc(k); pintaModelo(); }
+  if(MIO_EX[k]) poeEx(MIO_EX[k],WXS[k]);
 }
+function poeEx(id,v){ var e=document.getElementById(id); v=String(v===undefined?'':v); if(e.value===v) return; e.value=v; try{ run(); }catch(_){ } }
 function digita(e){
   var t=e.target, k=t.getAttribute('data-k'); if(!k) return;
-  toca(k); if(t.classList.contains('wxT')) WXS[k+'_t']=t.value;
-  else if(t.classList.contains('wxN')){ WXS[k]=t.value; if(espelhoDe(k)) espelha(k); }
+  toca(k); if(t.classList.contains('wxT')){ WXS[k+'_t']=t.value; if(k==='mal') poeEx('malT',t.value); }
+  else if(t.classList.contains('wxN')){ WXS[k]=t.value; if(espelhoDe(k)) espelha(k); if(MIO_EX[k]) poeEx(MIO_EX[k],t.value); }
   previa();
 }
 function temDoppler(){ return linhasApp().corpo.some(function(x){ return /^(Artéria umbilical|Artéria cerebral média|Artérias? uterinas?|Presença de incisura|Ducto venoso|PSV)/.test(x); }); }
@@ -12242,7 +12338,7 @@ function trocaTitulo(t){   // usa o próprio controle "Título do laudo" do app 
 function abre(){
   lvZera(); LS_ID=null; LS_AB=null; LS_OK=false; ESP_ORIG={}; ['semBcf','fcf1','fcf2'].forEach(function(i){ ESP_ORIG[i]=F(i); }); ESP_ORIG.__tit=TITULO_MAN; VIA_APP=VIA_VIAB; GERADO=false;
   document.getElementById('wxNome').value=''; document.getElementById('wxIdade').value=''; msg('');
-  TIPO=tipoPadrao(); FC_APP=tri1Tipo(TIPO)?F('fcf1'):F('fcf2'); var mm0=memLe(); WXT={}; Object.keys(mm0).forEach(function(k){ if(CAMPOS[k]) WXT[k]=1; }); MAL_AB=false; iniciaValores(mm0); if((WXS.mal||[]).length) aplica('mal'); pintaModelo(); desenha(); pintaFalta();
+  TIPO=tipoPadrao(); FC_APP=tri1Tipo(TIPO)?F('fcf1'):F('fcf2'); var mm0=memLe(); WXT={}; Object.keys(mm0).forEach(function(k){ if(CAMPOS[k]) WXT[k]=1; }); ACH_AB=false; iniciaValores(mm0); pintaModelo(); desenha(); pintaFalta();
   document.getElementById('wxOv').className='teo on'; document.getElementById('wxBd').scrollTop=0;
 }
 function fecha(ev){
@@ -12589,7 +12685,7 @@ function lvSalva(tipo){
   lvDesarma(); return entrega(tipo);
 }
 WX.monta=function(t){ return monta(t||TIPO); }; WX.arruma=function(D,t){ return arruma(D||monta(t||TIPO),t||TIPO); }; WX.plano=plano; WX.paginas=function(D,p){ var C=[[10,14.2,1],[9.8,13.8,.9],[9.5,13.3,.8],[9.2,12.8,.7]], im=pdfPng(SIG_EMB.d); return C.map(function(c){ var r=pdfMonta(D,p,im,c[0],c[1],c[2]); return [r.n,Math.round(r.sobra)]; }); }; WX.gera=gera; WX.abre=abre; WX.tipoPadrao=tipoPadrao; WX.troca=trocaTipo; WX.titulo=trocaTitulo; WX.tipo=function(){ return TIPO; };
-WX.set=function(k,v,t){ if(POR_TIPO[TIPO].indexOf(k)<0) return; if(k==='marc'||k==='plc'){ CAMPOS[k].o.forEach(function(o){ if(LIGA[o[0]]) ligaPoe(o[0],v.indexOf(o[0])>=0); }); } WXS[k]=v; toca(k); aplica(k); if(t!==undefined) WXS[k+'_t']=t; if(espelhoDe(k)) espelha(k); if(document.getElementById('wxCampos').innerHTML) redesenha(k); previa(); };
+WX.set=function(k,v,t){ if(POR_TIPO[TIPO].indexOf(k)<0) return; if(k==='marc'||k==='plc'||k==='mal'){ CAMPOS[k].o.forEach(function(o){ if(LIGA[o[0]]) ligaPoe(o[0],v.indexOf(o[0])>=0); }); } WXS[k]=v; toca(k); aplica(k); if(t!==undefined){ WXS[k+'_t']=t; if(k==='mal') poeEx('malT',t); } if(espelhoDe(k)) espelha(k); if(document.getElementById('wxCampos').innerHTML) redesenha(k); previa(); };
 WX.estado=function(){ return JSON.parse(JSON.stringify(WXS)); };
 WX.fc=function(){ return fcLeit(); };
 WX.lf=function(){ return linhasFetais(); };

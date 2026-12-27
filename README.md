@@ -11,7 +11,7 @@ Autor e responsável clínico: Dr. Diogo S. Ribeiro (CRM 5789-AL).
 
 | Arquivo | Versão | SHA-256 |
 |---|---|---|
-| `index.html` | R15.40 | `f9c217e4c13f79e5a513b2c74567c410725bcd6d7d4fefd6bc9165e0857a9f04` |
+| `index.html` | R15.41 | `fd38b86d1db834a4809e4dbb8cb011e09054238ebf99b4dc89517af01a830d22` |
 | `manifest.json` | R15.8 | (novo) |
 | `sw.js` | R14.23-SW2 | `868972f473094deafe00372b44de52f1e35b2ff15a576d6222d5b39f70fcc840` |
 
@@ -146,6 +146,9 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_38` (também no branch `back
 **R15.40 (27/12/2026):** caixas de resultado curtas (valor, leitura, faixa normal e o que checar); a referência e a explicação ficam no botão "?". Laudo e cálculos iguais aos da R15.39.
 Para voltar à R15.39: abra https://calculadora-doppler.vercel.app/backup_R15_39/ (link de emergência), use o Instant Rollback
 da Vercel, ou reenvie o `index.html` de `backup_R15_39` (também no branch `backup-R15.39` do GitHub).
+**R15.41 (27/12/2026):** malformação, hematoma, descolamento, circular de cordão e mioma são marcados nas abas do exame; "Completar o laudo" mostra só o que está marcado; a conclusão não traz mais autor nem ano. Cálculos iguais aos da R15.40.
+Para voltar à R15.40: abra https://calculadora-doppler.vercel.app/backup_R15_40/ (link de emergência), use o Instant Rollback
+da Vercel, ou reenvie o `index.html` de `backup_R15_40` (também no branch `backup-R15.40` do GitHub).
 
 ## Arquivos
 
@@ -158,7 +161,7 @@ da Vercel, ou reenvie o `index.html` de `backup_R15_39` (também no branch `back
 | `AGENTS.md` | Regras para qualquer agente (Codex, Claude): linha única, liberação do médico, portão, backup, proibições e guia de revisão. |
 | `CLAUDE.md` | Aponta para o `AGENTS.md`. |
 | `.github/workflows/suite.yml` | Teste automático: roda a suíte no Chromium e no WebKit a cada envio ao `main` que mexa no app. |
-| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.40: 74 grupos de versão + 7 sentinelas (242.189 checagens no Chromium, 241.723 no WebKit; na R15.39, 227.304 checagens no Chromium, 226.838 no WebKit; na R15.38, 218.937 checagens no Chromium, 218.499 no WebKit; na R15.37, 211.185 checagens no Chromium, 210.747 no WebKit; na R15.36, 208.071 checagens no Chromium, 207.633 no WebKit; na R15.35, 204.547 checagens no Chromium, 204.120 no WebKit; na R15.34, 203.345 checagens no Chromium, 202.922 no WebKit; na R15.33, 201962 checagens no Chromium, 201539 no WebKit; na R15.32, 189501 checagens no Chromium, 189078 no WebKit; na R15.31, 181864 checagens no Chromium, 181864 no WebKit; na R15.30, 181786 checagens no Chromium, 181786 no WebKit; na R15.29, 180050 checagens no Chromium, 180050 no WebKit; na R15.28, 179713 checagens no Chromium, 179713 no WebKit; na R15.27, 179610 checagens no Chromium, 179610 no WebKit; na R15.26, 179191 checagens no Chromium, 179191 no WebKit; na R15.25, 179149 checagens no Chromium, 179149 no WebKit; na R15.24, 179.140 checagens no Chromium, 179.140 no WebKit; na R15.23, 179.010 checagens no Chromium, 179.010 no WebKit; na R15.22, 178.843 checagens no Chromium, 178.843 no WebKit; na R15.21, 178.734 checagens no Chromium, 178.734 no WebKit; na R15.20, 177.526 checagens no Chromium, 177.526 no WebKit; na R15.19, 176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
+| `suite_regressao_doppler.py` | Suíte de regressão, R14.24 a R15.41: 75 grupos de versão + 7 sentinelas (243.152 checagens no Chromium, 242.686 no WebKit; na R15.40, 242.189 checagens no Chromium, 241.723 no WebKit; na R15.39, 227.304 checagens no Chromium, 226.838 no WebKit; na R15.38, 218.937 checagens no Chromium, 218.499 no WebKit; na R15.37, 211.185 checagens no Chromium, 210.747 no WebKit; na R15.36, 208.071 checagens no Chromium, 207.633 no WebKit; na R15.35, 204.547 checagens no Chromium, 204.120 no WebKit; na R15.34, 203.345 checagens no Chromium, 202.922 no WebKit; na R15.33, 201962 checagens no Chromium, 201539 no WebKit; na R15.32, 189501 checagens no Chromium, 189078 no WebKit; na R15.31, 181864 checagens no Chromium, 181864 no WebKit; na R15.30, 181786 checagens no Chromium, 181786 no WebKit; na R15.29, 180050 checagens no Chromium, 180050 no WebKit; na R15.28, 179713 checagens no Chromium, 179713 no WebKit; na R15.27, 179610 checagens no Chromium, 179610 no WebKit; na R15.26, 179191 checagens no Chromium, 179191 no WebKit; na R15.25, 179149 checagens no Chromium, 179149 no WebKit; na R15.24, 179.140 checagens no Chromium, 179.140 no WebKit; na R15.23, 179.010 checagens no Chromium, 179.010 no WebKit; na R15.22, 178.843 checagens no Chromium, 178.843 no WebKit; na R15.21, 178.734 checagens no Chromium, 178.734 no WebKit; na R15.20, 177.526 checagens no Chromium, 177.526 no WebKit; na R15.19, 176.597 checagens no Chromium, 176.597 no WebKit) e o diferencial do portão de publicação (`--comparar`). |
 | `REFERENCIAS.md` | De onde vem cada número do app: fontes, faixas, cortes e operadores, divergências, pendências e histórico. |
 
 ## Antes de publicar — portão (regra desde 15/10/2026)
