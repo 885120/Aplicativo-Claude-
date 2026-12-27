@@ -760,6 +760,7 @@ body .res.ok .d{margin-top:4px;padding-top:4px}
 /* 4. piso tipográfico */
 body .tg{font-size:10.5px}
 body .tgb{font-size:10.5px}
+@media (max-width:389px){ body .curvaUtBtn{letter-spacing:0;font-size:9.5px} }
 body .ga label{font-size:10.5px}
 body .bs{font-size:10px}
 body .barMini .bs{font-size:9px}
@@ -1219,7 +1220,7 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
       <tr><td>FCF — FC rápida</td><td>Doubilet, Benson &amp; Chow, <i>AJR</i> 2000 (≥135/≥155 bpm; bom prognóstico)</td></tr>
       <tr><td>FCF — fisiologia 6–9+6 sem</td><td>Silva &amp; Bailão, <i>RBGO</i> 2000, Tab. 2 (−2DP/M/+2DP por meia semana)</td></tr>
       <tr><td>FCF — fisiologia 10–13+6 sem</td><td>Pettersen &amp; Faria, <i>RBGO</i> 2001 (p5/p95 por semana completa)</td></tr>
-      <tr><td>FCF — 14–17+6 sem</td><td>Sem referência validada nas fontes do app (FEBRASGO e ISUOG não cobrem): só registro</td></tr>
+      <tr><td>FCF — 14–17+6 sem</td><td>Sem faixa própria nas fontes do app (FEBRASGO e ISUOG não cobrem): só registro. ≤ 110 ou ≥ 180 bpm, se persistente: medicina fetal, com ecocardiografia (limites da ISUOG 2023)</td></tr>
       <tr><td>FCF — 18+0 a 27+6 sem</td><td>Normal 120–160 bpm (FEBRASGO nº 43, 2025; ISUOG, <i>UOG</i> 2023;61:788-803 — rastreio cardíaco). ≤ 110 bpm = bradicardia se persistente; ≥ 180 bpm = taquicardia se persistente; 111–119 e 161–179 = fora da faixa habitual, reavaliar (ISUOG 2023: bradicardia e taquicardia leve transitórias podem ser normais). Persistente, é indicação de ecocardiografia fetal (ISUOG 2023, Tabela 2)</td></tr>
       <tr><td>FCF — a partir de 28 sem</td><td>110–160 bpm como alerta: faixa basal de CTG (FIGO 2015; Pildner von Steinburg 2013). O corte de 28 semanas é critério do app. Abaixo de 110 ou a partir de 180 bpm, se persistente: ecocardiografia fetal (ISUOG 2023, Tabela 2)</td></tr>
       <tr><td>Translucência nucal</td><td>Faria 2004 — população brasileira · técnica FEBRASGO (Protocolo 63)</td></tr>
@@ -1254,6 +1255,8 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
 
     <h3>Limitações assumidas</h3>
     <ul>
+      <li><b>Circunferência cefálica</b> (R15.39): percentil e desvios-padrão pelo INTERGROWTH-21st (Papageorghiou, <i>Lancet</i> 2014;384:869-79), de 14+0 a 40+0 semanas. Abaixo de 2 desvios-padrão, abaixo de 3 (definição usual de microcefalia) ou acima de 2, vai à conclusão com neurossonografia (ISUOG).</li>
+      <li><b>Uterinas no 1º trimestre</b> (R15.39): a curva acompanha a via marcada. Transabdominal, Cavoretto 2023; transvaginal, Gómez 2008.</li>
       <li><b>Percentil da CA</b> incorporado (INTERGROWTH-21st, p10 conferido linha a linha). A ISUOG
         define o critério (&lt; p3 isolado, &lt; p10 combinado). Um resultado negativo do app vale
         apenas para os parâmetros avaliados.</li>
@@ -1628,7 +1631,8 @@ body.tecl #wxBd{padding-bottom:52vh}body.tecl .wxFoot{position:static}body.tecl 
           <span class="u">cm</span></div><div class="igp" id="bDBPIg"></div></div>
         <div><label class="fl">CC</label><div class="unit">
           <input class="num" type="number" id="bCC" step="0.01" inputmode="decimal" placeholder="0,00">
-          <span class="u">cm</span></div><div class="igp" id="bCCIg"></div></div>
+          <span class="u">cm</span></div><div class="igp" id="bCCIg"></div>
+          <span id="bCCRes" class="res" style="display:none"></span></div>
       </div>
       <div class="sp"></div>
       <div class="duo">
@@ -2839,13 +2843,15 @@ function coloLinha(){
       if(A.din) s+=' Variação do comprimento durante a observação; registrada a menor medida.';
     } else if(cm!==null && (pos.length||A.din)){
       s='Colo uterino medindo '+cm+' cm.'+(posTxt?' '+posTxt:'')+(A.din?' Variação do comprimento durante a observação; registrada a menor medida.':'');
-    } else if(pos.length) s='Colo uterino com '+listaPt(pos)+'.';
+    } else if(pos.length) s='Colo uterino com '+listaPt(pos)+'.'+(A.din?' Variação do comprimento durante a observação.':'');
+    else if(A.din) s='Colo uterino com variação do comprimento durante a observação.';   // R15.39
   return s;
 }
 /* R15.23 — achados estruturais FETAIS que vão sempre para a conclusão (uma vez), qualquer que seja a classe do feto.
    Os 7 primeiros já existiam (só entravam com peso adequado); os demais estavam só no corpo do laudo. */
 function estruturaisFetais(){
   var E=ST.estr||{}, L=[];
+  if(ST.cc&&CC_TX[ST.cc.flag]) L.push(CC_TX[ST.cc.flag]);   // R15.39
   if(E.atr==='alt'||E.atr==='grave') L.push('ventriculomegalia');
   if(E.prg==='alt') L.push('prega nucal espessa');
   if(E.on==='alt') L.push('osso nasal alterado');
@@ -2878,12 +2884,13 @@ function marcUnico(){ var m=marcNomes(); return m.length===1&&m[0]!=='artéria u
 function oligoUrinario(){ var E=ST.estr||{}, o=$('eOligoUrin');
   return !!(E.bex==='mega'||E.bex==='grave'||E.bex==='aum'||E.par2==='alt'||(ST.utd&&ST.utd.cls==='a23')||(o&&o.value==='sim')); }
 /* R15.23 — megabexiga no 1º trimestre (FEBRASGO nº 63: diâmetro longitudinal acima de 6 mm; > 15 mm = grupo grave de Liao). */
-function bex1Linha(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null; var mm=valmm('eBex'); if(mm===null) return null;
+function semEmb(){ return CTX==='B'&&VIAB_MODE!=='embryo'; }   // R15.39: 'útero vazio' com 'megabexiga' ao lado
+function bex1Linha(){ if(semEmb()) return null; var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null; var mm=valmm('eBex'); if(mm===null) return null;
   return 'Bexiga com diâmetro longitudinal de '+n1(mm)+' mm — megabexiga'+(E.bex==='grave'?' (acima de 15 mm)':'')+'.'; }
 function fcf1Conc(){   // R15.24: item de conclusão da FC do 1º trimestre (só com atividade cardíaca presente)
   if(!ST.fcf1 || !(ST.fcf1.v>0)) return null; var g=getGA(); if(g===null) return null;
   var t=fcfTextos(g,Math.round(ST.fcf1.v)); return (t&&t.conc)?t.conc:null; }
-function bex1Conc(){ var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null;
+function bex1Conc(){ if(semEmb()) return null; var E=ST.estr||{}; if(!(E.bex==='mega'||E.bex==='grave')) return null;
   return 'achado morfológico: megabexiga'+(E.bex==='grave'?' acima de 15 mm':'')+'. Sugere-se avaliação em medicina fetal, com discussão de estudo genético fetal.'; }   // R15.38: FEBRASGO nº 63 (2021) manda oferecer biópsia de vilo corial com microarray
 /* R15.24 — CA medida mas sem percentil (INTERGROWTH-21st vai de 14 a 40 semanas): não é "CA não avaliada". */
 function caMedidaSemRef(){ return MODO==='bio' && !ST.ca && val('bCA')!==null; }
@@ -3629,6 +3636,18 @@ function cmpMedida(a,b){
   var eps=16*Number.EPSILON*Math.max(1,Math.abs(a),Math.abs(b));
   return Math.abs(a-b)<=eps ? 0 : (a<b ? -1 : 1);
 }
+/* R15.39 (pedido do médico, 26/12/2026): a circunferência cefálica muito pequena passava como normal. Padrão INTERGROWTH-21st (Papageorghiou, Lancet
+   2014;384:869-79), média e desvio-padrão em mm, 14+0 a 40+0 semanas. Cortes da ISUOG: abaixo de 2 desvios-padrão, avaliação detalhada (VISUOG,
+   microcefalia); abaixo de 3, definição usual de microcefalia (diretriz do 3º trimestre, UOG 2024;63:131-47); acima de 2, macrocefalia (ISUOG, folheto). */
+function ccZ(mm,g){ if(!(mm>0)||g===null||g<14||g>40) return null; var L=Math.log(g), g2=g*g, g3=g2*g;
+  return (mm-(-28.2849+1.69267*g2-0.397485*g2*L))/(1.98735+0.0136772*g3-0.00726264*g3*L+0.000976253*g3*L*L); }
+function ccAval(){
+  var el=$('bCCRes'), v=valmm('bCC'), z; ST.cc=null; if(el) hide(el);
+  if(v===null||MODO!=='bio'||CTX!=='A'||obitoFet()) return; z=ccZ(v,getGA()); if(z===null) return;
+  ST.cc={z:z,q:phi(z)*100,v:v,flag:z<-3?'micro':z<-2?'baixa':z>2?'alta':'ok'};
+  if(el) show(el,{micro:'bad',baixa:'wr',alta:'wr',ok:'ok'}[ST.cc.flag],rotCC().p,{micro:'abaixo de 3 DP',baixa:'abaixo de 2 DP',alta:'acima de 2 DP',ok:''}[ST.cc.flag],''); }
+function rotCC(){ return ST.cc?rotP(ST.cc.q,[]):{p:'p?',n:'?'}; }
+var CC_TX={micro:'circunferência cefálica abaixo de 3 desvios-padrão (sugestiva de microcefalia)',baixa:'circunferência cefálica abaixo de 2 desvios-padrão',alta:'circunferência cefálica acima de 2 desvios-padrão'};
 function caPercentil(){
   var el=$('bCARes'), v=valmm('bCA'), g=getGA();
   ST.ca=null;
@@ -3723,9 +3742,10 @@ function vesselV(v,tab,r,b,m,low,nome,key,gaOverride,noLim){
    (mesma regra de compatibilidade de uterinaMediaV). Só desenha: não escreve em ST e não
    alimenta laudo, síntese, checklist nem classificação. Devolve true se desenhou. */
 function utLadoBar(v,g,bar,mk){
-  if(v===null||g===null||VIA_UT===null||!utRefCompativel(CURVA_UT,g,VIA_UT)){ setBar(bar,mk,null); return false; }
+  var cUt=curvaUt(g);
+  if(v===null||g===null||VIA_UT===null||!utRefCompativel(cUt,g,VIA_UT)){ setBar(bar,mk,null); return false; }
   var p,q;
-  if(CURVA_UT==='cavoretto'){ var c=interpN(T_UT_CAV,g); if(!c){ setBar(bar,mk,null); return false; }
+  if(cUt==='cavoretto'){ var c=interpN(T_UT_CAV,g); if(!c){ setBar(bar,mk,null); return false; }
     p=[c[1],c[4],c[7]]; q=cavorettoUtPct(v,g); }
   else { p=interp(T_UT,g); if(!p){ setBar(bar,mk,null); return false; } q=pctOf(v,p); }
   if(typeof q!=='number'||!isFinite(q)){ setBar(bar,mk,null); return false; }
@@ -3761,7 +3781,13 @@ function utRefCompativel(ref,g,via){
   }
   return false;
 }
+/* R15.39 (pedido do médico, 26/12/2026): entre 11 e 14+6 semanas a combinação de fábrica (Gómez + transabdominal) não se aplica, e as uterinas digitadas
+   não chegavam ao laudo. Quando a curva escolhida não vale para a via e a idade e a outra vale, o app usa a outra e o laudo diz qual foi. */
+function curvaUt(g){ if(VIA_UT!==null&&g!==null&&!utRefCompativel(CURVA_UT,g,VIA_UT)){ var o=CURVA_UT==='gomez'?'cavoretto':'gomez'; if(utRefCompativel(o,g,VIA_UT)) return o; } return CURVA_UT; }
+function utGA(){ return ST.rccn?ST.rccn.g:getGA(); }
+var UT_VISTA=null;
 function uterinaMediaV(v,g,r,b,m,key){
+  var cUt=curvaUt(g);
   var el=$(r); ST[key]=null;
   if(v===null||g===null){hide(el);if(b)setBar(b,m,null);return;}
   if(VIA_UT===null){
@@ -3772,23 +3798,19 @@ function uterinaMediaV(v,g,r,b,m,key){
     if(b)setBar(b,m,null);
     return;
   }
-  if(!utRefCompativel(CURVA_UT,g,VIA_UT)){
-    var outraRef = CURVA_UT==='gomez' ? 'cavoretto' : 'gomez';
+  if(!utRefCompativel(cUt,g,VIA_UT)){
     var msg = 'Referência incompatível com a via de aquisição. '+
-      (CURVA_UT==='gomez'
+      (cUt==='gomez'
         ? 'Gómez 2008 utilizou via transvaginal entre 11–14 semanas e via transabdominal '+
           'entre 15–41 semanas.'
         : 'Cavoretto 2023 utilizou via transabdominal em 100% dos exames (10–39 semanas).')+
       ' Para esta IG e via, esta referência não deve ser aplicada.';
-    if(utRefCompativel(outraRef,g,VIA_UT))
-      msg += ' Para esta IG e via, a referência implementada compatível é '+
-        (outraRef==='cavoretto'?'Cavoretto 2023':'Gómez 2008')+'.';
     show(el,'nt',n2(v),'Referência incompatível com a via de aquisição',msg);
     if(b)setBar(b,m,null);
     return;
   }
   var p,q,ref,nomeRef;
-  if(CURVA_UT==='cavoretto'){
+  if(cUt==='cavoretto'){
     var c=interpN(T_UT_CAV,g);
     p=[c[1],c[4],c[7]]; q=cavorettoUtPct(v,g);
     ref='cavoretto'; nomeRef='Cavoretto 2023';
@@ -4133,6 +4155,8 @@ function coer(){
     });
   }
 
+  if(CTX==='B'&&ST.trInc) M.push(ST.trInc.v!==null?'Tricúspide com pico acima de 60 cm/s: falta a <b>duração</b> na sístole para classificar.':'Tricúspide: falta o <b>pico de velocidade</b> para classificar.');   // R15.39
+  if(CTX==='B'&&(val('rUtD')===null)!==(val('rUtE')===null)) M.push('Só um lado da uterina foi digitado — a média precisa dos <b>dois</b>.');
   if(ST.au && di==='na'){
     M.push('IP da umbilical medido, mas o <b>fluxo diastólico não foi avaliado</b>. '+
       'Diástole zero ou reversa muda o estadiamento — registre o achado.'); }
@@ -4156,9 +4180,9 @@ function coer(){
 
   if(g!==null){
     if(ST.utL&&ST.utL.m!==undefined&&ST.utL.m!==null&&
-       (CURVA_UT==='cavoretto' ? !interpN(T_UT_CAV,g) : !interp(T_UT,g)))
+       (curvaUt(g)==='cavoretto' ? !interpN(T_UT_CAV,g) : !interp(T_UT,g)))
       M.push('Uterinas digitadas, mas a referência ativa ('+nomeCurvaUt()+') cobre <b>'+
-        (CURVA_UT==='cavoretto'?'10+0–39+0':'11+0–41+0')+' sem</b> e a IG é '+sdT(g)+'.');
+        (curvaUt(g)==='cavoretto'?'10+0–39+0':'11+0–41+0')+' sem</b> e a IG é '+sdT(g)+'.');
     if(val('auip')!==null&&!ciobanuAU(gaDiasCiobanu(g)))
       M.push('IP-AU digitado, mas a referência (Ciobanu 2019/FMF) cobre <b>20+0–41+6 sem</b> e a IG é '+sdT(g)+'.');
     if(val('acmip')!==null&&!ciobanuMCA(gaDiasCiobanu(g)))
@@ -4505,6 +4529,42 @@ function gemGlobais(){
     G.push('Discordância de peso entre os fetos: '+discFmt(ST.disc.v)+'.');
   return G;
 }
+/* R15.39 (pedido do médico, 26/12/2026) — achado grave não sai mais só com "correlação clínica e seguimento": cada um leva a conduta da fonte.
+   SNC: neurossonografia dirigida (ISUOG, SNC, 2020; microcefalia, VISUOG). Coração, hidropisia e anomalia fora do coração: ecocardiografia fetal (ISUOG
+   2023, Tabela 2). Outras anomalias e intestino hiperecogênico: encaminhar (ISUOG, morfológico, 2022). Anemia: FEBRASGO nº 36 (2020). Restrição: Doppler
+   e controle (FEBRASGO nº 90); feto pequeno com Doppler normal: repetir em 2 a 3 semanas (FEBRASGO, fluxogramas, 2026). Colo curto: FEBRASGO nº 43.
+   Líquido: ISUOG, 3º trimestre (2024). Nenhum corte novo: só usa o que o app já classificou. A frase genérica fica para quem não tem específica. */
+var SUG_MED=['neurossonografia fetal','ecocardiografia fetal','discussão de estudo genético fetal'], SUG_OBS=['Doppler obstétrico','controle por Doppler','pesquisa de perda de líquido amniótico','medidas de prevenção do parto prematuro'];
+var RE_MED=/^Sugere-se avaliação em medicina fetal( em curto prazo)?(?:, com ((?:(?!, se a ).)+?))?(, se a (?:bradi|taqui)cardia persistir)?\.$/, RE_OBS=/^Sugere-se avaliação obstétrica( em curto prazo)?(?:, com (.+?))?\.$/;
+function sugFrase(alvo,P){ return 'Sugere-se avaliação '+alvo+(P.curto?' em curto prazo':'')+(P.ex.length?', com '+listaPt(P.ex).replace('neurossonografia fetal e ecocardiografia fetal','neurossonografia e ecocardiografia fetal'):'')+(P.cond||'')+'.'; }
+function juntaSug(L){   // duas frases para o mesmo serviço viram uma só, com a soma dos pedidos
+  var R=[], M={}; (L||[]).forEach(function(x){ var m=RE_MED.exec(x), k=m?'em medicina fetal':'obstétrica', tab=m?SUG_MED:SUG_OBS, tx; if(!m) m=RE_OBS.exec(x);
+    if(!m){ if(R.indexOf(x)<0) R.push(x); return; }
+    if(!M[k]){ M[k]={alvo:k,ex:[],curto:false,cond:m[3]||''}; R.push(M[k]); } M[k].curto=M[k].curto||!!m[1]; if(!m[3]) M[k].cond='';
+    tx=(m[2]||'').replace('neurossonografia e ecocardiografia fetal','neurossonografia fetal e ecocardiografia fetal'); M[k].ex=tab.filter(function(t){ return M[k].ex.indexOf(t)>=0||tx.indexOf(t)>=0; }); });
+  return R.map(function(x){ return typeof x==='string'?x:sugFrase(x.alvo,x); }); }
+function sugEspec(){
+  if(CTX!=='A'||obitoFet()) return [];
+  var E=ST.estr||{}, U=ST.utd||{}, c=ST.sint?ST.sint.cls:'', g=getGA(), S=[], O=[], cc=ST.cc?ST.cc.flag:'', grave=!!(ST.seg&&ST.seg.nivel>=3), di=diastValor(), dv=$('dv').value, mc=ST.gemelar&&corGem()==='mc';
+  function f(o,k,v){ return !!(o&&o[k]===v); }
+  var neu=cc==='micro'||cc==='baixa'||E.atr==='alt'||E.atr==='grave'||E.cer==='baixo'||E.cis==='baixo'||E.cis==='alto', cor=E.eix==='alt', ane=f(ST.psv,'flag','alto'),
+      olig=!!(ST.la&&!ST.la.discordante&&ST.la.tipo==='oligo'), poli=!!(ST.la&&!ST.la.discordante&&ST.la.tipo==='poli'),
+      med=neu||cor||ane||E.prg==='alt'||E.on==='alt'||E.ct==='baixo'||E.bex==='mega'||E.bex==='grave'||E.par==='alt'||U.cls==='a23'||E.cal==='per'||E.par2==='alt'||$('eUreUTD').value==='dil'||bexAnormalSolta()||
+          (ST.ossos&&ST.ossos.flag==='curto'&&ST.ossos.quais.length>1)||$('mInt').value==='pres'||marcNomes().length>1||(olig&&(mc||oligoUrinario()))||(poli&&mc);
+  if(med) S.push(sugFrase('em medicina fetal',{curto:ane,ex:(neu?[SUG_MED[0]]:[]).concat(cor?[SUG_MED[1]]:[])}));
+  if(cc==='alta'&&!neu) S.push('Sugere-se neurossonografia fetal.');
+  /* crescimento e Doppler: com alteração hemodinâmica grave o laudo já recomenda avaliação obstétrica especializada */
+  var rcf=(c==='rcf'||c==='rcf-anom'), dop=f(ST.au,'flag','alto')||f(ST.acm,'flag','baixo')||f(ST.cpr,'flag','inv')||f(ST.dvip,'flag','alto')||di==='zero'||di==='rev'||dv==='aus'||dv==='rev'||!!(ST.vel&&(ST.vel.flag==='queda'||ST.vel.flag==='parado'));
+  if(!grave){
+    if(rcf||dop||c==='pig-risco'||(c==='pig'&&(ST.gemelar||(g!==null&&g>=37)))) O.push(rcf&&!statusDopplerFetal().medido?SUG_OBS[0]:SUG_OBS[1]);
+    else if(c==='pig') S.push('Sugere-se controle do crescimento fetal e do Doppler em 2 a 3 semanas.');
+    if(olig&&!mc&&!oligoUrinario()) O.push(SUG_OBS[2]); }
+  if(E.colo==='curto'||E.colo==='muito') O.push(SUG_OBS[3]);
+  if((O.length||(E.colo==='red'&&!grave))&&!coloUrg()) S.push(sugFrase('obstétrica',{ex:O}));
+  if(poli&&!mc) S.push('Sugere-se investigação das causas maternas e fetais do polidrâmnio.');
+  return S; }
+var RE_TEMSUG=/(Sugere-se|sugere-se|Recomenda-se|recomenda-se|Avaliação complementar necessária) /;
+function sugTexto(core,sug,esp,SUGT){ return esp.length?' '+esp.join(' '):(sug&&!coloUrg()&&!RE_TEMSUG.test(core||'')?SUGT:''); }
 function gemConclusao(T,CC,segAlto,SUGT){
   var f0=FETO, f1=(f0==='A'?'B':'A'), O=CONCL_OUTRO;
   var core={}, sug={}, seg={};
@@ -4518,7 +4578,8 @@ function gemConclusao(T,CC,segAlto,SUGT){
     T.push('Feto '+f+': '+(core[f]!==null?core[f].replace(/^feto /,''):'sem parâmetros suficientes para conclusão neste exame.'));
   });
   G.forEach(function(x){T.push(x);});
-  if(sug.A||sug.B||G.length) T.push(SUGT.trim());
+  var eG=juntaSug((CC.esp||[]).concat((O&&O.esp)||[]));   // R15.39: a conduta de cada feto sai uma vez, para a gestação
+  if(eG.length) T.push(eG.join(' ')); else if(((sug.A||sug.B)&&!coloUrg()&&!RE_TEMSUG.test((core.A||'')+(core.B||'')))||G.length) T.push(SUGT.trim());
   // R14.46 — transfusão feto-fetal e TAPS: mesma exceção já usada para a alta gravidade hemodinâmica (uma linha só)
   var T_=ST.gemT||{}, gv=[], hm=(seg.A||seg.B)?('hemodinâmica'+(seg.A&&seg.B?' nos fetos A e B':' no feto '+(seg.A?'A':'B'))):null;
   if(T_.la&&T_.la.st==='stff') gv.push('critério de transfusão feto-fetal');
@@ -4541,7 +4602,7 @@ function laudo(){
      perde: sem marcadores, '!temMarc' já leva ao ramo que imprime ST.tri1.txt; com
      marcadores, o ramo integrado imprime o mesmo texto (uma vez só). */
   var bloqueiaRastreio = (t1cls==='perda' || t1cls==='suspeito');
-  var temMarc = !!(ST.tn||ST.on||ST.rdv||ST.tr||ST.rut||ST.rdvip);   // R15.4 (N20): o IP do ducto sozinho também vai ao laudo
+  var solto1=tri1Solto(), temMarc = !!(ST.tn||ST.on||ST.rdv||ST.tr||ST.rut||ST.rdvip||solto1.length);   // R15.4 (N20): o IP do ducto sozinho também vai ao laudo
   // com evolução normal e marcadores medidos, o laudo de rastreio incorpora a viabilidade
   if(CTX==='B' && ST.tri1 &&
      (bloqueiaRastreio || !temMarc)){
@@ -4559,6 +4620,7 @@ function laudo(){
        avaliação transvaginal nos casos TA ou sem via, sem intervalo inventado. */
     if(bloqueiaRastreio && descLinha()) txt.push(descLinha());   // R15.30
     if(coloTri1Linha()) txt.push(coloTri1Linha());
+    if(bloqueiaRastreio&&regPerda()) txt.push(regPerda());   // R15.39
     // marcadores de rastreio nao se sobrepoem a diagnostico de perda
     if(ST.tri1.cls==='perda' && (ST.tn||ST.on||ST.rdv||ST.tr))
       txt.push('\nMarcadores de rastreio de aneuploidia não se aplicam diante de perda '+
@@ -4567,7 +4629,7 @@ function laudo(){
     return;
   }
   // ---- laudo do rastreio 11-14 (só quando não há diagnóstico de viabilidade) ----
-  if(CTX==='B' && !bloqueiaRastreio && (ST.tn||ST.on||ST.rdv||ST.tr||ST.rut||ST.rdvip||ST.rccn)){
+  if(CTX==='B' && !bloqueiaRastreio && (temMarc||ST.rccn)){
     var R=[];
     // R14.47: a IG e a origem são as do EXAME (cabeçalho). Antes o laudo usava sempre a IG do CCN e dizia
     // "datada pelo CCN" mesmo com a IG pela DUM ou por US anterior. Sem IG no exame, vale a do CCN.
@@ -4615,6 +4677,7 @@ function laudo(){
       (ST.rut.flag==='alto'?', acima do percentil 95 para a idade gestacional':'')+
       ' ('+(ST.rut.ref==='cavoretto'?'Cavoretto et al., 2023':'Gómez 2008')+').');
 
+    solto1.forEach(function(x){ R.push(x); }); if(coloTri1Linha()) R.push(coloTri1Linha());   // R15.39
     var b1r=bex1Linha(); if(b1r) R.push(b1r);   // R15.23: megabexiga do 1º trimestre no laudo
     if(descLinha()) R.push(descLinha());
     var alt1=[];
@@ -4638,7 +4701,7 @@ function laudo(){
       var l1=alt1.length>1?alt1.slice(0,-1).join(', ')+' e '+alt1[alt1.length-1]:alt1[0];
       R.push('CONCLUSÃO: marcadores ultrassonográficos alterados — '+l1+
         '.'+dvipNota+' O cálculo de risco deve ser realizado em software específico. '+
-        'Sugere-se aconselhamento e correlação clínica.');
+        (ST.tn&&ST.tn.flag==='alto35'?'Sugere-se avaliação em medicina fetal, com ecocardiografia fetal e discussão de estudo genético fetal.':'Sugere-se aconselhamento e correlação clínica.'));   // R15.39
     } else if(nAval1===avals1.length){
       R.push(dvipAlto?('CONCLUSÃO: translucência nucal, osso nasal, onda A do ducto venoso e fluxo tricúspide sem alterações.'+dvipNota)
                      :'CONCLUSÃO: marcadores ultrassonográficos avaliados sem alterações.');
@@ -4657,8 +4720,8 @@ function laudo(){
     /* C0-C1E-04 (C1-P0-09): o IP das uterinas é COMPONENTE do rastreio combinado de
        pré-eclâmpsia, não sinônimo de alto risco (ISUOG 2019). Removidos o "risco >1:100",
        AAS, dose, período e cálcio que o achado isolado disparava. */
-    if(ST.rut&&ST.rut.flag==='alto')
-      R.push('\nÍndice de pulsatilidade médio das artérias uterinas acima do percentil 95. '+
+    if(ST.rut&&ST.rut.flag==='alto'&&!semEmb())   // R15.39: sem embrião não se fala em risco de pré-eclâmpsia; a medida fica na descrição
+      R.push((R.some(function(x){return /^CONCLUSÃO/.test(x);})?'\nÍ':'CONCLUSÃO: í')+'ndice de pulsatilidade médio das artérias uterinas acima do percentil 95. '+
         'O Doppler das uterinas integra o rastreio de pré-eclâmpsia, preferencialmente em modelo '+
         'combinado com fatores maternos, pressão arterial média e biomarcadores. O achado isolado '+
         'não determina risco individual nem indicação terapêutica. Considerar cálculo formal de '+
@@ -4806,9 +4869,9 @@ function laudo(){
   var l;
   var di=diastValor(), diR=diastRaw(), dTx={pres:'diástole presente',zero:'diástole zero',rev:'diástole reversa',
     int:'diástole intermitente (ausente/reversa cíclica)'}[diR==='int'?'int':di];
-  if((l=L(ST.au))) pf(dTx ? l.replace(/\.$/,'')+'; '+dTx+'.' : l);   // R14.19: umbilical + diástole numa linha
+  if((l=L(ST.au)||ipSolto(ST.au,'auip','Artéria umbilical'))) pf(dTx ? l.replace(/\.$/,'')+'; '+dTx+'.' : l);   // R14.19: umbilical + diástole numa linha
   else if(dTx) pf('Artéria umbilical: '+dTx+'.');
-  if((l=L(ST.acm)))pf(l);
+  if((l=L(ST.acm)||ipSolto(ST.acm,'acmip','Artéria cerebral média')))pf(l);
   if(ST.psv){
     var ps='PSV da ACM: '+n1(ST.psv.v)+' cm/s';
     /* C0-C1C-05: fora de 15+0 a 40+6 não há MoM — descreve a medida e declara o limite,
@@ -4830,6 +4893,7 @@ function laudo(){
     // R14.19: IP de cada lado fica nos cards; no laudo vai o IP médio
     REFS.push('artérias uterinas — '+(ST.ut.ref==='cavoretto'?'Cavoretto et al., 2023':'Gómez 2008'));
     T.push(u+'.');}
+  else { var uS=utSolta('utD','utE',ST.ut); if(uS) T.push(uS); }   // R15.39
   var ic=incValor();
   // R14.19: incisura ausente não entra no laudo sucinto (só quando presente)
   if(ic==='uni')T.push('Presença de incisura protodiastólica unilateral.');
@@ -4837,7 +4901,7 @@ function laudo(){
   if(ic==='parc'){var IP_=incLadoParc();   // R14.12: um lado avaliado — nunca "bilateral"
     if(IP_.st==='pres') T.push('Presença de incisura protodiastólica à '+IP_.lado+'; '+IP_.outro+' não avaliada.');}
   var dv=$('dv').value, oTx={norm:'onda ‘a’ anterógrada',aus:'onda ‘a’ ausente',rev:'onda ‘a’ reversa'}[dv];
-  if((l=L(ST.dvip))) pf(oTx ? l.replace(/\.$/,'')+'; '+oTx+'.' : l);   // R14.19: IP + onda a numa linha
+  if((l=L(ST.dvip)||ipSolto(ST.dvip,'dvip','Ducto venoso'))) pf(oTx ? l.replace(/\.$/,'')+'; '+oTx+'.' : l);   // R14.19: IP + onda a numa linha
   else if(oTx) pf('Ducto venoso: '+oTx+'.');
 
   var A=[];
@@ -5087,9 +5151,10 @@ function laudo(){
     CC.sug=true; })();
   var SUGT=' Sugere-se correlação clínica e seguimento conforme protocolo assistencial.';
   var segAlto=!!(ST.seg && ST.seg.nivel>=3);
-  if(GEM_SILENT){ CAPT={core:CC.core,sug:CC.sug,seg:segAlto,feto:FETO,fet:FETIDX.map(function(i){return T[i];}),ach:A0,al:AL0}; return; }
+  CC.esp=sugEspec();   // R15.39
+  if(GEM_SILENT){ CAPT={core:CC.core,sug:CC.sug,esp:CC.esp,seg:segAlto,feto:FETO,fet:FETIDX.map(function(i){return T[i];}),ach:A0,al:AL0}; return; }
   if(!ST.gemelar){
-    if(CC.core!==null) T.push('CONCLUSÃO: '+CC.core+(CC.sug?SUGT:''));
+    if(CC.core!==null) T.push('CONCLUSÃO: '+CC.core+sugTexto(CC.core,CC.sug,CC.esp,SUGT));
     if(segAlto)
       T.push('\nAchado de alta gravidade hemodinâmica; recomenda-se avaliação obstétrica especializada.');
   } else {
@@ -5111,6 +5176,7 @@ function laudo(){
   if(cTm && T.slice(iConc).join(' ').indexOf(cTm)<0){
     var xc=cTm.charAt(0).toUpperCase()+cTm.slice(1)+' (achado materno).';
     if(T.length===iConc) T.push('CONCLUSÃO: '+xc); else T.push(xc); }
+  if(!ST.gemelar&&CC.core===null&&CC.esp.length&&T.length>iConc) T.push(CC.esp.join(' '));   // R15.39: colo curto sem mais nada medido
   var cUr=coloUrg();
   if(cUr){
     if(T.length>iConc && /^CONCLUSÃO:\s*/.test(T[iConc])){ var r0=T[iConc].replace(/^CONCLUSÃO:\s*/,''); T[iConc]=r0.charAt(0).toUpperCase()+r0.slice(1); }
@@ -6662,6 +6728,7 @@ function bexAnormalSolta(){ var E=ST.estr||{}; return $('eBexUTD').value==='alt'
 function laudoEstruturas(){
   var E=ST.estr||{}, L=[];
   function v(id){var x=valmm(id); return x===null?null:n2(x/10);}
+  if(ST.cc&&CC_TX[ST.cc.flag]) L.push('Circunferência cefálica de '+v('bCC')+' cm, '+{micro:'abaixo de 3',baixa:'abaixo de 2',alta:'acima de 2'}[ST.cc.flag]+' desvios-padrão para a idade gestacional (INTERGROWTH-21st).');   // R15.39
   if(E.cer==='baixo') L.push('Cerebelo com diâmetro transverso de '+v('eCer')+' cm, abaixo do esperado para a idade gestacional.');
   if(E.cer==='alto')  L.push('Cerebelo com diâmetro transverso de '+v('eCer')+' cm, acima do esperado para a idade gestacional.');
   if(E.cis==='baixo') L.push('Cisterna magna obliterada ('+v('eCis')+' cm).');
@@ -7914,6 +7981,9 @@ function fcfLeitura(g,v){
     R.fis={flag:v<r[0]?'baixo':v>r[2]?'alto':'ok',
       txt:(v<r[0]?'abaixo do p5':v>r[2]?'acima do p95':'entre p5 e p95')+' em '+w+' semanas completas (p5 '+r[0]+
         ' · p95 '+r[2]+' bpm, Pettersen & Faria 2001)'};
+  } else if(g>=14 && g<18 && (v<=110||v>=180)){   // R15.39: sem faixa própria nesta janela, mas os limites da ISUOG 2023 para bradicardia e taquicardia persistentes já pedem avaliação
+    R.fis={flag:v<=110?'baixo':'alto', isuog:true, cedo:true, lado:v<=110?'baixo':'alto', tit:v<=110?'Bradicardia se persistente (≤ 110 bpm)':'Taquicardia se persistente (≥ 180 bpm)',
+      txt:(v<=110?'110 bpm ou menos':'180 bpm ou mais')+' — reavaliar após alguns minutos. Entre 14+0 e 17+6 semanas não há faixa própria; o limite é o da ISUOG 2023 (rastreio cardíaco)'};
   } else if(g>=14 && g<18){
     R.desc='Entre 14+0 e 17+6 semanas não há referência validada nas fontes do app (FEBRASGO e ISUOG não cobrem esta janela) — valor registrado, sem classificação automática.';
   } else if(g>=18 && g<28){
@@ -7945,6 +8015,7 @@ function fcfLeitura(g,v){
    obstétrica, porque a ISUOG lembra a hipóxia entre as causas. De 161 a 179 e de 111 a 119 nada muda. */
 function fcfSug(v,basal){ var b=basal?v<110:v<=110; if(!b&&v<180) return '';
   return ' Sugere-se '+(basal&&!coloUrg()?'avaliação obstétrica e ':'')+'ecocardiografia fetal em curto prazo, se a '+(b?'bradicardia':'taquicardia')+' persistir.'; }
+function fcfSugCedo(v,alto){ return ' Sugere-se avaliação em medicina fetal, com ecocardiografia fetal, se a '+(alto?'taquicardia':'bradicardia')+' persistir.'; }   // R15.39: antes de 18 semanas (ISUOG, 11-14 semanas, 2023: pode ser aneuploidia ou cardiopatia)
 function fcfTextos(g,v){
   if(!(v>0)||g===null) return null;
   var R=fcfLeitura(g,v), nome=(concepto()==='feto')?'fetal':'embrionária', o={v:v,corpo:'',conc:null,semRef:false};   // R15.25: mesmo léxico do laudo
@@ -7963,8 +8034,8 @@ function fcfTextos(g,v){
   if(R.fis){
     var f=R.fis.flag;
     if(R.fis.isuog){   // R15.22: 18+0–27+6, ISUOG 2023 / FEBRASGO nº 43
-      if(f==='baixo'){ o.corpo=', de 110 bpm ou menos'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (110 bpm ou menos); confirmar se persistente.'+fcfSug(v,false); }
-      else if(f==='alto'){ o.corpo=', de 180 bpm ou mais'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (180 bpm ou mais); confirmar se persistente.'+fcfSug(v,false); }
+      if(f==='baixo'){ o.corpo=', abaixo do esperado (110 bpm ou menos)'; o.conc='Bradicardia fetal: frequência cardíaca de '+v+' bpm (110 bpm ou menos); confirmar se persistente.'+(R.fis.cedo?fcfSugCedo(v,false):fcfSug(v,false)); }
+      else if(f==='alto'){ o.corpo=', acima do esperado (180 bpm ou mais)'; o.conc='Taquicardia fetal: frequência cardíaca de '+v+' bpm (180 bpm ou mais); confirmar se persistente.'+(R.fis.cedo?fcfSugCedo(v,true):fcfSug(v,false)); }
       else if(f==='lim'){ var lq=(R.fis.lado==='baixo')?'abaixo':'acima';
         o.corpo=', '+lq+' da faixa habitual de 120 a 160 bpm';
         o.conc='Frequência cardíaca fetal de '+v+' bpm, '+lq+' da faixa habitual de 120 a 160 bpm; reavaliar.'; }
@@ -7982,13 +8053,15 @@ function fcfTextos(g,v){
     if(!m&&m2){ var fn=m2[1].match(/\d+/g).map(Number); fx=Math.min.apply(null,fn)+' a '+Math.max.apply(null,fn)+' bpm'; }   // R15.33: "148 a 176 ou 158 a 183" confundia quem recebe; só se afirma abaixo/acima quando o valor está fora das duas
     if(f==='baixo'||f==='alto'){ var q=(f==='baixo')?'abaixo':'acima';
       o.corpo=', '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'');
-      o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'')+'.'; }
+      o.conc='Frequência cardíaca '+nome+' de '+v+' bpm, '+q+' da faixa de referência para a idade gestacional'+(fx?' ('+fx+')':'')+(m?'; reavaliar':'')+'.'+
+        (v>110?'':(m?fcfSugCedo(v,false):' Sugere-se controle ultrassonográfico em 7 a 10 dias.')); }   // R15.39
     else if(f==='ok' && R.fis.pos==='acima') o.corpo=', acima da média para a idade gestacional, sem significado prognóstico';
     else if(f==='ok') o.corpo=', dentro do esperado para a idade gestacional';
     else o.corpo=', no limite da faixa de referência para a idade gestacional';
     return o;
   }
   if(R.prog && R.prog.flag==='ok'){ o.corpo=', dentro do esperado para a idade gestacional'; return o; }
+  if(g>=10&&g<14&&v<=110){ o.corpo=', abaixo do esperado (110 bpm ou menos)'; o.conc='Frequência cardíaca '+nome+' de '+v+' bpm (110 bpm ou menos), abaixo do esperado para a idade gestacional. Sugere-se controle ultrassonográfico em 7 a 10 dias.'; return o; }   // R15.39: de 10+0 a 10+2 não há curva
   o.semRef=true; return o;
 }
 function fcfCartao(v,R){
@@ -8112,7 +8185,7 @@ function rastreio(){
   // feto avaliável — inativos fora do modo embryo. Uterinas (maternas) continuam
   // sempre ativas, fora deste bloco.
   if(VIAB_MODE!=='embryo'){
-    ST.tn=null; ST.on=null; ST.rdv=null; ST.rdvip=null; ST.tr=null;
+    ST.tn=null; ST.on=null; ST.rdv=null; ST.rdvip=null; ST.tr=null; ST.trInc=null;
     hide($('rTNRes')); hide($('rONRes')); hide($('rDVRes')); hide($('rTRRes'));
   } else {
   /* ---- TN ---- */
@@ -8226,7 +8299,7 @@ function rastreio(){
 
   /* ---- regurgitacao tricuspide ---- */
   var elR=$('rTRRes'), tr=val('rTR'), dur=$('rTRdur').value;
-  ST.tr=null;
+  ST.tr=null; ST.trInc=null;
   if(tr===null&&dur==='na')hide(elR);
   // R14.34 — mesma janela do ducto venoso (11+0–13+6); fora dela, registro sem classificar.
   else if(g===null){
@@ -8238,7 +8311,8 @@ function rastreio(){
       'O protocolo deste módulo se aplica entre 11+0 e 13+6 semanas.',
       tr!==null?'Pico de '+tr+' cm/s registrado, sem classificação por este protocolo.':'');
   }
-  else if(tr===null||dur==='na'){
+  else if((tr===null&&dur==='maior')||(dur==='na'&&tr>60)){   // R15.39: com pico de até 60 cm/s ou duração menor que metade da sístole o critério já não se cumpre; só falta dado quando ele decide
+    ST.trInc={v:tr};
     show(elR,'nt', tr!==null?(tr+' cm/s'):'—','Precisa dos dois critérios',
       'A FEBRASGO exige pico <b>superior a 60 cm/s</b> e duração ≥ metade da sístole.');
   } else {
@@ -8248,8 +8322,8 @@ function rastreio(){
       'Pico <b>superior a 60 cm/s</b> em ≥ metade da sístole. Presente em 55% dos T21, '+
       '33% dos T18 e 30% dos T13.');
       ST.tr={flag:'alt',v:tr};}
-    else{show(elR,'ok',tr+' cm/s','Sem regurgitação significativa',
-      tr>60?'Pico alto, mas duração menor que metade da sístole.'
+    else{show(elR,'ok',tr!==null?tr+' cm/s':'—','Sem regurgitação significativa',
+      (tr===null||tr>60)?(tr===null?'Duração menor que metade da sístole.':'Pico alto, mas duração menor que metade da sístole.')
             :'Critério exige velocidade superior a 60 cm/s; fluxo da via de saída chega a '+
              '50 cm/s nesta fase.');
       ST.tr={flag:'ok',v:tr};}
@@ -8841,7 +8915,7 @@ var CAMPO_RES={
   ePel:'ePelRes',eUre:'eUreRes',eBex:'eBexRes',ePar:'eParRes',
   eCT:'eCTRes',eEix:'eEixRes',ePla:'ePlaRes',eColo:'eColoRes',
   eUme:'eUmeRes',eRad:'eRadRes',eUln:'eUlnRes',eTib:'eTibRes',eFib:'eFibRes',
-  bCA:'bCARes',
+  bCA:'bCARes',bCC:'bCCRes',
   rCCN:'viabRes',dmsg:'viabRes',rTN:'rTNRes',rTR:'rTRRes',
   rUtD:'rUtDRes',rUtE:'rUtERes',fcf1:'fcf1Res',fcf2:'fcf2Res',vPeso:'vRes'
 };
@@ -8882,6 +8956,7 @@ function igPorCampo(){
       // o card próprio da CA já trata 'alto' e 'baixo10' na mesma cor ('wr'); agora
       // igPorCampo() replica essa mesma fonte validada, não mais a heurística.
     }
+    if(par[0]==='bCC'&&ST.cc){ var fc=ST.cc.flag; el.textContent=txt+' · '+rotCC().p+(fc==='ok'?'':' · '+{micro:'abaixo de 3 DP',baixa:'abaixo de 2 DP',alta:'acima de 2 DP'}[fc]); if(fc!=='ok') el.className='igp '+(fc==='micro'?'mto':'dif'); }   // R15.39
   });
 }
 
@@ -9489,9 +9564,9 @@ function runNucleo(){
   (function(){ var gL=getGA(), a=utLadoBar(val('utD'),gL,'utDBar','utDMk'), b=utLadoBar(val('utE'),gL,'utEBar','utEMk');
     utLadoNota('utLadoNota',a||b); })();
   uterinaMediaV(utMedia(),getGA(),'utRes','utBar','utMk','ut');
-  proporcoes();velocidade();datasGestacao();liquido();estruturas();structInline();caPercentil();
+  proporcoes();velocidade();datasGestacao();liquido();estruturas();structInline();caPercentil();ccAval();
   cpr();psvAcm();incisura();pintaInc();ducto();dopplerIntegrado();sequencia();fcf1();fcf2();viabilidade();segAnterior();rastreio(); if(ondaA('rDV','pos',rdvQuadro())) rastreio(); avisaRdv();
-  renderUtRefSensitivity();
+  renderUtRefSensitivity(); if(curvaUt(utGA())!==UT_VISTA) renderCurvaUt();
   // P0-06 (auditoria 2026-09-15) — discordancia() e seletiva() PRECISAM rodar antes de
   // sintese()/laudo(): antes rodavam depois, e o laudo lia o estado gemelar do ciclo
   // ANTERIOR. Em gemelar isso podia imprimir no laudo um resultado desatualizado.
@@ -9619,7 +9694,7 @@ function plInline(){
     if(/^b(DBP|CC|CA|FL)$/.test(id)&&MODO!=='bio') return;
     var v=valRaw(id); if(v===null) return; var s=plEstado(id,v);
     if(s!=='imp'&&s!=='out') return; if(soFC && s!=='out') return;
-    var cid=(typeof CAMPO_RES!=='undefined'&&CAMPO_RES[id])||(/^b(DBP|CC|FL)$/.test(id)?'pRes':null);
+    var cid=/^b(DBP|CC|CA|FL)$/.test(id)?'pRes':((typeof CAMPO_RES!=='undefined'&&CAMPO_RES[id])||null);
     if(!cid||!$(cid)) return;
     (porCard[cid]=porCard[cid]||[]).push({id:id,s:s,v:v});
   });
@@ -9794,6 +9869,19 @@ function temMorfo(){
   return false;
 }
 function dopForaDoExame(){ return CTX==='A' && !temDoppler(); }
+/* R15.39 (pedido do médico, 26/12/2026): valor digitado que o app não classifica sai descrito, nunca some */
+function utSolta(d,e,st){ var a=val(d), b=val(e); if(st||(a===null&&b===null)) return '';
+  if(a!==null&&b!==null) return 'Artérias uterinas ('+(VIA_UT==='tv'?'via transvaginal':VIA_UT==='ta'?'via transabdominal':'via não informada')+'): IP médio '+n2((a+b)/2)+', sem referência aplicável para esta idade gestacional e via.';
+  return 'Artéria uterina '+(a!==null?'direita':'esquerda')+': IP '+n2(a!==null?a:b)+'; '+(a!==null?'esquerda':'direita')+' não medida, sem classificação.'; }
+function triInc(){ var t=ST.trInc; return !t?'':(t.v!==null?'Fluxo tricúspide com pico de '+String(t.v).replace('.',',')+' cm/s, sem a duração na sístole: não classificado.':'Fluxo tricúspide em metade da sístole ou mais, sem a medida do pico: não classificado.'); }
+function tnSolta(){ var v=semEmb()?null:valmm('rTN'); return (v===null||ST.tn)?'':'Translucência nucal de '+n1(v)+' mm, sem classificação: a referência vale para comprimento cabeça-nádegas de 45 a 84 mm.'; }
+function trSolta(){ var v=semEmb()?null:val('rTR'), g=getGA(); return (v===null||ST.tr||ST.trInc||g===null)?'':'Fluxo tricúspide com pico de '+String(v).replace('.',',')+' cm/s, sem classificação fora de 11+0 a 13+6 semanas.'; }
+function tri1Solto(){ return [tnSolta(),triInc(),trSolta(),utSolta('rUtD','rUtE',ST.rut)].filter(Boolean); }
+function ipSolto(o,id,nome){ var v=val(id); return (!o&&v!==null)?nome+': IP '+n2(v)+' (não classificável para a idade gestacional).':null; }
+function regPerda(){ var p=[], x=semEmb(), a=x?null:valmm('rTN'), b=x?null:valmm('eBex'), c=x?null:val('rDVIP'), d=val('rUtD'), e=val('rUtE');   // na perda os marcadores não se interpretam: ficam só como medida
+  if(a!==null) p.push('translucência nucal de '+n1(a)+' mm'); if(b!==null) p.push('bexiga de '+n1(b)+' mm'); if(c!==null) p.push('IP do ducto venoso de '+n2(c));
+  if(d!==null||e!==null) p.push('IP das artérias uterinas de '+[d!==null?n2(d)+' à direita':'',e!==null?n2(e)+' à esquerda':''].filter(Boolean).join(' e '));
+  return p.length?'Medidas registradas, sem interpretação neste contexto: '+p.join('; ')+'.':''; }
 function tituloExame(){
   var g=getGA();
   var t = exameMorfo() ? ('Ultrassonografia morfológica do '+((g!==null&&g>=28)?'3º':'2º')+' trimestre') : 'Ultrassonografia obstétrica';
@@ -10160,11 +10248,11 @@ function vigLimites(g){
   if(cpr) R.cpr={p5:cpr[0], p50:cpr[1]};
   // uterinas — IP médio, curva ativa e via (informada ou a compatível com a curva nesta IG)
   // via da referência: a compatível com a curva ativa nesta IG (Gómez: transvaginal < 15 sem; senão transabdominal)
-  var via=(CURVA_UT==='gomez'&&g<15)?'tv':'ta';
-  if(utRefCompativel(CURVA_UT,g,via)){
+  var cU=curvaUt(g), via=utRefCompativel(cU,g,VIA_UT)?VIA_UT:((cU==='gomez'&&g<15)?'tv':'ta');
+  if(utRefCompativel(cU,g,via)){
     var p95u=null;
-    if(CURVA_UT==='cavoretto'){ var c=interpN(T_UT_CAV,g); if(c) p95u=c[7]; } else { var p=interp(T_UT,g); if(p) p95u=p[2]; }
-    if(p95u!==null) R.ut={curva:CURVA_UT, via:via, viaExame:VIA_UT,
+    if(cU==='cavoretto'){ var c=interpN(T_UT_CAV,g); if(c) p95u=c[7]; } else { var p=interp(T_UT,g); if(p) p95u=p[2]; }
+    if(p95u!==null) R.ut={curva:cU, via:via, viaExame:VIA_UT,
       p95:vigMenorK(function(k){return cmpMedida(k/200,p95u)>0;},1,1200)};
   }
   // ducto venoso — Tongprasert 2012, operador de vesselV()
@@ -10833,8 +10921,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.38';
-var APP_VERSAO_NOTA='base R15.37 (sugestão na FC muito alterada, na suspeita de acretismo antes de 16 semanas, no risco de vasa prévia e nos achados do 1º trimestre)';
+var APP_VERSAO='R15.39';
+var APP_VERSAO_NOTA='base R15.38 (circunferência cefálica com percentil e alerta, sugestão específica para cada achado, uterinas do 1º trimestre na curva certa e nenhuma medida digitada fora do laudo)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -11065,12 +11153,13 @@ pintaCurva();
 
 // C0-B2b: mesmo padrão de CURVA_TN, mas com DOIS botões sincronizados (classe, não
 // ID — mantém os 313 IDs intactos) controlando a MESMA CURVA_UT.
-function nomeCurvaUt(){ return CURVA_UT==='cavoretto' ? 'Cavoretto 2023' : 'Gómez 2008'; }
+function nomeCurvaUt(){ return curvaUt(utGA())==='cavoretto' ? 'Cavoretto 2023' : 'Gómez 2008'; }
 function renderCurvaUt(){
-  var txt = CURVA_UT==='cavoretto' ? 'Cavoretto · 10–39 sem' : 'Gómez · 11–41 sem';
+  var cE=curvaUt(utGA()); UT_VISTA=cE;   // R15.39: mostra a curva em uso
+  var txt = cE==='cavoretto' ? 'Cavoretto · 10–39 sem' : 'Gómez · 11–41 sem';
   document.querySelectorAll('.curvaUtBtn').forEach(function(b){ b.textContent=txt; });
   document.querySelectorAll('.curvaUtSub').forEach(function(s){ s.textContent='IP médio das duas · '+nomeCurvaUt(); });
-  var viaTxt = CURVA_UT==='cavoretto'
+  var viaTxt = cE==='cavoretto'
     ? 'Cavoretto 2023 mediu por <b>via transabdominal em 100% dos exames</b>, do 1º ao 3º '+
       'trimestre (10+0–39+0 sem) — nenhuma medida transvaginal nessa coorte.'
     : 'Gómez 2008 mediu por <b>via transvaginal entre 11–14 semanas</b> e por <b>via '+
@@ -11078,7 +11167,7 @@ function renderCurvaUt(){
       'automaticamente intercambiáveis entre as duas vias. Informe a via da medida acima '+
       'para que o app confira a compatibilidade antes de classificar.';
   document.querySelectorAll('.curvaUtVia').forEach(function(v){ v.innerHTML=viaTxt; });
-  var refTxt = CURVA_UT==='cavoretto'
+  var refTxt = cE==='cavoretto'
     ? 'Cavoretto et al. 2023 · 10–39 semanas · longitudinal, via transabdominal em 100% dos exames.'
     : 'Gómez 2008 · 11–41 semanas, citada pela ISUOG. 11–14 sem por via transvaginal, 15–41 sem '+
       'por via transabdominal — valores não intercambiáveis entre vias.';
@@ -11103,8 +11192,7 @@ function viaUtAviso(){
   var mostra = VIA_UT_PADRAO && VIA_UT==='ta' && tri1;
   var txt = '<b>Confirme a via.</b> Transabdominal vem pré-selecionada; no 1º trimestre as '+
     'duas vias são usadas. Toque na via usada para confirmar.'+
-    (CURVA_UT==='gomez' ? ' A curva de Gómez no 1º trimestre é <b>transvaginal</b>; para '+
-      'medida transabdominal, a curva compatível é Cavoretto.' : '');
+    ' O app usa a curva que vale para a via: Cavoretto na transabdominal, Gómez na transvaginal.';
   document.querySelectorAll('.viaUtAviso').forEach(function(a){
     a.innerHTML = mostra ? txt : ''; a.style.display = mostra ? '' : 'none';
   });
@@ -11137,7 +11225,7 @@ document.querySelectorAll('.curvaUtBtn').forEach(function(btn){
     if(ST.ut && !confirm('Trocar a referência das artérias uterinas? O resultado será recalculado.')) return;
     CURVA_UT=(CURVA_UT==='gomez')?'cavoretto':'gomez';
     renderCurvaUt(); salvaEstado(); run();   // §12: clique não dispara input/change sozinho
-    toast('Artérias uterinas: referência '+nomeCurvaUt());
+    toast('Artérias uterinas: referência '+nomeCurvaUt()+(curvaUt(utGA())!==CURVA_UT?' (a única que vale para esta via e idade)':''));
   });
 });
 renderCurvaUt();
@@ -11598,7 +11686,7 @@ var POR_TIPO={
 };
 /* achados estruturais do app por sistema (linhas do laudo do próprio app; placenta e colo não são do feto) */
 var MAPA_SIS={
-  m2:{sSNC:/^(Cerebelo|Cisterna magna|Átrio do ventrículo|Prega nucal)/, sFace:/^(Distância interocular|Diâmetro biocular|Osso nasal)/,
+  m2:{sSNC:/^(Circunferência cefálica de|Cerebelo|Cisterna magna|Átrio do ventrículo|Prega nucal)/, sFace:/^(Distância interocular|Diâmetro biocular|Osso nasal)/,
       sTor:/^(Relação circunferência torácica|Eixo cardíaco)/,
       sAbd:/(trato urinário|^Classificação UTD|^Pelve renal|cálices|^Parênquima renal|^Ureter|^Bexiga (medindo|de aspecto anormal)|^Parede vesical|origem urinária)/i, sMem:/^Osso longo abaixo/},
   m1:{sAbd1:/megabexiga|megacistia/i}
@@ -11624,7 +11712,7 @@ function ehMorfo(){ var b=document.querySelector('#segTit button.on'); return !!
 function semIGok(){ return CTX==='B' && VIAB_MODE!=='embryo' && !!ST.tri1; }   // R15.30: sem embrião (só o saco, ou sem saco) o laudo sai mesmo sem datação
 function tipoPadrao(){   // modelo = trimestre pela IG do app + título do laudo (Obstétrica/Morfológica) da própria aba Laudo
   var g=getGA();
-  if(semIGok() && (g===null || g<14)) return 'ini';
+  if((semIGok()||semEmb()) && (g===null || g<14)) return 'ini';
   if(obitoFet()) return 'obs';
   if(g!==null && g<14){ if(TITULO_MAN==='obst') return 'ini'; if(TITULO_MAN==='morfo') return 'm1'; return (ehMorfo()||ST.tn||ST.on||ST.rdv||ST.tr)?'m1':'ini'; }
   return ehMorfo()?'m2':'obs';
@@ -11674,8 +11762,11 @@ function malOut(){ return txt('mal')?txt('mal').replace(/\.$/,''):B; }
 function malDe(k,tipo){ return malSel().filter(function(z){ var s=MAL[z][0]; return s&&(tipo==='m1'?(SIS_M1[s]||s):s)===k; }).map(function(z){ return MAL[z][1]; }); }
 function malSolta(){ var m=malSel(), L=[]; if(m.indexOf('hid')>=0) L.push('Hidropisia fetal.'); if(m.indexOf('out')>=0) L.push('Outra malformação: '+malOut()+'.'); return L; }
 function malLinhas(){ return malSel().filter(function(z){ return MAL[z][0]; }).map(function(z){ return cap(MAL[z][1])+'.'; }).concat(malSolta()); }
-function malConc(){ var m=malSel(), L=m.filter(function(z){ return z!=='hid'; }).map(function(z){ return z==='out'?malOut():MAL[z][1]; }), o=[];
-  if(L.length) o.push((L.length>1?'Malformações fetais: ':'Malformação fetal: ')+lista(L)+'. '+SUGC); if(m.indexOf('hid')>=0) o.push('Hidropisia fetal. '+SUGC); return o; }
+/* R15.39: sem feto vivo não se sugere medicina fetal (a sugestão é a do óbito ou da perda); texto livre que já traz a conduta não ganha outra */
+function malSug(m){ if(obitoFet()||perda1()) return ''; function t(a){ return a.some(function(z){ return m.indexOf(z)>=0; }); }
+  return ' '+sugFrase('em medicina fetal',{curto:t(['hid']),ex:(t(['esp'])?[SUG_MED[0]]:[]).concat(t(['car','hdc','onf','hid'])?[SUG_MED[1]]:[])}); }
+function malConc(){ var m=malSel(), M=m.filter(function(z){ return z!=='hid'; }), L=M.map(function(z){ return z==='out'?malOut():MAL[z][1]; }), o=[];
+  if(L.length) o.push((L.length>1?'Malformações fetais: ':'Malformação fetal: ')+lista(L)+'.'+(M.length===1&&M[0]==='out'&&RE_CTRL.test(malOut())?'':malSug(M))); if(m.indexOf('hid')>=0) o.push('Hidropisia fetal.'+malSug(['hid'])); return o; }
 function anomPend(){ return anomMarcada() && !malSel().length; }
 var MIOL={ant:'na parede anterior',pos:'na parede posterior',fun:'no fundo uterino',ld:'na parede lateral direita',le:'na parede lateral esquerda',ist:'na região do istmo'};
 function mioCm(){ var m=parseFloat(String(sel('mioM')).replace(',','.')); return m>0?m:null; }
@@ -11689,6 +11780,8 @@ function memLe(){ var o; try{ o=JSON.parse(F('wxMem')||'{}'); }catch(_){ o={}; }
 function memPoe(){ var o={}, n=0; Object.keys(WXT).forEach(function(k){ if(WXS[k]===undefined) return; o[k]=WXS[k]; n++; if(WXS[k+'_t']!==undefined) o[k+'_t']=WXS[k+'_t']; }); if(WXS.malAn) o.malAn=1; document.getElementById('wxMem').value=n?JSON.stringify(o):''; }
 /* medida e gravidade ao lado do diagnóstico, só na conclusão do laudo (pedido do médico, 25/12/2026) */
 function comMedida(x){
+  if(ST.la&&/^(Oligoâmnio|Polidrâmnio)( [a-zç]+)?( pelo ILA)?\.$/.test(x)){ var li=/ pelo ILA/.test(x)||ST.la.principal==='ila', lm=li?ST.la.ila:ST.la.mbv; return lm?x.replace(' pelo ILA','').replace(/^(\S+)(?=\.$)/,function(t){ return t+(ST.la.sev?' '+ST.la.sev:''); }).replace(/\.$/,(li?', ILA de ':', maior bolsão de ')+laFmt(lm.v)+' cm.'):x; }   // R15.39
+  if(ST.tn&&/^Marcadores ultrassonográficos alterados: /.test(x)) return x.replace('translucência nucal aumentada',function(t){ return t+' ('+(ST.tn.p95!==undefined&&n1(ST.tn.v)===n1(ST.tn.p95)?n2:n1)(ST.tn.v)+' mm)'; });   // R15.39
   var E=ST.estr||{}, ach=/^Achados? morfológicos?: /.test(x), mat=/ \(achado materno\)\.$/.test(x); if(!ach&&!mat) return x;
   if(mat){ var c=cmF('eColo'); return (c&&/^(Colo curto|Comprimento cervical reduzido)/.test(x))?x.replace(/ \(achado materno\)\.$/,', '+c+' (achado materno).'):x; }
   var L=[[/ventriculomegalia/,E.atrSev?' '+E.atrSev:'','eAtr'],[/prega nucal espessa/,'','ePrg'],[/cerebelo pequeno/,'','eCer'],[/cisterna magna (?:obliterada|aumentada)/,'','eCis'],
@@ -11764,6 +11857,16 @@ function placentaFrases(ALT){
   return P;
 }
 /* linhas já validadas do app (líquido medido, Doppler, colo, achados, placenta prévia…); o PFE vai para a conclusão e a FCF para a frase dos batimentos */
+/* R15.39: medida digitada que ficou dentro do esperado (ou sem referência) entra numa linha só, sem repetir a que já saiu */
+var MED_COMPL=[['átrio ventricular','eAtr','átrio'],['cerebelo','eCer','cerebelo'],['cisterna magna','eCis','cisterna'],['prega nucal','ePrg','prega nucal'],['distância interocular','eDio','inter(?:ocular|orbitária)'],['diâmetro biocular','eDbo','bi(?:ocular|orbitária)'],
+  ['osso nasal','eON','osso nasal'],['prega frontonasal','ePFN','frontonasal'],['rádio','eRad','rádio'],['ulna','eUln','ulna'],['tíbia','eTib','tíbia'],['fíbula','eFib','fíbula'],['circunferência torácica','eCT','circunferência torácica de'],['pelve renal','ePel','pelve|aprpd'],['ureter','eUre','ureter medindo'],['bexiga','eBex','bexiga'],['parede vesical','ePar','parede vesical'],['espessura placentária','ePla','espessura placentária']];
+function medCompl(C){ var p=[], T=C.filter(function(x){ return typeof x==='string'; }).map(function(x){ return x.toLowerCase(); });
+  MED_COMPL.forEach(function(z){ var mm=valmm(z[1]), v=cmF(z[1]), w; if(v===null) return; w=n2(mm/10)+' cm'; var re=new RegExp(z[2]);
+    if(!T.some(function(x){ return re.test(x)&&(x.indexOf(v)>=0||x.indexOf(w)>=0); })) p.push(z[0]+' '+v); });
+  var e=val('eEix'); if(e!==null&&!T.some(function(x){ return x.indexOf('eixo cardíaco desviado')>=0; })) p.push('eixo cardíaco '+String(e).replace('.',',')+'°');
+  return p.length?'Medidas complementares: '+p.join('; ')+'.':''; }
+function bexTri1(C){ var b=semEmb()?null:valmm('eBex'); return b!==null&&!C.some(function(x){ return typeof x==='string'&&/bexiga (com diâmetro|de [\d,]+ mm)/i.test(x); })?'Bexiga com diâmetro longitudinal de '+n1(b)+' mm.':''; }
+function coloMed(C){ var v=cmF('eColo'); return v!==null&&!C.some(function(x){ return typeof x==='string'&&/^Colo uterino/.test(x); })?'Colo uterino medindo '+v+'.':''; }
 function corpoApp(excluir){
   return linhasApp().corpo.filter(function(x){ return !/^PFE\b/.test(x) && !/^FCF:/.test(x) && !/^Feto único, sem atividade cardíaca/.test(x) && !(excluir&&excluir(x)); });
 }
@@ -11840,7 +11943,7 @@ function itemPFE(){
 function perda1(){ return !!(ST.tri1&&(ST.tri1.cls==='perda'||ST.tri1.cls==='suspeito')); }
 function monta(tipo){
   var g=getGA(), ig=igTxt(), D={titulo:'',corpo:[],conc:[]}, A=linhasApp(), ALT=[];
-  var dop=A.corpo.some(function(x){return /^(Artéria umbilical|Artéria cerebral média|Artérias uterinas|Presença de incisura|Ducto venoso|PSV)/.test(x);});
+  var dop=A.corpo.some(function(x){return /^(Artéria umbilical|Artéria cerebral média|Artérias? uterinas?|Presença de incisura|Ducto venoso|PSV)/.test(x);});
   var fora1=function(x){ return (ST.tri1&&x===ST.tri1.txt) || /^Feto com CCN/.test(x); };
   if(tipo==='ini'){
     var via=VIA_VIAB?(VIA_VIAB==='tv'?'ev':'ab'):sel('via'); D.titulo='ULTRASSONOGRAFIA OBSTÉTRICA INICIAL'+(via==='ab'?' (VIA ABDOMINAL)':' (ENDOVAGINAL)');
@@ -11849,7 +11952,7 @@ function monta(tipo){
     var dm=(SO||SAC_REL_ENABLED)?valmm('dmsg'):null, ccn=(SS||SO)?null:valmm('rCCN'), im=sel('imp');
     if(SS){ var tS=ST.tri1||{}, hS=F('vCav')==='het', eS=val('vEsp')===null?null:valmm('vEsp');
       D.corpo.push(tS.semSaco?(hS?'Cavidade uterina com conteúdo heterogêneo'+(eS!==null?', com espessura de '+n1(eS)+' mm':'')+(F('vFlu')==='sim'?', com fluxo ao Doppler':F('vFlu')==='nao'?', sem fluxo ao Doppler':'')+'.':'Cavidade uterina vazia.'):'Cavidade uterina: '+B+'.');
-      D.corpo.push('Saco gestacional não identificado.'); if(F('vColo')) D.corpo.push('Colo uterino '+(F('vColo')==='abe'?'aberto':'fechado')+'.'); }
+      D.corpo.push('Saco gestacional não identificado.'); if(F('vColo')&&!linhasApp().corpo.some(function(x){ return /^Colo uterino (aberto|fechado)/.test(x); })) D.corpo.push('Colo uterino '+(F('vColo')==='abe'?'aberto':'fechado')+'.'); }
     else {
     D.corpo.push('Saco gestacional intrauterino, de implantação '+(im==='baixa'?'baixa'+(txt('imp')?' ('+txt('imp').replace(/\.$/,'')+')':''):(im||B))+', com contornos regulares.'+(dm!==null&&ccn===null?' Diâmetro médio de '+cmTL(dm)+'.':''));
     if(im==='baixa') ALT.push('Implantação baixa do saco gestacional'+(txt('imp')?': '+txt('imp').replace(/\.$/,''):'')+'.'+(RE_CTRL.test(txt('imp'))?'':RE_CIC.test(txt('imp'))&&!/\b(sem|longe|distante|afastad[oa]|não)\b/i.test(txt('imp'))?' Sugere-se avaliação da cicatriz uterina por via transvaginal, em serviço de referência.':
@@ -11881,8 +11984,8 @@ function monta(tipo){
     if(sel('anx')==='alt') ALT.push(txt('anx')?ponto(cap(txt('anx'))):'Ovários e anexos: '+B+'.');
     var ll=sel('ll');
     D.corpo.push(ll==='peq'?'Pequena quantidade de líquido livre no fundo de saco posterior.':ll==='mod'?'Líquido livre em moderada a grande quantidade na pelve.':'Ausência de líquido livre significativo no fundo de saco posterior.');
-    if(ll==='mod') ALT.push('Líquido livre em moderada a grande quantidade na pelve.');
-    corpoApp(function(x){ return fora1(x)||/^Sem área de descolamento/.test(x); }).forEach(function(x){ D.corpo.push(x); });
+    if(ll==='mod') ALT.push('Líquido livre em moderada a grande quantidade na pelve. Sugere-se avaliação obstétrica em curto prazo.');   // R15.39
+    corpoApp(function(x){ return fora1(x)||/^Sem área de descolamento/.test(x); }).forEach(function(x){ D.corpo.push(x); }); if(bexTri1(D.corpo)) D.corpo.push(bexTri1(D.corpo));
     var evo=ST.tri1&&ST.tri1.cls==='evolucao';
     if(perda1()||((SS||SO)&&ST.tri1)) D.conc.push(ponto(cap(ST.tri1.txt)));
     else if(evo&&ig) D.conc.push('Gestação intrauterina única, com vitalidade '+(concepto()==='feto'?'fetal':'embrionária')+' presente, de '+ig+', '+origemIG()+'.');
@@ -11903,6 +12006,7 @@ function monta(tipo){
     if(ig) D.conc.push('Gestação de '+ig+', '+origemIG()+'.'); malConc().forEach(function(x){ D.conc.push(x); });
     if(S1.ok) D.conc.push(ausenciaMorfo(S1,', nas condições do exame')); else if(S1.nc.length) D.conc.push(ncSo(S1));
     ALT.forEach(function(x){ D.conc.push(x); });
+    if(bexTri1(D.corpo)) D.corpo.push(bexTri1(D.corpo));   // R15.39
     itensTri1().forEach(function(x){ D.conc.push(x); });
     var c1=concApp(); if(c1) D.conc.push(D.app=ponto(c1));
   } else {
@@ -11925,6 +12029,7 @@ function monta(tipo){
     placentaFrases(ALT).forEach(function(x){ D.corpo.push(x); }); if(mioTx()){ D.corpo.push(mioTx()); ALT.push(mioTx()); }
     var usadas=m2?S2.usadas:LO;
     corpoApp(function(x){ return usadas.indexOf(x)>=0; }).forEach(function(x){ D.corpo.push(x); });
+    [medCompl(D.corpo),coloMed(D.corpo)].forEach(function(x){ if(x) D.corpo.push(x); });   // R15.39
     var c2=concApp();
     if(obitoFet()){ if(c2) D.conc.push(D.app=ponto(c2)); malConc().forEach(function(x){ D.conc.push(x); }); if(ig) D.conc.push('Idade gestacional de '+ig+', '+origemIG()+'.'); }
     else { if(ig) D.conc.push('Gestação de '+ig+', '+origemIG()+'.'); malConc().forEach(function(x){ D.conc.push(x); });
@@ -12015,10 +12120,11 @@ function fechaConc(R,tipo,nt){
     var q=String(t).split(/ e (?=achado materno: )/); q.forEach(function(z){ var m=/^achado materno: (.+)$/.exec(z); A.push(m?cap(m[1])+' (achado materno).':expande(cap(z)).replace(/^([^,]*(?:, .*)?), ([^,]*)$/,function(t,a,b){ return / e /.test(b)?t:a+' e '+b; })+'.'); }); }
   function trata(f){
     var m, r, s=f.replace(/\.$/,''), T1, T2, gr=false, rk=false, h;
+    if(/^Considerar cálculo formal de risco em protocolo\/software validado/.test(f)){ S.push('Sugere-se cálculo do risco de pré-eclâmpsia em software validado.'); return; }   // R15.39: diz de qual risco se trata
     if(RE_SUG.test(f)){ S.push(f); return; }
     if(/^(Se a restrição de crescimento já havia|O Doppler das uterinas integra|O achado isolado não determina)/.test(f)){ nt.push(f); return; }
     if((m=/^(Os critérios formais de restrição de crescimento que dependem .+ a partir de 20 semanas .+); recomenda-se reavaliação a partir dessa idade$/.exec(s))){ nt.push(expande(m[1])+'.'); S.push('Recomenda-se reavaliação a partir de 20 semanas.'); return; }
-    if((m=/^(A partir de 32 semanas não constitui .+?) — recomenda-se (.+)$/.exec(s))){ for(h=A.length-1;h>0&&!/achado de gravidade hemodinâmica/.test(A[h]);h--); if(A.length) A[h]+=' '+m[1]+'.'; else A.push(m[1]+'.'); S.push('Recomenda-se '+m[2].replace(/ e correlação clínica$/,'')+'.'); return; }   // fica junto da frase a que se refere
+    if((m=/^(A partir de 32 semanas não constitui .+?) — recomenda-se (.+)$/.exec(s))){ for(h=A.length-1;h>0&&!/achado de gravidade hemodinâmica/.test(A[h]);h--); if(A.length) A[h]+=' '+m[1]+'.'; else A.push(m[1]+'.'); S.push('Recomenda-se '+m[2]+'.'); return; }   // fica junto da frase a que se refere
     if(/^Os critérios Delphi para restrição de origem placentária não se aplicam/.test(f)){ m=/^(.+?), associado a (.+)$/.exec(s); T1=m?tokAch(m[2]):[]; if(T1){ nt.push((m?m[1]:s)+'.'); if(m) itensAch(T1,corpo).forEach(function(x){ A.push(x); }); return; } }
     if(/sem referência aplicável nesta idade gestacional$/.test(s) && !/^(Doppler|Parâmetros)/.test(s)){ V.push(cap(expande(s))+'.'); return; }
     if(/^Há parâmetros? Doppler fetal/.test(f)){   // diz qual é, quando dá para nomear todos
@@ -12059,12 +12165,14 @@ function fechaConc(R,tipo,nt){
   var men=A.every(function(x){ return /^(Miomas? uterinos?|Marcador ultrassonográfico|Placenta bilobada|Lobo placentário|Inserção velamentosa)/.test(x); });   // R15.34
   if(gest&&(tri||men)) N.unshift(gest);
   if(gest&&!tri&&men&&!linhasFetais().some(function(x){ return !/^Marcadores observados/.test(x); })&&achaL(corpo,/^Líquido amniótico(?: em volume normal|: (?:MBV|ILA) [\d,]+ cm — dentro da faixa de referência\.|: MBV .* normais\.)/)) N.push('Líquido amniótico normal.');
-  O.conc=A.map(comMedida).concat(N);
-  if(A.some(function(x){ return /avaliação obstétrica imediata/.test(x); })) S=S.filter(function(x){ return !/^Sugere-se (complementação por via transvaginal e )?avaliação obstétrica( \(placenta\))?\.$/.test(x); });   // R15.37: não pede "avaliação obstétrica" ao lado de "imediata"
+  O.conc=A.map(comMedida).concat(N); S=juntaSug(S);   // R15.39
+  if(A.some(function(x){ return /avaliação obstétrica imediata/.test(x); })) S=S.filter(function(x){ return !/^Sugere-se (complementação por via transvaginal e )?avaliação obstétrica( \(placenta\))?\.$/.test(x)&&!RE_OBS.test(x); });   // R15.37: não pede "avaliação obstétrica" ao lado de "imediata"
   /* R15.38: a mesma conduta não sai duas vezes */
   var urg=A.some(function(x){ return /avaliação obstétrica imediata/.test(x); }), dpp=A.some(function(x){ return /descolamento.*avaliação obstétrica imediata/.test(x); }), ecoSe=/^Sugere-se (avaliação obstétrica e )?ecocardiografia fetal em curto prazo, se a (?:bradi|taqui)cardia persistir\.$/, cicSo='Sugere-se avaliação da cicatriz uterina por via transvaginal, se houver cesárea anterior.',
-      ecoJa=S.some(function(x){ return /^Sugere-se ecocardiografia fetal( em curto prazo)?\.$/.test(x); }), ecoCond=S.some(function(x){ return ecoSe.test(x); }), prazo=S.some(function(x){ return /(?:em|após) \d+(?: a \d+)? dias|em 2 a 4 semanas/.test(x); }),
+      ecoRit=S.some(function(x){ return x==='Sugere-se ecocardiografia fetal em curto prazo.'; }), ecoMed=S.some(function(x){ return RE_MED.test(x)&&/ecocardiografia/.test(x); }), ecoJa=ecoMed||S.some(function(x){ return /^Sugere-se ecocardiografia fetal( em curto prazo)?\.$/.test(x); }), ecoCond=S.some(function(x){ return ecoSe.test(x); }), prazo=S.some(function(x){ return /(?:em|após) \d+(?: a \d+)? dias|em 2 a 4 semanas/.test(x); }),
       obsJa=A.concat(S).some(function(x){ return /avaliação obstétrica/.test(x)&&!ecoSe.test(x); });
+  if(ecoMed) S=S.filter(function(x){ return !/^Sugere-se ecocardiografia fetal( em curto prazo)?\.$/.test(x); }).map(function(x){ return (ecoRit||ecoCond)&&RE_MED.test(x)&&/ecocardiografia/.test(x)&&!/ em curto prazo/.test(x)?x.replace('medicina fetal','medicina fetal em curto prazo'):x; });   // R15.39
+  if(S.some(function(x){ return RE_OBS.test(x); })) S=S.map(function(x){ return x==='Sugere-se avaliação obstétrica (placenta).'?'':x.replace(' e avaliação obstétrica (placenta).',' (placenta).'); }).filter(Boolean);
   S=S.map(function(x){ var m=ecoSe.exec(x);
     if(m&&dpp) return '';   // com descolamento, a causa a afastar é a hipóxia, e o laudo já pede avaliação imediata
     if(m) return ecoJa?(m[1]&&!obsJa?'Sugere-se avaliação obstétrica.':''):(m[1]&&obsJa?x.replace(m[1],''):x);
@@ -12073,13 +12181,13 @@ function fechaConc(R,tipo,nt){
   if(urg) S=S.filter(function(x){ return x!=='Sugere-se pesquisa de vasa prévia por via transvaginal com Doppler colorido.'; });
   if(S.some(function(x){ return /em 7 a 10 dias/.test(x); })) S=S.filter(function(x){ return x!=='Sugere-se controle ultrassonográfico em 2 a 4 semanas.'; });
   var g=[], z=[]; S.forEach(function(x){ x=x.replace(/\.$/,'').replace(/^(?:Sugere-se|Recomenda-se) /,'').replace(/^Avaliação complementar necessária para/,'avaliação complementar para').replace(/^O cálculo de risco deve ser realizado em/,'cálculo de risco em'); x=x.charAt(0).toLowerCase()+x.slice(1); var L=/^correlação clínica e seguimento/.test(x)?z:g; if(L.indexOf(x)<0) L.push(x); });
-  O.sug=g.concat(z).join('; '); if(O.sug) O.sug+='.';
+  O.sug=(g.length||urg?g:z).join('; '); if(O.sug) O.sug+='.';
   return O; }
 /* linha do Doppler do app → linha da tabela */
 function pctFora(pc,alto){ var m=/^(abaixo do |acima do )?([\d,]+)$/.exec(pc), v=m?parseFloat(m[2].replace(',','.')):50; return alto?(v>95||(v===95&&/^acima/.test(pc))):(v<5||(v===5&&/^abaixo/.test(pc))); }   // extremo que não é o alterado naquele vaso: "normal" ao lado de "2" confundiria
 function linhaDop(x){
   var m, k, t, p, alt=false, L=[], pc='', v='–', fl;
-  if((m=/^Relação cerebroplacentária: ([\d,]+)( — abaixo do p5 \(redistribuição hemodinâmica\))?\.$/.exec(x))) return {lin:['Relação cerebroplacentária',m[1],m[2]?'abaixo do 5':(ST.cpr&&ST.cpr.temRef?'acima do 5':'–'),m[2]?'redistribuição hemodinâmica':(ST.cpr&&ST.cpr.temRef?'':'sem referência nesta idade')],al:m[2]?1:0,ref:'fet'};
+  if((m=/^Relação cerebroplacentária: ([\d,]+)( — abaixo do p5 \(redistribuição hemodinâmica\))?\.$/.exec(x))) return {lin:['Relação cerebroplacentária',m[1],m[2]?'abaixo do 5':(ST.cpr&&ST.cpr.temRef?'acima do 5':'–'),m[2]?'redistribuição hemodinâmica':(ST.cpr&&ST.cpr.temRef?'':'sem referência nesta idade')],al:m[2]?1:0,ref:ST.cpr&&ST.cpr.temRef?'fet':null};
   if((m=/^Artérias uterinas \(via (transabdominal|transvaginal)\): IP médio ([\d,]+) \((.+?)\)( — acima do p95)?\.$/.exec(x))){ p=pctCel(m[3]); return p?{lin:['Artérias uterinas, média',m[2],p,m[4]?'elevado':pctFora(p)?'não elevado':'normal'],al:m[4]?1:0,ref:'ut'}:null; }
   if(!(m=/^(Artéria umbilical|Artéria cerebral média|Ducto venoso): (.+)\.$/.exec(x))) return null;
   k={'Artéria umbilical':'au','Artéria cerebral média':'acm','Ducto venoso':'dvip'}[m[1]]; t=m[2]; fl=ST[k]&&ST[k].flag;
@@ -12089,7 +12197,7 @@ function linhaDop(x){
     else L.push(fl==='lim'?'limítrofe':k==='acm'?(pctFora(pc,1)?'não reduzido':'normal'):(pctFora(pc)?'não elevado':'normal'));
     t=p[4]||''; }
   if(t){ if(!/^(diástole|onda) /.test(t)) return null; if(/ (zero|reversa|ausente|intermitente)/.test(t)){ alt=true; if(/^(normal|não elevado)$/.test(L[0])) L.shift(); } L.push(t); }   // IP na faixa com diástole reversa não é "normal"
-  return {lin:[m[1],v,pc,L.join(', ')],al:alt?1:0,ref:v==='–'?null:(k==='dvip'?'dv':'fet')}; }
+  return {lin:[m[1],v,pc,L.join(', ')],al:alt?1:0,ref:(v==='–'||pc==='–')?null:(k==='dvip'?'dv':'fet')}; }
 var EQ_BIO={'Diâmetro biparietal':'DBP','Circunferência cefálica':'CC','Circunferência abdominal':'CA','Comprimento do fêmur':'CF'};
 function arruma(R,tipo){
   tipo=tipo||TIPO; var nt=[], rf=[], ob=obitoFet(), C=fechaConc(R,tipo,nt), D={v:2,titulo:titTx(R.titulo),id:[],corpo:[],conc:C.conc,sug:C.sug,nota:''}, tri=tri1Tipo(tipo), ini=(tipo==='ini');
@@ -12099,6 +12207,7 @@ function arruma(R,tipo){
   R.corpo.forEach(function(x){ var m, k; if(typeof x==='string') x=x.replace('(p5 a p95: ','(percentis 5 a 95: ');
     if(typeof x==='object'){ var rot=x.tab[0].replace(/:$/,''), e=EQ_BIO[rot], q=e&&ST.igp?ST.igp.filter(function(y){ return y.n===e; })[0]:null, l=[rot,x.tab[1],(q&&x.tab[1]!==B)?igExt(sd(q.g)):'',''], al=0;
       if(l[2]&&rf.indexOf('eq')<0) rf.push('eq'); if(e==='CA'&&ST.ca&&!ob&&x.tab[1]!==B){ l[3]=pctTx(rotCA().n).c; al=(TZ.caPeq||TZ.caGra)?1:0; if(/^\D/.test(l[3])&&pctTx(rotCA().n).fim) nt.push(pctTx(rotCA().n).fim); rf.push('ca'); }
+      if(e==='CC'&&ST.cc&&x.tab[1]!==B){ l[3]=pctTx(rotCC().n).c; al=ST.cc.flag==='ok'?0:1; rf.push('cc'); }   // R15.39
       X.bioT.push({lin:l,al:al}); return; }
     if(x==='Biometria fetal:') return;
     if(ini){ if(/^(Útero |Saco gestacional|Cavidade uterina|Colo uterino (aberto|fechado)\.$)/.test(x)){ X.ute.push(x); return; } if(/^(Visualiza-se|Batimentos|Não se identificam|Movimentos|Embrião não)/.test(x)){ X.emb.push(x); return; }
@@ -12111,12 +12220,12 @@ function arruma(R,tipo){
     if(/^Comparação com exame anterior/.test(x)){ X.bio.push(expande(x)); return; }
     if((m=linhaDop(x))){ if(m.ref&&rf.indexOf(m.ref)<0) rf.push(m.ref); X.dopT.push({lin:m.lin,al:m.al}); return; }
     if((m=/^PSV da ACM: (.+)$/.exec(x))){ if(/MoM\)/.test(x)) rf.push('psv'); X.dop.push('Pico sistólico da artéria cerebral média: '+m[1].replace(' — sugestivo',', sugestivo')); return; }
-    if(/^(Presença de incisura|Artérias uterinas|Artéria umbilical|Artéria cerebral|Relação cerebroplacentária|Ducto venoso:)/.test(x)){ X.dop.push(x); return; }
-    if(tri&&/^(Marcadores de rastreio|Translucência nucal|Osso nasal|Ducto venoso com|Índice de pulsatilidade do ducto|Regurgitação tricúspide|Ausência de regurgitação)/.test(x)){ X.mar.push(x); return; }
+    if(/^(Presença de incisura|Artérias? uterinas?|Artéria umbilical|Artéria cerebral|Relação cerebroplacentária|Ducto venoso:)/.test(x)){ X.dop.push(x); return; }
+    if(tri&&/^(Marcadores de rastreio|Fluxo tricúspide|Medidas registradas|Translucência nucal|Osso nasal|Ducto venoso com|Índice de pulsatilidade do ducto|Regurgitação tricúspide|Ausência de regurgitação)/.test(x)){ X.mar.push(x); return; }
     if(/^(Placenta|Cordão umbilical|Líquido amniótico|Inserção velamentosa|Lobo placentário|Espessura placentária|Sinais ultrassonográficos sugestivos de acretismo|Antecedente de cesárea|Trofoblasto|Área de descolamento|Sem área de descolamento)/.test(x)){ X.plac.push(x); return; }
     if(/^Miomas? uterinos? ?/.test(x)){ X.mio.push(x); return; }
     if(/^(Colo uterino|Comprimento cervical)/.test(x)){ X.colo.push(x); return; }
-    if(/^(Estruturas fetais|Marcadores observados|Anomalia congênita)/.test(x)||RE_NEUTRA.test(x)||LF.indexOf(x)>=0||ML.indexOf(x)>=0||(tri&&/^Bexiga com diâmetro/.test(x))){ X.ana.push(x.indexOf('Estruturas fetais avaliadas: calota')===0?ANAT_OBS:x); return; }
+    if(/^(Estruturas fetais|Medidas complementares|Marcadores observados|Anomalia congênita)/.test(x)||RE_NEUTRA.test(x)||LF.indexOf(x)>=0||ML.indexOf(x)>=0||(tri&&/^Bexiga com diâmetro/.test(x))){ X.ana.push(x.indexOf('Estruturas fetais avaliadas: calota')===0?ANAT_OBS:x); return; }
     X.out.push(x); });
   var p0=null; R.conc.forEach(function(x){ var m=/^Peso fetal estimado: ([\d.]+) g, percentil (.+?) (pelo padrão|pela curva)/.exec(x); if(m) p0=m; });
   if(p0){ if(pctTx(p0[2]).fim) nt.push(pctTx(p0[2]).fim); X.bioT.push({lin:['Peso fetal estimado',p0[1]+' g','',pctTx(p0[2]).c],al:(TZ.pfePeq||TZ.pfeGra)?1:0}); rf.push('pfe'); }
@@ -12139,7 +12248,8 @@ function arruma(R,tipo){
   sec('Útero',um(X.mio)); sec('Colo uterino',um(X.colo)); sec('Outros achados',X.out);
   var U=[], tx={eq:'idade equivalente, Hadlock 1984',pfe:(MODO==='dir'?'peso informado diretamente, percentil de ':'peso, ')+(ST.pfe&&ST.pfe.curva==='ig21'?'INTERGROWTH-21st':'Hadlock 1991'),ca:'circunferência abdominal, INTERGROWTH-21st',fet:'Doppler fetal, Ciobanu 2019 (FMF)',dv:'ducto venoso, Tongprasert 2012',psv:'pico sistólico da cerebral média, Mari 2000',
     ut:'artérias uterinas, '+(ST.ut&&ST.ut.ref==='cavoretto'?'Cavoretto 2023':'Gómez 2008')+' (via '+(ST.ut&&ST.ut.via==='ta'?'transabdominal':'transvaginal')+')'};
-  ['eq','pfe','ca','fet','dv','psv','ut'].forEach(function(k){ if(rf.indexOf(k)>=0) U.push(tx[k]); });
+  tx.cc='circunferência cefálica, INTERGROWTH-21st'; if(rf.indexOf('cc')>=0&&rf.indexOf('ca')>=0){ tx.ca='circunferências cefálica e abdominal, INTERGROWTH-21st'; rf=rf.filter(function(k){ return k!=='cc'; }); }
+  ['eq','pfe','cc','ca','fet','dv','psv','ut'].forEach(function(k){ if(rf.indexOf(k)>=0) U.push(tx[k]); });
   if(U.length) nt.push('Referências: '+U.join('; ')+'.');
   D.nota=nt.filter(function(x,i){ return nt.indexOf(x)===i; }).join(' ');
   return D; }
@@ -12365,7 +12475,7 @@ function digita(e){
   else if(t.classList.contains('wxN')){ WXS[k]=t.value; if(espelhoDe(k)) espelha(k); }
   previa();
 }
-function temDoppler(){ return linhasApp().corpo.some(function(x){ return /^(Artéria umbilical|Artéria cerebral média|Artérias uterinas|Presença de incisura|Ducto venoso|PSV)/.test(x); }); }
+function temDoppler(){ return linhasApp().corpo.some(function(x){ return /^(Artéria umbilical|Artéria cerebral média|Artérias? uterinas?|Presença de incisura|Ducto venoso|PSV)/.test(x); }); }
 function pintaModelo(){   // R15.19: o app já sabe o modelo pelo que foi preenchido — só informa, sem botão
   var g=getGA(), m=document.getElementById('wxMod'); if(!m) return;
   m.innerHTML='<div class="wxR">Modelo (pelo que você preencheu)</div><div class="wxModN">'+esc(NOME_TIPO[TIPO]+(temDoppler()?' · com Doppler':''))+'</div>'+

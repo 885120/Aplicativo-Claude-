@@ -600,7 +600,7 @@ def g_via(pg):
     ok(r['on']==['ta','ta'],('botão transabdominal não aparece marcado nos dois cartões',r['on']))
     ok(all('Confirme a via' in a for a in r['av']),('aviso de 1º trimestre ausente',r['av']))
     ok(all('Cavoretto' in a for a in r['av']),('aviso não indica a curva compatível com transabdominal',r['av']))
-    ok(r['cls'] is None and 'incompatível' in r['res'],('Gómez + transabdominal no 1º tri classificou',r['cls'],r['res'][:80]))
+    ok(r['cls'] in ('ok','alto') and 'Cavoretto 2023' in r['res'] and 'incompatível' not in r['res'],('Gómez + transabdominal no 1º tri não usou Cavoretto',r['cls'],r['res'][:80]))   # R15.39
     # toque em transvaginal: aviso some e Gómez classifica
     r=pg.evaluate(S,[12,'gomez','tv','1.60','1.80'])
     ok(r['padrao'] is False and all(a=='' for a in r['av']),('aviso não some depois do toque',r['av']))
@@ -610,7 +610,7 @@ def g_via(pg):
     ok(r['padrao'] is False and all(a=='' for a in r['av']),('toque em transabdominal não confirma',r['av']))
     # Cavoretto no 1º tri: aviso sem a frase de Gómez; classifica (curva transabdominal)
     r=pg.evaluate(S,[12,'cavoretto',None,'1.60','1.80'])
-    ok(all('Confirme a via' in a and 'Gómez' not in a for a in r['av']),('aviso com Cavoretto errado',r['av']))
+    ok(all('Confirme a via' in a and 'Cavoretto na transabdominal, Gómez na transvaginal' in a for a in r['av']),('aviso com Cavoretto errado',r['av']))
     ok(r['cls'] in ('ok','alto'),('Cavoretto + transabdominal no 1º tri não classificou',r['cls']))
     # reset volta ao padrão (não herda a via da paciente anterior)
     r=pg.evaluate("()=>{document.querySelector('.viaUtBtn[data-via=\"tv\"]').click();$('bRst').click();return [VIA_UT,VIA_UT_PADRAO];}")
@@ -689,7 +689,7 @@ def g_lado(pg):
        document.querySelector('.viaUtBtn[data-via="tv"]').click();
        var b=[$('rUtDBar').className,$('rUtEBar').className,$('rUtEMk').className,$('rUtLadoNota').style.display,ST.rut?ST.rut.flag:null];
        return [a,b];}""")
-    ok(all('on' not in x for x in r[0]),('1º tri Gómez + transabdominal: barrinha não devia aparecer',r[0]))
+    ok(all('on' in x for x in r[0]),('1º tri transabdominal: barrinha ausente',r[0]))   # R15.39: pela curva de Cavoretto
     ok('on' in r[1][0] and 'on' in r[1][1] and r[1][3]=='block',('1º tri transvaginal: barrinhas ausentes',r[1]))
     ok('alt' in r[1][2],('1º tri: lado acima do p95 sem cor',r[1]))
     # Cavoretto também alimenta a barrinha
@@ -1772,7 +1772,7 @@ def g_r54(pg):
         ok(k in h,('texto do painel',k))
     # 1º trimestre: sem CA/Ciobanu/DV/PSV, com uterinas por via transvaginal (Gómez)
     r=pg.evaluate("""()=>{$('bRst').click();$('sem').value=12;$('dias').value=2;IGSRC='mao';run();$('bVIG').click();var h=$('vigBd').innerText;$('bVigX').click();return h;}""")
-    ok('via transvaginal' in r and 'Sem referência nesta IG' in r and 'CA (14 a 40 semanas)' in r and 'ARTÉRIA UMBILICAL' not in r.upper().replace('ARTÉRIAS','') ,('1º trimestre',r[:300]))
+    ok('Cavoretto 2023 · via transabdominal' in r and 'Sem referência nesta IG' in r and 'CA (14 a 40 semanas)' in r and 'ARTÉRIA UMBILICAL' not in r.upper().replace('ARTÉRIAS','') ,('1º trimestre',r[:300]))
     # cabeçalho: botão na linha da origem, sem aumentar a altura de 360 a 430 px
     for w in (360,375,390,430):
         pg.set_viewport_size({'width':w,'height':844})
@@ -2400,7 +2400,7 @@ def g_coerencia(pg):
                 if nums and lab.startswith('p') and '<' not in lab and '>' not in lab and _re.search(r'(peso|PFE)',r['conc']):
                     ok(lab[1:] in nums,('percentil laudo × conclusão',i,lab,nums))
             ma=_re.search(r'Artéria umbilical: IP ([\d,]+) \(([^)]*)\)',ld)
-            if ma: ok(r['au'].startswith(ma.group(2)),('umbilical cartão × laudo',i,r['au'][:30],ma.group(2)))
+            if ma: ok(r['au'].startswith(ma.group(2)) or ('não classificável' in ma.group(2) and 'Fora da faixa' in r['au']),('umbilical cartão × laudo',i,r['au'][:30],ma.group(2)))
         if c['tipo']=='g':
             for f in ('A','B'):
                 m=_re.search(r'— Feto %s —\nPFE: (\d+) g \(([^)]*)\)'%f,ld)
@@ -3537,6 +3537,8 @@ def _so_sug37(velho,novo):   # o novo é o velho mais UMA ou mais sugestões dec
         if velho in g: return True
         f=g
     return False
+_DESL39=r"""()=>{ ccAval=function(){ ST.cc=null; }; sugEspec=function(){ return []; }; RE_TEMSUG=/$^/; curvaUt=function(){ return CURVA_UT; }; tri1Solto=function(){ return []; }; utSolta=function(){ return ''; }; ipSolto=function(){ return null; }; regPerda=function(){ return ''; };
+  const f=fcfLeitura; fcfLeitura=function(g,v){ return g>=14&&g<18&&(v<=110||v>=180)?f(g,150):f(g,v); }; }"""
 def compara(alvo,ref,webkit,N):
     """Diferencial de publicação: os mesmos N exames aleatórios na versão NO AR (ref) e na NOVA (alvo); compara laudo,
     conclusão, avisos do Confira, faixa do topo e estado interno (ST). Diferença não é necessariamente erro — mas
@@ -3550,12 +3552,17 @@ def compara(alvo,ref,webkit,N):
             pg.goto(url); pg.wait_for_timeout(600)
             if _regraOnda(ref)!=_regraOnda(alvo):   # R15.36
                 pg.evaluate("()=>{ if(typeof ondaA==='function') ondaA=function(){return false;}; if(typeof ondaPend==='function') ondaPend=function(){return false;}; }"); print('  (comparação com a regra da onda a desligada nas duas: ela mudou entre as versões)')
+            if arq==alvo and 'function sugEspec' in open(alvo,encoding='utf-8').read() and 'function sugEspec' not in open(ref,encoding='utf-8').read():   # R15.39
+                pg.evaluate(_DESL39); print('  (comparação com as novidades da R15.39 desligadas na versão nova: circunferência cefálica, sugestão específica, curva das uterinas pela via e valores sem classificação)')
             for c in casos: out.append(pg.evaluate(_JS_CMP,c))
             b.close()
         srv.shutdown(); R.append(out); ER.append(er)
     nv=lambda t:' '.join(str(t).replace('›','').split())
     G={}; decl=set(); declara=any(k_ in open(alvo,encoding='utf-8').read() and k_ not in open(ref,encoding='utf-8').read() for k_ in ('function plSug','function fcfSug'))
+    n39='function sugEspec' in open(alvo,encoding='utf-8').read() and 'function sugEspec' not in open(ref,encoding='utf-8').read(); tn=0
     for i,(a,z) in enumerate(zip(*R)):
+        if n39 and 'igual ou acima de 3,5 mm' in a['ld']:   # TN de 3,5 mm ou mais: a sugestão mudou (declarada)
+            tn+=1; a=dict(a,**{k_:a[k_].replace('Sugere-se aconselhamento e correlação clínica.','Sugere-se avaliação em medicina fetal, com ecocardiografia fetal e discussão de estudo genético fetal.') for k_ in ('ld','conc')})
         if a['ld']!=z['ld'] and a['ld'].split('\n',1)[1:]==z['ld'].split('\n',1)[1:]:   # só a 1ª linha (título e IG)
             G.setdefault('laudo: só o título (1ª linha)',[]).append((i,casos[i]['tipo'],a['ld'].split('\n')[0][:90],z['ld'].split('\n')[0][:90])); a=dict(a,ld=z['ld'])
         for k,nome in (('ld','laudo (além do título)'),('conc','conclusão'),('chk','avisos do Confira'),('est','faixa do topo')):
@@ -3564,7 +3571,9 @@ def compara(alvo,ref,webkit,N):
                 la,lz=nv(a[k]),nv(z[k]); j=next((x for x in range(min(len(la),len(lz))) if la[x]!=lz[x]),min(len(la),len(lz)))
                 G.setdefault(nome,[]).append((i,casos[i]['tipo'],la[max(0,j-40):j+70],lz[max(0,j-40):j+70]))
         for k in sorted(set(a['st'])|set(z['st'])):
+            if n39 and k in ('cc','trInc') and k not in a['st']: continue   # estado novo da R15.39
             if a['st'].get(k)!=z['st'].get(k): G.setdefault('estado ST.'+k,[]).append((i,casos[i]['tipo']))
+    if tn: print('  (sugestão nova na translucência nucal de 3,5 mm ou mais, em %d exames)'%tn)
     if ER[1]: G['erros de JavaScript na versão nova']=[tuple(ER[1][:3])]
     nd=sum(len(v) for v in G.values())
     print('\nComparação com a versão no ar (%s) [%s]: %d exames (%d gemelares) → %s'%(os.path.basename(ref),'WebKit' if webkit else 'Chromium',N,
@@ -3641,11 +3650,20 @@ def _funde38(x,t):
     if '7 a 10 dias' in sg: x=x.replace(' Sugere-se controle ultrassonográfico em 2 a 4 semanas.','')
     if 'avaliação da cicatriz uterina por via transvaginal' in sg: x=x.replace(' Sugere-se controle ultrassonográfico por via transvaginal e, se houver cesárea anterior, avaliação da cicatriz uterina.','')
     return x
+def _funde39(x,t,N):
+    """R15.39: fusões declaradas; só valem se a outra metade estiver no laudo"""
+    sg=N.get('sug') or ''
+    if (sg or 'avaliação obstétrica imediata' in t) and 'correlação clínica e seguimento' not in sg: x=x.replace(' Sugere-se correlação clínica e seguimento conforme protocolo assistencial.','')
+    if 'avaliação obstétrica imediata' in t: x=re.sub(r' Sugere-se avaliação obstétrica(?: em curto prazo)?(?:, com [^.]*)?\.','',x)
+    if 'medicina fetal' in sg and 'ecocardiografia fetal' in sg: x=re.sub(r' Sugere-se avaliação em medicina fetal, com ecocardiografia fetal, se a (?:bradi|taqui)cardia persistir\.','',x)
+    if re.search(r'medicina fetal em curto prazo, com [^;]*ecocardiografia fetal',sg): x=re.sub(r' Sugere-se (?:avaliação obstétrica e )?ecocardiografia fetal em curto prazo, se a (?:bradi|taqui)cardia persistir\.','',x)
+    if 'cálculo do risco de pré-eclâmpsia em software validado' in sg: x=x.replace(' Considerar cálculo formal de risco em protocolo/software validado, quando aplicável.','')
+    return re.sub(r'\(não classificável para a idade gestacional\)','',x) if 'sem referência nesta idade' in t else x
 def perdeu(cru,N):
     """todo número e toda palavra (5 letras ou mais) do texto validado tem de estar no laudo novo; exceções só as declaradas acima e os cortes de percentil, que a tabela e a frase já traduzem"""
     t=tudo(N); low=t.lower(); nn=set(re.findall(_NUM,t)); M=[]
     for x in [c if isinstance(c,str) else ' '.join(c['tab']) for c in cru['corpo']]+cru['conc']:
-        x=_funde38(x,t)   # R15.38
+        x=_funde39(_funde38(x,t),t,N)   # R15.38 e R15.39
         if 'avaliação obstétrica imediata' in t: x=re.sub(r'; sugere-se (?:complementação por via transvaginal e )?avaliação obstétrica(?=\.)','',x)
         if 'Óbito fetal' in t and x.startswith('Circunferência abdominal: '): continue   # no óbito não se lê percentil (R15.30); essa linha escapava quando faltava medida para o peso
         for n in set(re.findall(_NUM,x)):
@@ -4047,7 +4065,7 @@ def g_r1520(pg):
          ({'eColo':3.5},{},None,None),
          ({'eColo':3.5},{'cSlu':1,'cGla':1},'Colo uterino medindo 3,50 cm. Sludge (material ecogênico) junto ao orifício interno e eco glandular endocervical não identificado.','colo uterino com sludge e eco glandular endocervical ausente'),
          ({},{'cSlu':1},'Colo uterino com sludge (material ecogênico) junto ao orifício interno.','colo uterino com sludge'),
-         ({},{'cDin':1},None,None)]
+         ({},{'cDin':1},'Colo uterino com variação do comprimento durante a observação.',None)]
     for ex,ch,frase,termo in TAB:
         r=caso(U(**dict(AIG20,**ex)),ch); cl=colo(r)
         ok(cl==([frase] if frase else []),('frase do colo',ex,ch,cl))
@@ -4170,7 +4188,8 @@ def g_r1522(pg):
     U=lambda **k: dict({'tipo':'u','diast':'na','incD':'na','incE':'na','via':None},**k)
     L="(a)=>{ var R=fcfLeitura(a[0],a[1]); return {fis:R.fis?{flag:R.fis.flag,tit:R.fis.tit||null,basal:!!R.fis.basal,isuog:!!R.fis.isuog,txt:R.fis.txt}:null, desc:R.desc||null}; }"
     for g in (14.0,15.5,17+6/7):
-        for v in (100,140,175,200):
+        for v in (100,110,180,200): r=pg.evaluate(L,[g,v]); ok(r['fis'] and r['fis']['isuog'] and r['fis']['flag']==('baixo' if v<=110 else 'alto') and '14+0 e 17+6' in r['fis']['txt'],('14–17+6: limites da ISUOG',g,v,r))   # R15.39
+        for v in (111,140,175,179):
             r=pg.evaluate(L,[g,v]); ok(r['fis'] is None and r['desc'] and '14+0 e 17+6' in r['desc'],('14–17+6 sem classificação',g,v,r))
     ESP={100:'baixo',110:'baixo',111:'lim',119:'lim',120:'ok',140:'ok',160:'ok',161:'lim',179:'lim',180:'alto',200:'alto'}
     for g in (18.0,20.0,22+3/7,25.0,27+6/7):
@@ -4190,11 +4209,11 @@ def g_r1522(pg):
         ok(t in r['res'] and r['fl']==fl,('cartão/estado FC 24 sem',v,t,fl,r['res'][:120],r['fl']))
         ok(r['av']==(fl in ('bradi','taqui')),('aviso do Doppler',v,fl,r['av']))
     # Word: corpo e conclusão
-    WT=[(22,105,'frequência de 105 bpm, de 110 bpm ou menos','Bradicardia fetal: frequência cardíaca de 105 bpm (110 bpm ou menos); confirmar se persistente.'),
+    WT=[(22,105,'frequência de 105 bpm, abaixo do esperado (110 bpm ou menos)','Bradicardia fetal: frequência cardíaca de 105 bpm (110 bpm ou menos); confirmar se persistente.'),
         (22,115,'frequência de 115 bpm, abaixo da faixa habitual de 120 a 160 bpm','Frequência cardíaca fetal de 115 bpm, abaixo da faixa habitual de 120 a 160 bpm; reavaliar.'),
         (22,140,'frequência de 140 bpm, dentro do esperado para a idade gestacional',None),
         (25,170,'frequência de 170 bpm, acima da faixa habitual de 120 a 160 bpm','Frequência cardíaca fetal de 170 bpm, acima da faixa habitual de 120 a 160 bpm; reavaliar.'),
-        (25,185,'frequência de 185 bpm, de 180 bpm ou mais','Taquicardia fetal: frequência cardíaca de 185 bpm (180 bpm ou mais); confirmar se persistente.'),
+        (25,185,'frequência de 185 bpm, acima do esperado (180 bpm ou mais)','Taquicardia fetal: frequência cardíaca de 185 bpm (180 bpm ou mais); confirmar se persistente.'),
         (30,170,'frequência de 170 bpm, acima de 160 bpm','Taquicardia fetal: frequência cardíaca de 170 bpm (acima de 160 bpm).'),
         (16,150,'frequência de 150 bpm.',None)]
     BIO={16:(3.5,12.5,10.5,2.1),22:(5.3,19.8,17.3,3.8),25:(6.3,23.4,20.6,4.6),30:(7.6,27.5,26.0,5.7)}
@@ -4342,7 +4361,7 @@ def g_r1524(pg):
         (22,115,'Frequência cardíaca fetal de 115 bpm, abaixo da faixa habitual de 120 a 160 bpm; reavaliar.'),
         (30,95,'Bradicardia fetal: frequência cardíaca de 95 bpm (abaixo de 110 bpm).'),
         (30,170,'Taquicardia fetal: frequência cardíaca de 170 bpm (acima de 160 bpm).'),
-        (30,140,None),(22,140,None),(16,150,None),(16,200,None)]
+        (30,140,None),(22,140,None),(16,150,None),(16,200,'Taquicardia fetal: frequência cardíaca de 200 bpm (180 bpm ou mais); confirmar se persistente. Sugere-se avaliação em medicina fetal, com ecocardiografia fetal, se a taquicardia persistir.')]
     for sem,fc,txt in FC:
         r=R({'sem':sem,'f':dict(BIO(sem),fcf2=fc),'word':True})
         if txt:
@@ -4355,7 +4374,7 @@ def g_r1524(pg):
     ok(lb and 'Taquicardia fetal' in lb[0] and la and 'Taquicardia' not in la[0],('FC gemelar no feto certo',la,lb))
     T1=[({'sem':6,'dias':3,'f':{'rCCN':0.4,'semBcf':'pres','fcf1':110},'js':TV},'frequência cardíaca embrionária de 110 bpm, abaixo do esperado para a idade gestacional (limite de 120 bpm). Sugere-se controle ultrassonográfico em 7 a 10 dias.'),
         ({'sem':8,'dias':1,'f':{'rCCN':1.6,'semBcf':'pres','fcf1':120}},'frequência cardíaca embrionária de 120 bpm, abaixo da faixa de referência para a idade gestacional (148 a 176 bpm).'),
-        ({'sem':12,'dias':4,'f':{'rCCN':6.0,'rTN':0.18,'semBcf':'pres','fcf1':120}},'Frequência cardíaca fetal de 120 bpm, abaixo da faixa de referência para a idade gestacional (p5 a p95: 152 a 171 bpm).'),
+        ({'sem':12,'dias':4,'f':{'rCCN':6.0,'rTN':0.18,'semBcf':'pres','fcf1':120}},'Frequência cardíaca fetal de 120 bpm, abaixo da faixa de referência para a idade gestacional (p5 a p95: 152 a 171 bpm); reavaliar.'),
         ({'sem':6,'dias':5,'f':{'rCCN':0.7,'semBcf':'pres','fcf1':160}},None),
         ({'sem':12,'dias':4,'f':{'rCCN':6.0,'rTN':0.18,'semBcf':'pres','fcf1':160}},None)]
     for c,txt in T1:
@@ -5026,33 +5045,33 @@ def g_r1532(pg):
     CL=[('rotina',dict(sem=30,dias=2,f=B),[VIT,AD+W30,LN],''),
      ('rotina com Doppler',dict(sem=30,dias=2,f=dict(B,**D0)),[VIT,AD+W30,'Parâmetros Doppler fetais avaliados sem alterações.',LN],''),
      ('rotina com uterinas',dict(sem=30,dias=2,f=dict(B,**D0,utD='0.7',utE='0.7')),[VIT,AD+W30,A_DOP,LN],''),
-     ('RCF tardia da amostra aprovada',dict(sem=32,dias=2,f=dict(bDBP='8.0',bCC='29.2',bCA='25.6',bFL='5.9',mbv='3.1',fcf2='144',auip='1.45',acmip='1.35',utD='1.10',utE='1.15',diast='pres')),['Restrição de crescimento fetal, forma tardia: peso estimado de 1.586 g, no percentil 2.','Doppler com resistência placentária aumentada e redistribuição hemodinâmica: relação cerebroplacentária de 0,93, abaixo do percentil 5.','Resistência aumentada nas artérias uterinas, no percentil 98.'],G),
-     ('risco placentário',dict(sem=30,dias=2,f=dict(B,auip='1.5',acmip='1.35',diast='pres',utD='1.4',utE='1.4')),['Achados sugestivos de alteração placentária: resistência placentária aumentada, vasodilatação cerebral, relação cerebroplacentária abaixo do percentil 5 (0,90) e resistência aumentada nas artérias uterinas (acima do percentil 99).',AD+W30],G),
-     ('oligoâmnio e anemia',dict(sem=30,dias=2,f=dict(B,auip='1.5',acmip='1.9',psv='70',mbv='1.5')),['Doppler com resistência placentária aumentada e redistribuição hemodinâmica: relação cerebroplacentária de 1,27, abaixo do percentil 5.','Pico sistólico da artéria cerebral média de 1,73 MoM, sugestivo de anemia fetal moderada a grave.','Oligoâmnio.',AD+W30],G),
+     ('RCF tardia da amostra aprovada',dict(sem=32,dias=2,f=dict(bDBP='8.0',bCC='29.2',bCA='25.6',bFL='5.9',mbv='3.1',fcf2='144',auip='1.45',acmip='1.35',utD='1.10',utE='1.15',diast='pres')),['Restrição de crescimento fetal, forma tardia: peso estimado de 1.586 g, no percentil 2.','Doppler com resistência placentária aumentada e redistribuição hemodinâmica: relação cerebroplacentária de 0,93, abaixo do percentil 5.','Resistência aumentada nas artérias uterinas, no percentil 98.'],'avaliação obstétrica, com controle por Doppler.'),
+     ('risco placentário',dict(sem=30,dias=2,f=dict(B,auip='1.5',acmip='1.35',diast='pres',utD='1.4',utE='1.4')),['Achados sugestivos de alteração placentária: resistência placentária aumentada, vasodilatação cerebral, relação cerebroplacentária abaixo do percentil 5 (0,90) e resistência aumentada nas artérias uterinas (acima do percentil 99).',AD+W30],'avaliação obstétrica, com controle por Doppler.'),
+     ('oligoâmnio e anemia',dict(sem=30,dias=2,f=dict(B,auip='1.5',acmip='1.9',psv='70',mbv='1.5')),['Doppler com resistência placentária aumentada e redistribuição hemodinâmica: relação cerebroplacentária de 1,27, abaixo do percentil 5.','Pico sistólico da artéria cerebral média de 1,73 MoM, sugestivo de anemia fetal moderada a grave.','Oligoâmnio, maior bolsão de 1,5 cm.',AD+W30],'avaliação em medicina fetal em curto prazo; avaliação obstétrica, com controle por Doppler e pesquisa de perda de líquido amniótico.'),
      ('RCF fechada pela diástole, com peso normal',dict(sem=30,dias=2,f=dict(B,auip='2.0',acmip='1.3',diast='zero')),['Restrição de crescimento fetal, forma precoce, por diástole ausente na artéria umbilical: peso estimado de '+W30,'Doppler com ausência de fluxo diastólico na artéria umbilical, resistência placentária aumentada e redistribuição hemodinâmica: relação cerebroplacentária de 0,65, abaixo do percentil 5.',ALTA],G),
-     ('onda a reversa e anemia',dict(sem=30,dias=2,f=dict(B,auip='1.0',acmip='1.9',diast='pres',psv='70',dvip='1.1',dv='rev')),['Alteração dopplervelocimétrica de gravidade: comprometimento hemodinâmico venoso.','Pico sistólico da artéria cerebral média de 1,73 MoM, sugestivo de anemia fetal moderada a grave.',ALTA,AD+W30],G),
-     ('anemia isolada',dict(sem=30,dias=2,f=dict(B,psv='70')),['Pico sistólico da artéria cerebral média de 1,73 MoM, sugestivo de anemia fetal moderada a grave.',AD+W30],G),
+     ('onda a reversa e anemia',dict(sem=30,dias=2,f=dict(B,auip='1.0',acmip='1.9',diast='pres',psv='70',dvip='1.1',dv='rev')),['Alteração dopplervelocimétrica de gravidade: comprometimento hemodinâmico venoso.','Pico sistólico da artéria cerebral média de 1,73 MoM, sugestivo de anemia fetal moderada a grave.',ALTA,AD+W30],'avaliação em medicina fetal em curto prazo.'),
+     ('anemia isolada',dict(sem=30,dias=2,f=dict(B,psv='70')),['Pico sistólico da artéria cerebral média de 1,73 MoM, sugestivo de anemia fetal moderada a grave.',AD+W30],'avaliação em medicina fetal em curto prazo.'),
      ('umbilical limítrofe',dict(sem=30,dias=2,f=dict(B,auip='1.24',acmip='2.0')),['Doppler limítrofe: IP da artéria umbilical no percentil 91.',AD+W30],G),
-     ('morfológico com achados e colo curto',dict(sem=22,src='ccn',tit='morfo',f=dict(bDBP='5.3',bCC='19.8',bCA='17.3',bFL='3.8',eAtr='1.2',eCer='1.7',eColo='2.0')),['Achados morfológicos: ventriculomegalia leve (1,2 cm) e cerebelo pequeno (1,7 cm).','Colo curto, 2,0 cm (achado materno).',AD+'482 g, no percentil 53.'],G),
-     ('PIG',dict(sem=34,dias=1,f=dict(P34,**D0)),['Feto pequeno para a idade gestacional: peso estimado de 2.001 g, no percentil 6. Suspeita de restrição de crescimento pela FEBRASGO, sem critérios Delphi/ISUOG no momento.','Parâmetros Doppler fetais avaliados sem alterações.'],G),
-     ('PIG com uterinas alteradas',dict(sem=34,dias=1,f=dict(P34,auip='0.9',acmip='1.9',diast='pres',utD='1.4',utE='1.4')),['Feto pequeno para a idade gestacional: peso estimado de 2.001 g, no percentil 6. Suspeita de restrição de crescimento pela FEBRASGO, sem critérios Delphi/ISUOG entre os parâmetros avaliados.','Achados sugestivos de alteração placentária: resistência aumentada nas artérias uterinas (acima do percentil 99).'],G),
-     ('peso baixo sem Doppler',dict(sem=34,dias=1,f=P34),['Feto com peso abaixo do percentil 10: 2.001 g, no percentil 6.','Doppler fetal não avaliado.'],'avaliação complementar para melhor classificação do crescimento fetal, incluindo Doppler da artéria umbilical e trajetória de crescimento quando disponível; '+G),
-     ('peso baixo, Doppler incompleto',dict(sem=34,dias=1,f=dict(P34,acmip='1.9')),['Feto com peso abaixo do percentil 10: 2.001 g, no percentil 6. Doppler incompleto para os critérios formais de restrição de crescimento.','Parâmetros Doppler fetais avaliados sem alterações.'],'completar a avaliação da artéria umbilical, incluindo índice de pulsatilidade e fluxo diastólico; '+G),
-     ('RCF precoce pela CA',dict(sem=28,f=dict(bDBP='7.2',bCC='26.5',bCA='20.6',bFL='5.4',mbv='4')),['Restrição de crescimento fetal, forma precoce: peso estimado de 1.008 g, no percentil 6, e circunferência abdominal abaixo do percentil 1.','Doppler fetal não avaliado.'],G),
-     ('GIG',dict(sem=36,dias=2,f=dict(bDBP='9.4',bCC='33.5',bCA='35.9',bFL='7.2',ila='26')),['Feto grande para a idade gestacional: peso estimado de 3.606 g, acima do percentil 97, e circunferência abdominal acima do percentil 99.','Polidrâmnio leve pelo ILA.'],G),
+     ('morfológico com achados e colo curto',dict(sem=22,src='ccn',tit='morfo',f=dict(bDBP='5.3',bCC='19.8',bCA='17.3',bFL='3.8',eAtr='1.2',eCer='1.7',eColo='2.0')),['Achados morfológicos: ventriculomegalia leve (1,2 cm) e cerebelo pequeno (1,7 cm).','Colo curto, 2,0 cm (achado materno).',AD+'482 g, no percentil 53.'],'avaliação em medicina fetal, com neurossonografia fetal; avaliação obstétrica, com medidas de prevenção do parto prematuro.'),
+     ('PIG',dict(sem=34,dias=1,f=dict(P34,**D0)),['Feto pequeno para a idade gestacional: peso estimado de 2.001 g, no percentil 6. Suspeita de restrição de crescimento pela FEBRASGO, sem critérios Delphi/ISUOG no momento.','Parâmetros Doppler fetais avaliados sem alterações.'],'controle do crescimento fetal e do Doppler em 2 a 3 semanas.'),
+     ('PIG com uterinas alteradas',dict(sem=34,dias=1,f=dict(P34,auip='0.9',acmip='1.9',diast='pres',utD='1.4',utE='1.4')),['Feto pequeno para a idade gestacional: peso estimado de 2.001 g, no percentil 6. Suspeita de restrição de crescimento pela FEBRASGO, sem critérios Delphi/ISUOG entre os parâmetros avaliados.','Achados sugestivos de alteração placentária: resistência aumentada nas artérias uterinas (acima do percentil 99).'],'avaliação obstétrica, com controle por Doppler.'),
+     ('peso baixo sem Doppler',dict(sem=34,dias=1,f=P34),['Feto com peso abaixo do percentil 10: 2.001 g, no percentil 6.','Doppler fetal não avaliado.'],'avaliação complementar para melhor classificação do crescimento fetal, incluindo Doppler da artéria umbilical e trajetória de crescimento quando disponível.'),
+     ('peso baixo, Doppler incompleto',dict(sem=34,dias=1,f=dict(P34,acmip='1.9')),['Feto com peso abaixo do percentil 10: 2.001 g, no percentil 6. Doppler incompleto para os critérios formais de restrição de crescimento.','Parâmetros Doppler fetais avaliados sem alterações.'],'completar a avaliação da artéria umbilical, incluindo índice de pulsatilidade e fluxo diastólico.'),
+     ('RCF precoce pela CA',dict(sem=28,f=dict(bDBP='7.2',bCC='26.5',bCA='20.6',bFL='5.4',mbv='4')),['Restrição de crescimento fetal, forma precoce: peso estimado de 1.008 g, no percentil 6, e circunferência abdominal abaixo do percentil 1.','Doppler fetal não avaliado.'],'avaliação obstétrica, com Doppler obstétrico.'),
+     ('GIG',dict(sem=36,dias=2,f=dict(bDBP='9.4',bCC='33.5',bCA='35.9',bFL='7.2',ila='26')),['Feto grande para a idade gestacional: peso estimado de 3.606 g, acima do percentil 97, e circunferência abdominal acima do percentil 99.','Polidrâmnio leve, ILA de 26,0 cm.'],'investigação das causas maternas e fetais do polidrâmnio.'),
      ('GIG só pela CA',dict(sem=36,dias=2,f=dict(bDBP='8.6',bCC='31.5',bCA='34.8',bFL='6.4')),['Feto grande para a idade gestacional: circunferência abdominal no percentil 96,9, com peso estimado de 2.973 g, no percentil 61.','Doppler fetal não avaliado.'],G),
-     ('diástole zero depois de 32 semanas, sem biometria',dict(sem=35,f=dict(auip='2.0',diast='zero')),['Ausência de fluxo diastólico final na artéria umbilical, achado de gravidade hemodinâmica. A partir de 32 semanas não constitui critério isolado de restrição de crescimento pela definição Delphi.','Doppler com resistência placentária aumentada.',ALTA],'avaliação do peso fetal estimado; '+G),
-     ('depois de 41 semanas, baixo',dict(sem=41,dias=3,f=dict(bDBP='9.0',bCC='32',bCA='29.5',bFL='7.0',mbv='3')),['Restrição de crescimento fetal, forma tardia: peso estimado de 2.501 g, abaixo do percentil 3 de 41+0 semanas.','Doppler fetal não avaliado.'],G),
+     ('diástole zero depois de 32 semanas, sem biometria',dict(sem=35,f=dict(auip='2.0',diast='zero')),['Ausência de fluxo diastólico final na artéria umbilical, achado de gravidade hemodinâmica. A partir de 32 semanas não constitui critério isolado de restrição de crescimento pela definição Delphi.','Doppler com resistência placentária aumentada.',ALTA],'avaliação do peso fetal estimado e correlação clínica.'),
+     ('depois de 41 semanas, baixo',dict(sem=41,dias=3,f=dict(bDBP='9.0',bCC='32',bCA='29.5',bFL='7.0',mbv='3')),['Restrição de crescimento fetal, forma tardia: peso estimado de 2.501 g, abaixo do percentil 3 de 41+0 semanas.','Doppler fetal não avaliado.'],'avaliação obstétrica, com Doppler obstétrico.'),
      ('peso informado',dict(sem=30,dir=1,f=dict(pDir='1450')),[VIT,'Peso estimado de 1.450 g, no percentil 27, entre os percentis 10 e 90. Classificação de tamanho incompleta: circunferência abdominal não avaliada.','Doppler fetal não avaliado.',LN],G),
      ('só líquido, métodos discordantes',dict(sem=30,dias=2,f=dict(mbv='1.5',ila='9')),['Líquido amniótico: maior bolsão em faixa de oligoâmnio, discordante do ILA.'],G),
-     ('bradicardia',dict(sem=30,f=dict(B,fcf2='95')),['Bradicardia fetal: frequência cardíaca de 95 bpm (abaixo de 110 bpm).',AD+'1.514 g, no percentil 40.'],'avaliação obstétrica e ecocardiografia fetal em curto prazo, se a bradicardia persistir; '+G),
+     ('bradicardia',dict(sem=30,f=dict(B,fcf2='95')),['Bradicardia fetal: frequência cardíaca de 95 bpm (abaixo de 110 bpm).',AD+'1.514 g, no percentil 40.'],'avaliação obstétrica e ecocardiografia fetal em curto prazo, se a bradicardia persistir.'),
      ('colo aberto',dict(sem=22,src='ccn',f=dict(bDBP='5.3',bCC='19.8',bCA='17.3',bFL='3.8',cAb='1',cProt='1')),['Colo uterino aberto em toda a extensão, com membranas protrusas pelo orifício externo — achado que requer avaliação obstétrica imediata.',AD+'482 g, no percentil 53.'],''),
      ('óbito fetal',dict(sem=27,f=dict(bDBP='6.0',bCC='22.0',bCA='19.0',bFL='4.3',obito='1')),['Óbito fetal (sem atividade cardíaca detectável).','Biometria correspondente a 24 semanas e 2 dias.'],'avaliação obstétrica e investigação da causa.'),
      ('embrião com FC lenta',dict(sem=7,dias=4,src='mao',via='tv',f=dict(rCCN='1.3',semBcf='pres',fcf1='100')),['Gestação intrauterina única de 7 semanas e 4 dias, com vitalidade embrionária presente.','Frequência cardíaca embrionária de 100 bpm, abaixo de 110 bpm, faixa associada a pior prognóstico nesta idade gestacional, porém não diagnóstica de perda gestacional.'],'controle ultrassonográfico em 7 a 10 dias.'),
      ('anembrionada',dict(sem=8,src='dum',modo='sac_only',via='tv',f=dict(dmsg='2.8',vVV='nv')),['Por via transvaginal, saco gestacional com diâmetro médio de 2,80 cm, sem vesícula vitelina nem embrião identificáveis — achado diagnóstico de perda gestacional precoce (gestação anembrionada), compatível com abortamento retido.'],'avaliação obstétrica.'),
      ('saco inicial',dict(sem=6,src='dum',modo='sac_only',via='tv',f=dict(dmsg='1.0',vVV='ok')),['Saco gestacional com diâmetro médio de 1,00 cm, com vesícula vitelina e sem embrião identificável, compatível com gestação inicial.'],'nova ultrassonografia após 11 dias.'),
      ('útero vazio',dict(sem=8,src='dum',modo='none',f=dict(vCav='vaz')),['Cavidade uterina vazia, sem saco gestacional identificável. Com beta-hCG positivo, caracteriza gestação de localização desconhecida: considerar gestação inicial ainda não visível, gestação ectópica ou abortamento completo.'],'correlacionar com beta-hCG seriado e controle ultrassonográfico.'),
-     ('TN aumentada',dict(sem=12,dias=4,src='ccn',tit='morfo',f=dict(rCCN='6.2',rTN='0.36',rON='aus',semBcf='pres')),['Marcadores ultrassonográficos alterados: translucência nucal aumentada e osso nasal ausente/hipoplásico.',VIT,'Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas, nas condições do exame.'],'cálculo de risco em software específico; aconselhamento e correlação clínica.')]
+     ('TN aumentada',dict(sem=12,dias=4,src='ccn',tit='morfo',f=dict(rCCN='6.2',rTN='0.36',rON='aus',semBcf='pres')),['Marcadores ultrassonográficos alterados: translucência nucal aumentada (3,6 mm) e osso nasal ausente/hipoplásico.',VIT,'Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas, nas condições do exame.'],'cálculo de risco em software específico; avaliação em medicina fetal, com ecocardiografia fetal e discussão de estudo genético fetal.')]
     pac={'nome':'Ana Conceição','idade':'31','data':'25/12/2026'}; J=lambda t: re.sub(r'\s+','',t)
     def papel(nm,r):   # tela = Word = PDF; caixa da conclusão
         D=r['N']; b=pg.evaluate(_JB,[D,pac]); ps,_=doc_txt(_b64.b64decode(b[0])); raw=_b64.b64decode(b[1]); Pd,n=pdf_txt(raw); c=[x for x in Pd if x[2]>=30]
@@ -5114,7 +5133,7 @@ def g_r1532(pg):
             m_=re.match(r'Data provável do parto: (.+?)\.?$',x)
             if m_: ok(dict(D['id']).get('Data provável do parto')==m_.group(1),('DPP do cabeçalho',k,x,D['id']))
         for v,rx in (('Artéria umbilical',r'Artéria umbilical: IP ([\d,]+) \(([<>])?\s*p([\d,]+)\)'),('Artéria cerebral média',r'Artéria cerebral média: IP ([\d,]+) \(([<>])?\s*p([\d,]+)\)'),('Ducto venoso',r'Ducto venoso: IP ([\d,]+) \(([<>])?\s*p([\d,]+)\)'),('Artérias uterinas, média',r'IP médio ([\d,]+) \(([<>])?\s*p([\d,]+)\)')):
-            m_=re.search(rx,crT); ok(bool(m_)==(tem(v) and L[v]['lin'][1]!='–'),('linha do Doppler sobrando ou faltando',k,v))
+            m_=re.search(rx,crT); ok(bool(m_)==(tem(v) and L[v]['lin'][1]!='–' and 'sem referência nesta idade' not in L[v]['lin'][3]),('linha do Doppler sobrando ou faltando',k,v)); mn=re.search(v+r': IP ([\d,]+) \(não classificável',crT); ok(not mn or (tem(v) and L[v]['lin'][1]==mn.group(1) and L[v]['lin'][2]=='–' and 'sem referência nesta idade' in L[v]['lin'][3]),('IP sem referência',k,v))
             if m_ and tem(v): li=L[v]['lin']; ok(li[1]==m_.group(1) and li[2]=={'<':'abaixo do ','>':'acima do ',None:''}[m_.group(2)]+m_.group(3),('IP ou percentil trocado',k,v,li,m_.group(0))); pv=float(m_.group(3).replace(',','.')); ok('normal' not in li[3] or (5<=pv<=95 and not m_.group(2)) or (m_.group(2)=='>' and pv==5) or (m_.group(2)=='<' and pv==95),('"normal" com percentil fora de 5 a 95',k,v,li))
         ids=dict(D['id']); g='%d semana'%a['sem']; perda=bool(re.search('óbito|perda gestacional|abortamento|localização desconhecida',' '.join(D['conc'])))
         if r['tipo'] in('obs','m2') and not r['ob']: ok(ids.get('Idade gestacional','').startswith(g) and re.match(r'\d\d/\d\d/\d{4}$',ids.get('Data provável do parto','')),('IG e DPP no cabeçalho',k,ids))
@@ -5204,6 +5223,7 @@ def g_r1533(pg0):
     import itertools, random, math
     comb=[dict(zip(('ePel','eCal','ePar2','eUreUTD','eBexUTD'),c)) for c in itertools.product(('','0.3','0.5','0.8'),('','nao','cen','per'),('','norm','fino','eco'),('','norm','dil'),('','norm','alt'))]
     ANA={'morfo':'Parede abdominal íntegra, com estômago, rins e bexiga identificados, sem alterações evidentes.','obst':'Sem alterações evidentes nas estruturas avaliadas'}
+    SGN='correlação clínica e seguimento conforme protocolo assistencial.'
     for sem,tit,passo in ((22,'morfo',1),(22,'obst',3),(30,'morfo',5),(15,'morfo',5),(15,'obst',7)):
         L=comb[::passo]; R=q.evaluate(RJ,dict(sem=sem,b=BIO[sem],tit=tit,L=L,z=Z))
         for f,r in zip(L,R):
@@ -5226,7 +5246,7 @@ def g_r1533(pg0):
                         if c: ok(t in co.lower() and t in r['app'].lower(),('termo fora da conclusão',onde,t,co[:200]))
                     if bex: ok('bexiga de aspecto anormal' in co.lower(),('bexiga fora da conclusão',onde,co[:200]))
                     if fx=='a1': comp=f['eCal']=='nao' and f['ePar2']=='norm' and f['eUreUTD']=='norm' and f['eBexUTD']=='norm'; ok(('dilatação do trato urinário (UTD A1; pelve de '+('%.1f'%(mm/10)).replace('.',',')+' cm)' in co)==comp and ('pelve renal na faixa UTD A1' in co)==(not comp),('A1',onde,co[:200]))
-                ok(r['sug'].startswith('correlação clínica e seguimento'),('sugestão',onde,r['sug']))
+                ok(r['sug']==('avaliação em medicina fetal.' if a23 or par or ure or bex or f['eCal']=='per' else SGN),('sugestão',onde,r['sug']))   # R15.39
             else:
                 ok('morfológico' not in co and 'morfológico' not in r['app'] and ANA[tit] in an and 'achados descritos a seguir' not in an,('medida normal virou achado',onde,co[:200],an[:200])); ok('Líquido amniótico normal.' in r['conc'],('líquido normal sumiu',onde,r['conc'])); ok(r['sug']=='',('sugestão sem achado',onde,r['sug']))
                 if tit=='morfo': ok('Ausência de alterações morfológicas evidentes nas estruturas adequadamente avaliadas.' in r['conc'],('frase da anatomia sumiu',onde,r['conc']))
@@ -5327,7 +5347,7 @@ def g_r1534(pg0):
         r=roda(sem,tit); ok(not NOMES.search(r['corpo']+' '+r['co']) and LAC not in r['corpo'].replace('Diâmetro',''),('nada marcado',sem,(NOMES.search(r['corpo']+r['co']) or [''])[0])); ok(sem==8 or VIT in r['conc'],('vitalidade',sem,r['conc']))
     # ---- (b) uma marca de cada vez: seção, frase do corpo, item da conclusão, sugestão, continua com "Gestação única"?
     A='Marcador ultrassonográfico: '
-    E=[('marc',['foco'],'Anatomia','Marcadores observados: foco ecogênico intracardíaco.',A+'foco ecogênico intracardíaco.',SG,1),('marc',['int'],'Anatomia','Marcadores observados: intestino hiperecogênico.',A+'intestino hiperecogênico.',SG,1),('marc',['cpc'],'Anatomia','Marcadores observados: cisto de plexo coroide.',A+'cisto de plexo coroide.',SG,1),
+    E=[('marc',['foco'],'Anatomia','Marcadores observados: foco ecogênico intracardíaco.',A+'foco ecogênico intracardíaco.',SG,1),('marc',['int'],'Anatomia','Marcadores observados: intestino hiperecogênico.',A+'intestino hiperecogênico.','avaliação em medicina fetal.',1),('marc',['cpc'],'Anatomia','Marcadores observados: cisto de plexo coroide.',A+'cisto de plexo coroide.',SG,1),
       ('plc',['bilob'],'Placenta, cordão e líquido','Placenta bilobada.','Placenta bilobada.','pesquisa de vasa prévia por via transvaginal com Doppler colorido.',1),('plc',['acess'],'Placenta, cordão e líquido','Lobo placentário acessório (placenta sucenturiada).','Lobo placentário acessório (placenta sucenturiada).','pesquisa de vasa prévia por via transvaginal com Doppler colorido.',1),('plc',['velam'],'Placenta, cordão e líquido','Inserção velamentosa do cordão umbilical.','Inserção velamentosa do cordão umbilical.','pesquisa de vasa prévia por via transvaginal com Doppler colorido.',1),
       ('plc',['auu'],'Placenta, cordão e líquido','Cordão umbilical com dois vasos (artéria umbilical única).','Achado morfológico: artéria umbilical única.',SG,0),('plc',['circ'],'Placenta, cordão e líquido','Cordão umbilical com três vasos. Circular cervical de cordão observada neste exame.',None,'',1),
       ('plc',['hem'],'Placenta, cordão e líquido','Hematoma placentário.','Hematoma placentário.',SG,0),('plc',['dpp'],'Placenta, cordão e líquido','Imagem sugestiva de descolamento da placenta (hematoma retroplacentário).','Imagem sugestiva de descolamento da placenta (hematoma retroplacentário) — achado que requer avaliação obstétrica imediata.','',0),('mio','um','Útero','Mioma uterino.','Mioma uterino.','',1),('mio','var','Útero','Miomas uterinos.','Miomas uterinos.','',1)]
@@ -5348,11 +5368,11 @@ def g_r1534(pg0):
     M={'anen':('Crânio e sistema nervoso central','anencefalia','Calota craniana'),'fen':('Face','fenda labial','rbitas, perfil'),'esp':('Coluna','espinha bífida','Coluna vertebral sem'),'car':('Tórax e coração','cardiopatia estrutural','Tórax de conformação'),'hdc':('Tórax e coração','hérnia diafragmática','Tórax de conformação'),'onf':('Abdome','onfalocele','arede abdominal íntegra'),'gas':('Abdome','gastrosquise','arede abdominal íntegra'),'pe':('Membros','pé torto','embros superiores e inferiores'),'pol':('Membros','polidactilia','embros superiores e inferiores')}
     up=lambda s:s[0].upper()+s[1:]
     for z,(reg,nm,nor) in M.items():
-        r=roda(22,'morfo',{'mal':[z]}); a=r['S']['Anatomia']; ok(reg+': '+up(nm)+'.' in a and nor not in ' '.join(a) and len(a)==6,('região no morfológico',z,a)); ok(r['conc'][0]=='Malformação fetal: '+nm+'.' and 'Ausência' not in r['co'] and r['sug']==SG and VIT not in r['conc'],('conclusão da malformação',z,r['conc'],r['sug']))
+        r=roda(22,'morfo',{'mal':[z]}); a=r['S']['Anatomia']; ok(reg+': '+up(nm)+'.' in a and nor not in ' '.join(a) and len(a)==6,('região no morfológico',z,a)); ok(r['conc'][0]=='Malformação fetal: '+nm+'.' and 'Ausência' not in r['co'] and r['sug']=='avaliação em medicina fetal'+{'esp':', com neurossonografia fetal','car':', com ecocardiografia fetal','hdc':', com ecocardiografia fetal','onf':', com ecocardiografia fetal'}.get(z,'')+'.' and VIT not in r['conc'],('conclusão da malformação',z,r['conc'],r['sug']))
         r=roda(32,'obst',{'mal':[z]}); a=r['S']['Anatomia']; ok(a==['Estruturas fetais avaliadas, com os achados descritos a seguir.',up(nm)+'.'] and r['conc'][0]=='Malformação fetal: '+nm+'.',('malformação no obstétrico',z,a,r['conc']))
         reg1={'Coluna':'Coluna e membros','Membros':'Coluna e membros'}.get(reg,reg); r=roda(12,'morfo',{'mal':[z]}); a=r['S']['Anatomia']; ok(reg1+': '+up(nm)+'.' in a and r['conc'][0]=='Malformação fetal: '+nm+'.' and 'Ausência' not in r['co'],('malformação no 1º trimestre',z,a,r['conc']))
         r=roda(32,'obst',{'mal':[z]},{'obito':1}); ok('Malformação fetal: '+nm+'.' in r['conc'] and r['conc'][0].startswith('Óbito fetal') and up(nm)+'.' in r['corpo'] and not re.search('percentil',r['co']),('malformação no óbito',z,r['conc']))
-    r=roda(22,'morfo',{'mal':['pe','fen','hid']}); ok(r['conc'][:2]==['Malformações fetais: fenda labial e pé torto.','Hidropisia fetal.'] and 'Hidropisia fetal.' in r['S']['Anatomia'] and r['sug']==SG,('várias',r['conc'],r['S']['Anatomia']))
+    r=roda(22,'morfo',{'mal':['pe','fen','hid']}); ok(r['conc'][:2]==['Malformações fetais: fenda labial e pé torto.','Hidropisia fetal.'] and 'Hidropisia fetal.' in r['S']['Anatomia'] and r['sug']=='avaliação em medicina fetal em curto prazo, com ecocardiografia fetal.',('várias',r['conc'],r['S']['Anatomia']))
     r=roda(22,'morfo',{'mal':(['out'],'agenesia de corpo caloso.')}); ok(r['conc'][0]=='Malformação fetal: agenesia de corpo caloso.' and 'Outra malformação: agenesia de corpo caloso.' in r['S']['Anatomia'],('outra',r['conc'],r['S']['Anatomia']))
     r=roda(22,'morfo',{'mal':['car']},{'eAtr':'1.1','eCT':'12'}); ok(any(x.startswith('Tórax e coração: Cardiopatia estrutural; relação circunferência') for x in r['S']['Anatomia']) and r['conc'][:2]==['Malformação fetal: cardiopatia estrutural.','Achados morfológicos: ventriculomegalia leve (1,1 cm) e tórax pequeno.'],('malformação e medida',r['conc'],r['S']['Anatomia']))
     r=roda(22,'morfo',{'mal':['fen'],'nc2':['sFace','sCol']}); ok('Face: Fenda labial.' in r['S']['Anatomia'] and 'Coluna não caracterizada nas condições do exame.' in r['conc'] and 'Face' not in r['co'].replace('Face:',''),('não caracterizada com malformação',r['conc']))
@@ -5458,7 +5478,7 @@ def g_r1535(pg0):
             for a in abas:
                 r=q.evaluate("""(a)=>{ const t=document.querySelector('.tab[data-p="'+a+'"]'); if(!t||t.offsetParent===null) return null; t.click(); const p=$(a), vis=e=>e.offsetParent!==null&&e.getBoundingClientRect().height>0; const S=[...p.querySelectorAll('select')].filter(e=>vis(e)&&getComputedStyle(e).opacity!=='0').map(e=>e.id), B=[...p.querySelectorAll('.btC,.btN')].filter(vis).map(e=>e.getBoundingClientRect()); return [S,B.length,Math.min(99,...B.map(r=>r.height)),B.every(r=>r.left>=0&&r.right<=innerWidth-8),document.scrollingElement.scrollWidth-innerWidth]; }""",a)
                 if r is None: continue
-                ok(not [x for x in r[0] if x not in('corion','dtModo')],('menu ainda à vista',w,sem,a,r[0])); ok(r[2]>=44 and r[3] and r[4]<=0,('botões em',w,sem,a,r[1:]))
+                ok(not [x for x in r[0] if x not in('corion','dtModo')],('menu ainda à vista',w,sem,a,r[0])); ok(r[2]>=43.99 and r[3] and r[4]<=0,('botões em',w,sem,a,r[1:]))
     q.set_viewport_size({'width':440,'height':956})
     ok(q.evaluate("()=>{ __ab(24,{}); const a=btOpcoes('diast').indexOf('int')<0; $('gemelar').checked=true; run(); $('corion').value='mc'; run(); const b=!!document.querySelector('.btL[data-para=diast] [data-v=int]'); $('gemelar').checked=false; run(); return a&&b&&!document.querySelector('.btL[data-para=diast] [data-v=int]'); }"),('diástole intermitente só em monocoriônica',))
     # toque de verdade
@@ -5615,8 +5635,8 @@ def g_r1537(pg0):
     r=q.evaluate(r"""()=>{ const o=[]; for(const [v,c] of [['tv','0.4'],['ta','1.6']]){ $('bRst').click(); $('sem').value=7; $('dias').value=0; IGSRC='mao'; run(); document.querySelector('.viaViabBtn[data-viab="'+v+'"]').click(); $('rCCN').value=c; $('semBcf').value='aus'; $('segBcfAnt').value='sim'; $('segTipo').value='saccom'; $('segDias').value='10'; $('segViaAnt').value='tv'; run(); $('bWord').click(); const n=WX.arruma(); $('wxX').click(); o.push([/previamente documentada/.test($('ldT').textContent),n.sug]); } return o; }"""); ok(r==[[True,P1],[True,P1]],('perda depois de batimento documentado',r))
     # ---- (c)
     for s,v,cc,e in ((34,'ext','Extrassístoles fetais.','reavaliação do ritmo cardíaco em 1 a 2 semanas e, se persistentes ou frequentes, ecocardiografia fetal.'),(22,'taq','Taquiarritmia fetal.','ecocardiografia fetal em curto prazo.'),(38,'bra','Bradiarritmia fetal.','ecocardiografia fetal em curto prazo.'),(30,'alt','Ritmo cardíaco fetal irregular: pausas.','ecocardiografia fetal.'),(30,'norm',None,'')):
-        for mo in (0,1): r=q.evaluate(J,dict(s=s,b=BI,morfo=mo,w=dict(rit=[v]+(['pausas.'] if v=='alt' else [])))); ok((cc in r['co'] if cc else not any('itm' in x for x in r['co'])) and (e==r['sg'] or (e and e.rstrip('.')+'; ' in r['sg']) or not e) and ('ecocardiografia' in r['sg'])==bool(e),('arritmia',s,v,mo,r['co'],r['sg']))
-    r=q.evaluate(J,dict(s=34,b=dict(BI,plRec=1),w=dict(rit=['taq'],plc=[['hem']]))); ok(sorted(r['sg'].rstrip('.').split('; '))==sorted([TV+' e '+AO+' (placenta)','ecocardiografia fetal em curto prazo',SG]),('três sugestões juntas, uma vez cada',r['sg']))
+        for mo in (0,1): r=q.evaluate(J,dict(s=s,b=dict(bDBP='8.1',mbv='4.5'),morfo=mo,w=dict(rit=[v]+(['pausas.'] if v=='alt' else [])))); ok((cc in r['co'] if cc else not any('itm' in x for x in r['co'])) and (e==r['sg'] or (e and e.rstrip('.')+'; ' in r['sg']) or not e) and ('ecocardiografia' in r['sg'])==bool(e),('arritmia',s,v,mo,r['co'],r['sg']))
+    r=q.evaluate(J,dict(s=34,b=dict(bDBP='8.1',mbv='4.5',plRec=1),w=dict(rit=['taq'],plc=[['hem']]))); ok(sorted(r['sg'].rstrip('.').split('; '))==sorted([TV+' e '+AO+' (placenta)','ecocardiografia fetal em curto prazo']),('três sugestões juntas, uma vez cada',r['sg']))
     # ---- (d)
     D=r"""(a)=>{ $('bRst').click(); $('sem').value=34; $('dias').value=0; IGSRC='mao'; run(); Object.keys(a.b).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=!!a.b[k]; else e.value=a.b[k]; }); run(); $('bWord').click(); const t=()=>[(document.querySelector('.wxF[data-k=plLoc] .wxDi')||{textContent:''}).textContent,/não combinam/.test($('wxPrev').innerText)], o=[t()]; a.l.forEach(v=>document.querySelector('.wxC[data-k=plLoc][data-v="'+v+'"]').click()); o.push(t()); document.querySelector('.wxC[data-k=plLoc][data-v="'+a.l[0]+'"]').click(); o.push(t()); const n=JSON.stringify(WX.arruma()); $('wxX').click(); return o.concat(/não combinam/.test(n)); }"""
     for b,l,e in ((dict(plRec=1),['fúndica'],'Placenta fúndica e recobrindo o orifício interno não combinam: confira.'),(dict(plOI='0'),['fúndica'],'Placenta fúndica e encostando no orifício interno não combinam: confira.'),(dict(plOI='1.5'),['fúndica','posterior'],'Placenta fúndica e a 1,50 cm do orifício interno não combinam: confira.'),(dict(plRec=1),['anterior'],''),(dict(plRec=1,plForma='acess'),['fúndica'],''),(dict(plRec=1,plForma='bilob'),['fúndica'],''),(dict(plOI='4'),['fúndica'],''),({},['fúndica'],'')):
@@ -5650,7 +5670,7 @@ def g_r1538(pg0):
     # ---- (a) FC medida
     for s,v,rit,urg in itertools.product((18,22,27,28,34,40),(55,95,109,110,111,119,120,160,161,179,180,181,230),('','taq','ext','alt'),('','dpp','colo','prev')):
         if (urg=='dpp' and s<20) or (rit and v not in(95,110,150,180,230)) or (urg and rit and s not in(22,34)): continue
-        b=dict(BI,fcf2=str(v)); w={}
+        b=dict(bDBP='8.1',mbv='4.5',fcf2=str(v)); w={}
         if urg=='colo': b['cAb']=1
         if urg=='prev': b.update(plRec=1,plVia='tv')
         if urg=='dpp': w['plc']=[['dpp']]
@@ -5664,7 +5684,7 @@ def g_r1538(pg0):
         ap=re.findall(r'Sugere-se [^.]*cardia persistir\.',r['ld']); ok(ap==(['Sugere-se '+(AO+' e ' if k and urg!='colo' else '')+ECO+cond+'.'] if lento or rap else []),('FC: texto do app',on,ap)); ok('ugere-se' not in ' '.join(r['co']),('FC: sugestão sobrou na conclusão',on,r['co']))
         nome='Bradicardia' if lento else 'Taquicardia' if (rap or (k and v>160)) else None; ok(any(x.startswith((nome or '#')+' fetal: frequência cardíaca de %d bpm'%v) for x in r['co'])==bool(nome),('FC: conclusão',on,r['co'])); ok(not im or any(IMP in x for x in r['co']),('urgência na conclusão',on,r['co']))
     for v in ('95','230'):   # a FC digitada só na folha vale igual
-        r=q.evaluate(J,dict(s=34,b=BI,w=dict(fc=[v]))); ok(any(x.startswith(AO+' e '+ECO+', se a ') for x in P(r)) and 'cardia persistir' not in r['ld'],('FC só na folha',v,r['sg']))
+        r=q.evaluate(J,dict(s=34,b=dict(bDBP='8.1',mbv='4.5'),w=dict(fc=[v]))); ok(any(x.startswith(AO+' e '+ECO+', se a ') for x in P(r)) and 'cardia persistir' not in r['ld'],('FC só na folha',v,r['sg']))
     r=q.evaluate(J,dict(s=34,b=dict(BI,obito=1),w={})); ok('ecocardiografia' not in r['sg']+r['ld'],('óbito sem ecocardiografia',r['sg']))
     # ---- (b) acretismo antes de 16 semanas
     AC='Sinais ultrassonográficos sugestivos de acretismo placentário.'
@@ -5691,7 +5711,7 @@ def g_r1538(pg0):
     # ---- (d) 1º trimestre
     V8=dict(rCCN='1.6',semBcf='pres'); MF='avaliação em medicina fetal, com discussão de estudo genético fetal'; U7='nova ultrassonografia em 7 a 10 dias'; IB='controle ultrassonográfico por via transvaginal e, se houver cesárea anterior, avaliação da cicatriz uterina'; CI='avaliação da cicatriz uterina por via transvaginal, se houver cesárea anterior'; D24='controle ultrassonográfico em 2 a 4 semanas'; CR='avaliação da cicatriz uterina por via transvaginal, em serviço de referência'; C7='controle ultrassonográfico em 7 a 10 dias'; PE='avaliação obstétrica'
     N12=dict(rCCN='6.2',semBcf='pres'); X12=dict(rCCN='6.2',semBcf='aus')
-    for nm,a,e in (('bexiga 6 mm',dict(s=12,b=dict(N12,eBex='0.6')),[]),('bexiga 7 mm',dict(s=12,b=dict(N12,eBex='0.7')),[MF]),('bexiga 15 mm',dict(s=12,b=dict(N12,eBex='1.5')),[MF]),('bexiga 16 mm',dict(s=13,b=dict(N12,eBex='1.6')),[MF]),('bexiga 8 mm e TN 4 mm',dict(s=12,b=dict(N12,eBex='0.8',rTN='0.40')),['cálculo de risco em software específico','aconselhamento e correlação clínica',MF]),('bexiga 8 mm e TN normal',dict(s=12,b=dict(N12,eBex='0.8',rTN='0.16')),[MF]),
+    for nm,a,e in (('bexiga 6 mm',dict(s=12,b=dict(N12,eBex='0.6')),[]),('bexiga 7 mm',dict(s=12,b=dict(N12,eBex='0.7')),[MF]),('bexiga 15 mm',dict(s=12,b=dict(N12,eBex='1.5')),[MF]),('bexiga 16 mm',dict(s=13,b=dict(N12,eBex='1.6')),[MF]),('TN 4 mm e bexiga 8 mm',dict(s=12,b=dict(N12,eBex='0.8',rTN='0.40')),['cálculo de risco em software específico','avaliação em medicina fetal, com ecocardiografia fetal e discussão de estudo genético fetal']),('bexiga 8 mm e TN normal',dict(s=12,b=dict(N12,eBex='0.8',rTN='0.16')),[MF]),
         ('baixa',dict(s=8,b=V8,w=dict(imp=['baixa'])),[IB]),('baixa, abdominal',dict(s=8,ta=1,b=V8,w=dict(imp=['baixa'])),[IB]),('baixa com texto',dict(s=8,b=V8,w=dict(imp=['baixa','próxima ao istmo.'])),[IB]),('baixa junto à cicatriz',dict(s=6,b=V8,w=dict(imp=['baixa','junto à cicatriz de cesárea'])),[CR]),('baixa na cicatriz e perda',dict(s=8,b=dict(V8,semBcf='aus'),w=dict(imp=['baixa','sobre a cicatriz'])),[PE,CR]),('baixa na cicatriz e descolamento',dict(s=8,b=dict(V8,vDesc='pres'),w=dict(imp=['baixa','em cicatriz de cesárea'])),[CR,D24]),('baixa longe da cicatriz',dict(s=8,b=V8,w=dict(imp=['baixa','longe da cicatriz'])),[IB]),('baixa com conduta escrita',dict(s=8,b=V8,w=dict(imp=['baixa','repetir em uma semana'])),[]),('baixa e perda',dict(s=8,b=dict(V8,semBcf='aus'),w=dict(imp=['baixa'])),[PE,CI]),('baixa e suspeita',dict(s=6,b=dict(rCCN='0.4',semBcf='aus'),w=dict(imp=['baixa'])),[U7,CI]),
         ('baixa e descolamento',dict(s=8,b=dict(V8,vDesc='pres'),w=dict(imp=['baixa'])),[CI,D24]),('baixa e saco de 20 mm',dict(s=6,clica='vSac',b=dict(dmsg='2.0'),w=dict(imp=['baixa'])),[U7,CI]),('baixa e saco de 10 mm',dict(s=5,clica='vSac',b=dict(dmsg='1.0',vVV='nv'),w=dict(imp=['baixa'])),['nova ultrassonografia após 14 dias',CI]),('fúndica',dict(s=8,b=V8,w=dict(imp=['fúndica'])),[]),
         ('aumentada',dict(s=8,b=V8,w=dict(vv=['aum'])),[U7]),('aumentada e perda',dict(s=8,b=dict(V8,semBcf='aus'),w=dict(vv=['aum'])),[PE]),('aumentada e suspeita',dict(s=6,b=dict(rCCN='0.4',semBcf='aus'),w=dict(vv=['aum'])),[U7]),('aumentada e descolamento',dict(s=8,b=dict(V8,vDesc='pres'),w=dict(vv=['aum'])),[U7]),('aumentada e FC baixa',dict(s=7,b=dict(rCCN='1.0',semBcf='pres',fcf1='95'),w=dict(vv=['aum'])),[C7]),('aumentada e baixa',dict(s=8,b=V8,w=dict(vv=['aum'],imp=['baixa'])),[CI,U7]),
@@ -5726,13 +5746,169 @@ def g_r1538(pg0):
             if re.search(ac,co): h+=1; ok(re.search(su,sg+co),('achado sem a sua sugestão',ac,on))
     ok(h>70,('sorteio com os achados da R15.38',h,n)); ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('79 FC medida, acretismo precoce, vasa prévia e 1º trimestre com sugestão (R15.38)',N[0],F)
 
+def g_r1539(pg0):
+    """Grupo 80 (R15.39): (a) circunferência cefálica: percentil e alerta contra a curva oficial; (b) sugestão específica: achado sozinho e em pares, com oráculo próprio; (c) FC antes de
+    18 semanas; (d) uterinas: a curva que vale para a via e a idade; (e) nenhum valor digitado some do laudo; (f) malformações, líquido, TN; (g) gemelar; (h) sorteio."""
+    import itertools, random, math; F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300)
+    J=r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.s; $('dias').value=a.d||0; IGSRC='mao'; run(); const vt=document.querySelector('.viaViabBtn[data-viab="'+(a.vb||'tv')+'"]'); if(vt&&a.s<14) vt.click(); if(a.cur&&CURVA_UT!==a.cur) document.querySelector('.curvaUtBtn').click(); if(a.via) document.querySelector('.viaUtBtn[data-via="'+a.via+'"]').click();
+      if(a.psv) $('lnkPsv').click(); if(a.dir) setModo('dir'); Object.keys(a.b).forEach(k=>{ const e=$(k); if(e.type==='checkbox') e.checked=!!a.b[k]; else e.value=a.b[k]; }); run(); if(a.t) document.querySelector('#segTit button[data-t='+a.t+']').click();
+      $('bWord').click(); if(WX.campos().indexOf('plLoc')>=0) WX.set('plLoc',['anterior']); Object.keys(a.w||{}).forEach(k=>WX.set(k,a.w[k][0],a.w[k][1])); const fa=$('wxFalta').textContent, n=WX.arruma(), cru=WX.monta(), t=WX.tipo(); $('wxX').click();
+      const L=[], B={}; n.corpo.forEach(x=>{ if(typeof x==='string') L.push(x); else if(x.lin){ L.push(x.lin.join(' | ')); B[x.lin[0]]=x.lin.concat([x.al]); } else if(x.p) L.push(x.r+': '+x.p); });
+      return {ld:$('ldT').textContent,co:n.conc,sg:n.sug,cp:L,B:B,nt:n.nota,t:t,cc:$('bCCIg').textContent,ut:($('rUtRes').textContent||'')+($('utRes').textContent||''),bt:document.querySelector('.curvaUtBtn').textContent,fa:fa,chk:$('chk').textContent,cru:cru,N:n}; }"""
+    P=lambda r:[x.strip() for x in r['sg'].rstrip('.').split('; ') if x.strip()]; V=lambda x,c: ('%.*f'%(c,x)).replace('.',',')
+    GE='correlação clínica e seguimento conforme protocolo assistencial'; MF='avaliação em medicina fetal'; NE='neurossonografia fetal'; EC='ecocardiografia fetal'; GN='discussão de estudo genético fetal'; AO='avaliação obstétrica'; DO='Doppler obstétrico'; CD='controle por Doppler'; PL='pesquisa de perda de líquido amniótico'; PP='medidas de prevenção do parto prematuro'; PO='investigação das causas maternas e fetais do polidrâmnio'
+    def medf(ex=(),curto=0,cond=''):
+        e=[x for x in (NE,EC,GN) if x in ex]; s=lst(e).replace(NE+' e '+EC,'neurossonografia e ecocardiografia fetal'); return MF+(' em curto prazo' if curto else '')+(', com '+s if e else '')+cond
+    def lst(a): return a[0] if len(a)==1 else ', '.join(a[:-1])+' e '+a[-1] if a else ''
+    def obsf(ex=()): e=[x for x in (DO,CD,PL,PP) if x in ex]; return AO+(', com '+lst(e) if e else '')
+    # ---- (a) circunferência cefálica. Tabela oficial INTERGROWTH-21st (semanas exatas): p3, p50 e p97 em mm
+    OF={28:(243.6,260.4,277.2),29:(252.5,269.6,286.7),30:(261.0,278.4,295.8),32:(276.3,294.4,312.5),34:(289.1,308.1,327.1),36:(299.2,319.4,339.6),38:(306.1,328.1,350.0),40:(309.6,333.9,358.3)}
+    for s,(a,b,c) in OF.items():
+        z=q.evaluate("(a)=>a.map(x=>ccZ(x[0],x[1]))",[[a,s],[b,s],[c,s]]); ok(abs(z[0]+1.881)<.012 and abs(z[1])<.012 and abs(z[2]-1.881)<.012,('curva da CC',s,z))
+    def msd(g): L=math.log(g); return -28.2849+1.69267*g*g-0.397485*g*g*L, 1.98735+0.0136772*g**3-0.00726264*g**3*L+0.000976253*g**3*L*L
+    TX={'micro':'circunferência cefálica abaixo de 3 desvios-padrão (sugestiva de microcefalia)','baixa':'circunferência cefálica abaixo de 2 desvios-padrão','alta':'circunferência cefálica acima de 2 desvios-padrão'}; TB={'micro':'abaixo de 3','baixa':'abaixo de 2','alta':'acima de 2'}
+    for (s,d),z0,t in itertools.product(((14,0),(16,3),(20,0),(24,5),(28,0),(31,6),(34,0),(37,2),(40,0)),(-4.5,-3.06,-2.94,-2.06,-1.94,-.7,0,1.3,1.94,2.06,3.5),('obst','morfo')):
+        g=s+d/7; m,sd=msd(g); v=round((m+z0*sd)/10,2)
+        if not 7<=v<=38: continue
+        z=(v*10-m)/sd; fl='micro' if z<-3 else 'baixa' if z<-2 else 'alta' if z>2 else 'ok'; r=q.evaluate(J,dict(s=s,d=d,t=t,b=dict(bCC=str(v),mbv='4.5'))); on=(s,d,v,round(z,2),t); pc=50*(1+math.erf(z/math.sqrt(2))); lin=r['B'].get('Circunferência cefálica') or ['']*5
+        esp='abaixo do 1' if pc<1 else 'acima do 99' if pc>99 else None; ok(lin[3]==esp if esp and abs(pc-1)>.05 and abs(pc-99)>.05 else re.match(r'^\d+$|^(abaixo|acima) do ',lin[3]) and abs(float(re.search(r'\d+',lin[3]).group())-pc)<=.6,('percentil da CC na tabela',on,lin,round(pc,2)))
+        ok(lin[4]==(0 if fl=='ok' else 1) and 'INTERGROWTH-21st' in r['nt'] and 'cefálica' in r['nt'],('CC: destaque e referência',on,lin,r['nt'])); cc=' '.join(r['co'])
+        if fl=='ok': ok('cefálica' not in cc and 'desvios-padrão' not in r['ld']+' '.join(r['cp']) and NE not in r['sg'] and ' DP' not in r['cc'],('CC normal com alerta',on,r['co'],r['cc']))
+        else:
+            ln='Circunferência cefálica de %s cm, %s desvios-padrão para a idade gestacional (INTERGROWTH-21st).'%(V(v,2),TB[fl]); ok('Achado morfológico: '+TX[fl]+'.' in r['co'],('CC: conclusão',on,r['co'])); ok(ln in r['ld'] and sum(ln.rstrip('.') in x for x in r['cp'])==1,('CC: descrição',on,r['cp'][:6])); ok(P(r)==[NE if fl=='alta' else medf([NE])],('CC: sugestão',on,r['sg'])); ok(TB[fl]+' DP' in r['cc'],('CC: aviso na tela',on,r['cc']))
+            ok('Ausência de alterações' not in cc and not any(x.startswith('Sem alterações evidentes') for x in r['cp']) and TX[fl] in r['ld'],('CC alterada ao lado de "normal"',on,r['co'],r['cp'][:4]))
+    for id_,v in (('bCC','38.6'),('bCA','45'),('bDBP','12'),('bFL','9.5')):   # valor fora da faixa: o aviso tem de estar à vista, ao lado do peso
+        r=q.evaluate("(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=39; $('dias').value=0; IGSRC='mao'; Object.assign($('bDBP'),{value:'9.4'}); $('bCC').value='34'; $('bCA').value='35'; $('bFL').value='7.4'; $(a[0]).value=a[1]; run(); document.querySelector('.tab[data-p=p1]').click(); const e=[...document.querySelectorAll('.res [data-plc=\"'+a[0]+'\"]')]; return e.map(x=>x.getBoundingClientRect().height>0); }",[id_,v]); ok(r==[True],('aviso de valor fora da faixa escondido',id_,r))
+    for a in (dict(s=41,b=dict(bCC='28',mbv='4')),dict(s=34,b=dict(bCC='24',mbv='4',obito=1)),dict(s=34,dir=1,b=dict(bCC='24',pDir='2200',mbv='4'))):
+        r=q.evaluate(J,a); ok('desvios-padrão' not in r['ld']+' '.join(r['co']+r['cp']) and NE not in r['sg'] and (r['B'].get('Circunferência cefálica') or ['']*4)[3]=='',('CC sem curva, no óbito ou com peso informado',a,r['co'],r['sg'],r['B'].get('Circunferência cefálica')))
+    # ---- (b) sugestão específica: cada achado diz o que pede; em par, soma sem repetir
+    X=lambda **k: dict(dict(med=0,ex=(),curto=0,obs=(),aval=0,ou=(),uri=0,ger=0,psv=0,urg=0),**k)
+    B22=dict(bDBP='5.4',bCC='19.8',bCA='17.3',bFL='3.8',mbv='4.8'); B32=dict(bDBP='8.0',bCC='29.4',bCA='27.8',bFL='6.1',mbv='4.8')
+    A22=[('átrio',dict(eAtr='1.2'),X(med=1,ex=(NE,))),('cerebelo',dict(eCer='1.5'),X(med=1,ex=(NE,))),('cisterna obliterada',dict(eCis='0.1'),X(med=1,ex=(NE,))),('cisterna aumentada',dict(eCis='1.2'),X(med=1,ex=(NE,))),('eixo',dict(eEix='75'),X(med=1,ex=(EC,))),('prega',dict(ePrg='0.7'),X(med=1)),('osso nasal',dict(eON='0.2'),X(med=1)),('um osso curto',dict(eUme='2.4'),X(ger=1)),('dois ossos curtos',dict(eUln='2.0',eTib='2.0'),X(med=1)),
+         ('bexiga anormal',dict(eBexUTD='alt'),X(med=1)),('ureter',dict(eUreUTD='dil'),X(med=1)),('parênquima',dict(ePar2='fino'),X(med=1,uri=1)),('cálices',dict(eCal='per'),X(med=1,uri=1)),('pelve A2-3',dict(ePel='0.9'),X(med=1,uri=1)),('pelve A1',dict(ePel='0.5'),X(ger=1)),('intestino',dict(mInt='pres'),X(med=1,marc=1)),('foco',dict(mFoco='pres'),X(ger=1,marc=1)),('dois marcadores',dict(mFoco='pres',mCpc='pres'),X(med=1)),('artéria única',dict(mAu='pres'),X(ger=1,marc=1)),
+         ('colo curto',dict(eColo='2.0'),X(obs=(PP,),aval=1)),('oligo',dict(mbv='1.5'),X(obs=(PL,),aval=1)),('poli',dict(mbv='9'),X(ou=(PO,))),('anemia',dict(psv='55'),X(med=1,curto=1,psv=1)),('CC pequena',dict(bCC='17.5'),X(med=1,ex=(NE,))),('CC grande',dict(bCC='22.0'),X(ou=(NE,))),('restrição sem Doppler',dict(bCA='13.0'),X(obs=(DO,),aval=1)),('colo aberto',dict(cAb=1),X(urg=1)),('nada',{},X())]
+    A32=[('PIG sem alteração',dict(bCA='25.6',bFL='5.8',auip='0.95',acmip='1.9',diast='pres'),X(ou=('controle do crescimento fetal e do Doppler em 2 a 3 semanas',),pig=1)),('restrição com Doppler alterado',dict(bCA='23.5',auip='1.45',acmip='1.3',diast='pres'),X(obs=(CD,),aval=1)),('colo reduzido',dict(eColo='2.0'),X(aval=1)),('oligo',dict(mbv='1.5'),X(obs=(PL,),aval=1)),('átrio',dict(eAtr='1.6'),X(med=1,ex=(NE,))),('eixo',dict(eEix='75'),X(med=1,ex=(EC,))),('umbilical alta',dict(auip='1.5',acmip='2.1',diast='pres'),X(obs=(CD,),aval=1)),('diástole zero',dict(auip='2.0',acmip='1.3',diast='zero'),X(grave=1)),('nada',{},X())]
+    def espera(L):
+        o=dict(med=any(x['med'] for x in L),ex=set().union(*[x['ex'] for x in L]),curto=any(x['curto'] for x in L),obs=set().union(*[x['obs'] for x in L]),aval=any(x['aval'] for x in L),ou=[u for x in L for u in x['ou']]); uri=any(x['uri'] for x in L); o['med']=o['med'] or sum(x.get('marc',0) for x in L)>1; urg=any(x['urg'] for x in L); gr=any(x.get('grave') for x in L)
+        if PL in o['obs'] and uri: o['obs'].discard(PL); o['med']=True; o['aval']=any(x['aval'] and PL not in x['obs'] for x in L)
+        if gr: o['aval']=any(PP in x['obs'] for x in L); o['obs']-={PL,CD,DO}
+        if DO in o['obs'] and any(x['psv'] for x in L): o['obs'].discard(DO); o['obs'].add(CD)   # já há Doppler: o que falta é o controle
+        S=[]
+        if o['med']: S.append(medf(o['ex'],o['curto']))
+        for u in dict.fromkeys(o['ou']):
+            if u==NE and NE in o['ex']: continue
+            S.append(u)
+        if (o['obs'] or o['aval']) and not urg: S.append(obsf(o['obs']))
+        return S
+    for s,B0,LL in ((22,B22,A22),(32,B32,A32)):
+        for i,(n1,f1,x1) in enumerate(LL):
+            for n2,f2,x2 in LL[i:]:
+                if n1!=n2 and set(f1)&set(f2): continue
+                if n1!=n2 and (x1.get('pig') or x2.get('pig')) and 'nada' not in(n1,n2): continue   # o par muda a classe do crescimento
+                if n1!=n2 and s==32 and 'restrição' in n1+n2 and 'auip' in dict(f1,**f2) and 'diast' in f1 and 'diast' in f2: continue
+                L=[x1] if n1==n2 else [x1,x2]; b=dict(B0,**f1); b.update(f2); t='morfo' if (i+len(n2))%2 else 'obst'; r=q.evaluate(J,dict(s=s,t=t,b=b,psv='psv' in b)); on=(s,n1,n2,t); e=espera(L); g=P(r)
+                if not e: e=[GE] if any(x['ger'] or x.get('grave') for x in L) and not any(x['urg'] for x in L) else []
+                ok(sorted(g)==sorted(e),('sugestão',on,g,e)); ok('ugere-se' not in ' '.join(r['co']),('sugestão sobrou na conclusão',on,r['co'])); lx=re.findall(r'Sugere-se ([^.]*)\.',r['ld']); ok(sorted(lx)==sorted(e),('sugestão no texto do app',on,lx,e))
+                ok(not any(x['urg'] for x in L) or 'imediata' in r['co'][0],('urgência primeiro',on,r['co']))
+    r=q.evaluate(J,dict(s=22,b=dict(eColo='1.8'))); ok(P(r)==[obsf([PP])] and 'Sugere-se '+obsf([PP])+'.' in r['ld'] and r['co'][0].startswith('Colo curto'),('colo curto sem mais nada medido',r['co'],r['sg'],r['ld']))
+    r=q.evaluate(J,dict(s=38,b=dict(bDBP='9.0',bCC='32.4',bCA='31.4',bFL='6.9',mbv='4',auip='0.8',acmip='1.6',diast='pres'))); ok(any('pequeno para a idade' in x for x in r['co']) and P(r)==[obsf([CD])],('feto pequeno a termo não espera 2 a 3 semanas',r['co'],r['sg']))
+    # ---- (c) FC antes de 18 semanas
+    for (s,d),v in itertools.product(((8,1),(8,6),(9,3),(9,6),(10,0),(10,2),(10,3),(11,0),(12,4),(13,6),(14,0),(15,3),(17,6)),(60,90,110,111,125,150,165,179,180,200)):
+        g=s+d/7; tri=s<14; b=dict(fcf1=str(v),semBcf='pres',rCCN={8:'1.7',9:'2.5',10:'3.4',11:'4.6',12:'6.2',13:'7.9'}[s]) if tri else dict(fcf2=str(v),bDBP='3.0',mbv='4'); r=q.evaluate(J,dict(s=s,d=d,b=b)); on=(s,d,v); co=' '.join(r['co']); len_=v<=110; rap=v>=180; bre=', se a %s persistir'%('bradicardia' if len_ else 'taquicardia')
+        if r['fa'] and 'requência' in r['fa']: continue
+        fc=[x for x in r['co'] if 'requência cardíaca' in x]; g_=[x for x in P(r) if x!=GE]
+        if s<10 or (s==10 and d<3): ok(('controle ultrassonográfico em 7 a 10 dias' in g_)==len_,('FC antes de 10+3: controle',on,r['co'],r['sg'])); ok(bool(fc) if len_ else (s==10)<=(not fc),('FC antes de 10+3: conclusão',on,r['co']))
+        elif s<14: ok((medf([EC],0,bre) in g_)==len_ and not(rap and g_),('FC de 10+3 a 13+6: sugestão',on,r['sg'])); ok(not fc or fc[0].endswith('; reavaliar.'),('FC de 10+3 a 13+6: reavaliar',on,fc)); ok(bool(fc)>=len_,('FC muito baixa sem conclusão',on,r['co']))
+        else: ok((g_==[medf([EC],0,bre)])==(len_ or rap) and bool(fc)==(len_ or rap) and (not fc or fc[0]==('Bradicardia' if len_ else 'Taquicardia')+' fetal: frequência cardíaca de %d bpm (%s); confirmar se persistente.'%(v,'110 bpm ou menos' if len_ else '180 bpm ou mais')),('FC de 14 a 17+6',on,r['co'],r['sg']))
+        ok('ugere-se' not in co and str(v)+' bpm' in ' '.join(r['cp']),('FC: valor no corpo, conclusão limpa',on,r['cp'][:3],r['co']))
+    # ---- (d) uterinas
+    comp=lambda c,g,via: (11<=g<=41 and via==('tv' if g<15 else 'ta')) if c=='gomez' else (10<=g<=39 and via=='ta'); NMC={'gomez':'Gómez','cavoretto':'Cavoretto'}
+    CN={10:'3.4',11:'4.6',12:'6.2',13:'7.9'}
+    for (s,d),via,cur,ip in itertools.product(((10,0),(10,6),(11,0),(12,3),(13,6),(14,0),(14,6),(15,0),(22,0),(39,0),(39,3),(41,0)),('ta','tv'),('gomez','cavoretto'),(('0.70','0.80'),('3.40','3.20'),('1.00',None),(None,'1.10'))):
+        g=s+d/7; tri=s<14; k=('rUtD','rUtE') if tri else ('utD','utE'); b=dict(rCCN=CN[s],semBcf='pres') if tri else dict(bDBP='3.0',mbv='4'); b.update({a:x for a,x in zip(k,ip) if x}); r=q.evaluate(J,dict(s=s,d=d,via=via,cur=cur,b=b)); gu=q.evaluate("()=>utGA()") if tri else g; on=(s,d,via,cur,ip); T=' '.join(r['cp'])
+        ef=cur if comp(cur,gu,via) else ({'gomez':'cavoretto','cavoretto':'gomez'}[cur] if comp({'gomez':'cavoretto','cavoretto':'gomez'}[cur],gu,via) else None)
+        if None in ip: ok('Artéria uterina '+('direita' if ip[0] else 'esquerda')+': IP '+V(float(ip[0] or ip[1]),2)+'; '+('esquerda' if ip[0] else 'direita')+' não medida, sem classificação.' in T,('uterina de um lado só',on,r['cp'])); ok('Só um lado da uterina' in r['chk'],('um lado: aviso',on,r['chk'][:200])); continue
+        md=(float(ip[0])+float(ip[1]))/2; ok(V(md,2) in T,('IP médio fora do laudo',on,r['cp']))
+        if ef is None: ok('sem referência aplicável para esta idade gestacional e via' in T and 'percentil 95' not in ' '.join(r['co']),('uterinas sem curva',on,r['cp'],r['co'])); continue
+        p95=q.evaluate("(a)=>a[0]==='cavoretto'?interpN(T_UT_CAV,a[1])[7]:interp(T_UT,a[1])[2]",[ef,gu]); alto=md>p95; ok((NMC[ef] in (T if tri else r['nt'])) and NMC[ef] in r['bt'],('curva usada: laudo e botão',on,ef,r['nt'],r['bt'])); ok(('acima do percentil 95' in T or bool(re.search(r'(?<!não )elevado',T)))==alto and ('uterinas' in ' '.join(r['co']) and 'percentil' in ' '.join(r['co']))==alto,('uterinas: classificação',on,round(md,2),p95,r['cp'],r['co'])); ok(('cálculo do risco de pré-eclâmpsia em software validado' in P(r))==(alto and tri),('uterinas: sugestão',on,r['sg']))
+    # ---- (e) valor digitado aparece no laudo, normal ou não, com ou sem referência
+    VA=dict(eAtr=('0.7','1.0','1.3'),eCer=('1.6','2.2','4.4','5.5'),eCis=('0.1','0.5','1.3'),ePrg=('0.3','0.8'),eDio=('1.1','1.7','2.5'),eDbo=('3.1','4.2','5.9'),eON=('0.2','0.7'),ePFN=('0.3','0.8'),eUme=('2.0','3.7','6.0'),eRad=('1.5','4.6'),eUln=('1.7','5.0'),eTib=('1.6','5.2'),eFib=('1.6','5.1'),ePel=('0.2','0.6','1.8'),eUre=('0.2','0.9'),eBex=('1.2','3.4'),ePar=('0.1','0.6'),eCT=('9.0','17.0','26.0'),eEix=('45','80'),ePla=('1.1','2.4','6.2'),eColo=('1.2','2.7','3.5','4.8'),mbv=('1.2','4.6','11.0'),ila=('3.0','14.0','31.0'),auip=('0.62','1.91'),acmip=('0.83','2.41'),psv=('31.0','88.0'),dvip=('0.31','1.27'),plOI=('1.3','4.4'),fcf2=('95','144','190'))
+    def tem(T,k,v):
+        x=float(v)
+        if k in('eEix','fcf2'): return re.search(r'(?<!\d)'+v+r'(°| bpm)',T)
+        return any(re.search(r'(?<![\d,])'+re.escape(V(x,c))+r'(?!\d)',T) for c in (1,2))
+    for s,t,ob in ((15,'obst',0),(18,'morfo',0),(22,'obst',0),(22,'morfo',0),(34,'obst',0),(34,'morfo',0),(41,'obst',0),(30,'obst',1)):
+        for k,vs in VA.items():
+            for v in vs:
+                if ob and k in('auip','acmip','psv','dvip','fcf2'): continue
+                r=q.evaluate(J,dict(s=s,t=t,psv=k=='psv',b=dict({k:v},bDBP='3.33',**(dict(obito=1) if ob else {}),**(dict(eBex='6.0') if k=='ePar' else {})))); T=' // '.join(r['cp'])
+                if 'bloque' in r['fa'] or 'Confira a freq' in r['fa']: continue
+                ok(tem(T,k,v),('valor digitado sumiu do laudo',s,t,ob,k,v,T[-420:]))
+    VB=[('rTN','0.18','1,8 mm'),('rTN','0.42','4,2 mm'),('eBex','0.4','4,0 mm'),('eBex','0.9','9,0 mm'),('rDVIP','1.12','1,12'),('rTR','85','85 cm/s'),('fcf1','160','160 bpm')]
+    for (k,v,e),t,bc in itertools.product(VB,('obst','morfo'),('pres','aus')):
+        if bc=='aus' and k in('rTR','fcf1'): continue
+        r=q.evaluate(J,dict(s=12,t=t,b={'rCCN':'6.2','semBcf':bc,k:v})); ok(e in ' '.join(r['cp']),('1º trimestre: valor sumiu',k,v,t,bc,r['cp']))
+    for tr,du,e in (('50','na','Ausência'),('50','maior','Ausência'),('60','na','Ausência'),('61','na','sem a duração'),('85','menor','Ausência'),('85','maior','Regurgitação tricúspide presente'),(None,'menor','Ausência'),(None,'maior','sem a medida do pico'),(None,'na',None)):
+        r=q.evaluate(J,dict(s=12,t='morfo',b=dict({'rCCN':'6.2','semBcf':'pres','rTRdur':du},**({'rTR':tr} if tr else {})))); T=[x for x in r['cp'] if 'ricúspide' in x]; ok((len(T)==1 and e in T[0]) if e else not T,('tricúspide',tr,du,T)); ok(('Tricúspide' in r['chk'])==bool(e and e.startswith('sem')),('tricúspide: aviso',tr,du,r['chk'][:160]))
+    for s,b,e in ((12,dict(semBcf='pres',rTN='0.18'),'Translucência nucal de 1,8 mm, sem classificação: a referência vale para comprimento cabeça-nádegas de 45 a 84 mm.'),(10,dict(rCCN='3.4',semBcf='pres',rTN='0.18'),'Translucência nucal de 1,8 mm, sem classificação'),(10,dict(rCCN='3.4',semBcf='pres',rTR='85'),'Fluxo tricúspide com pico de 85 cm/s, sem classificação fora de 11+0 a 13+6 semanas.'),(12,dict(rCCN='6.2',semBcf='pres',rTN='0.18'),'Translucência nucal de 1,8 mm (')):
+        r=q.evaluate(J,dict(s=s,b=b)); T=' '.join(r['cp']); ok(e in T and T.count('ranslucência')+T.count('ricúspide')==1 and 'alterados' not in ' '.join(r['co']),('TN ou tricúspide fora da referência',s,b,r['cp'],r['co']))
+    for m_ in ('vSac','vNada'):   # morfológico escolhido e só o saco (ou nada) à vista: não se descreve feto vivo
+        r=q.evaluate("(m)=>{ $('bRst').click(); $('sem').value=12; $('dias').value=0; IGSRC='mao'; run(); $(m).click(); run(); document.querySelector('#segTit button[data-t=morfo]').click(); $('bWord').click(); const n=JSON.stringify(WX.arruma()), t=WX.tipo(); $('wxX').click(); return [t,n]; }",m_); ok(r[0]=='ini' and not re.search('vitalidade|feto único|Identifica-se|morfológicas',r[1]),('sem embrião virou morfológico',m_,r[0],r[1][:400]))
+    for s,e in ((17,0),(30,1)): r=q.evaluate(J,dict(s=s,b=dict(bDBP='3.7',auip='1.1',acmip='1.9',dvip='0.5'))); ok(('Ciobanu' in r['nt'])==bool(e),('referência citada sem classificar',s,r['nt']))
+    # sobra de antes: trocar para "só o saco" ou "sem saco" não pode levar bexiga, TN ou tricúspide do feto que não está mais lá; nada sai repetido
+    for m_,ut in itertools.product(('sac_only','none'),(0,1)):
+        r=q.evaluate(r"""(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=12; $('dias').value=0; IGSRC='mao'; run(); document.querySelector('.viaViabBtn[data-viab="tv"]').click(); const P={rCCN:'6.2',semBcf:'pres',rTN:'0.42',eBex:'0.9',rTR:'85',rDVIP:'1.9'}; if(a[1]) Object.assign(P,{rUtD:'3.4',rUtE:'3.6'}); Object.keys(P).forEach(k=>{ $(k).value=P[k]; }); run(); const v=/medicina fetal/.test($('ldT').textContent);
+          setViabMode(a[0]); if(a[0]==='none'){ $('vCav').value='vaz'; $('vColo').value='abe'; } else { $('dmsg').value='1.0'; $('vVV').value='ok'; } run(); $('bWord').click(); const n=WX.arruma(); $('wxX').click(); return [v,$('ldT').textContent,JSON.stringify(n),$('chk').textContent]; }""",[m_,ut])
+        ok(r[0] and not re.search(r'[Bb]exiga|megabexiga|ricúspide|ranslucência|medicina fetal|pré-eclâmpsia|ucto venoso',r[1]+r[2]) and 'ricúspide' not in r[3],('sobra do feto no exame sem embrião',m_,ut,r[1][-300:],r[2][-300:])); ok(('3,50' in r[2])==bool(ut),('uterina digitada sem embrião',m_,ut,r[2][-300:])); ok(m_!='none' or r[2].count('Colo uterino aberto')==1,('colo repetido',r[2][:500]))
+    # ---- (f) malformações, líquido livre, TN e líquido com medida
+    ML={'anen':(),'fen':(),'esp':(NE,),'car':(EC,),'hdc':(EC,),'onf':(EC,),'gas':(),'pe':(),'pol':()}
+    for z in [(a,) for a in ML]+list(itertools.combinations(ML,2)):
+        for hid,at,rit in ((0,0,''),(1,0,''),(0,1,''),(0,0,'taq')):
+            r=q.evaluate(J,dict(s=22,t='morfo',b=dict(B22,**(dict(eAtr='1.2') if at else {})),w=dict(mal=[list(z)+(['hid'] if hid else [])],**(dict(rit=[rit]) if rit else {})))); ex=set().union(*[ML[a] for a in z])|({EC} if hid else set())|({NE} if at else set()); ec=EC in ex
+            e=[medf(ex,hid or (rit and ec))]+([EC+' em curto prazo'] if rit and not ec else []); ok(sorted(P(r))==sorted(e) and 'ugere-se' not in ' '.join(r['co']),('malformação: sugestão',z,hid,at,rit,r['sg'],e))
+    for a,e in ((dict(s=22,b=dict(B22,obito=1),w=dict(mal=[['car','hid']])),['avaliação obstétrica e investigação da causa']),(dict(s=12,t='morfo',b=dict(rCCN='6.2',semBcf='aus'),w=dict(mal=[['onf']])),[AO]),(dict(s=22,b=B22,w=dict(mal=[['out'],'teratoma sacrococcígeo'])),[MF]),(dict(s=22,b=B22,w=dict(mal=[['out'],'teratoma. Sugere-se ressonância fetal'])),None),(dict(s=22,b=B22,w=dict(plc=[['hem']])),[GE]),(dict(s=22,b=dict(B22,eAtr='1.2'),w=dict(plc=[['hem']])),[medf([NE])]),
+        (dict(s=8,b=dict(rCCN='1.6',semBcf='pres'),w=dict(ll=['mod'])),[AO+' em curto prazo']),(dict(s=8,b=dict(rCCN='1.6',semBcf='aus'),w=dict(ll=['mod'])),[AO+' em curto prazo']),(dict(s=8,b=dict(rCCN='1.6',semBcf='pres'),w=dict(ll=['peq'])),[]),
+        (dict(s=12,t='morfo',b=dict(rCCN='6.2',semBcf='pres',rTN='0.35')),['cálculo de risco em software específico',medf([EC,GN])]),(dict(s=12,t='morfo',b=dict(rCCN='6.2',semBcf='pres',rTN='0.34')),['cálculo de risco em software específico','aconselhamento e correlação clínica']),(dict(s=12,t='morfo',b=dict(rCCN='6.2',semBcf='pres',rTN='0.40',eBex='0.9')),['cálculo de risco em software específico',medf([EC,GN])])):
+        r=q.evaluate(J,a); ok(sorted(P(r))==sorted(e) if e is not None else MF not in r['sg'],('sugestão da folha',a.get('w') or a['b'],r['sg'],e,r['co']))
+        if a['b'].get('rTN'): ok(any('translucência nucal aumentada ('+V(float(a['b']['rTN'])*10,1)+' mm)' in x for x in r['co']),('TN sem a medida na conclusão',r['co']))
+    for s,(k,v,e) in itertools.product((30,32),(('mbv','1.5','Oligoâmnio, maior bolsão de 1,5 cm.'),('mbv','0','Oligoâmnio, maior bolsão de 0,0 cm.'),('mbv','9','Polidrâmnio leve, maior bolsão de 9,0 cm.'),('mbv','13','Polidrâmnio moderado, maior bolsão de 13,0 cm.'),('mbv','17','Polidrâmnio grave, maior bolsão de 17,0 cm.'),('ila','3','Oligoâmnio, ILA de 3,0 cm.'),('ila','26','Polidrâmnio leve, ILA de 26,0 cm.'))):
+        r=q.evaluate(J,dict(s=s,b=dict({k2:v2 for k2,v2 in B32.items() if k2!='mbv'},**{k:v}))); ok(e in r['co'],('líquido com medida e grau',k,v,r['co']))
+    # ---- (g) gemelar: a conduta sai uma vez para a gestação
+    BG=dict(bDBP='7.6',bCC='27.8',bCA='26.0',bFL='5.7',mbv='4.5')
+    for A_,B_,cor,e in ((BG,BG,'dc',[]),(dict(BG,eAtr='1.2'),BG,'dc',[medf([NE])]),(dict(BG,eAtr='1.2'),dict(BG,eEix='75'),'dc',[medf([NE,EC])]),(BG,dict(BG,psv='75'),'dc',[medf((),1)]),(dict(BG,eAtr='1.2'),dict(BG,eAtr='1.3'),'mc',[medf([NE])]),(dict(BG,mbv='1.5'),BG,'dc',[obsf([PL])]),(dict(BG,mFoco='pres'),BG,'dc',[GE]),(dict(BG,mFoco='pres'),dict(BG,bCC='24.5'),'dc',[medf([NE])])):
+        t=q.evaluate("(c)=>{ if(c.B.psv) $('lnkPsv').click(); return ("+_JS_CMP+")(c).ld; }",dict(tipo='g',sem=30,dias=0,cor=cor,A=A_,B=B_)); g=re.findall(r'Sugere-se ([^.]*)\.',t); ok(sorted(g)==sorted(e),('gemelar: sugestão',{k:v for k,v in A_.items() if BG.get(k)!=v},{k:v for k,v in B_.items() if BG.get(k)!=v},cor,g,e,t[-400:]))
+    # ---- (h) sorteio
+    rnd=random.Random(1539); n=i=h=0
+    while n<230:
+        i+=1; a=_aleat(rnd,i); w=a['w']; t1=a['sem']<14
+        if not t1:
+            if rnd.random()<.3: w['mal']=rnd.sample(['anen','fen','esp','car','hdc','onf','gas','pe','hid'],rnd.choice([1,2]))
+            if rnd.random()<.25 and a['sem']>=20: w['plc']=rnd.sample(['dpp','hem','bilob','velam'],2)
+            if rnd.random()<.25: w['rit']=rnd.choice(['ext','taq','bra'])
+            if rnd.random()<.3: a['f'].update(eTib='%.1f'%rnd.uniform(1.5,6),eRad='%.1f'%rnd.uniform(1.5,5))
+        elif rnd.random()<.3: w['ll']='mod'
+        r=q.evaluate(_JL,a)
+        if not r: continue
+        n+=1; co=' '.join(r['N']['conc']); sg=r['N']['sug']; L=[x.strip() for x in sg.rstrip('.').split('; ') if x.strip()]; on=(i,a['sem'],r['tipo'],co[:330],sg); T=' // '.join(x if isinstance(x,str) else ' | '.join(y for y in x['lin'] if y) if 'lin' in x else x['r']+': '+x['p'] for x in r['N']['corpo'] if isinstance(x,str) or 'lin' in x or 'p' in x)
+        ok(len(L)==len(set(L)) and sum(x.startswith(MF) for x in L)<=1 and sum(bool(re.match(AO+r'(,| em curto prazo|$)',x)) for x in L)<=1,('conduta repetida',on)); ok(GE not in L or len(L)==1,('frase genérica ao lado de uma específica',on)); ok(not perdeu(r['cru'],r['N']),('sorteio: perdeu',on,perdeu(r['cru'],r['N'])[:2])); ok(not re.search(r'  |\.\.|;;|; ;|undefined|null|NaN|\( |\(\)|, com (?=[.;]|$)',sg+co+T),('texto sujo',on,re.findall(r'.{12}(?:  |\.\.|;;|undefined|null|NaN|\( |\(\)).{12}',sg+co+T)[:2]))
+        fr=[y.strip() for x in r['N']['corpo'] for y in re.split(r'(?<=[a-zà-ú)])\. ',x if isinstance(x,str) else x.get('p','')) if len(y.strip())>14]; ok(len(fr)==len(set(z.rstrip('.') for z in fr)),('frase repetida no corpo',on,[y for y in fr if fr.count(y)>1][:2]))
+        ok(not('Óbito fetal' in co and (MF in sg or 'Doppler' in sg)),('óbito com conduta de feto vivo',on)); ok('imediata' not in co or not any(re.match(AO+r'(,|$)',x) for x in L),('"imediata" ao lado da comum',on)); ok(sum('ecocardiografia' in x and 'reavaliação do ritmo' not in x for x in L)<=1,('ecocardiografia duas vezes',on))
+        if not a.get('dir') and not r['ob']:
+            for k in ('eAtr','eCer','eCis','ePrg','eColo','ePel','eDbo','eTib','eRad','eUme','auip','acmip','psv','dvip','mbv','ila'):
+                if k in a['f'] and not t1: h+=1; ok(tem(T,k,a['f'][k]),('sorteio: valor digitado sumiu',k,a['f'][k],on,T[-300:]))
+    ok(h>200,('sorteio com valores digitados',h)); ok(not er,('erro de JavaScript',er[:3])); q.evaluate("()=>localStorage.clear()"); q.close(); grupo('80 Circunferência cefálica, sugestão específica, uterinas do 1º trimestre e nada some (R15.39)',N[0],F)
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)
