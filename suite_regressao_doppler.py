@@ -3561,11 +3561,15 @@ def compara(alvo,ref,webkit,N):
     G={}; decl=set(); declara=any(k_ in open(alvo,encoding='utf-8').read() and k_ not in open(ref,encoding='utf-8').read() for k_ in ('function plSug','function fcfSug'))
     n41='function semAutor' in open(alvo,encoding='utf-8').read() and 'function semAutor' not in open(ref,encoding='utf-8').read(); t41=0
     n39='function sugEspec' in open(alvo,encoding='utf-8').read() and 'function sugEspec' not in open(ref,encoding='utf-8').read(); tn=0
+    n43='function umaVez' in open(alvo,encoding='utf-8').read() and 'function umaVez' not in open(ref,encoding='utf-8').read(); t43=0
     for i,(a,z) in enumerate(zip(*R)):
         if n39 and 'igual ou acima de 3,5 mm' in a['ld']:   # TN de 3,5 mm ou mais: a sugestão mudou (declarada)
             tn+=1; a=dict(a,**{k_:a[k_].replace('Sugere-se aconselhamento e correlação clínica.','Sugere-se avaliação em medicina fetal, com ecocardiografia fetal e discussão de estudo genético fetal.') for k_ in ('ld','conc')})
         if n41 and a['ld']!=z['ld']:
             i_=a['ld'].find('CONCLUSÃO'); b_=a['ld'][:max(i_,0)]+_sa41(a['ld'][max(i_,0):]); t41+=b_!=a['ld']; a=dict(a,ld=b_,conc=_sa41(a['conc']))
+        if n43 and (a['ld']!=z['ld'] or a['conc']!=z['conc']):
+            i_=a['ld'].find('CONCLUSÃO'); b_=a['ld'][:max(i_,0)]+_uma43(a['ld'][max(i_,0):]); t43+=b_!=a['ld']; a=dict(a,ld=b_,conc=_uma43(a['conc']))
+            if re.sub(r'\.\s*Sugere','. Sugere',nv(a['conc']))==re.sub(r'\.\s*Sugere','. Sugere',nv(z['conc'])): a=dict(a,conc=z['conc'])   # o cartão perde a quebra de linha no textContent; o texto do laudo (ld) é comparado inteiro
         if a['ld']!=z['ld'] and a['ld'].split('\n',1)[1:]==z['ld'].split('\n',1)[1:]:   # só a 1ª linha (título e IG)
             G.setdefault('laudo: só o título (1ª linha)',[]).append((i,casos[i]['tipo'],a['ld'].split('\n')[0][:90],z['ld'].split('\n')[0][:90])); a=dict(a,ld=z['ld'])
         for k,nome in (('ld','laudo (além do título)'),('conc','conclusão'),('chk','avisos do Confira'),('est','faixa do topo')):
@@ -3576,6 +3580,7 @@ def compara(alvo,ref,webkit,N):
         for k in sorted(set(a['st'])|set(z['st'])):
             if n39 and k in ('cc','trInc') and k not in a['st']: continue   # estado novo da R15.39
             if a['st'].get(k)!=z['st'].get(k): G.setdefault('estado ST.'+k,[]).append((i,casos[i]['tipo']))
+    if t43: print('  (sugestão repetida que saiu da conclusão, declarada na R15.43, em %d exames)'%t43)
     if t41: print('  (autor e ano fora da conclusão, em %d exames)'%t41)
     if tn: print('  (sugestão nova na translucência nucal de 3,5 mm ou mais, em %d exames)'%tn)
     if ER[1]: G['erros de JavaScript na versão nova']=[tuple(ER[1][:3])]
@@ -5691,7 +5696,7 @@ def g_r1538(pg0):
         elif (lento or rap) and rit: esp=[ECO] if rit!='ext' else []   # com descolamento a FC não acrescenta exame, mas o ritmo marcado sim, e com FC muito alterada ele é em curto prazo
         else: esp={'taq':[ECO],'alt':['ecocardiografia fetal']}.get(rit,[])
         ok(eco==esp,('FC: ecocardiografia',on,esp)); quer=(k and (lento or rap) and not im) or (urg=='prev' and s>=28); ok((len(aval)==1)==bool(quer) and len(aval)<2,('FC: avaliação obstétrica uma vez, ou nenhuma ao lado de "imediata"',on,quer))
-        ap=re.findall(r'Sugere-se [^.]*cardia persistir\.',r['ld']); ok(ap==(['Sugere-se '+(AO+' e ' if k and urg!='colo' else '')+ECO+cond+'.'] if lento or rap else []),('FC: texto do app',on,ap)); ok('ugere-se' not in ' '.join(r['co']),('FC: sugestão sobrou na conclusão',on,r['co']))
+        ap=re.findall(r'Sugere-se [^.]*cardia persistir\.',r['ld']); ok(ap==(['Sugere-se '+(AO+' e ' if k and not urg else '')+ECO+cond+'.'] if lento or rap else []),('FC: texto do app',on,ap)); ok('ugere-se' not in ' '.join(r['co']),('FC: sugestão sobrou na conclusão',on,r['co'])); ok(not((lento or rap) and k) or AO in r['ld'],('FC: o pedido de avaliação obstétrica continua no texto',on,r['ld'][-400:]))
         nome='Bradicardia' if lento else 'Taquicardia' if (rap or (k and v>160)) else None; ok(any(x.startswith((nome or '#')+' fetal: frequência cardíaca de %d bpm'%v) for x in r['co'])==bool(nome),('FC: conclusão',on,r['co'])); ok(not im or any(IMP in x for x in r['co']),('urgência na conclusão',on,r['co']))
     for v in ('95','230'):   # a FC digitada só na folha vale igual
         r=q.evaluate(J,dict(s=34,b=dict(bDBP='8.1',mbv='4.5'),w=dict(fc=[v]))); ok(any(x.startswith(AO+' e '+ECO+', se a ') for x in P(r)) and 'cardia persistir' not in r['ld'],('FC só na folha',v,r['sg']))
@@ -6288,13 +6293,112 @@ def g_r1542(pg0):
     grupo('83 Curva do peso fetal em página extra, por botão',N[0],F)
 
 
+_MED43=r' ?Sugere-se avaliação em medicina fetal(?P<cp> em curto prazo)?(?:, com (?P<ex>(?:(?!, se a )[^.])+?))?(?P<cond>, se a (?:bradi|taqui)cardia persistir)?\.'
+_ECO43=r' Sugere-se (?P<o>avaliação obstétrica e )?ecocardiografia fetal em curto prazo, se a (?:bradi|taqui)cardia persistir\.'
+def _uma43(b):
+    """R15.43: refaz em Python, a partir do texto SEM a regra, como a conclusão tem de ficar (cada sugestão uma vez, a mais forte, com os pedidos somados)"""
+    if 'Óbito fetal' in b or 'óbito fetal' in b or 'sem atividade cardíaca' in b: return b
+    M=list(re.finditer(_MED43,b)); firme=[m for m in M if not m['cond']]; firme_eco=any('ecocardiografia' in (m['ex'] or '') for m in firme); cp=any(m['cp'] for m in M); obs=False
+    if firme_eco and re.search(_ECO43,b): obs=any(m['o'] for m in re.finditer(_ECO43,b)); b=re.sub(_ECO43,'',b); cp=True; obs=obs and 'avaliação obstétrica' not in b; mexe=True
+    else: mexe=len(M)>1
+    if firme and mexe:
+        ped=' '.join(m['ex'] or '' for m in M); L=[n for n,k in (('neurossonografia','neurossonografia'),('ecocardiografia fetal','ecocardiografia'),('discussão de estudo genético fetal','genético')) if k in ped]
+        if L and L[0]=='neurossonografia' and 'ecocardiografia fetal' not in L: L[0]='neurossonografia fetal'
+        t=(', '.join(L[:-1])+' e '+L[-1]) if len(L)>1 else ''.join(L); fr='Sugere-se avaliação em medicina fetal'+(' em curto prazo' if cp else '')+(', com '+t if t else '')+'.'+(' Sugere-se avaliação obstétrica.' if obs else '')
+        M=list(re.finditer(_MED43,b)); u=M[-1]; b=re.sub(_MED43,'',b[:u.start()])+(' ' if b[u.start()]==' ' else '')+fr+b[u.end():]
+    if re.search(r'medicina fetal[^.]*neurossonografia',b): b=re.sub(r' ?Sugere-se neurossonografia fetal\.','',b)
+    if 'avaliação obstétrica' in re.sub(_ECO43,'',b): b=b.replace('Sugere-se avaliação obstétrica e ecocardiografia fetal em curto prazo, se','Sugere-se ecocardiografia fetal em curto prazo, se')
+    forte=re.search(r'avaliação obstétrica (imediata|especializada)',b)
+    if forte: b=re.sub(r' ?Sugere-se avaliação obstétrica( em curto prazo)?'+('(, com [^.]+)?' if 'avaliação obstétrica imediata' in b else '')+r'\.','',b)
+    if forte or re.search(r'Sugere-se avaliação obstétrica( em curto prazo)?(, com [^.]+)?\.',b): b=b.replace('; sugere-se complementação por via transvaginal e avaliação obstétrica.','; sugere-se complementação por via transvaginal.').replace('; sugere-se avaliação obstétrica.','.')
+    return b
+def g_r1543(pg0):
+    """Grupo 84 (R15.43): a mesma sugestão não sai duas vezes na conclusão. (a) casos com a conclusão escrita por extenso, no texto da aba Laudo e no laudo completo; (b) exames aleatórios carregados de achados,
+    com e sem gêmeos: o texto é o de antes com a regra refeita aqui em Python, e nada além da frase repetida some; (c) pedidos diferentes ao mesmo serviço continuam os dois; (d) cada achado que pede uma conduta ainda a tem."""
+    import random; F=[]; N=[0]
+    def ok(c,m):
+        N[0]+=1
+        if not c: F.append(m)
+    q=pg0.context.browser.new_page(viewport={'width':440,'height':956}); er=[]; q.on('dialog',lambda d:d.accept()); q.on('pageerror',lambda e:er.append(str(e)[:160])); q.goto(pg0.url); q.wait_for_timeout(300); E=q.evaluate
+    ok(E("()=>typeof umaVez==='function'"),('regra existe',))
+    E(r"""()=>{ if(typeof umaVez!=='function') window.umaVez=function(T){return T;}; window.__uv=umaVez;
+      window.__p=(a)=>{ $('bRst').click(); setModo('bio'); $('sem').value=a.s; $('dias').value=a.d||0; IGSRC=a.src||(a.s<14?'ccn':'usant'); run(); if(CTX==='B') document.querySelector('.viaViabBtn[data-viab="tv"]').click();
+        const poe=(f)=>Object.keys(f).forEach(k=>{ const e=$(k); if(!e) return; if(e.type==='checkbox'){ e.checked=!!f[k]; e.dispatchEvent(new Event('change',{bubbles:true})); } else { e.value=f[k]; e.dispatchEvent(new Event('change',{bubbles:true})); } });
+        if(a.g){ $('gemelar').checked=true; $('gemelar').dispatchEvent(new Event('change',{bubbles:true})); poe(a.f); run(); const o=document.querySelector('#segFeto button:not(.on)'); o.click(); poe(a.g); run(); } else { poe(a.f); run(); } };
+      window.__t=()=>{ const t=$('ldT').textContent, i=t.search(/(^|\n)\n?CONCLUSÃO/); return [i<0?'':t.slice(i).trim(),$('ldConc').textContent,i<0?t:t.slice(0,i)]; };
+      window.__cru=()=>{ const f=umaVez; umaVez=function(T){return T;}; run(); const r=__t(); umaVez=f; run(); return r; };
+      window.__cp=()=>{ $('bWord').click(); if($('wxOv').className!=='teo on') return null; if(WX.campos().indexOf('plLoc')>=0) WX.set('plLoc',['anterior']); $('wxNome').value='Ana'; $('wxIdade').value='30'; $('wxGerar').click(); let r=null; if($('lvOv').className==='teo on'){ const D=WX.final(); r=[D.conc.join(' '),D.sug,D.conc]; $('lvX').click(); } for(let i=0;i<3&&$('wxOv').className!=='teo';i++) $('wxX').click(); return r; }; window.__cpc=()=>{ const f=umaVez; umaVez=function(T){return T;}; run(); const r=__cp(); umaVez=f; run(); return r; }; }""")
+    def lc(on,c):   # a regra é do texto do app: o laudo completo tem de sair igual com ela e sem ela, e sem item repetido (foi assim que a bradicardia chegou a sair duas vezes antes de publicar)
+        z=E('()=>__cpc()'); ok(c==z,('laudo completo muda com a regra',on,[x for x in (c or [0,0,[]])[2] if x not in (z or [0,0,[]])[2]],c and c[1],z and z[1])); ok(not c or len(c[2])==len(set(c[2])),('laudo completo com item repetido',on,c and c[2]))
+    B22=dict(bDBP='5.4',bCC='19.8',bCA='17.3',bFL='3.8',mbv='5'); B30=dict(bDBP='7.6',bCC='27.8',bCA='26.0',bFL='5.7',mbv='5'); MF='Sugere-se avaliação em medicina fetal'; NE='neurossonografia fetal'; EC='ecocardiografia fetal'; NEE='neurossonografia e ecocardiografia fetal'; PV='; sugere-se complementação por via transvaginal'; ESP='recomenda-se avaliação obstétrica especializada.'
+    # ---- (a) por extenso: o que tem de estar, uma vez, e o que não pode
+    CASOS=[('cabeça grande e espinha bífida',dict(s=22,f=dict(B22,bCC='23.5',mEsp='pres')),[MF+', com '+NE+'.'],['Sugere-se '+NE],'avaliação em medicina fetal, com '+NE+'.'),
+     ('só cabeça grande',dict(s=22,f=dict(B22,bCC='23.5')),['Sugere-se '+NE+'.'],[MF],None),
+     ('bradicardia e onfalocele, 22 sem',dict(s=22,f=dict(B22,fcf2='102',mOnf='pres')),[MF+' em curto prazo, com '+EC+'.'],['persistir.','avaliação obstétrica'],'avaliação em medicina fetal em curto prazo, com '+EC+'.'),
+     ('bradicardia e cardiopatia, 30 sem',dict(s=30,f=dict(B30,fcf2='100',mCar='pres')),[MF+' em curto prazo, com '+EC+'. Sugere-se avaliação obstétrica.'],['persistir.'],'avaliação em medicina fetal em curto prazo, com '+EC+'; avaliação obstétrica.'),
+     ('taquicardia e hérnia diafragmática, 30 sem',dict(s=30,f=dict(B30,fcf2='190',mHdc='pres')),[MF+' em curto prazo, com '+EC+'. Sugere-se avaliação obstétrica.'],['persistir.'],None),
+     ('bradicardia e espinha bífida, 22 sem',dict(s=22,f=dict(B22,fcf2='102',mEsp='pres')),['Sugere-se '+EC+' em curto prazo, se a bradicardia persistir.',MF+', com '+NE+'.'],[NEE],None),
+     ('só bradicardia, 30 sem',dict(s=30,f=dict(B30,fcf2='100')),['Sugere-se avaliação obstétrica e '+EC+' em curto prazo, se a bradicardia persistir.'],[MF],'avaliação obstétrica e '+EC+' em curto prazo, se a bradicardia persistir.'),
+     ('bradicardia, 16 sem, e espinha bífida',dict(s=16,f=dict(bDBP='3.5',bCC='12.5',bCA='10.5',bFL='2.1',mbv='4',fcf2='105',mEsp='pres')),[MF+', com '+NEE+'.'],['se a bradicardia persistir'],'avaliação em medicina fetal, com '+NEE+'.'),
+     ('só bradicardia, 16 sem',dict(s=16,f=dict(bDBP='3.5',bCC='12.5',bCA='10.5',bFL='2.1',mbv='4',fcf2='105')),[MF+', com '+EC+', se a bradicardia persistir.'],[],None),
+     ('só prévia',dict(s=30,f=dict(B30,plOI='1.5')),[PV+' e avaliação obstétrica.'],[],'complementação por via transvaginal e avaliação obstétrica (placenta).'),
+     ('prévia e bradicardia',dict(s=30,f=dict(B30,plOI='1.5',fcf2='100')),['Sugere-se '+EC+' em curto prazo, se a bradicardia persistir.',PV+' e avaliação obstétrica.'],[],None),
+     ('prévia e alteração hemodinâmica grave',dict(s=30,f=dict(B30,plOI='1.5',auip='1.8',acmip='1.2',diast='zero')),[ESP,PV+'.'],[' e avaliação obstétrica'],None),
+     ('prévia, bradicardia e alteração grave',dict(s=30,f=dict(B30,plOI='1.5',fcf2='100',auip='1.8',acmip='1.2',diast='zero')),[ESP,PV+'.','Sugere-se '+EC+' em curto prazo, se a bradicardia persistir.'],[' e avaliação obstétrica','Sugere-se avaliação obstétrica'],None),
+     ('prévia e Doppler alterado',dict(s=30,f=dict(B30,plOI='1.5',auip='1.5',acmip='1.35',diast='pres')),['Sugere-se avaliação obstétrica, com controle por Doppler.',PV+'.'],[' e avaliação obstétrica'],None),
+     ('translucência aumentada e megabexiga',dict(s=12,f=dict(rCCN='6.5',semBcf='pres',rTN='0.40',eBex='1.8')),[MF],[],None),
+     ('colo curto e alteração grave: pedidos diferentes, saem os dois',dict(s=22,f=dict(B22,eColo='1.4',auip='2.2',acmip='1.0',diast='rev')),['Sugere-se avaliação obstétrica, com medidas de prevenção do parto prematuro.',ESP],[],None),
+     ('descolamento e feto pequeno com Doppler alterado: só a avaliação imediata',dict(s=30,f=dict(B30,bCA='22.5',auip='1.5',acmip='1.35',diast='pres',plDpp='pres')),['avaliação obstétrica imediata.'],['Sugere-se avaliação obstétrica'],None),
+     ('bradicardia antes de 18 semanas e ventriculomegalia',dict(s=17,f=dict(bDBP='3.8',bCC='14.0',bCA='11.8',bFL='2.4',mbv='5',fcf2='110',eAtr='1.2',eEix='70')),['Bradicardia fetal: frequência cardíaca de 110 bpm (110 bpm ou menos)',MF+', com '+NEE+'.'],['persistir.','Sugere-se '+EC],None),
+     ('nada alterado',dict(s=30,f=B30),[],['ugere-se'],'')]
+    for nm,a,tem,nao,sg in CASOS:
+        E('(a)=>__p(a)',a); t=E('()=>__t()'); c=E('()=>__cp()')
+        for j in ((0,1) if a['s']>=14 else (0,)): ok(all(t[j].count(x)==1 for x in tem) and not any(x in t[j] for x in nao),('por extenso',nm,j,t[j][-420:]))
+        lc(nm,c); ok(sg is None or (c and c[1]==sg),('laudo completo',nm,c and c[1])); ok(t[0]=='' or t[0].startswith('CONCLUSÃO: '),('começa com CONCLUSÃO',nm,t[0][:60]))
+        ok(not re.search(r'  | \.|\.\.|;\.|; ;|undefined',t[0]) and not re.search(r'(^|\n) ',t[0]),('pontuação',nm,t[0][-300:]))
+    # ---- (b) aleatórios
+    rd=random.Random(1543); mud=0; gem=0; reg={'cpl':0,'fc':0,'med':0,'eco':0,'obs':0,'prev':0}; U=lambda a,b,c=1:('%.'+str(c)+'f')%rd.uniform(a,b)
+    for i in range(520):
+        g=rd.choice([rd.randint(14,40),rd.randint(20,36),rd.randint(20,36),rd.randint(11,13)]); s=g/40.
+        def feto():
+            if g<14: f=dict(rCCN='6.5',semBcf='pres'); f.update({k:v for k,v,p in (('rTN',rd.choice(['0.12','0.36','0.40']),.7),('eBex',rd.choice(['0.6','1.0','1.8']),.5),('fcf1',str(rd.choice([105,160,185])),.4)) if rd.random()<p}); return f
+            f=dict(bDBP=U(9.6*s-.5,9.6*s+.4),bCC=U(34*s-3,34*s+3),bCA=U(34*s-5,34*s+3),bFL=U(7.4*s-.8,7.4*s+.3))
+            for k,v,p in (('mbv',U(1,10),.8),('auip',U(.6,2.1,2),.5),('acmip',U(.9,2.8,2),.5),('psv',U(20,90),.2),('diast',rd.choice(['pres','zero','rev']),.3),('dv',rd.choice(['norm','aus','rev']),.15),('fcf2',str(rd.choice([95,102,110,140,165,182,195])),.6),('eAtr',U(.5,1.6),.3),('ePrg',U(.2,.8),.2),('ePel',U(.2,1.6),.2),('mInt','pres',.15),('mFoco','pres',.15)):
+                if rd.random()<p: f[k]=v
+            for k in rd.sample(['mAnen','mFen','mEsp','mCar','mHdc','mOnf','mGas','mPe','mPol','mHid'],rd.choice([0,0,1,1,2])): f[k]='pres'
+            return f
+        f=feto(); 
+        if g>=14:
+            for k,v,p in (('plOI',rd.choice(['-1','0','1.5','3']),.4),('eColo',U(.9,4.2) if g>24 else U(.9,2.8),.3 if g>24 else .5),('plAcr',1,.06),('plVel',1,.06),('cAb',1,.05),('cProt',1,.04),('cFun',1,.08),('obito',1,.03),('plHem','pres',.06),('plDpp','pres',.05)):
+                if rd.random()<p: f[k]=v
+            if f.get('obito'): f.pop('fcf2',None)
+        a=dict(s=g,d=rd.randint(0,6),f=f); 
+        if g>=14 and rd.random()<.2 and not f.get('obito'): a['g']=feto(); gem+=1
+        E('(a)=>__p(a)',a); t=E('()=>__t()'); r=E('()=>__cru()'); ok(E('()=>__t()')==t,('rodar de novo muda o texto',i))
+        nv=lambda x:' '.join(x.split()); e0,e1=nv(_uma43(r[0])),nv(_uma43(r[1])); ok(nv(t[0])==e0,('texto = o de antes sem a repetição',a,nv(t[0])[-500:],e0[-500:])); ok(nv(t[1])==e1,('caixa da conclusão',a,nv(t[1])[-300:],e1[-300:])); ok(t[2]==r[2],('o corpo do laudo mudou',i))
+        mud+=nv(t[0])!=nv(r[0]); c=t[0]
+        if 'Óbito' in c or 'óbito' in c: ok(t==r,('óbito não muda',i)); continue
+        firme=len([m for m in re.finditer(_MED43,c) if not m['cond']]); reg['med']+=firme>0
+        ok(firme<=1,('medicina fetal duas vezes',c[-400:])); ok(c.count('neurossonografia')<=1,('neurossonografia duas vezes',c[-400:])); ok(a.get('g') or c.count('ecocardiografia')<=1,('ecocardiografia duas vezes',c[-400:])); reg['eco']+='ecocardiografia' in c
+        no=c.count('avaliação obstétrica')-c.count('com medidas de prevenção do parto prematuro'); al=c.count('avaliação obstétrica imediata')+c.count('avaliação obstétrica especializada'); ok(no<=max(1,al) or a.get('g'),('avaliação obstétrica repetida',a,c)); reg['obs']+=no>0; reg['prev']+='prevenção do parto' in c
+        # (d) nenhum achado perdeu a conduta
+        for ac,su in ((r'espinha bífida|microcefalia','neurossonografia'),(r'cardiopatia estrutural|hérnia diafragmática|onfalocele|idropisia fetal','ecocardiografia'),(r'Bradicardia fetal|Taquicardia fetal: frequência cardíaca de 1[89]\d','ecocardiografia|imediata'),(r'Placenta prévia','transvaginal|referência|imediata|avaliação obstétrica'),(r'alta gravidade','avaliação obstétrica especializada|medicina fetal')):
+            if re.search(ac,c): ok(re.search(su,c),('achado sem conduta',ac,c[-400:]))
+        ok(not re.search(r'  | \.|\.\.|;\.|undefined',c),('pontuação',c[-300:]))
+        cp=E('()=>__cp()'); lc(a,cp); reg['cpl']+=bool(cp); reg['fc']+=bool(cp) and any(x.startswith(('Bradicardia','Taquicardia')) for x in cp[2])
+        if cp: ok(sum(x.count('neurossonografia') for x in cp[:2])<=1 and len(re.findall('avaliação em medicina fetal',cp[1]))<=1 and not ('avaliação obstétrica especializada' in cp[0] and 'e avaliação obstétrica (placenta)' in cp[1]),('laudo completo repete',cp[1]))
+    ok(mud>120 and gem>50 and min(reg['med'],reg['eco'],reg['obs'])>120 and reg['prev']>10 and reg['cpl']>300 and reg['fc']>100,('exercitou pouco',mud,gem,reg))
+    ok(E("()=>APP_VERSAO")>='R15.43',('versão',)); ok(not er,('erros JS',er[:3])); q.close()
+    grupo('84 A mesma sugestão não sai duas vezes na conclusão (R15.43)',N[0],F)
+
+
 # ------------------------------------------------------------------ principal
 def roda(alvo,webkit):
     RES.clear(); srv,url=servir(alvo)
     print('\nSuíte de regressão — %s  [%s]\n'%(os.path.basename(alvo),'WebKit' if webkit else 'Chromium'))
     with sync_playwright() as p:
         b=(p.webkit if webkit else p.chromium).launch()
-        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539,g_r1540,g_r1541,g_r1542):
+        for g in (g_integridade,g_ca,g_ossos_dio,g_gemelar_ca,g_r27,g_r28,g_phi,g_data,g_rotulo,g_r33,g_r34,g_r35,g_via,g_lado,g_inc,g_r37,g_r38,g_r39,g_r41,g_r42,g_r44,g_r45,g_r46,g_r47,g_r48,g_r49,g_r50,g_r51,g_r52,g_r53,g_r54,g_r55,g_r56,g_r15,g_r152,g_digita,g_coerencia,g_idavolta,g_monot,g_toques,g_r153,g_ajuda,g_rcf_oraculo,g_r154,g_viab_seg,g_r155,g_r156,g_r158,g_r159,g_r1510,g_r1512,g_r1513,g_r1514,g_r1515,g_r1516,g_r1517,g_r1518,g_r1519,g_r1520,g_r1521,g_r1522,g_r1523,g_r1524,g_r1525,g_r1526,g_r1527,g_r1528,g_r1529,g_r1530,g_r1530b,g_r1531,g_r1532,g_r1532b,g_r1533,g_r1534,g_r1535,g_r1536,g_r1537,g_r1538,g_r1539,g_r1540,g_r1541,g_r1542,g_r1543):
             pg=b.new_page(viewport={'width':1024,'height':850}); erros=[]
             pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:erros.append(str(e)[:120]))
             pg.goto(url); pg.wait_for_timeout(500)

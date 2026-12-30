@@ -4486,7 +4486,25 @@ function juntaSug(L){   // duas frases para o mesmo serviço viram uma só, com 
     if(!m){ if(R.indexOf(x)<0) R.push(x); return; }
     if(!M[k]){ M[k]={alvo:k,ex:[],curto:false,cond:m[3]||''}; R.push(M[k]); } M[k].curto=M[k].curto||!!m[1]; if(!m[3]) M[k].cond='';
     tx=(m[2]||'').replace('neurossonografia e ecocardiografia fetal','neurossonografia fetal e ecocardiografia fetal'); M[k].ex=tab.filter(function(t){ return M[k].ex.indexOf(t)>=0||tx.indexOf(t)>=0; }); });
-  return R.map(function(x){ return typeof x==='string'?x:sugFrase(x.alvo,x); }); }
+  R=R.map(function(x){ return typeof x==='string'?x:sugFrase(x.alvo,x); });
+  return R.some(function(x){ return RE_MED.test(x)&&/neurossonografia/.test(x); })?R.filter(function(x){ return x!=='Sugere-se neurossonografia fetal.'; }):R; }   // R15.43
+/* R15.43 (liberado pelo médico em 30/12/2026): a mesma sugestão não sai duas vezes na conclusão. Cada achado escreve a sua conduta; quando duas
+   pedem a mesma coisa, fica a mais forte, com os pedidos das duas. Mesma regra que o laudo completo já seguia (R15.38 e R15.39); nada novo é sugerido. */
+var RX_MED=/ ?Sugere-se avaliação em medicina fetal(?: em curto prazo)?(?:, com (?:(?!, se a )[^.])+?)?(?:, se a (?:bradi|taqui)cardia persistir)?\./g,
+    RX_ECO=/ Sugere-se (avaliação obstétrica e )?ecocardiografia fetal em curto prazo, se a (?:bradi|taqui)cardia persistir\./g, RX_OBS=/ ?Sugere-se avaliação obstétrica(?: em curto prazo)?(?:, com [^.]+)?\./;
+function umaVez(T,i){
+  if(obitoFet()||T.length<=i) return T; var C=T.slice(i), C0=C, S=[], tem=function(r){ return C.some(function(x){ r.lastIndex=0; return r.test(x); }); };
+  C.forEach(function(x){ (x.match(RX_MED)||[]).forEach(function(y){ S.push(y.trim()); }); }); var inc=S.some(function(y){ return !/ persistir\.$/.test(y); }), eco=S.some(function(y){ return /ecocardiografia/.test(y)&&!/ persistir\.$/.test(y); }), obs=false;
+  if(eco&&tem(RX_ECO)){   // a ecocardiografia já está pedida sem condição: herda só o prazo curto da frequência cardíaca
+    C=C.map(function(x){ return x.replace(RX_ECO,function(y,o){ obs=obs||!!o; return ''; }); }); S.push('Sugere-se avaliação em medicina fetal em curto prazo.'); obs=obs&&!tem(/avaliação obstétrica/); }
+  if(inc&&S.length>1){   // uma frase só, no lugar da última
+    var u=juntaSug(S)[0], k=C.length-1; while(k>0&&!C[k].match(RX_MED)) k--;
+    C=C.map(function(x,j){ var m=x.match(RX_MED), n=m?m.length:0, q=0; return n?x.replace(RX_MED,function(y){ q++; return j===k&&q===n?(y.charAt(0)===' '?' ':'')+u+(obs?' Sugere-se avaliação obstétrica.':''):''; }):x; }); }
+  if(C.some(function(x){ return (x.match(RX_MED)||[]).some(function(y){ return /neurossonografia/.test(y); }); })) C=C.map(function(x){ return x.replace(/ ?Sugere-se neurossonografia fetal\./,''); });
+  if(tem(/avaliação obstétrica/)&&tem(RX_ECO)){ var D=C.map(function(x){ return x.replace(RX_ECO,''); }); if(D.some(function(x){ return /avaliação obstétrica/.test(x); })) C=C.map(function(x){ return x.replace(RX_ECO,function(y,o){ return o?y.replace(o,''):y; }); }); }
+  if(tem(/avaliação obstétrica (?:imediata|especializada)/)){ var im=tem(/avaliação obstétrica imediata/); C=C.map(function(x){ return x.replace(im?RX_OBS:/ ?Sugere-se avaliação obstétrica(?: em curto prazo)?\./,''); }); }   // ao lado de "imediata" não sai outra (R15.37)
+  if(tem(/avaliação obstétrica (?:imediata|especializada)/)||tem(RX_OBS)) C=C.map(function(x){ return x.replace(/(; sugere-se complementação por via transvaginal) e avaliação obstétrica\./,'$1.').replace(/; sugere-se avaliação obstétrica\./,'.'); });
+  return T.slice(0,i).concat(C.map(function(x,j){ return x===C0[j]?x:x.replace(/^ +| +$/g,''); }).filter(function(x){ return x.trim()!==''; })); }
 function sugEspec(){
   if(CTX!=='A'||obitoFet()) return [];
   var E=ST.estr||{}, U=ST.utd||{}, c=ST.sint?ST.sint.cls:'', g=getGA(), S=[], O=[], cc=ST.cc?ST.cc.flag:'', grave=!!(ST.seg&&ST.seg.nivel>=3), di=diastValor(), dv=$('dv').value, mc=ST.gemelar&&corGem()==='mc';
@@ -5935,7 +5953,7 @@ function semAutor(x){ return String(x).replace(/ \((?:referência )?(?:Ciobanu 2
   .replace(/\(Khalil et al\. 2019: /g,'(consenso Delphi: ').replace(/ citado pela ISUOG 2025/g,'').replace(/fim da tabela de [^);]+/g,'fim da tabela').replace(/; (?:Hadlock 1991|(?:o )?INTERGROWTH-21st) não tem percentil/g,'; a curva de peso não tem percentil').replace(/ do padrão INTERGROWTH-21st para peso/g,' da curva de peso').replace(/ de peso por Hadlock 1991/g,' de peso').replace(/\b(FEBRASGO|ISUOG) 20\d\d\b/g,'$1'); }
 /* LD_BASE: o texto como o motor o escreve (com as citações e sem as marcas acima). É dele que o laudo completo parte, porque ali cada marca já tem o seu lugar. */
 var LD_BASE=null, EX=false;
-function poeTexto(el,L,i){ if(!EX&&!GEM_SILENT) LD_BASE=L.join('\n'); if(i===undefined) for(i=0;i<L.length&&!/^\n?CONCLUSÃO/.test(L[i]);i++); return L.map(function(l,k){ return k>=i?semAutor(l):l; }); }
+function poeTexto(el,L,i){ if(i===undefined) for(i=0;i<L.length&&!/^\n?CONCLUSÃO/.test(L[i]);i++); if(!EX&&!GEM_SILENT) LD_BASE=L.join('\n'); L=umaVez(L,i); return L.map(function(l,k){ return k>=i?semAutor(l):l; }); }
 /* 1º trimestre: malformação e mioma entram na descrição e na conclusão do texto do app */
 function exTri1(L,perda){
   if(!EX) return L; var m=malMarc(), o=malOutTx(), mi=mioLinha(), b=malCorpoL(m,o).concat(mi?[mi]:[]); if(!b.length) return L; if(perda) return L.concat(b);
@@ -10761,8 +10779,8 @@ var SCHEMA_VERSION=14;
    por isso o schema NÃO precisou subir de novo.
    SCHEMA_VERSION protege o FORMATO do exame salvo; não muda quando só as REGRAS mudam.
    FONTE ÚNICA: APP_VERSAO alimenta o rodapé e o carimbo — atualizar só aqui. */
-var APP_VERSAO='R15.42';
-var APP_VERSAO_NOTA='base R15.41 (curva do peso fetal em página extra, por botão)';
+var APP_VERSAO='R15.43';
+var APP_VERSAO_NOTA='base R15.42 (a mesma sugestão não sai duas vezes na conclusão)';
 (function(){ var e=document.getElementById('verFt'); if(e) e.textContent=APP_VERSAO+' · '+APP_VERSAO_NOTA; })();
 // STATE-P1-02 (Lote B3): fonte única de verdade pra Embrião x Só o saco. CSS/className/
 // visibilidade NUNCA decidem estado clínico — só apresentam o que este estado já diz.
@@ -12019,7 +12037,8 @@ function fechaConc(R,tipo,nt){
       ecoRit=S.some(function(x){ return x==='Sugere-se ecocardiografia fetal em curto prazo.'; }), ecoMed=S.some(function(x){ return RE_MED.test(x)&&/ecocardiografia/.test(x); }), ecoJa=ecoMed||S.some(function(x){ return /^Sugere-se ecocardiografia fetal( em curto prazo)?\.$/.test(x); }), ecoCond=S.some(function(x){ return ecoSe.test(x); }), prazo=S.some(function(x){ return /(?:em|após) \d+(?: a \d+)? dias|em 2 a 4 semanas/.test(x); }),
       obsJa=A.concat(S).some(function(x){ return /avaliação obstétrica/.test(x)&&!ecoSe.test(x); });
   if(ecoMed) S=S.filter(function(x){ return !/^Sugere-se ecocardiografia fetal( em curto prazo)?\.$/.test(x); }).map(function(x){ return (ecoRit||ecoCond)&&RE_MED.test(x)&&/ecocardiografia/.test(x)&&!/ em curto prazo/.test(x)?x.replace('medicina fetal','medicina fetal em curto prazo'):x; });   // R15.39
-  if(S.some(function(x){ return RE_OBS.test(x); })) S=S.map(function(x){ return x==='Sugere-se avaliação obstétrica (placenta).'?'':x.replace(' e avaliação obstétrica (placenta).',' (placenta).'); }).filter(Boolean);
+  var esp=A.some(function(x){ return /avaliação obstétrica especializada/.test(x); }); if(esp) S=S.filter(function(x){ return !/^Sugere-se avaliação obstétrica( em curto prazo)?\.$/.test(x); });   // R15.43
+  if(esp||S.some(function(x){ return RE_OBS.test(x); })) S=S.map(function(x){ return x==='Sugere-se avaliação obstétrica (placenta).'?'':x.replace(' e avaliação obstétrica (placenta).',' (placenta).'); }).filter(Boolean);
   S=S.map(function(x){ var m=ecoSe.exec(x);
     if(m&&dpp) return '';   // com descolamento, a causa a afastar é a hipóxia, e o laudo já pede avaliação imediata
     if(m) return ecoJa?(m[1]&&!obsJa?'Sugere-se avaliação obstétrica.':''):(m[1]&&obsJa?x.replace(m[1],''):x);
